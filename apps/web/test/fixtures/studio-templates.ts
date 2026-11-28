@@ -37,7 +37,7 @@ export const thumbnailFixture: TemplateInput = {
     { key: 'handle', label: 'Handle', type: 'text', default: 'yourname', bind: 'brand.handle', group: 'brand' },
     { key: 'showBadge', label: 'Show badge', type: 'toggle', default: true, group: 'style' },
     { key: 'badge', label: 'Badge text', type: 'text', default: 'NEW', maxLength: 12, group: 'content' },
-    { key: 'tilt', label: 'Title tilt', type: 'number', default: -4, min: -12, max: 12, group: 'style' },
+    { key: 'episode', label: 'Episode', type: 'number', default: 12, min: 1, max: 999, group: 'content' },
   ],
   artboards: [
     {
@@ -61,7 +61,7 @@ export const thumbnailFixture: TemplateInput = {
         },
         { id: 'subtitle', type: 'text', name: 'Kicker', text: '{{subtitle}}', fontFamily: 'Anton', fontSize: 84, fill: '#0B0B0C', transform: 'uppercase', x: 56, y: 482, width: 600, height: 96, verticalAlign: 'middle', skewX: 8 },
         { id: 'badge', type: 'text', name: 'Badge', text: '{{badge}}', visibleWhen: 'showBadge', fontFamily: 'JetBrains Mono', fontWeight: 700, fontSize: 34, letterSpacing: 0.12, fill: '#0B0B0C', background: { fill: { ref: 'accent' }, paddingX: 16, paddingY: 8, radius: 2 }, x: 72, y: 40, width: 220, height: 44 },
-        { id: 'handle', type: 'text', name: 'Handle', text: '@{{handle}}', fontFamily: 'JetBrains Mono', fontWeight: 700, fontSize: 26, fill: '#F2F2EE', x: 56, y: 640, width: 500, height: 36, locked: true },
+        { id: 'handle', type: 'text', name: 'Handle', text: '@{{handle}}  ·  EP {{episode}}', fontFamily: 'JetBrains Mono', fontWeight: 700, fontSize: 26, fill: '#F2F2EE', x: 56, y: 640, width: 500, height: 36, locked: true },
         { id: 'corner', type: 'shape', shape: 'rect', name: 'Corner tick', fill: { ref: 'accent' }, x: 1236, y: 24, width: 20, height: 20, locked: true },
       ],
     },
@@ -185,7 +185,6 @@ export const overlayFixture: TemplateInput = {
     { key: 'handle', label: 'Handle', type: 'text', default: 'yourname', bind: 'brand.handle', group: 'brand' },
     { key: 'live', label: 'Live tag', type: 'text', default: 'LIVE', maxLength: 12 },
     { key: 'accent', label: 'Accent', type: 'color', default: '#C6FF3D', bind: 'brand.colors.primary', group: 'brand' },
-    { key: 'plateOpacity', label: 'Plate opacity', type: 'number', default: 0.9, min: 0, max: 1, group: 'style' },
   ],
   artboards: [
     {

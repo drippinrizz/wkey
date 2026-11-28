@@ -55,7 +55,7 @@ describe('document mutation helpers', () => {
     const crafted = { ...d0, artboards: { main: { overrides: { grid: { x: 999 }, handle: { text: 'pwned' } }, added: [], removed: ['handle'] } } };
     const r = resolveArtboard(tpl, crafted, EMPTY_BRAND);
     expect(r.layers.find((l) => l.id === 'grid')!.x).toBe(0);
-    expect((r.layers.find((l) => l.id === 'handle') as { text: string }).text).toBe('@yourname');
+    expect((r.layers.find((l) => l.id === 'handle') as { text: string }).text).toBe('@yourname  ·  EP 12');
   });
 
   it('deletes only when allowed; resets overrides', () => {
