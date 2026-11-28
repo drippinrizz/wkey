@@ -44,7 +44,7 @@ export async function SiteHeader() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 hover:text-acid">
+            <Link href="/login" className="whitespace-nowrap px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 hover:text-acid">
               Sign in
             </Link>
           )}
