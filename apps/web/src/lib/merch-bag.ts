@@ -1,7 +1,7 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 
-/** Merch bag: Fourthwall variants in localStorage. Prices are re-read by Fourthwall at checkout. */
+/** Merch bag: WooCommerce variants in localStorage. The server re-prices everything at checkout. */
 export interface BagLine {
   variantId: string;
   quantity: number;
@@ -74,7 +74,7 @@ export function useBag(): BagLine[] {
   );
 }
 
-/** Ask the server for a Fourthwall checkout URL for these lines and go there. */
+/** Ask the server for a Stripe Checkout URL for these lines and go there. */
 export async function checkout(lines: { variantId: string; quantity: number }[]): Promise<string | null> {
   const res = await fetch('/api/merch/checkout', {
     method: 'POST',
