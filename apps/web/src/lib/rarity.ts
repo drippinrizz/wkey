@@ -6,8 +6,8 @@
  * product is a "pack", which previously made the whole shop read as Ultra Rare):
  *   Common     free (priceCents 0)
  *   Rare       $1–12.99
- *   Ultra Rare $13–24.99
- *   Legendary  $25+  — and every brand-kit bundle, which is always top tier
+ *   Ultra Rare $13–38.99
+ *   Legendary  $39+  — the premium brand bundles only, kept scarce so the top badge means something
  *
  * A per-slug override map ({@link RARITY_OVERRIDES}) is consulted first, so any single
  * product can be hand-curated up or down regardless of price.
@@ -42,9 +42,9 @@ export const RARITY: Record<RarityTier, RarityMeta> = {
  */
 export const RARITY_OVERRIDES: Record<string, RarityTier> = {};
 
-/** Price bands (cents) between the paid tiers. Bundles are always Legendary, whatever the price. */
+/** Price bands (cents) between the paid tiers. Legendary is kept scarce so the top badge carries weight. */
 const ULTRA_MIN_CENTS = 1300; // $13.00
-const LEGENDARY_MIN_CENTS = 2500; // $25.00
+const LEGENDARY_MIN_CENTS = 3900; // $39.00 — the premium brand bundles only
 
 export interface RarityInput {
   slug: string;
@@ -52,12 +52,11 @@ export interface RarityInput {
   priceCents: number;
 }
 
-/** Derive a product's rarity tier from its slug override, then bundle status, then price. */
+/** Derive a product's rarity tier from its slug override, then its price. */
 export function rarityOf(p: RarityInput): RarityTier {
   const override = RARITY_OVERRIDES[p.slug];
   if (override) return override;
   if (p.priceCents <= 0) return 'common';
-  if (p.kind === 'bundle') return 'legendary'; // brand-kit bundles are always top tier
   if (p.priceCents >= LEGENDARY_MIN_CENTS) return 'legendary';
   if (p.priceCents >= ULTRA_MIN_CENTS) return 'ultra';
   return 'rare';
