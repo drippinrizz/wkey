@@ -17,7 +17,7 @@ export function PageStrip({ template, doc, brand, current, onSelect }: { templat
   const thumbH = 84;
   return (
     <div className="shrink-0 border-t border-line bg-ink-2" data-testid="page-strip">
-      <div ref={ref} className="flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-2.5 [scrollbar-width:thin]" role="tablist" aria-label="Pages">
+      <div ref={ref} className="flex gap-1 overflow-x-auto overscroll-x-contain px-2 py-2 [scrollbar-width:thin]" role="tablist" aria-label="Pages">
         {template.artboards.map((a, i) => {
           const active = a.id === current;
           const w = Math.round((a.width / a.height) * thumbH);
@@ -30,12 +30,12 @@ export function PageStrip({ template, doc, brand, current, onSelect }: { templat
               aria-label={`Page ${i + 1}: ${a.label}`}
               data-page={a.id}
               onClick={() => onSelect(a.id)}
-              className={cn('group flex shrink-0 flex-col gap-1 rounded-xs p-1 text-left outline-none focus-visible:ring-1 focus-visible:ring-acid', active ? 'bg-ink-4' : 'hover:bg-ink-3')}
+              className={cn('group flex shrink-0 flex-col gap-1.5 rounded-[6px] p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-acid', active ? 'bg-ink-4' : 'hover:bg-ink-3')}
             >
-              <div className={cn('overflow-hidden rounded-[2px] ring-1', active ? 'ring-2 ring-acid' : 'ring-line group-hover:ring-line-2')} style={{ width: w, height: thumbH }}>
+              <div className={cn('overflow-hidden rounded-[4px]', active && 'ring-1 ring-bone-2')} style={{ width: w, height: thumbH }}>
                 <ArtboardPreview template={template} doc={doc} brand={brand} resolve={{ artboardId: a.id }} width={Math.min(320, w * 2)} label={`${template.name}, ${a.label}`} />
               </div>
-              <span className={cn('max-w-full truncate text-[12px]', active ? 'text-bone' : 'text-bone-2')} style={{ width: w }}>
+              <span className={cn('max-w-full truncate text-[12px]', active ? 'font-medium text-bone' : 'text-mute')} style={{ width: w }}>
                 {a.label}
               </span>
             </button>

@@ -113,7 +113,7 @@ export async function thumbnailConcepts(userId: string, input: ConceptsInput, de
   // platform-wide daily budget (cost ceiling independent of how many accounts exist)
   const [{ cost }] = await sql<{ cost: string }[]>`select coalesce(sum(cost_micros), 0)::bigint as cost from ai_usage where created_at > now() - interval '1 day'`;
   if (Number(cost) >= env.aiGlobalDailyBudgetMicros) {
-    throw new HttpError(503, 'ai_budget', 'AI concepts are resting for today — try again tomorrow.');
+    throw new HttpError(503, 'ai_budget', 'AI concepts have reached today’s limit for this site. Try again tomorrow.');
   }
 
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 45_000 }));
@@ -131,10 +131,10 @@ export async function thumbnailConcepts(userId: string, input: ConceptsInput, de
       messages: [{ role: 'user', content: description }],
     });
   } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) throw new HttpError(503, 'ai_busy', 'The AI is busy right now — try again in a minute');
+    if (err instanceof Anthropic.RateLimitError) throw new HttpError(503, 'ai_busy', 'The AI service is busy. Try again in a minute.');
     if (err instanceof Anthropic.APIError) {
       console.error('[ai] api error', err.status, err.message);
-      throw new HttpError(502, 'ai_error', 'The AI request failed — try again');
+      throw new HttpError(502, 'ai_error', 'The AI request failed. Try again.');
     }
     throw err;
   }
@@ -145,11 +145,11 @@ export async function thumbnailConcepts(userId: string, input: ConceptsInput, de
     values (${userId}, ${AI_FEATURE}, ${servedBy}, ${usage?.input_tokens ?? 0}, ${usage?.output_tokens ?? 0}, ${estimateCostMicros(servedBy, usage?.input_tokens ?? 0, usage?.output_tokens ?? 0)})`;
 
   if (response.stop_reason === 'refusal') throw new HttpError(422, 'refused', 'The AI couldn’t write concepts for that description. Try rephrasing it.');
-  if (response.stop_reason === 'max_tokens') throw new HttpError(502, 'truncated', 'The AI response was cut off — try a shorter description');
+  if (response.stop_reason === 'max_tokens') throw new HttpError(502, 'truncated', 'The AI response was cut off. Try a shorter description.');
   const parsed = response.parsed_output;
-  if (!parsed) throw new HttpError(502, 'bad_output', 'The AI returned an unexpected response — try again');
+  if (!parsed) throw new HttpError(502, 'bad_output', 'The AI returned something we couldn’t read. Try again.');
   const concepts = normalizeConcepts(parsed);
-  if (!concepts.length) throw new HttpError(502, 'bad_output', 'The AI returned no usable concepts — try again');
+  if (!concepts.length) throw new HttpError(502, 'bad_output', 'The AI didn’t return any usable concepts. Try again.');
 
   cache.set(key, { at: Date.now(), concepts });
   if (cache.size > 200) cache.delete(cache.keys().next().value!);

@@ -6,7 +6,7 @@ import { brandPreviewTemplates } from '@/server/studio/pages';
 import { Container } from '@/components/ui/primitives';
 import { BrandVault } from '@/components/brand/brand-vault';
 
-export const metadata: Metadata = { title: 'Brand Vault', robots: { index: false } };
+export const metadata: Metadata = { title: 'Brand vault', robots: { index: false } };
 
 export default async function BrandPage() {
   const user = await requireUserPage('/brand');
@@ -19,15 +19,12 @@ export default async function BrandPage() {
     }
   }) as Template[];
   return (
-    <Container className="py-12 sm:py-16">
-      <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="label">
-            <span className="text-acid">[ vault ]</span> Your brand, everywhere
-          </div>
-          <h1 className="display mt-4 text-6xl sm:text-7xl">Brand Vault</h1>
-          <p className="mt-4 max-w-xl text-bone-2">Name, colors, type, socials and schedule — saved once. Every thumbnail, stream screen, closing card and overlay you open inherits it, and you can still override anything per project.</p>
-        </div>
+    <Container className="pb-24 pt-10 sm:pt-14">
+      <div className="mb-10 max-w-2xl">
+        <h1 className="display text-[32px] sm:text-4xl">Brand vault</h1>
+        <p className="mt-3 text-bone-2">
+          Save your channel name, colors, fonts, socials and schedule here. Templates you open in the free tools fill them in for you, and you can still change anything in a single project.
+        </p>
       </div>
       <BrandVault initial={brand} templates={templates} />
     </Container>

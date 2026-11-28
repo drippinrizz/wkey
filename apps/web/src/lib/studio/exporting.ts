@@ -30,7 +30,7 @@ export async function serverExport(req: ExportRequest, onStatus?: (s: string) =>
   const started = Date.now();
   while (res.status === 'queued' || res.status === 'running') {
     onStatus?.(res.status);
-    if (Date.now() - started > 5 * 60_000) throw new ApiError(504, 'timeout', 'Export is taking unusually long — check your library later');
+    if (Date.now() - started > 5 * 60_000) throw new ApiError(504, 'timeout', 'This export is taking longer than 5 minutes. Check your library later for the file.');
     await new Promise((r) => setTimeout(r, 1500));
     res = await api<ExportResult>(`/api/exports/${res.jobId}`);
   }

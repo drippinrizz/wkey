@@ -88,7 +88,7 @@ export async function createProject(user: SessionUser, input: z.infer<typeof Cre
   const st = await loadStudioTemplate(input.templateId, { user });
   if (!st) throw notFound('Template');
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from projects where user_id = ${user.id} and deleted_at is null`;
-  if (n >= MAX_PROJECTS_PER_USER) throw new HttpError(409, 'limit_reached', `You can keep up to ${MAX_PROJECTS_PER_USER} projects — delete a few first`);
+  if (n >= MAX_PROJECTS_PER_USER) throw new HttpError(409, 'limit_reached', `You can keep up to ${MAX_PROJECTS_PER_USER} projects. Delete some to make room.`);
   const tpl = st.template;
   const doc = input.document !== undefined ? validateDocument(input.document, tpl) : newProjectDocument(tpl.id, tpl.version, tpl.artboards[0].id);
   const name = input.name ?? tpl.name;

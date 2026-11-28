@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { KIND_LABELS, resolveArtboard, type BrandProfile, type ProjectDocument, type Template } from '@wkey/templates';
 import { createHistory, pushHistory, redoHistory, sealHistory, undoHistory } from '@/lib/studio/history';
-import { canDeleteLayer, deleteLayer, duplicateLayer, editedLayers, isUserLayerId, moveLayerBy, newLayerId, reorderLayer, setArtboard } from '@/lib/studio/doc-ops';
+import { canDeleteLayer, deleteLayer, duplicateLayer, editedLayers, isUserLayerId, moveLayerBy, newLayerId, reorderLayer, screenField, setArtboard } from '@/lib/studio/doc-ops';
 import { ApiError, api, downscaleImage, errorMessage, getImage, uploadImage as uploadToCloud } from '@/lib/studio/client';
 import { exportPdf, triggerDownload } from '@/lib/studio/exporting';
 import { putLocalImage, readDraft, writeDraft } from '@/lib/studio/local-store';
-import { toolModeForKind, TOOL_MODE_LABEL } from '@/lib/studio/tools';
+import { sentenceCase, toolModeForKind, TOOL_MODE_LABEL } from '@/lib/studio/tools';
 import { track } from '@/lib/track';
 import { KeycapMark } from '@/components/site/logo';
 import { formatPrice } from '@/lib/site';
@@ -20,7 +20,7 @@ import { ExportMenu } from './export-menu';
 import { PageStrip } from './page-strip';
 import { Timeline } from './timeline';
 import { AiConcepts, ObsUrl, RealSizesModal, ScreenSetModal } from './tool-panels';
-import { Btn, Icon, IconBtn, MicroLabel, Modal, Section, Segmented, Spinner } from './ui';
+import { Btn, Hint, Icon, IconBtn, Modal, Section, Segmented, Spinner } from './ui';
 import { cn } from '@/lib/cn';
 
 export interface UnlockProduct {
@@ -205,7 +205,7 @@ export function Editor(props: EditorProps) {
   const removeBackground = useCallback(
     async (src: string): Promise<string> => {
       const img = await getImage(src);
-      if (!img) throw new Error('Image not loaded yet — try again');
+      if (!img) throw new Error('The image hasn’t loaded yet. Try again in a moment.');
       if (signedIn) {
         const blob = await (await fetch(img.src)).blob();
         const form = new FormData();
@@ -313,7 +313,7 @@ export function Editor(props: EditorProps) {
   }, [modal, undo, redo, dup, del, selectedId, template, doc, change, mode, saveNow, needSignIn]);
 
   /* ---------------------------------------------------------------- render */
-  const saveLabel: Record<SaveState, string> = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Save failed — retrying', local: 'Draft on this device', 'local-full': 'Draft too large for this device' };
+  const saveLabel: Record<SaveState, string> = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Couldn’t save. Retrying', local: 'Draft saved on this device', 'local-full': 'Draft is too large to keep on this device' };
   const animated = artboard.durationMs > 0;
   // widgets always tick in the editor (countdowns, rotators, loop animations); stream screens while previewing
   const live = toolMode === 'widget' || (preview && toolMode === 'stream-screen');
@@ -341,67 +341,81 @@ export function Editor(props: EditorProps) {
       onUnlock={openPaywall}
     />
   );
+  const LEFT_TABS: { key: LeftTab; label: string }[] = [
+    { key: 'fields', label: 'Fields' },
+    { key: 'layers', label: 'Layers' },
+    { key: 'add', label: 'Add' },
+  ];
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-ink text-bone" data-testid="editor" data-save-state={saveState}>
       {/* top bar */}
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-line bg-ink-2 px-2 sm:gap-2">
-        <Link href={mode === 'cloud' ? '/projects' : '/tools'} className="flex items-center gap-2 rounded-xs px-1.5 py-1 hover:bg-ink-3" aria-label={mode === 'cloud' ? 'Back to projects' : 'Back to tools'}>
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-line bg-ink-2 px-2 sm:gap-1.5 sm:px-3">
+        <Link href={mode === 'cloud' ? '/projects' : '/tools'} className="flex h-8 items-center gap-1.5 rounded-[6px] px-1.5 hover:bg-ink-3" aria-label={mode === 'cloud' ? 'Back to projects' : 'Back to tools'} title={mode === 'cloud' ? 'Back to projects' : 'Back to tools'}>
           <Icon name="back" size={14} className="text-mute" />
           <KeycapMark size={22} />
         </Link>
-        <div className="flex min-w-0 flex-col justify-center">
+        <div className="ml-1 flex min-w-0 flex-col justify-center">
           <input
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, 80))}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
             maxLength={80}
             aria-label="Project name"
-            className="h-5 w-[min(28vw,260px)] min-w-0 truncate rounded-xs bg-transparent px-1 text-[13px] font-medium outline-none hover:bg-ink-3 focus:bg-ink-3 focus:ring-1 focus:ring-acid"
+            className="h-6 w-[min(28vw,280px)] min-w-0 truncate rounded-[4px] bg-transparent px-1 text-[13px] font-semibold outline-none hover:bg-ink-3 focus:bg-ink-3"
           />
-          <span className={cn('flex items-center gap-1 px-1 font-mono text-[9px] uppercase tracking-[0.12em]', saveState === 'error' ? 'text-danger' : saveState === 'dirty' || saveState === 'saving' ? 'text-warn' : 'text-mute')} title={saveError || undefined} data-testid="save-state">
-            {saveState === 'saving' && <Spinner className="size-2" />}
+          <span className={cn('flex items-center gap-1.5 px-1 text-[12px] leading-4', saveState === 'error' || saveState === 'local-full' ? 'text-danger' : 'text-mute')} title={saveError || undefined} data-testid="save-state">
+            {saveState === 'saving' && <Spinner className="size-2.5" />}
             {saveLabel[saveState]}
-            <span className="hidden text-mute-2 md:inline">· {KIND_LABELS[template.kind]}</span>
+            <span className="hidden text-mute-2 md:inline">· {sentenceCase(KIND_LABELS[template.kind])}</span>
           </span>
         </div>
-        <div className="ml-1 flex items-center border-l border-line pl-1 sm:ml-2 sm:pl-2">
+        <div className="ml-2 flex items-center">
           <IconBtn icon="undo" label="Undo (⌘Z)" onClick={undo} disabled={!hist.past.length} data-testid="undo" />
           <IconBtn icon="redo" label="Redo (⇧⌘Z)" onClick={redo} disabled={!hist.future.length} data-testid="redo" />
         </div>
         {template.artboards.length > 1 && !documentMode && (
-          <div className="ml-1 hidden w-[min(30vw,300px)] md:block" data-testid="artboard-switcher">
+          <div className="ml-2 hidden w-[min(30vw,300px)] md:block" data-testid="artboard-switcher">
             <Segmented value={artboard.id} options={template.artboards.map((a) => ({ value: a.id, label: a.aspect || a.label, title: a.label }))} onChange={(id) => { setSelectedId(null); setHist((h) => pushHistory(h, setArtboard(h.present, id))); setFitSignal((s) => s + 1); }} />
           </div>
         )}
         <div className="flex-1" />
         <div className="hidden items-center lg:flex">
           <IconBtn icon="minus" label="Zoom out (⌘−)" onClick={() => setZoom((z) => Math.max(0.05, z / 1.25))} />
-          <button type="button" onClick={() => setFitSignal((s) => s + 1)} className="h-7 w-12 rounded-xs font-mono text-[10.5px] tabular-nums text-bone-2 hover:bg-ink-4" title="Fit to screen (⌘0)">
+          <button type="button" onClick={() => setFitSignal((s) => s + 1)} className="h-8 w-12 rounded-[6px] text-[12px] tabular-nums text-bone-2 hover:bg-ink-4 hover:text-bone" title="Fit to screen (⌘0)">
             {Math.round(zoom * 100)}%
           </button>
           <IconBtn icon="plus" label="Zoom in (⌘+)" onClick={() => setZoom((z) => Math.min(4, z * 1.25))} />
         </div>
         <IconBtn icon="guides" label={showGuides ? 'Hide guides' : 'Show guides'} active={showGuides} onClick={() => setShowGuides((g) => !g)} className="max-sm:hidden" />
         <IconBtn icon="eye" label={preview ? 'Exit preview' : 'Preview'} active={preview} onClick={() => { setPreview((p) => !p); setSelectedId(null); }} data-testid="preview-toggle" />
-        {toolMode === 'thumbnail' && <Btn className="max-md:hidden" onClick={() => setModal('sizes')}><Icon name="monitor" size={12} /> Real sizes</Btn>}
-        {toolMode === 'stream-screen' && <Btn className="max-md:hidden" onClick={() => setModal('set')}><Icon name="grid" size={12} /> Matching set</Btn>}
+        {toolMode === 'thumbnail' && <Btn variant="ghost" className="max-md:hidden" onClick={() => setModal('sizes')}><Icon name="monitor" size={14} /> Preview sizes</Btn>}
+        {toolMode === 'stream-screen' && <Btn variant="ghost" className="max-md:hidden" onClick={() => setModal('set')}><Icon name="grid" size={14} /> Matching set</Btn>}
         {watermark && (
-          <Btn variant="secondary" className="border-acid/60 text-acid" onClick={openPaywall} data-testid="unlock">
-            <Icon name="lock" size={12} /> Unlock
+          <Btn onClick={openPaywall} data-testid="unlock">
+            <Icon name="lock" size={14} /> Unlock
           </Btn>
         )}
-        <ExportMenu template={template} doc={doc} brand={resolveBrand} toolMode={toolMode} signedIn={signedIn} ensureSaved={ensureSaved} onPaywall={openPaywall} needSignIn={needSignIn} projectId={projectId} />
+        <div className="ml-1">
+          <ExportMenu template={template} doc={doc} brand={resolveBrand} toolMode={toolMode} signedIn={signedIn} ensureSaved={ensureSaved} onPaywall={openPaywall} needSignIn={needSignIn} projectId={projectId} />
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
         {/* left panel */}
-        <aside className="hidden w-[272px] shrink-0 flex-col border-r border-line bg-ink-2 md:flex">
-          <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line px-2">
-            {(['fields', 'layers', 'add'] as LeftTab[]).map((t) => (
-              <button key={t} type="button" onClick={() => setLeftTab(t)} className={cn('flex h-7 flex-1 items-center justify-center gap-1.5 rounded-xs font-mono text-[10px] uppercase tracking-[0.12em]', leftTab === t ? 'bg-ink-4 text-acid' : 'text-mute hover:text-bone')} data-tab={t}>
-                <Icon name={t === 'fields' ? 'sliders' : t === 'layers' ? 'layers' : 'plus'} size={12} />
-                {t}
+        <aside className="hidden w-[280px] shrink-0 flex-col border-r border-line bg-ink-2 md:flex">
+          <div className="flex h-11 shrink-0 items-center gap-1 px-2" role="tablist" aria-label="Left panel">
+            {LEFT_TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={leftTab === t.key}
+                onClick={() => setLeftTab(t.key)}
+                className={cn('h-8 rounded-[6px] px-3 text-[13px] font-medium transition-colors', leftTab === t.key ? 'bg-ink-4 text-bone' : 'text-mute hover:text-bone')}
+                data-tab={t.key}
+              >
+                {t.label}
               </button>
             ))}
           </div>
@@ -434,11 +448,11 @@ export function Editor(props: EditorProps) {
           />
           {animated && <Timeline durationMs={artboard.durationMs} time={time} setTime={setTime} />}
           {documentMode && <PageStrip template={template} doc={doc} brand={resolveBrand} current={artboard.id} onSelect={selectArtboard} />}
-          {!hydrated && <div className="absolute inset-0 grid place-items-center bg-ink/70"><Spinner className="text-acid" /></div>}
+          {!hydrated && <div className="absolute inset-0 grid place-items-center bg-ink/70"><Spinner className="text-bone-2" /></div>}
         </main>
 
         {/* right panel */}
-        <aside className="hidden w-[288px] shrink-0 flex-col border-l border-line bg-ink-2 md:flex">
+        <aside className="hidden w-[296px] shrink-0 flex-col border-l border-line bg-ink-2 md:flex">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{propsPanel ?? toolPanel}</div>
         </aside>
       </div>
@@ -446,21 +460,21 @@ export function Editor(props: EditorProps) {
       {/* mobile: bottom sheet + tab bar */}
       {mobilePanel && (
         <div className="max-h-[46dvh] shrink-0 overflow-y-auto border-t border-line bg-ink-2 md:hidden" data-testid="mobile-sheet">
-          {mobilePanel === 'fields' ? fieldsPanel : mobilePanel === 'layers' ? layersPanel : mobilePanel === 'add' ? addPanel : mobilePanel === 'props' ? (propsPanel ?? <p className="p-3 text-[12px] text-mute">Tap a layer on the canvas to edit it.</p>) : toolPanel}
+          {mobilePanel === 'fields' ? fieldsPanel : mobilePanel === 'layers' ? layersPanel : mobilePanel === 'add' ? addPanel : mobilePanel === 'props' ? (propsPanel ?? <Hint className="p-4">Tap a layer on the canvas to edit it.</Hint>) : toolPanel}
         </div>
       )}
-      <nav className="flex h-12 shrink-0 items-stretch border-t border-line bg-ink-2 md:hidden" aria-label="Editor panels">
+      <nav className="flex h-14 shrink-0 items-stretch border-t border-line bg-ink-2 md:hidden" aria-label="Editor panels">
         {(
           [
             ['fields', 'sliders', 'Fields'],
             ['layers', 'layers', 'Layers'],
             ['add', 'plus', 'Add'],
-            ['props', 'rect', 'Edit'],
-            ['tool', 'spark', 'Tool'],
+            ['props', 'rect', 'Layer'],
+            ['tool', 'more', 'More'],
           ] as const
         ).map(([k, icon, label]) => (
-          <button key={k} type="button" onClick={() => setMobilePanel((m) => (m === k ? null : k))} className={cn('flex flex-1 flex-col items-center justify-center gap-0.5 font-mono text-[9px] uppercase tracking-[0.1em]', mobilePanel === k ? 'text-acid' : 'text-mute')}>
-            <Icon name={icon} size={15} />
+          <button key={k} type="button" aria-pressed={mobilePanel === k} onClick={() => setMobilePanel((m) => (m === k ? null : k))} className={cn('flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium', mobilePanel === k ? 'text-bone' : 'text-mute')}>
+            <Icon name={icon} size={16} />
             {label}
           </button>
         ))}
@@ -470,34 +484,35 @@ export function Editor(props: EditorProps) {
       {modal === 'set' && <ScreenSetModal template={template} doc={doc} brand={resolveBrand} change={change} onClose={() => setModal(null)} projectId={projectId} ensureSaved={ensureSaved} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to export your screen set.')} onPaywall={openPaywall} entitled={entitled} />}
       {modal === 'paywall' && (
         <Modal title="Unlock this template" onClose={() => setModal(null)}>
-          <div className="flex flex-col gap-4 p-5" data-testid="paywall">
-            <p className="text-[13px] leading-relaxed text-bone-2">
-              <span className="font-medium text-bone">{template.name}</span> is a premium template. Customize it as much as you like — exports stay watermarked until you own it. Your project is saved and unlocks instantly after purchase.
+          <div className="flex flex-col gap-4 px-5 pb-5" data-testid="paywall">
+            <p className="text-[14px] leading-relaxed text-bone-2">
+              <span className="font-medium text-bone">{template.name}</span> is a premium template. You can edit everything, but exports carry a watermark until you own it. Your project stays saved and exports clean as soon as you buy it.
             </p>
             {unlockProducts.length ? (
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-1">
                 {unlockProducts.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/products/${p.slug}`} className="flex items-center justify-between rounded-xs border border-line px-3 py-2.5 hover:border-acid">
-                      <span className="text-[13px]">{p.name}</span>
-                      <span className="font-mono text-[12px] text-acid">{formatPrice(p.priceCents)}</span>
+                    <Link href={`/products/${p.slug}`} className="flex items-center justify-between gap-3 rounded-[6px] bg-ink-3 px-3 py-2.5 transition-colors hover:bg-ink-4">
+                      <span className="text-[14px]">{p.name}</span>
+                      <span className="text-[14px] font-semibold tabular-nums">{formatPrice(p.priceCents)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[12px] text-mute">This template isn’t on sale right now.</p>
+              <Hint>This template isn’t for sale right now.</Hint>
             )}
           </div>
         </Modal>
       )}
       {modal === 'signin' && (
-        <Modal title="Sign in to keep going" onClose={() => setModal(null)}>
-          <div className="flex flex-col gap-4 p-5" data-testid="signin-prompt">
-            <p className="text-[13px] leading-relaxed text-bone-2">{signInReason || 'Sign in to save and export.'} Your draft is kept on this device and moves into your account automatically.</p>
-            <a href={signInHref} className="inline-flex h-9 items-center justify-center rounded-xs bg-acid font-mono text-[11px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">
-              Sign in — it’s free
+        <Modal title="Sign in to continue" onClose={() => setModal(null)}>
+          <div className="flex flex-col gap-4 px-5 pb-5" data-testid="signin-prompt">
+            <p className="text-[14px] leading-relaxed text-bone-2">{signInReason || 'Sign in to save and export.'} Your draft stays on this device and moves into your account when you sign in.</p>
+            <a href={signInHref} className="inline-flex h-10 items-center justify-center rounded-[6px] bg-bone text-[14px] font-semibold text-ink transition-colors hover:bg-bone-2">
+              Sign in
             </a>
+            <Hint>Accounts are free.</Hint>
           </div>
         </Modal>
       )}
@@ -534,24 +549,22 @@ function DocumentPanel({ template, doc, signedIn, ensureSaved, needSignIn, onUnl
   return (
     <>
       <Section title="Pages">
-        <p className="text-[11px] leading-snug text-mute">
-          Page {current} of {pages}. Pick a page in the strip under the canvas; double-click any text to edit it in place.
-        </p>
-        <Btn variant="primary" onClick={run} disabled={!!busy} data-testid="export-pdf-panel">
-          {busy ? <Spinner /> : <Icon name="pages" size={12} />} {busy ? `${busy} ${pages} pages…` : `Export PDF (all ${pages} pages)`}
+        <Hint>
+          Page {current} of {pages}. Pick a page in the strip under the canvas. Double-click any text to edit it in place.
+        </Hint>
+        <Btn onClick={run} disabled={!!busy} data-testid="export-pdf-panel">
+          {busy ? <Spinner /> : <Icon name="pages" size={14} />} {busy ? `${busy} ${pages} pages…` : `Export PDF, ${pages} pages`}
         </Btn>
         {url && (
-          <a href={url} download className="text-[12px] text-bone-2 underline-offset-2 hover:underline">
+          <a href={url} download className="text-[13px] text-bone-2 underline underline-offset-2 hover:text-bone">
             Download again
           </a>
         )}
-        {error && <p className="text-[11px] text-danger" role="alert">{error}</p>}
+        {error && <p className="text-[12px] text-danger" role="alert">{error}</p>}
       </Section>
       {stats && (
         <Section title="Your numbers">
-          <p className="rounded-xs border border-line bg-ink-3 p-2.5 text-[11px] leading-snug text-bone-2">
-            Stats and prices start as placeholders (00K, $0,000). Fill them in under Fields → Content with the figures from your own dashboards, and keep the source line current.
-          </p>
+          <Hint>Stats and prices start as placeholders like 00K and $0,000. Replace them in the Fields panel, under Content, with figures from your own dashboards, and keep the source line up to date.</Hint>
         </Section>
       )}
     </>
@@ -561,18 +574,23 @@ function DocumentPanel({ template, doc, signedIn, ensureSaved, needSignIn, onUnl
 /* ------------------------------------------------------------------ right panel when nothing is selected */
 
 function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, needSignIn, openModal, ensureSaved, projectName, onUnlock }: { template: Template; doc: ProjectDocument; change: (d: ProjectDocument) => void; signedIn: boolean; toolMode: ReturnType<typeof toolModeForKind>; tier: 'free' | 'premium'; entitled: boolean; needSignIn: (r: string) => void; openModal: (m: 'sizes' | 'set') => void; ensureSaved: () => Promise<string | null>; projectName: string; onUnlock: () => void }) {
+  const aspects = [...new Set(template.artboards.map((a) => a.aspect).filter(Boolean))];
+  const screens = toolMode === 'stream-screen' ? screenField(template)?.options?.map((o) => sentenceCase(o.label)) ?? [] : [];
   return (
     <div className="flex flex-col" data-testid="tool-panel">
-      <div className="border-b border-line px-3 py-3">
-        <MicroLabel className="text-acid">{TOOL_MODE_LABEL[toolMode]}</MicroLabel>
-        <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="truncate text-[13px] font-medium">{template.name}</span>
-          <span className={cn('shrink-0 rounded-[2px] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em]', tier === 'free' ? 'bg-ink-4 text-bone-2' : entitled ? 'bg-acid text-ink' : 'border border-acid/50 text-acid')}>{tier === 'free' ? 'Free' : entitled ? 'Owned' : 'Premium'}</span>
+      <div className="border-b border-line px-4 py-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[12px] text-mute">{TOOL_MODE_LABEL[toolMode]}</span>
+          <span className="shrink-0 rounded-[4px] bg-ink-4 px-1.5 py-0.5 text-[11px] font-medium text-bone-2">{tier === 'free' ? 'Free' : entitled ? 'Owned' : 'Premium'}</span>
         </div>
+        <div className="mt-1 text-[14px] font-semibold leading-snug">{template.name}</div>
         {tier === 'premium' && !entitled && (
-          <button type="button" onClick={onUnlock} className="mt-2 text-left text-[11px] leading-snug text-mute hover:text-acid">
-            Preview is watermarked. Unlock to export clean files →
-          </button>
+          <p className="mt-2 text-[12px] leading-snug text-mute">
+            Exports have a watermark until you own this template.{' '}
+            <button type="button" onClick={onUnlock} className="text-bone-2 underline underline-offset-2 hover:text-bone">
+              Unlock it
+            </button>
+          </p>
         )}
       </div>
       {toolMode === 'thumbnail' && (
@@ -580,68 +598,70 @@ function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, 
           <Section title="AI title concepts">
             <AiConcepts template={template} doc={doc} change={change} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to generate AI title concepts.')} />
           </Section>
-          <Section title="Check readability">
+          <Section title="Readability">
+            <Hint>See your thumbnail next to other videos at the sizes YouTube uses on the home page, in search, in the sidebar and on phones.</Hint>
             <Btn onClick={() => openModal('sizes')}>
-              <Icon name="monitor" size={12} /> Preview at real sizes
+              <Icon name="monitor" size={14} /> Preview at real sizes
             </Btn>
-            <p className="text-[11px] leading-snug text-mute">See it at home-grid, search, sidebar and mobile sizes next to other videos.</p>
           </Section>
         </>
       )}
       {toolMode === 'stream-screen' && (
         <>
           <Section title="Matching set">
-            <Btn variant="primary" onClick={() => openModal('set')} data-testid="open-set">
-              <Icon name="grid" size={12} /> Generate matching set
+            <Hint>{screens.length ? `${screens.length} screens from this one design: ${screens.join(', ')}.` : 'Every screen type from this one design.'}</Hint>
+            <Btn onClick={() => openModal('set')} data-testid="open-set">
+              <Icon name="grid" size={14} /> Open matching set
             </Btn>
-            <p className="text-[11px] leading-snug text-mute">Starting soon, BRB, intermission, just chatting, ending and offline — one design, six screens.</p>
           </Section>
-          <Section title="Live in OBS">
-            <ObsUrl kind="screen" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get a live OBS URL.')} />
-            <p className="text-[11px] leading-snug text-mute">Countdown and socials rotator animate live. Toggle Preview to see them move.</p>
+          <Section title="OBS browser source">
+            <ObsUrl kind="screen" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get an OBS URL.')} />
+            <Hint>The countdown and socials rotator animate in OBS. Turn on Preview to see them move here.</Hint>
           </Section>
         </>
       )}
       {toolMode === 'closing-card' && (
         <Section title="Closing card">
-          <p className="text-[11px] leading-snug text-mute">Switch between 16:9, 9:16 and 1:1 in the top bar. Scrub the timeline to check the entrance animation, then export a WebM from the Export menu.</p>
-          <p className="rounded-xs border border-line bg-ink-3 p-2.5 text-[11px] leading-snug text-bone-2">Drop into ChatClipThat or any editor as the last {Math.round((template.artboards[0].durationMs || 6000) / 1000)} seconds of your video.</p>
+          <Hint>
+            {aspects.length > 1 ? `Switch between ${aspects.join(', ')} in the top bar. ` : ''}Use the timeline under the canvas to check the entrance animation, then export a WebM from the Export menu.
+          </Hint>
+          <Hint>Put it at the end of your video in ChatClipThat or any video editor. It runs for {Math.round((template.artboards[0].durationMs || 6000) / 1000)} seconds.</Hint>
         </Section>
       )}
       {toolMode === 'overlay' && (
-        <Section title="Overlay">
-          <p className="text-[11px] leading-snug text-mute">Transparent areas show as a checkerboard. Dashed boxes mark where your webcam and chat sit — keep them clear.</p>
-          <ObsUrl kind="overlay" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get a live OBS URL.')} />
+        <Section title="OBS browser source">
+          <Hint>Transparent areas show as a checkerboard. Dashed boxes mark where your webcam and chat go, so keep them clear.</Hint>
+          <ObsUrl kind="overlay" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get an OBS URL.')} />
         </Section>
       )}
       {toolMode === 'widget' && (
-        <Section title="Live in OBS">
-          <p className="text-[11px] leading-snug text-mute">Widgets run live here: countdowns tick, goals fill and loop animations play. Transparent areas show as a checkerboard.</p>
-          <ObsUrl kind="overlay" size={{ w: template.artboards[0].width, h: template.artboards[0].height }} guide="obs-widgets" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get a live OBS URL.')} />
+        <Section title="OBS browser source">
+          <Hint>Widgets run live here: countdowns tick, goals fill and loop animations play. Transparent areas show as a checkerboard.</Hint>
+          <ObsUrl kind="overlay" size={{ w: template.artboards[0].width, h: template.artboards[0].height }} guide="obs-widgets" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get an OBS URL.')} />
         </Section>
       )}
       {toolMode === 'document' && <DocumentPanel template={template} doc={doc} signedIn={signedIn} ensureSaved={ensureSaved} needSignIn={needSignIn} onUnlock={onUnlock} />}
       {toolMode === 'social' && (
         <Section title="Sizes">
-          <p className="text-[11px] leading-snug text-mute">Each platform size is its own artboard. Dashed safe areas stay visible on every device. Export all sizes at once from the Export menu.</p>
+          <Hint>Each platform size is a separate artboard. Switch between them in the top bar, and keep important content inside the dashed safe areas. The Export menu can export every size at once.</Hint>
         </Section>
       )}
-      <Section title="Shortcuts" defaultOpen={false}>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-[11px] text-mute">
+      <Section title="Keyboard shortcuts" defaultOpen={false}>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[12px] text-bone-2">
           {[
-            ['Undo / redo', '⌘Z / ⇧⌘Z'],
-            ['Nudge (×10)', '←↑→↓ (⇧)'],
+            ['Undo, redo', '⌘Z, ⇧⌘Z'],
+            ['Nudge (10 px with ⇧)', '←↑→↓'],
             ['Duplicate your layer', '⌘D'],
             ['Delete', 'Del'],
-            ['Edit text', 'Enter / dbl-click'],
-            ['Forward / back', '⌘] / ⌘['],
-            ['Zoom / fit', '⌘+ ⌘− / ⌘0'],
-            ['Snap off while dragging', 'Alt'],
+            ['Edit text (or double-click it)', 'Enter'],
+            ['Bring forward, send back', '⌘], ⌘['],
+            ['Zoom, fit', '⌘+ ⌘−, ⌘0'],
+            ['Turn off snapping while dragging', 'Alt'],
             ['Deselect', 'Esc'],
           ].map(([a, b]) => (
             <div key={a} className="contents">
               <dt>{a}</dt>
-              <dd className="font-mono text-bone-2">{b}</dd>
+              <dd className="text-right font-mono text-[11px] text-mute">{b}</dd>
             </div>
           ))}
         </dl>

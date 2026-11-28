@@ -6,7 +6,8 @@ import { screenField, screenForceFields, setFieldValue } from '@/lib/studio/doc-
 import { ApiError, api, errorMessage } from '@/lib/studio/client';
 import { serverExport, triggerDownload } from '@/lib/studio/exporting';
 import { ArtboardPreview } from './artboard-preview';
-import { Btn, Icon, MicroLabel, Modal, Row, SelectBox, Spinner, TextInput } from './ui';
+import { sentenceCase } from '@/lib/studio/tools';
+import { Btn, Hint, Icon, Label, Modal, Row, SelectBox, Spinner, TextInput, capitalize } from './ui';
 import { cn } from '@/lib/cn';
 
 /* ------------------------------------------------------------------ AI concepts */
@@ -47,10 +48,10 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
   };
 
   if (state === 'unavailable')
-    return <p className="rounded-xs border border-line bg-ink-3 p-2.5 text-[11px] leading-snug text-mute">AI concepts aren’t enabled on this server yet. Everything else works — write your title in the fields panel.</p>;
+    return <Hint>AI title concepts aren’t set up on this server. Write your title in the Fields panel instead.</Hint>;
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <form onSubmit={run} className="flex flex-col gap-2">
         <Row label="What’s the video about?">
           <TextInput value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={300} placeholder="e.g. first ranked game after a 2-year break" required minLength={3} data-testid="ai-topic" />
@@ -61,37 +62,38 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
             <option value="">Any tone</option>
             {['hype', 'funny', 'serious', 'mysterious', 'educational', 'dramatic'].map((t) => (
               <option key={t} value={t}>
-                {t}
+                {capitalize(t)}
               </option>
             ))}
           </SelectBox>
         </div>
-        <Btn type="submit" variant="primary" disabled={state === 'busy' || topic.trim().length < 3}>
-          {state === 'busy' ? <Spinner /> : <Icon name="spark" size={12} />} {state === 'busy' ? 'Thinking…' : 'Get title concepts'}
+        <Btn type="submit" variant="bone" disabled={state === 'busy' || topic.trim().length < 3}>
+          {state === 'busy' && <Spinner />} {state === 'busy' ? 'Writing concepts…' : 'Get title concepts'}
         </Btn>
       </form>
-      {state === 'error' && <p className="text-[11px] text-danger">{msg}</p>}
+      {state === 'error' && <p className="text-[12px] text-danger">{msg}</p>}
       {concepts.map((c, i) => (
-        <div key={i} className="rounded-xs border border-line bg-ink-3 p-2.5">
+        <div key={i} className="rounded-[6px] bg-ink-3 p-3">
           <div className="flex items-start justify-between gap-2">
-            <div className="font-display text-[19px] uppercase leading-[0.95] tracking-tight">{c.title}</div>
-            <div className="flex shrink-0 gap-0.5">
+            <div className="text-[15px] font-semibold leading-snug">{c.title}</div>
+            <div className="mt-1 flex shrink-0 gap-1">
               {c.palette.map((p, j) => (
-                <span key={j} className="size-3 rounded-[2px] border border-line-2" style={{ background: p }} title={p} />
+                <span key={j} className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]" style={{ background: p }} title={p} />
               ))}
             </div>
           </div>
-          <p className="mt-1.5 text-[11px] leading-snug text-bone-2">{c.hook}</p>
-          <p className="mt-1 text-[10.5px] leading-snug text-mute">{c.layoutHint}</p>
-          <div className="mt-2 flex gap-1.5">
+          <p className="mt-1.5 text-[12px] leading-snug text-bone-2">{c.hook}</p>
+          <p className="mt-1 text-[12px] leading-snug text-mute">{c.layoutHint}</p>
+          <div className="mt-2.5 flex gap-1.5">
             {key && (
-              <Btn variant="primary" className="h-6" onClick={() => change(setFieldValue(template, doc, key, c.title))} data-testid="apply-concept">
+              <Btn className="h-7" onClick={() => change(setFieldValue(template, doc, key, c.title))} data-testid="apply-concept">
                 Use title
               </Btn>
             )}
             {colorFields.length > 0 && (
               <Btn
-                className="h-6"
+                variant="ghost"
+                className="h-7"
                 onClick={() => {
                   let d = doc;
                   const accent = colorFields.find((f) => /accent|primary|neon/i.test(f.key));
@@ -107,7 +109,7 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
           </div>
         </div>
       ))}
-      <p className="text-[10px] leading-snug text-mute-2">Concepts are suggestions — they never invent stats about your channel.</p>
+      <Hint>Concepts are suggestions. They don’t make up numbers about your channel.</Hint>
     </div>
   );
 }
@@ -151,21 +153,23 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn,
               {copied ? 'Copied' : 'Copy'}
             </Btn>
           </div>
-          <p className="text-[10.5px] leading-snug text-mute">OBS → Sources → + → Browser. Paste the URL, set {size ? `${size.w}×${size.h}` : kind === 'overlay' ? '1920×1080' : 'the canvas size'}. Edits here update live.</p>
+          <Hint>
+            In OBS, add a Browser source, paste this URL and set the size to {size ? `${size.w} × ${size.h}` : kind === 'overlay' ? '1920 × 1080' : 'your canvas size'}. Changes you make here show up in OBS.
+          </Hint>
           {sourceId && (
-            <Link href={`/studio/widgets/${sourceId}`} className="font-mono text-[10px] uppercase tracking-[0.1em] text-acid hover:underline">
-              Manage source →
+            <Link href={`/studio/widgets/${sourceId}`} className="self-start text-[13px] text-bone-2 underline underline-offset-2 hover:text-bone">
+              Manage this source
             </Link>
           )}
         </>
       ) : (
         <Btn onClick={go} disabled={state === 'busy'} data-testid="get-obs-url">
-          {state === 'busy' ? <Spinner /> : <Icon name="link" size={12} />} Get OBS URL
+          {state === 'busy' ? <Spinner /> : <Icon name="link" size={14} />} Get OBS URL
         </Btn>
       )}
-      {state === 'error' && <p className="text-[11px] text-danger">{msg}</p>}
-      <Link href={guide ? `/guides/${guide}` : kind === 'overlay' ? '/guides/obs-overlay' : '/guides/obs-stream-screens'} className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:text-acid">
-        How to add it to OBS →
+      {state === 'error' && <p className="text-[12px] text-danger">{msg}</p>}
+      <Link href={guide ? `/guides/${guide}` : kind === 'overlay' ? '/guides/obs-overlay' : '/guides/obs-stream-screens'} className="self-start text-[13px] text-bone-2 underline underline-offset-2 hover:text-bone">
+        How to add it to OBS
       </Link>
     </div>
   );
@@ -184,7 +188,7 @@ const FEED_TITLES = [
 
 function FakeThumb({ seed, className }: { seed: number; className?: string }) {
   const hues = [[18, 30, 40], [260, 40, 18], [140, 35, 16], [350, 45, 20], [200, 50, 18], [40, 50, 22]][seed % 6];
-  return <div className={cn('relative overflow-hidden rounded-md', className)} style={{ aspectRatio: '16 / 9', background: `linear-gradient(135deg, hsl(${hues[0]} ${hues[1]}% ${hues[2]}%), hsl(${hues[0] + 40} ${hues[1]}% ${hues[2] + 12}%))` }}><span className="absolute bottom-1 right-1 rounded-[3px] bg-black/80 px-1 font-mono text-[9px] text-white">{8 + seed}:{String(10 + seed * 7).slice(0, 2)}</span></div>;
+  return <div className={cn('relative overflow-hidden rounded-md', className)} style={{ aspectRatio: '16 / 9', background: `linear-gradient(135deg, hsl(${hues[0]} ${hues[1]}% ${hues[2]}%), hsl(${hues[0] + 40} ${hues[1]}% ${hues[2] + 12}%))` }}><span className="absolute bottom-1 right-1 rounded-[3px] bg-black/80 px-1 text-[10px] font-medium text-white">{8 + seed}:{String(10 + seed * 7).slice(0, 2)}</span></div>;
 }
 
 export function RealSizesModal({ template, doc, brand, onClose, channel }: { template: Template; doc: ProjectDocument; brand: BrandProfile | null; onClose: () => void; channel: string }) {
@@ -193,7 +197,7 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
     <div className="relative shrink-0 overflow-hidden rounded-md bg-ink-3" style={{ width: w, aspectRatio: '16 / 9' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="Your thumbnail" className="h-full w-full object-cover" />}
-      <span className="absolute bottom-1 right-1 rounded-[3px] bg-black/85 px-1 font-mono text-[10px] font-medium text-white">{duration}</span>
+      <span className="absolute bottom-1 right-1 rounded-[3px] bg-black/85 px-1 text-[11px] font-medium text-white">{duration}</span>
     </div>
   );
   const meta = (
@@ -210,7 +214,7 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
       <div className="grid gap-8 bg-[#0f0f0f] p-6 font-sans text-white lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-8">
           <div>
-            <MicroLabel>Home grid · 360 × 202</MicroLabel>
+            <Label>Home page grid, 360 × 202</Label>
             <div className="mt-3 grid grid-cols-[repeat(auto-fill,360px)] gap-x-4 gap-y-6">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="flex w-[360px] flex-col gap-2.5">
@@ -227,7 +231,7 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
             </div>
           </div>
           <div>
-            <MicroLabel>Search results · 246 × 138</MicroLabel>
+            <Label>Search results, 246 × 138</Label>
             <div className="mt-3 flex flex-col gap-3">
               {[2, 0].map((i, k) => (
                 <div key={i} className="flex gap-3">
@@ -243,7 +247,7 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
         </div>
         <div className="flex flex-col gap-8">
           <div>
-            <MicroLabel>Up next sidebar · 168 × 94</MicroLabel>
+            <Label>Up next sidebar, 168 × 94</Label>
             <div className="mt-3 flex flex-col gap-2">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="flex gap-2">
@@ -257,13 +261,13 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
             </div>
           </div>
           <div>
-            <MicroLabel>Mobile feed · full width</MicroLabel>
+            <Label>Phone feed, full width</Label>
             <div className="mt-3 w-[300px] overflow-hidden rounded-[22px] border-4 border-[#222] bg-[#0f0f0f] pb-3">
               <div className="h-5" />
               <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {src && <img src={src} alt="Your thumbnail on mobile" className="h-full w-full object-cover" />}
-                <span className="absolute bottom-1 right-1 rounded-[3px] bg-black/85 px-1 font-mono text-[10px] text-white">12:47</span>
+                <span className="absolute bottom-1 right-1 rounded-[3px] bg-black/85 px-1 text-[11px] font-medium text-white">12:47</span>
               </div>
               <div className="flex gap-2.5 px-3 pt-2.5">
                 <span className="size-8 shrink-0 rounded-full bg-[#333]" />
@@ -276,7 +280,7 @@ export function RealSizesModal({ template, doc, brand, onClose, channel }: { tem
           </div>
         </div>
       </div>
-      <p className="border-t border-line px-6 py-3 text-[11px] text-mute">Generic feed mock with fictional titles. The timestamp badge sits bottom-right on every platform — keep key text out of that corner.</p>
+      <p className="px-6 py-3 text-[12px] text-mute">A generic feed mockup with made-up titles. The video length badge covers the bottom-right corner, so keep key text out of it.</p>
     </Modal>
   );
 }
@@ -318,27 +322,29 @@ export function ScreenSetModal({ template, doc, brand, change, onClose, projectI
   };
 
   return (
-    <Modal title="Matching set — all six screens" onClose={onClose} wide>
-      <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Modal title="Matching set" onClose={onClose} wide>
+      <div className="grid gap-x-3 gap-y-4 px-5 pb-4 sm:grid-cols-2 lg:grid-cols-3">
         {options.map((o) => (
-          <button key={o.value} type="button" onClick={() => change(setFieldValue(template, doc, field.key, o.value))} className={cn('group flex flex-col gap-2 rounded-xs border p-2 text-left transition-colors', o.value === current ? 'border-acid' : 'border-line hover:border-line-2')} data-screen={o.value}>
-            <ArtboardPreview template={template} doc={doc} brand={brand} resolve={{ forceFields: screenForceFields(field, o.value) }} width={420} watermark={!entitled} className="rounded-[2px]" />
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-bone-2">{o.label}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em]">
-                {progress[o.value] === 'busy' && <Spinner className="text-acid" />}
-                {progress[o.value] === 'done' && <span className="text-ok">Saved</span>}
+          <button key={o.value} type="button" aria-pressed={o.value === current} onClick={() => change(setFieldValue(template, doc, field.key, o.value))} className={cn('group flex flex-col gap-2 rounded-[8px] p-2 text-left transition-colors', o.value === current ? 'bg-ink-4' : 'hover:bg-ink-3')} data-screen={o.value}>
+            <ArtboardPreview template={template} doc={doc} brand={brand} resolve={{ forceFields: screenForceFields(field, o.value) }} width={420} watermark={!entitled} className="rounded-[6px]" />
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-[13px] font-medium text-bone">{sentenceCase(o.label)}</span>
+              <span className="text-[12px] text-mute">
+                {progress[o.value] === 'busy' && <Spinner className="text-bone-2" />}
+                {progress[o.value] === 'done' && <span className="text-ok">Downloaded</span>}
                 {progress[o.value] === 'error' && <span className="text-danger">Failed</span>}
-                {o.value === current && !progress[o.value] && <span className="text-acid">Editing</span>}
+                {o.value === current && !progress[o.value] && 'Editing'}
               </span>
             </div>
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-        <p className="text-[11px] text-mute">Every screen shares your fields and brand. Click one to edit it; export renders all six as PNGs.{error && <span className="ml-2 text-danger">{error}</span>}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
+        <p className="text-[13px] text-mute">
+          All screens share your fields and brand. Click a screen to edit it. Export downloads each one as a PNG.{error && <span className="ml-2 text-danger">{error}</span>}
+        </p>
         <Btn variant="primary" onClick={exportAll} disabled={exporting} data-testid="export-set">
-          {exporting ? <Spinner /> : <Icon name="download" size={12} />} {signedIn ? 'Export all 6 (PNG)' : 'Sign in to export'}
+          {exporting ? <Spinner /> : <Icon name="download" size={14} />} {signedIn ? `Export ${options.length} PNGs` : 'Sign in to export'}
         </Btn>
       </div>
     </Modal>

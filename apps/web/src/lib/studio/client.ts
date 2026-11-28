@@ -231,7 +231,7 @@ export async function uploadImage(file: Blob, purpose: 'upload' | 'brand' | 'cut
     json: { filename, contentType: blob.type, bytes: blob.size, purpose },
   });
   const put = await fetch(uploadUrl, { method: 'PUT', body: blob, headers: { 'content-type': blob.type } });
-  if (!put.ok) throw new ApiError(put.status, 'upload_failed', 'Upload failed — check your connection and try again');
+  if (!put.ok) throw new ApiError(put.status, 'upload_failed', 'Upload failed. Check your connection and try again.');
   return api<UploadedImage>(`/api/uploads/${assetId}/complete`, { method: 'POST' });
 }
 
