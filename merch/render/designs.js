@@ -1,88 +1,143 @@
-// WKeyClub merch artwork. Each design draws onto a canvas at print size (300 DPI).
-import { renderKeycap, trim } from '/render/keycap.js';
+// WKeyClub merch: small embroidered marks, tonal thread, quiet placement.
+// Print files are flat artwork for the embroiderer. "detail-*" files are close-up
+// renders of the embroidery on fabric, for the lookbook and store photos.
+import { renderKeycap } from '/render/keycap.js';
 
-export const C = { ink: '#111110', bone: '#F3F1EA', bone2: '#D3D0C6', mute: '#7D7A71', acid: '#C6FF3D', cobalt: '#4B6BFF', white: '#FFFFFF' };
+export const C = {
+  ink: '#111110', bone: '#F3F1EA', mute: '#7D7A71', acid: '#C6FF3D',
+  black: '#1A1A18', ecru: '#E6E1D3', charcoal: '#2F2F2C',
+  tonalOnBlack: '#3A3A36', tonalOnEcru: '#CFC8B6',
+};
 
-const font = (w, px) => `${w} ${px}px Archivo`;
-function setType(ctx, w, px, track = 0) { ctx.font = font(w, px); ctx.letterSpacing = `${track * px}px`; ctx.textBaseline = 'alphabetic'; }
+function setType(ctx, w, px, track = 0) { ctx.font = `${w} ${px}px Archivo`; ctx.letterSpacing = `${track * px}px`; ctx.textBaseline = 'alphabetic'; }
 function width(ctx, s, w, px, track = 0) { setType(ctx, w, px, track); return ctx.measureText(s).width - track * px; }
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
-// Keycap + KEYCLUB, as in the site header and homepage hero.
-function wordmark(ctx, W, H, color) {
-  const track = -0.055;
-  const F = Math.floor(W / (width(ctx, 'KEYCLUB', 800, 100, track) / 100 + 1.3) * 0.995);
-  const key = renderKeycap(2000);
-  const kh = 1.3 * F, kw = key.width * (kh / key.height);
-  const base = H - 0.1 * F;
-  ctx.drawImage(key, 0, base + 0.14 * F - kh, kw, kh);
-  setType(ctx, 800, F, track); ctx.fillStyle = color;
-  ctx.fillText('KEYCLUB', kw - 0.04 * F, base);
+// ---------- marks (flat, one canvas each, drawn at a given scale) ----------
+
+// Status mark: dot + word, e.g. "Online". Returns [w, h] in px at font size F.
+function statusMark(ctx, x, y, F, word, dot, text) {
+  ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(x + F * 0.24, y - F * 0.33, F * 0.15, 0, 7); ctx.fill();
+  setType(ctx, 600, F, -0.02); ctx.fillStyle = text; ctx.fillText(word, x + F * 0.58, y);
+}
+const statusWidth = (ctx, F, word) => F * 0.58 + width(ctx, word, 600, F, -0.02);
+
+// Keycap in line: skirt, dished top, corner bevels, W. One thread color.
+function keyLine(ctx, x, y, s, c) {
+  const sw = s * 0.045;
+  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = sw; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.roundRect(x + sw / 2, y + sw / 2, s - sw, s - sw, s * 0.15); ctx.stroke();
+  const tx = x + s * 0.13, ty = y + s * 0.08, tw = s * 0.74, th = s * 0.66;
+  ctx.lineWidth = sw * 0.8; ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, s * 0.1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + s * 0.1, y + s * 0.9); ctx.lineTo(tx + s * 0.03, ty + th - s * 0.03);
+  ctx.moveTo(x + s * 0.9, y + s * 0.9); ctx.lineTo(tx + tw - s * 0.03, ty + th - s * 0.03); ctx.stroke();
+  setType(ctx, 800, s * 0.42); ctx.fillStyle = c; ctx.textAlign = 'center';
+  ctx.fillText('W', x + s / 2, ty + th * 0.68); ctx.textAlign = 'left';
+  ctx.restore();
 }
 
-function headline(ctx, W, text, sub, color, subColor) {
-  const track = -0.035;
-  const F = Math.floor(W / (width(ctx, text, 800, 100, track) / 100));
-  setType(ctx, 800, F, track); ctx.fillStyle = color; ctx.fillText(text, 0, 0.82 * F);
-  if (sub) { setType(ctx, 400, F * 0.2); ctx.fillStyle = subColor; ctx.fillText(sub, 0.02 * F, 1.2 * F); }
-  return F;
+// Keycap line mark + KEYCLUB, the site lockup in one thread color.
+function lockup(ctx, x, y, F, c) {
+  const s = F * 1.05;
+  keyLine(ctx, x, y - s * 0.86, s, c);
+  setType(ctx, 800, F, -0.055); ctx.fillStyle = c; ctx.fillText('KEYCLUB', x + s * 1.08, y);
+}
+const lockupWidth = (ctx, F) => F * 1.05 * 1.08 + width(ctx, 'KEYCLUB', 800, F, -0.055);
+
+function nape(ctx, x, y, F, c) { setType(ctx, 600, F, 0.01); ctx.fillStyle = c; ctx.fillText('WKeyClub', x, y); }
+
+// ---------- embroidery on fabric (for detail shots) ----------
+
+function fabric(ctx, w, h, base, knit = true) {
+  ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  let s = 11;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    // jersey knit: fine vertical wales with small V loops
+    const wale = knit ? Math.sin((x / 7) * Math.PI) * 4 + Math.sin(((y + (Math.floor(x / 14) % 2) * 5) / 10) * Math.PI) * 2.5 : 0;
+    const n = (rnd() - 0.5) * 14 + wale;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+  // soft fold light
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, 'rgba(255,255,255,0.06)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
 
-function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
-// Front-facing flat keycap for embroidery: three thread colors, no gradients.
-function flatKeycap(ctx, x, y, s) {
-  rr(ctx, x, y, s, s, s * 0.14); ctx.fillStyle = '#CFC8B6'; ctx.fill();
-  rr(ctx, x + s * 0.1, y + s * 0.05, s * 0.8, s * 0.74, s * 0.11); ctx.fillStyle = '#F1ECDF'; ctx.fill();
-  setType(ctx, 800, s * 0.56); ctx.fillStyle = C.ink; ctx.textAlign = 'center';
-  ctx.fillText('W', x + s / 2, y + s * 0.62); ctx.textAlign = 'left';
+// Turn a flat mark into satin stitching: thread lines, raised edge, cast shadow.
+function stitch(ctx, mark, w, h, angle = 62) {
+  const m = canvas(w, h).getContext('2d');
+  m.drawImage(mark, 0, 0);
+  // thread texture: tight parallel lines, alternating light and shade
+  const t = canvas(w, h), tx = t.getContext('2d');
+  tx.drawImage(mark, 0, 0);
+  tx.globalCompositeOperation = 'source-atop';
+  tx.save(); tx.translate(w / 2, h / 2); tx.rotate((angle * Math.PI) / 180);
+  const L = Math.hypot(w, h);
+  for (let i = -L; i < L; i += 5) {
+    tx.fillStyle = 'rgba(255,255,255,0.16)'; tx.fillRect(i, -L, 1.6, 2 * L);
+    tx.fillStyle = 'rgba(0,0,0,0.22)'; tx.fillRect(i + 2.6, -L, 1.6, 2 * L);
+  }
+  tx.restore();
+  // raised: light from top-left on the edges
+  const hi = canvas(w, h), hx = hi.getContext('2d');
+  hx.drawImage(mark, 0, 0); hx.globalCompositeOperation = 'source-in'; hx.fillStyle = 'rgba(255,255,255,0.35)'; hx.fillRect(0, 0, w, h);
+  hx.globalCompositeOperation = 'destination-out'; hx.drawImage(mark, 3, 3);
+  tx.globalCompositeOperation = 'source-atop'; tx.drawImage(hi, 0, 0);
+  const lo = canvas(w, h), lx = lo.getContext('2d');
+  lx.drawImage(mark, 0, 0); lx.globalCompositeOperation = 'source-in'; lx.fillStyle = 'rgba(0,0,0,0.4)'; lx.fillRect(0, 0, w, h);
+  lx.globalCompositeOperation = 'destination-out'; lx.drawImage(mark, -3, -3);
+  tx.drawImage(lo, 0, 0);
+  // cast shadow on the fabric, then the thread
+  ctx.save(); ctx.filter = 'blur(3px)'; ctx.globalAlpha = 0.55;
+  const sh = canvas(w, h), sx = sh.getContext('2d');
+  sx.drawImage(mark, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#000'; sx.fillRect(0, 0, w, h);
+  ctx.drawImage(sh, 3, 4); ctx.restore();
+  ctx.drawImage(t, 0, 0);
 }
 
-function dieCut(img, pad) {
-  const o = document.createElement('canvas'); o.width = img.width + pad * 2; o.height = img.height + pad * 2;
-  const x = o.getContext('2d');
-  for (let a = 0; a < 64; a++) { const t = (a / 64) * Math.PI * 2; x.drawImage(img, pad + Math.cos(t) * pad, pad + Math.sin(t) * pad); }
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = C.white; x.fillRect(0, 0, o.width, o.height);
-  x.globalCompositeOperation = 'source-over'; x.drawImage(img, pad, pad);
-  return o;
+// Detail shot: fabric fills the frame, the mark is embroidered at the centre.
+function detail(base, drawMark) {
+  return (ctx, w, h) => {
+    fabric(ctx, w, h, base);
+    const mk = canvas(w, h);
+    drawMark(mk.getContext('2d'), w, h);
+    stitch(ctx, mk, w, h);
+    // shallow depth of field: soften the edges of the frame
+    const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+  };
 }
+
+// Flat print file: fit the mark to the canvas with a small margin.
+function flat(markW, draw) {
+  return (ctx, w, h) => { const pad = w * 0.02; draw(ctx, pad, w - 2 * pad, h); };
+}
+
+const statusFlat = (word, dot, text) => flat(null, (ctx, x, W, h) => {
+  const F = W / (statusWidth(ctx, 100, word) / 100); statusMark(ctx, x, h * 0.5 + F * 0.36, F, word, dot, text);
+});
 
 export const DESIGNS = [
-  { id: 'wordmark-ink', w: 3300, h: 900, note: 'Wordmark, ink text. Acid hoodie, chest, 11 in.',
-    draw: (ctx, w, h) => wordmark(ctx, w, h, C.ink) },
-  { id: 'wordmark-bone', w: 3300, h: 900, note: 'Wordmark, bone text. Black tee or hoodie, chest, 11 in.',
-    draw: (ctx, w, h) => wordmark(ctx, w, h, C.bone) },
-  { id: 'brb-front', w: 3300, h: 900, note: 'Be right back. Black hoodie, chest, 11 in.',
-    draw: (ctx, w) => headline(ctx, w, 'Be right back', 'Short break. Back in a moment.', C.bone, C.bone2) },
-  { id: 'brb-back', w: 1050, h: 120, note: 'Below the back collar, 3.5 in.',
-    draw: (ctx, w) => { const F = Math.floor(w / (width(ctx, 'Streaming with WKeyClub', 600, 100) / 100)); setType(ctx, 600, F); ctx.fillStyle = C.bone2; ctx.fillText('Streaming with WKeyClub', 0, F * 0.85); } },
-  { id: 'starting-soon', w: 3300, h: 2050, note: 'Starting soon, with the countdown card. Bone tee, front, 11 in.',
-    draw: (ctx, w) => {
-      const F = headline(ctx, w, 'Starting soon', 'Settle in. We start in a few minutes.', C.ink, '#4A4842');
-      const y = 1.55 * F, cw = w * 0.42, ch = cw * 0.5;
-      rr(ctx, 0, y, cw, ch, cw * 0.035); ctx.fillStyle = C.ink; ctx.fill();
-      setType(ctx, 600, ch * 0.09); ctx.fillStyle = C.bone2; ctx.fillText('Starting in', cw * 0.08, y + ch * 0.22);
-      setType(ctx, 800, ch * 0.5, -0.02); ctx.fillStyle = C.bone; ctx.fillText('05:00', cw * 0.075, y + ch * 0.7);
-      rr(ctx, cw * 0.08, y + ch * 0.8, cw * 0.84, ch * 0.045, ch * 0.02); ctx.fillStyle = '#2A2A26'; ctx.fill();
-      rr(ctx, cw * 0.08, y + ch * 0.8, cw * 0.84 * 0.3, ch * 0.045, ch * 0.02); ctx.fillStyle = C.cobalt; ctx.fill();
-    } },
-  { id: 'offline-beanie', w: 1200, h: 300, note: 'Offline. Black beanie cuff, 4 in embroidery, 2 thread colors.',
-    draw: (ctx, w, h) => {
-      const F = 230; ctx.fillStyle = C.mute; ctx.beginPath(); ctx.arc(F * 0.32, h * 0.52, F * 0.2, 0, 7); ctx.fill();
-      setType(ctx, 800, F, -0.03); ctx.fillStyle = C.bone; ctx.fillText('Offline', F * 0.72, h * 0.52 + F * 0.36);
-    } },
-  { id: 'online-front', w: 3000, h: 980, note: 'Online, with a green status dot. Black hoodie, chest, 10 in.',
-    draw: (ctx, w, h) => {
-      const F = Math.floor(w / (0.68 + width(ctx, 'Online', 800, 100, -0.035) / 100) * 0.99);
-      ctx.fillStyle = C.acid; ctx.beginPath(); ctx.arc(F * 0.3, h * 0.5, F * 0.19, 0, 7); ctx.fill();
-      setType(ctx, 800, F, -0.035); ctx.fillStyle = C.bone; ctx.fillText('Online', F * 0.68, h * 0.5 + F * 0.36);
-    } },
-  { id: 'hat-keycap', w: 1200, h: 1200, note: 'Flat keycap for cap embroidery, 2.25 in, 3 thread colors.',
-    draw: (ctx, w) => flatKeycap(ctx, 30, 30, w - 60) },
-  { id: 'keycap-cream', w: 3000, h: 3000, note: 'The logo keycap, 3D. Product shot and large prints.',
-    draw: (ctx, w, h) => { const k = renderKeycap(2400); const s = Math.min(w / k.width, h / k.height); ctx.drawImage(k, (w - k.width * s) / 2, (h - k.height * s) / 2, k.width * s, k.height * s); } },
-  { id: 'keycap-acid', w: 3000, h: 3000, note: 'Acid keycap with ink W, 3D. Product shot.',
-    draw: (ctx, w, h) => { const k = renderKeycap(2400, { face: C.acid, ink: C.ink, yaw: 0.42 }); const s = Math.min(w / k.width, h / k.height); ctx.drawImage(k, (w - k.width * s) / 2, (h - k.height * s) / 2, k.width * s, k.height * s); } },
-  { id: 'sticker', w: 1200, h: 1200, note: '4 in die-cut sticker. The white edge is the cut line.',
-    draw: (ctx, w, h) => { const k = renderKeycap(1000); const d = dieCut(k, 40); const s = Math.min(w / d.width, h / d.height); ctx.drawImage(d, (w - d.width * s) / 2, (h - d.height * s) / 2, d.width * s, d.height * s); } },
+  // ---- print files (flat artwork for embroidery) ----
+  { id: 'online-chest', w: 900, h: 260, note: 'Online. Left chest, 3 in. Threads: bone, acid.', draw: statusFlat('Online', C.acid, C.bone) },
+  { id: 'offline-chest', w: 900, h: 260, note: 'Offline. Left chest, 3 in. Threads: ink, warm grey.', draw: statusFlat('Offline', C.mute, C.ink) },
+  { id: 'keycap-tonal-black', w: 600, h: 600, note: 'Keycap line mark, tonal on black. Left chest 1.75 in, or cap front 2 in.', draw: (ctx, w) => keyLine(ctx, w * 0.02, w * 0.02, w * 0.96, C.tonalOnBlack) },
+  { id: 'keycap-bone', w: 600, h: 600, note: 'Keycap line mark in bone. Cap front, 2 in.', draw: (ctx, w) => keyLine(ctx, w * 0.02, w * 0.02, w * 0.96, C.bone) },
+  { id: 'lockup-tonal-charcoal', w: 1200, h: 260, note: 'Keycap + KEYCLUB, ink thread on charcoal. Centre chest, 4 in, 3 in below the collar.',
+    draw: (ctx, w, h) => { const F = (w * 0.96) / (lockupWidth(ctx, 100) / 100); lockup(ctx, w * 0.02, h * 0.5 + F * 0.36, F, C.ink); } },
+  { id: 'nape-bone', w: 600, h: 120, note: 'WKeyClub under the back collar, 2 in. Bone.', draw: (ctx, w, h) => { const F = (w * 0.96) / (width(ctx, 'WKeyClub', 600, 100, 0.01) / 100); nape(ctx, w * 0.02, h * 0.5 + F * 0.36, F, C.bone); } },
+  { id: 'nape-ink', w: 600, h: 120, note: 'WKeyClub under the back collar, 2 in. Ink.', draw: (ctx, w, h) => { const F = (w * 0.96) / (width(ctx, 'WKeyClub', 600, 100, 0.01) / 100); nape(ctx, w * 0.02, h * 0.5 + F * 0.36, F, C.ink); } },
+  { id: 'keycap-cream', w: 2400, h: 2400, note: 'The W keycap, product shot.',
+    draw: (ctx, w, h) => { const k = renderKeycap(2200); const s = Math.min(w / k.width, h / k.height) * 0.92; ctx.drawImage(k, (w - k.width * s) / 2, (h - k.height * s) / 2, k.width * s, k.height * s); } },
+
+  // ---- detail shots (embroidery on fabric) ----
+  { id: 'detail-online', w: 1400, h: 1000, draw: detail(C.black, (ctx, w, h) => { const F = 210; statusMark(ctx, (w - statusWidth(ctx, F, 'Online')) / 2, h / 2 + F * 0.36, F, 'Online', C.acid, '#E9E6DC'); }) },
+  { id: 'detail-offline', w: 1400, h: 1000, draw: detail(C.ecru, (ctx, w, h) => { const F = 210; statusMark(ctx, (w - statusWidth(ctx, F, 'Offline')) / 2, h / 2 + F * 0.36, F, 'Offline', C.mute, '#1C1C1A'); }) },
+  { id: 'detail-keycap', w: 1400, h: 1000, draw: detail(C.black, (ctx, w, h) => keyLine(ctx, w / 2 - 230, h / 2 - 230, 460, '#45453F')) },
+  { id: 'detail-lockup', w: 1400, h: 1000, draw: detail(C.charcoal, (ctx, w, h) => { const F = 150; lockup(ctx, (w - lockupWidth(ctx, F)) / 2, h / 2 + F * 0.4, F, '#141413'); }) },
 ];
-export { trim };

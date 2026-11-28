@@ -14,8 +14,8 @@ for f in IMG.glob("*"):
     f.unlink()
 
 INK, BONE, ACID = "#111110", "#F3F1EA", "#C6FF3D"
-BLACK = "#161614"
-DARKS = (BLACK, INK)
+BLACK, ECRU, CHARCOAL = "#1A1A18", "#E6E1D3", "#2F2F2C"
+DARKS = (BLACK, INK, CHARCOAL)
 
 
 def img(name, width=900):
@@ -74,7 +74,6 @@ def tee(color, *layers, back=False, kit_trim=None):
         f'<path d="{TEE}" fill="{color}"/>{inner}'
         f'<g clip-path="url(#g)">{shade(color, dark)}</g>'
         f'<path d="{neck}" fill="none" stroke="{edge}" stroke-width="20" stroke-linecap="round"/>'
-        f'<path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="{edge}" stroke-width="3" stroke-dasharray="10 8"/>'
         f'{trim}{"".join(layers)}'
         f'<path d="{TEE}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg>'
     )
@@ -156,137 +155,120 @@ def hoodie_back(color, *layers):
     )
 
 
-def beanie(color, *layers):
-    ribs = "".join(f'<path d="M{x} 640 L{x} 860" stroke="#000" stroke-opacity=".22" stroke-width="5"/>' for x in range(215, 800, 26))
-    return (
-        f'<svg viewBox="0 0 1000 1120" role="img">{DEFS}'
-        f'<path d="M210 660 C200 330 330 190 500 190 C670 190 800 330 790 660 Z" fill="{color}"/>'
-        f'<path d="M210 660 C200 330 330 190 500 190 C670 190 800 330 790 660 Z" fill="#fff" opacity=".04"/>'
-        f'<path d="M190 630 L810 630 C826 630 832 640 832 656 L832 846 C832 862 824 872 806 872 L194 872 C176 872 168 862 168 846 L168 656 C168 640 174 630 190 630 Z" fill="{color}"/>'
-        f'{ribs}<path d="M168 660 L832 660" stroke="#000" stroke-opacity=".3" stroke-width="4"/>'
-        f'<rect x="168" y="630" width="664" height="242" rx="26" fill="#000" opacity=".12"/>'
-        f'{"".join(layers)}</svg>'
-    )
+
+LONG = "M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L860 110 C930 140 950 190 958 250 L990 940 L868 958 L815 400 L812 1060 C812 1080 800 1090 775 1092 L225 1092 C200 1090 188 1080 188 1060 L185 400 L132 958 L10 940 L42 250 C50 190 70 140 140 110 Z"
 
 
-def flat(src_name, bg_name=None):
-    s, _ = img(src_name, 900)
-    return f'<img class="flat" src="{s}" alt="">'
+def crew(color, *layers):
+    return tee(color, *layers).replace(TEE, LONG)
 
 
-tee, hoodie, cap, beanie = (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(tee), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(hoodie), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(cap), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(beanie)
+tee, hoodie, cap, crew = [(lambda f: (lambda *a, **k: uniq(f(*a, **k))))(f) for f in (tee, hoodie, cap, crew)]
 
-PRODUCTS = [
-    ("Logo hoodie", "Heavyweight hoodie in neon green with the KEYCLUB wordmark across the chest, black on green like the homepage.",
-     hoodie(ACID, art("wordmark-ink", 300, 300, 400)), [("wordmark-ink.png", "chest, 11 in wide")], "stage-a"),
-    ("Logo tee", "Black heavyweight tee with the same wordmark in bone.",
-     tee(BLACK, art("wordmark-bone", 300, 250, 400)), [("wordmark-bone.png", "chest, 11 in wide")], "stage-b"),
-    ("Be right back hoodie", "The BRB screen as a hoodie. Under the back collar it says what the screen footer says.",
-     pair(hoodie(BLACK, art("brb-front", 300, 300, 400)), hoodie(BLACK, art("brb-back", 410, 300, 180), back=True)),
-     [("brb-front.png", "chest, 11 in wide"), ("brb-back.png", "back neck, 3.5 in")], "stage-a"),
-    ("Online hoodie", "Black hoodie with a green status dot and Online across the chest. Pairs with the Offline beanie.",
-     hoodie(BLACK, art("online-front", 310, 290, 380)), [("online-front.png", "chest, 10 in wide")], "stage-b"),
-    ("Starting soon tee", "Bone tee with the Starting Soon screen, countdown card included.",
-     tee(BONE, art("starting-soon", 300, 230, 400)), [("starting-soon.png", "front, 11 in wide")], "stage-b"),
-    ("Offline beanie", "Black rib beanie. Grey status dot and Offline, embroidered on the cuff.",
-     beanie(BLACK, art("offline-beanie", 370, 700, 260)), [("offline-beanie.png", "cuff, 4 in embroidery")], "stage-a"),
-    ("Keycap cap", "Black dad hat with the keycap embroidered flat on the front panel.",
-     cap(BLACK, art("hat-keycap", 430, 280, 140)), [("hat-keycap.png", "front, 2.25 in embroidery")], "stage-b"),
-    ("The W keycap", "The logo as a real keycap, in cream and in green.",
-     f'<div class="keys"><img src="{img("keycap-cream", 800)[0]}" alt="Cream W keycap"><img src="{img("keycap-acid", 800)[0]}" alt="Green W keycap"></div>',
-     [("keycap-cream.png", "product shot"), ("keycap-acid.png", "product shot")], "stage-a"),
-    ("Keycap sticker", "Die-cut vinyl sticker of the 3D keycap.",
-     f'<img class="sticker" src="{img("sticker", 800)[0]}" alt="Keycap sticker">', [("sticker.png", "4 in, white edge is the cut line")], "stage-b"),
-]
+
+def _light(svg):
+    """Light garments need much softer shading than dark ones."""
+    for k, v in (('opacity=".35"', 'opacity=".12"'), ('fill="#000" opacity=".12"', 'fill="#000" opacity=".04"'),
+                 ('opacity=".18"', 'opacity=".06"'), ('opacity=".2"', 'opacity=".07"'), ('stroke-opacity=".3"', 'stroke-opacity=".12"'),
+                 ('opacity="0.11"', 'opacity="0.03"'), ('opacity="0.099"', 'opacity="0.03"'), ('opacity="1.6"', 'opacity="0.45"')):
+        svg = svg.replace(k, v)
+    return svg
+
+
+_hoodie = hoodie
+hoodie = lambda color, *a, **k: _light(_hoodie(color, *a, **k)) if color == ECRU else _hoodie(color, *a, **k)
+
+
+def photo(name, alt):
+    return f'<img class="photo" src="{img(name, 1100)[0]}" alt="{alt}">'
 
 
 def size(name):
     w, h = Image.open(PRINT / name).size
-    return f"{w} × {h}"
+    return f"{w} × {h} px"
 
 
-def card(p):
-    title, note, stage, files, cls = p
-    rows = "".join(f'<li><code>{f}</code> <span>{where}, {size(f)} px</span></li>' for f, where in files)
-    return f"""<article class="card">
-  <div class="stage {cls}">{stage}</div>
-  <h3>{title}</h3>
-  <p>{note}</p>
-  <ul class="files">{rows}</ul>
+PIECES = [
+    ("Online hoodie", "Heavyweight black hoodie. Online is embroidered small on the left chest in bone, with the status dot in the site's green. WKeyClub sits under the back collar.",
+     hoodie(BLACK, art("online-chest", 590, 300, 92)), photo("detail-online", "Close-up of the Online embroidery"),
+     [("online-chest.png", "left chest, 3 in"), ("nape-bone.png", "back neck, 2 in")], "Independent IND4000, black"),
+    ("Offline hoodie", "The same hoodie in ecru, with Offline in ink thread and a grey dot. Sold as a pair with Online, or on its own.",
+     hoodie(ECRU, art("offline-chest", 590, 300, 92)), photo("detail-offline", "Close-up of the Offline embroidery"),
+     [("offline-chest.png", "left chest, 3 in"), ("nape-ink.png", "back neck, 2 in")], "Independent IND4000, bone"),
+    ("Keycap tee", "Black heavyweight tee. The keycap is stitched tonal, black on black, so it only shows in the light.",
+     tee(BLACK, art("keycap-tonal-black", 610, 222, 56)), photo("detail-keycap", "Close-up of the tonal keycap embroidery"),
+     [("keycap-tonal-black.png", "left chest, 1.75 in"), ("nape-bone.png", "back neck, 2 in")], "Comfort Colors 1717, black"),
+    ("Wordmark crewneck", "Charcoal crewneck with the keycap and KEYCLUB in ink thread, centred and small.",
+     crew(CHARCOAL, art("lockup-tonal-charcoal", 436, 215, 128)), photo("detail-lockup", "Close-up of the KEYCLUB embroidery"),
+     [("lockup-tonal-charcoal.png", "centre chest, 4 in, 3 in below the collar")], "Independent SS3000, charcoal"),
+    ("Keycap cap", "Unstructured black cap with the keycap outline embroidered in bone on the front.",
+     cap(BLACK, art("keycap-bone", 455, 285, 90)), None,
+     [("keycap-bone.png", "front, 2 in")], "Yupoong 6245CM, black"),
+    ("The W keycap", "The logo as an object: a cream keycap with a black W, rendered from the same model as the site's logo.",
+     f'<img class="photo key" src="{img("keycap-cream", 1000)[0]}" alt="Cream W keycap">', None,
+     [("keycap-cream.png", "product shot")], "Custom keycap"),
+]
+
+
+def piece(p, i):
+    title, note, garment, close, files, blank = p
+    rows = "".join(f'<li><code>{f}</code> {where}, {size(f)}</li>' for f, where in files)
+    media = f'<div class="g">{garment}</div>' + (f'<div class="c">{close}</div>' if close else "")
+    return f"""<article class="piece{' solo' if not close else ''}">
+  <div class="media">{media}</div>
+  <div class="text">
+    <h2>{title}</h2>
+    <p>{note}</p>
+    <p class="blank">{blank}</p>
+    <ul class="files">{rows}</ul>
+  </div>
 </article>"""
 
 
 html = f"""<title>WKeyClub Merch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400&display=swap">
 <style>
-/* Follows the site's docs/DESIGN.md: products lead, one typeface (Archivo), sentence case, dark ink, no decoration. */
+/* Quiet lookbook: one piece per row, garment beside its embroidery close-up. Archivo only. */
 :root {{
-  color-scheme: dark;
-  --ink: #111110; --ink-2: #181816; --ink-3: #20201d; --line: #2f2f2a;
-  --bone: #f3f1ea; --bone-2: #d3d0c6; --mute: #a29f94;
+  color-scheme: light;
+  --paper: #EEEBE3; --paper-2: #E5E1D6; --ink: #111110; --ink-2: #4a4842; --line: #d3cec1;
   --sans: 'Archivo', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
 }}
-body {{ background: var(--ink); color: var(--bone); font: 16px/1.55 var(--sans); }}
-.wrap {{ max-width: 1240px; margin: 0 auto; padding-block: 40px 88px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
-.top {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; padding-bottom: 32px; border-bottom: 1px solid var(--line); }}
-.top img {{ width: 100%; max-width: 560px; }}
-h1 {{ font: 800 clamp(34px, 5vw, 56px)/1.02 var(--sans); letter-spacing: -0.035em; margin: 0 0 14px; text-wrap: balance; }}
-.lede {{ margin: 0; color: var(--bone-2); max-width: 56ch; font-size: 17px; }}
-h2 {{ font: 800 28px/1.1 var(--sans); letter-spacing: -0.02em; margin: 56px 0 20px; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 40px 24px; }}
-.card {{ min-width: 0; display: grid; gap: 6px; align-content: start; }}
-.stage {{ aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; padding: 20px; max-width: 100%; overflow: hidden; }}
-.stage-a {{ background: #e8e5dc; }} .stage-b {{ background: #d9d5c9; }}
-.stage > svg {{ width: 100%; height: 100%; }}
-.pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; }}
-.pair svg {{ width: 100%; height: 100%; }}
-.keys {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; align-items: center; }}
-.keys img, .sticker {{ width: 100%; }}
-.sticker {{ max-width: 78%; filter: drop-shadow(0 10px 16px rgba(0,0,0,.18)); }}
-h3 {{ font: 600 18px/1.3 var(--sans); margin: 10px 0 0; }}
-.card p {{ margin: 0; color: var(--bone-2); font-size: 15px; }}
-.files {{ list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13px; color: var(--mute); }}
-.files code {{ font: 12px var(--mono); color: var(--bone-2); }}
-.cols {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px; }}
-.cols h3 {{ margin: 0 0 8px; }}
-.cols p, .cols li {{ color: var(--bone-2); margin: 0; font-size: 15px; }}
-.cols ul {{ margin: 0; padding-left: 18px; display: grid; gap: 6px; }}
-@media (max-width: 700px) {{ .top {{ grid-template-columns: 1fr; }} }}
+body {{ background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); }}
+.wrap {{ max-width: 1200px; margin: 0 auto; padding-block: 64px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
+header {{ display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line); }}
+h1 {{ font: 800 clamp(28px, 4vw, 40px)/1.05 var(--sans); letter-spacing: -0.03em; margin: 0; }}
+header p {{ margin: 0; color: var(--ink-2); max-width: 46ch; }}
+.piece {{ display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px; align-items: center; padding-block: 56px; border-bottom: 1px solid var(--line); }}
+.media {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
+.piece.solo .media {{ grid-template-columns: 1fr; max-width: 62%; }}
+.g, .c {{ aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden; background: var(--paper-2); display: grid; place-items: center; max-width: 100%; }}
+.g svg {{ width: 88%; height: 88%; }}
+.photo {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.photo.key {{ object-fit: contain; width: 80%; height: 80%; }}
+h2 {{ font: 600 22px/1.2 var(--sans); letter-spacing: -0.01em; margin: 0 0 10px; }}
+.text p {{ margin: 0 0 10px; color: var(--ink-2); max-width: 44ch; }}
+.text .blank {{ color: var(--ink); font-weight: 500; font-size: 15px; }}
+.files {{ list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }}
+.files code {{ font: 12px var(--mono); color: var(--ink); }}
+.notes {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; padding-top: 48px; }}
+.notes h3 {{ font: 600 16px var(--sans); margin: 0 0 8px; }}
+.notes p {{ margin: 0; color: var(--ink-2); font-size: 15px; }}
+@media (max-width: 820px) {{ .piece {{ grid-template-columns: 1fr; gap: 20px; padding-block: 36px; }} .piece.solo .media {{ max-width: 100%; }} }}
 </style>
 <div class="wrap">
-  <header class="top">
-    <div>
-      <h1>WKeyClub merch</h1>
-      <p class="lede">Nine pieces for streamers, using the site's logo, colors and type. The keycap is rendered from the same 3D model as the logo on the site. The text pieces are the stream screens people already buy here: Be right back, Starting soon, Online and Offline.</p>
-    </div>
-    <img src="{img('wordmark-bone', 1100)[0]}" alt="KEYCLUB wordmark with the W keycap">
+  <header>
+    <h1>WKeyClub</h1>
+    <p>Six pieces. Small embroidered marks, tonal thread and heavyweight blanks in black, ecru and charcoal. The only color is the green status dot.</p>
   </header>
-
-  <h2>Pieces</h2>
-  <div class="grid">{''.join(card(p) for p in PRODUCTS)}</div>
-
-  <h2>Making them</h2>
-  <div class="cols">
-    <section>
-      <h3>Blanks</h3>
-      <ul>
-        <li>Hoodies: Independent IND4000 or Cotton Heritage M2580. The green one is safety green or neon lime. Match it to #C6FF3D on a sample.</li>
-        <li>Tees: Comfort Colors 1717 in black and ivory.</li>
-        <li>Beanie: Yupoong 1501KC cuffed beanie, black.</li>
-        <li>Cap: Yupoong 6245CM dad hat, black.</li>
-      </ul>
-    </section>
-    <section>
-      <h3>Where to sell</h3>
-      <p>Fourthwall is the quickest. It's a free hosted shop with print on demand, embroidery and custom keycaps, and it handles payment and shipping. Printful with Stripe or Shopify works if you want the shop inside wkeyclub.com later.</p>
-    </section>
-    <section>
-      <h3>Before launch</h3>
-      <p>Order one of each and check two things: the neon green against the site's green, and the small text under the hoodie collar.</p>
-    </section>
-  </div>
+  {''.join(piece(p, i) for i, p in enumerate(PIECES))}
+  <section class="notes">
+    <div><h3>Embroidery</h3><p>Every mark is under 4 inches and uses one or two thread colors. Tonal marks use thread one shade off the garment, so check the thread card before approving.</p></div>
+    <div><h3>Where to sell</h3><p>Fourthwall handles print on demand, embroidery and custom keycaps with a free hosted shop. Printful works if the shop should live inside wkeyclub.com later.</p></div>
+    <div><h3>Before launch</h3><p>Order one of each. Embroidery samples show what a screen can't: thread sheen, stitch density and how the tonal marks read in daylight.</p></div>
+  </section>
 </div>"""
 
 (OUT / "index.html").write_text(html)

@@ -6,26 +6,26 @@ ink `#111110`, bone `#F3F1EA` and acid green `#C6FF3D`. The keycap uses the same
 model as the site's logo (`apps/web/src/components/brand/keycap-model.ts`), so renders
 match what visitors see.
 
-The text pieces use the stream screens the site sells: Be right back, Starting soon, Online and
-Offline. They follow `docs/DESIGN.md`: sentence case, no puns, no em dashes.
+Copy follows the site's `docs/DESIGN.md`: sentence case, no puns, no em dashes.
 
 Open `lookbook/index.html` for the mockups.
 
 ## Pieces
 
-| Piece | Blank | File | Placement |
-| --- | --- | --- | --- |
-| Logo hoodie | Neon green hoodie (match to #C6FF3D) | `wordmark-ink.png` | chest, 11 in |
-| Logo tee | Black heavyweight tee | `wordmark-bone.png` | chest, 11 in |
-| Be right back hoodie | Black hoodie | `brb-front.png`, `brb-back.png` | chest 11 in; back neck 3.5 in |
-| Online hoodie | Black hoodie | `online-front.png` | chest, 10 in |
-| Starting soon tee | Ivory/bone tee | `starting-soon.png` | front, 11 in |
-| Offline beanie | Black cuffed beanie | `offline-beanie.png` | cuff, 4 in embroidery |
-| Keycap cap | Black dad hat | `hat-keycap.png` | front, 2.25 in embroidery |
-| The W keycap | Custom keycap | `keycap-cream.png`, `keycap-acid.png` | product shots |
-| Keycap sticker | Die-cut vinyl | `sticker.png` | 4 in; white edge is the cut line |
+Small embroidered marks, tonal thread, heavyweight blanks in black, ecru and charcoal.
+The only color is the green status dot.
 
-All files in `print/` are transparent PNGs at 300 DPI.
+| Piece | Blank | Files |
+| --- | --- | --- |
+| Online hoodie | Independent IND4000, black | `online-chest.png` left chest 3 in (bone + acid thread); `nape-bone.png` back neck 2 in |
+| Offline hoodie | Independent IND4000, bone | `offline-chest.png` left chest 3 in (ink + grey thread); `nape-ink.png` back neck 2 in |
+| Keycap tee | Comfort Colors 1717, black | `keycap-tonal-black.png` left chest 1.75 in (tonal); `nape-bone.png` |
+| Wordmark crewneck | Independent SS3000, charcoal | `lockup-tonal-charcoal.png` centre chest 4 in, 3 in below the collar |
+| Keycap cap | Yupoong 6245CM, black | `keycap-bone.png` front 2 in |
+| The W keycap | Custom keycap | `keycap-cream.png` product shot |
+
+`detail-*.png` are close-up renders of the embroidery for the store and lookbook,
+not print files.
 
 ## Rebuilding
 
