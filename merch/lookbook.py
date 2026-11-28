@@ -92,6 +92,7 @@ def hoodie(color, *layers, back=False):
         f'<rect x="180" y="990" width="640" height="0" fill="#000"/></g>'
         f'<path d="M318 86 C340 200 430 250 500 262 C570 250 660 200 682 86 C640 150 560 175 500 178 C440 175 360 150 318 86 Z" fill="#000" opacity=".35"/>'
         f'<path d="M318 86 C340 200 430 250 500 262 M682 86 C660 200 570 250 500 262" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="5"/>'
+        f'{"".join(layers)}'  # print sits on the chest; drawstrings hang over it
         f'<path d="M462 240 L452 440 M538 240 L548 440" stroke="#EDEAE0" stroke-width="9" stroke-linecap="round"/>'
         f'<rect x="444" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/><rect x="540" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/>'
         f'<path d="M300 700 L700 700 L760 950 L240 950 Z" fill="#000" opacity=".12"/>'
@@ -100,7 +101,6 @@ def hoodie(color, *layers, back=False):
         f'<path d="M188 990 L812 990 L812 1070 C812 1080 805 1086 795 1086 L205 1086 C195 1086 188 1080 188 1070 Z" fill="#000" opacity=".18"/>'
         f'<path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="{color}"/>'
         f'<path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="#000" opacity=".2"/>'
-        f'{"".join(layers)}'
         f'<path d="{HOODIE}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/></svg>'
     )
 
@@ -178,14 +178,14 @@ tee, hoodie, cap, beanie = (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(tee), 
 
 PRODUCTS = [
     ("Logo hoodie", "Heavyweight hoodie in neon green with the KEYCLUB wordmark across the chest, black on green like the homepage.",
-     hoodie(ACID, art("wordmark-ink", 310, 500, 380)), [("wordmark-ink.png", "chest, 11 in wide")], "stage-a"),
+     hoodie(ACID, art("wordmark-ink", 300, 300, 400)), [("wordmark-ink.png", "chest, 11 in wide")], "stage-a"),
     ("Logo tee", "Black heavyweight tee with the same wordmark in bone.",
      tee(BLACK, art("wordmark-bone", 300, 250, 400)), [("wordmark-bone.png", "chest, 11 in wide")], "stage-b"),
     ("Be right back hoodie", "The BRB screen as a hoodie. Under the back collar it says what the screen footer says.",
-     pair(hoodie(BLACK, art("brb-front", 300, 505, 400)), hoodie(BLACK, art("brb-back", 410, 300, 180), back=True)),
+     pair(hoodie(BLACK, art("brb-front", 300, 300, 400)), hoodie(BLACK, art("brb-back", 410, 300, 180), back=True)),
      [("brb-front.png", "chest, 11 in wide"), ("brb-back.png", "back neck, 3.5 in")], "stage-a"),
     ("Online hoodie", "Black hoodie with a green status dot and Online across the chest. Pairs with the Offline beanie.",
-     hoodie(BLACK, art("online-front", 320, 500, 360)), [("online-front.png", "chest, 10 in wide")], "stage-b"),
+     hoodie(BLACK, art("online-front", 310, 290, 380)), [("online-front.png", "chest, 10 in wide")], "stage-b"),
     ("Starting soon tee", "Bone tee with the Starting Soon screen, countdown card included.",
      tee(BONE, art("starting-soon", 300, 230, 400)), [("starting-soon.png", "front, 11 in wide")], "stage-b"),
     ("Offline beanie", "Black rib beanie. Grey status dot and Offline, embroidered on the cuff.",
