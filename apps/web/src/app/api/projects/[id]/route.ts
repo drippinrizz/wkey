@@ -20,8 +20,8 @@ export const PATCH = withApi<Ctx>(async (req, ctx) => {
   await rateLimit(`projects-save:${user.id}`, 120, 60);
   const body = await parseJson(req, PatchProjectBody, MAX_PROJECT_BYTES + 4096);
   const project = await updateProject(user, id, body);
-  // sampled: autosave is frequent, the funnel only needs "has saved work"
-  if (body.document !== undefined && Math.random() < 0.05) void track('project_saved', { tool: project.tool }, { userId: user.id });
+  // autosave is frequent: record one project_saved per editing session (funnel metric)
+  if (body.document !== undefined && project.firstSaveOfSession) void track('project_saved', { tool: project.tool, projectId: project.id }, { userId: user.id });
   return json({ id: project.id, name: project.name, updatedAt: project.updatedAt });
 });
 

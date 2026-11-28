@@ -9,6 +9,7 @@ import { canUseTemplate } from '@/server/entitlements';
 import { rateLimit, dailyCount } from '@/server/rate-limit';
 import { track } from '@/server/analytics';
 import { signToken } from '@/server/crypto';
+import { toolKeyForKind } from '@/lib/studio/tools';
 import { HttpError, badRequest, notFound } from '@/server/http';
 import type { SessionUser } from '@/server/auth';
 import { assertUuid, loadStudioTemplate, publicDir, unlockProductsFor } from './common';
@@ -108,7 +109,7 @@ export async function requestExport(user: SessionUser, body: z.infer<typeof Expo
     insert into export_jobs (user_id, project_id, template_id, artboard_id, format, scale, status, input)
     values (${user.id}, ${project.id}, ${template.id}, ${artboard.id}, ${body.format}, ${scale}, 'queued', ${sql.json(input as never)})
     returning *`;
-  await track('export_requested', { format: body.format, templateId: template.id, scale }, { userId: user.id });
+  await track('export_requested', { format: body.format, tool: toolKeyForKind(template.kind), templateId: template.id, scale }, { userId: user.id });
 
   const pixels = artboard.width * artboard.height * scale * scale;
   if (pixels > INLINE_MAX_PIXELS || pixels > DEFAULT_MAX_PIXELS) return { jobId: job.id, status: 'queued' };
@@ -142,7 +143,7 @@ export async function authorizeClientExport(user: SessionUser, body: z.infer<typ
   const [{ n }] = await sql<{ n: number }[]>`
     select count(*)::int as n from analytics_events where user_id = ${user.id} and name = 'export_succeeded' and props->>'format' = 'webm' and created_at > now() - interval '1 day'`;
   if (n >= EXPORT_DAILY_LIMIT) throw new HttpError(429, 'quota_exceeded', `Daily video export limit reached (${EXPORT_DAILY_LIMIT}/day).`);
-  await track('export_succeeded', { format: 'webm', templateId: st.template.id, artboardId: body.artboardId ?? project.document.artboardId, clientSide: true }, { userId: user.id });
+  await track('export_succeeded', { format: 'webm', tool: toolKeyForKind(st.template.kind), templateId: st.template.id, artboardId: body.artboardId ?? project.document.artboardId, clientSide: true }, { userId: user.id });
   const token = signToken({ uid: user.id, pid: project.id, f: 'webm' }, 'client-export', 15 * 60);
   return { ok: true, token };
 }

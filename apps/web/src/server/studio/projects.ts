@@ -116,7 +116,8 @@ export async function getProject(userId: string, id: string): Promise<ProjectSum
   return mapRow(row);
 }
 
-export async function updateProject(user: SessionUser, id: string, input: z.infer<typeof PatchProjectBody>): Promise<ProjectSummary> {
+/** `firstSaveOfSession`: the previous save was > 30 min ago (analytics: one project_saved per editing session). */
+export async function updateProject(user: SessionUser, id: string, input: z.infer<typeof PatchProjectBody>): Promise<ProjectSummary & { firstSaveOfSession: boolean }> {
   const current = await getProject(user.id, id);
   let doc: ProjectDocument | undefined;
   if (input.document !== undefined) {
@@ -134,7 +135,8 @@ export async function updateProject(user: SessionUser, id: string, input: z.infe
     where id = ${id} and user_id = ${user.id} and deleted_at is null
     returning id, name, tool, template_id, template_version, document, created_at, updated_at`;
   if (!row) throw notFound('Project');
-  return mapRow(row);
+  const firstSaveOfSession = Date.now() - new Date(current.updatedAt).getTime() > 30 * 60 * 1000 || current.createdAt === current.updatedAt;
+  return { ...mapRow(row), firstSaveOfSession };
 }
 
 export async function deleteProject(userId: string, id: string): Promise<void> {

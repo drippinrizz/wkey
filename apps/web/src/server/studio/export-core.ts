@@ -22,6 +22,7 @@ import {
   type Template,
 } from '@wkey/templates';
 import { registerNodeFonts, renderToBuffer, type RasterFormat } from '@wkey/renderer/node';
+import { toolKeyForKind } from '../../lib/studio/tools';
 
 export interface ExportStorage {
   get(key: string): Promise<Buffer | null>;
@@ -214,14 +215,15 @@ export async function processClaimedJob(deps: ExportDeps, job: ExportJobRow): Pr
       update export_jobs set status = 'succeeded', output_asset_id = ${asset.id}, error = null, render_ms = ${renderMs},
         output_pixels = ${out.width * out.height}, finished_at = now()
       where id = ${job.id} returning *`;
-    await recordEvent(sql, 'export_succeeded', { format, templateId: template.id, renderMs, pixels: out.width * out.height }, job.user_id);
+    await recordEvent(sql, 'export_succeeded', { format, tool: toolKeyForKind(template.kind), templateId: template.id, renderMs, pixels: out.width * out.height }, job.user_id);
     return row;
   } catch (err) {
     const message = (err instanceof Error ? err.message : String(err)).slice(0, 500);
     const [row] = await sql<ExportJobRow[]>`
       update export_jobs set status = 'failed', error = ${message}, render_ms = ${Date.now() - started}, finished_at = now()
       where id = ${job.id} returning *`;
-    await recordEvent(sql, 'export_failed', { format: job.format, templateId: job.template_id, error: message }, job.user_id);
+    const [t] = await sql<{ kind: string }[]>`select kind from templates where id = ${job.template_id}`.catch(() => []);
+    await recordEvent(sql, 'export_failed', { format: job.format, tool: t ? toolKeyForKind(t.kind) : 'unknown', templateId: job.template_id, error: message }, job.user_id);
     return row;
   }
 }
