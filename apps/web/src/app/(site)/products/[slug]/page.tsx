@@ -9,6 +9,7 @@ import { ownsProduct } from '@/server/entitlements';
 import type { Product } from '@/server/types';
 import { formatPrice } from '@/lib/site';
 import { pageMetadata, productJsonLd, breadcrumbJsonLd, clampDescription, toAbsolute } from '@/lib/seo';
+import { UtmCapture } from '@/components/store/utm-capture';
 import { JsonLdScript, Breadcrumbs, Price, SwatchDots, ArrowRight, ArrowUpRight } from '@/components/store/bits';
 import { ProductGallery } from '@/components/store/product-gallery';
 import { BuyBox, ViewTracker } from '@/components/store/buy-box';
@@ -40,7 +41,12 @@ const TOOL_GUIDE: Partial<Record<string, string>> = {
 };
 
 function installGuides(p: Product): Guide[] {
-  const slugs = [p.installGuide, p.tool ? TOOL_GUIDE[p.tool] : undefined, p.tool === 'widgets' || p.tool === 'overlay' ? 'obs-browser-source' : undefined, p.tool === 'overlay' || p.tool === 'stream-screens' || p.tool === 'widgets' ? 'streamlabs' : undefined];
+  const slugs = [
+    p.installGuide,
+    p.tool ? TOOL_GUIDE[p.tool] : undefined,
+    p.tool === 'widgets' || p.tool === 'overlay' ? 'obs-browser-source' : undefined,
+    p.tool === 'overlay' || p.tool === 'stream-screens' || p.tool === 'widgets' ? 'streamlabs' : undefined,
+  ];
   const out: Guide[] = [];
   for (const s of slugs) if (s && GUIDE_BY_SLUG[s] && !out.some((g) => g.slug === s)) out.push(GUIDE_BY_SLUG[s]);
   return out.slice(0, 3);
@@ -95,11 +101,20 @@ export default async function ProductPage({ params }: Props) {
     <>
       <JsonLdScript
         data={[
-          productJsonLd({ name: p.name, slug: p.slug, description: `${p.tagline} ${p.description}`, priceCents: p.priceCents, currency: p.currency, images: images.length ? images.map((i) => i.url) : [toAbsolute('/og.png')], category: p.categoryName }),
+          productJsonLd({
+            name: p.name,
+            slug: p.slug,
+            description: `${p.tagline} ${p.description}`,
+            priceCents: p.priceCents,
+            currency: p.currency,
+            images: images.length ? images.map((i) => i.url) : [toAbsolute('/og.png')],
+            category: p.categoryName,
+          }),
           breadcrumbJsonLd(crumbs),
         ]}
       />
       <ViewTracker slug={p.slug} />
+      <UtmCapture />
       <Container className="pt-8 sm:pt-10">
         <Breadcrumbs items={crumbs} />
 
@@ -133,7 +148,9 @@ export default async function ProductPage({ params }: Props) {
               <div className="mt-6">
                 <BuyBox slug={p.slug} name={p.name} priceCents={p.priceCents} owned={owned} studioHref={studioHref} />
               </div>
-              {studioHref && !owned && p.priceCents > 0 && <p className="mt-3 text-sm text-mute">Preview before you buy: customize it free in the studio with your own name and colors. Paying removes the preview watermark.</p>}
+              {studioHref && !owned && p.priceCents > 0 && (
+                <p className="mt-3 text-sm text-mute">Preview before you buy: customize it free in the studio with your own name and colors. Paying removes the preview watermark.</p>
+              )}
 
               <dl className="mt-8 divide-y divide-line border-y border-line text-sm">
                 {p.included.length > 0 && (
@@ -224,9 +241,13 @@ export default async function ProductPage({ params }: Props) {
 
           <DetailSection index={idx()} label="How to use it">
             {guides.length > 0 ? (
-              <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {guides.map((g) => (
-                  <Link key={g.slug} href={`/guides/${g.slug}`} className="group flex flex-col justify-between gap-8 bg-ink p-5 hover:bg-ink-2">
+                  <Link
+                    key={g.slug}
+                    href={`/guides/${g.slug}`}
+                    className="group flex flex-col justify-between gap-8 rounded-xs border border-line p-5 transition-colors hover:border-line-2 hover:bg-ink-2"
+                  >
                     <span className="label flex items-center justify-between">
                       {g.app} · {g.minutes} min <ArrowRight className="text-mute group-hover:text-acid" />
                     </span>

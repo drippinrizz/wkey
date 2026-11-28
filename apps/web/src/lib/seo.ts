@@ -16,14 +16,7 @@ const PARA_SEP = String.fromCharCode(0x2029);
 
 export function serializeJsonLd(data: JsonLd | JsonLd[]): string {
   // (line/paragraph separators handled with split/join: bundlers may inline them into regex literals)
-  return JSON.stringify(data)
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026')
-    .split(LINE_SEP)
-    .join('\\u2028')
-    .split(PARA_SEP)
-    .join('\\u2029');
+  return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').split(LINE_SEP).join('\\u2028').split(PARA_SEP).join('\\u2029');
 }
 
 /** Absolute URL for a path or pass-through for an absolute URL. */

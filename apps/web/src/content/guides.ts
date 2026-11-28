@@ -45,7 +45,10 @@ export const GUIDES: Guide[] = [
     needs: ['OBS Studio installed', 'A source URL copied from WKeyClub (Studio → Get OBS URL, or the widget builder)'],
     steps: [
       { name: 'Copy your source URL', text: 'In WKeyClub, open the overlay, screen or widget and click “Get OBS URL”. Note the width and height shown next to it.' },
-      { name: 'Add a Browser source', text: 'In OBS, select the scene, then in the Sources dock click “+” and choose “Browser”. Pick “Create new”, give it a clear name like “WKC — Countdown” and click OK.' },
+      {
+        name: 'Add a Browser source',
+        text: 'In OBS, select the scene, then in the Sources dock click “+” and choose “Browser”. Pick “Create new”, give it a clear name like “WKC — Countdown” and click OK.',
+      },
       {
         name: 'Fill in the properties',
         text: 'Paste the URL and set the size so the source renders at its native resolution.',
@@ -58,12 +61,24 @@ export const GUIDES: Guide[] = [
           { label: 'Refresh browser when scene becomes active', value: 'On for stream screens, so entrance animations replay' },
         ],
       },
-      { name: 'Position it', text: 'Click OK. For full-screen sources, right-click the source → Transform → Fit to screen. Drag it above your game and camera in the Sources list so it draws on top.' },
-      { name: 'Refresh after big changes', text: 'Small edits appear automatically within a few seconds. If you change the source size or swap the template, open the source properties and click “Refresh cache of current page”.' },
+      {
+        name: 'Position it',
+        text: 'Click OK. For full-screen sources, right-click the source → Transform → Fit to screen. Drag it above your game and camera in the Sources list so it draws on top.',
+      },
+      {
+        name: 'Refresh after big changes',
+        text: 'Small edits appear automatically within a few seconds. If you change the source size or swap the template, open the source properties and click “Refresh cache of current page”.',
+      },
     ],
     tips: [
-      { title: 'Rotate a leaked URL', body: 'Anyone with the URL can view the source (never edit it). If it leaks, click “Rotate URL” in WKeyClub — the old link stops working instantly — then paste the new URL into the same Browser source.' },
-      { title: 'Blurry text?', body: 'The width and height in OBS must match the source’s native size. Scaling a 800×200 widget up to 1600×400 in the canvas is fine; setting the Browser source itself to the wrong size is not.' },
+      {
+        title: 'Rotate a leaked URL',
+        body: 'Anyone with the URL can view the source (never edit it). If it leaks, click “Rotate URL” in WKeyClub — the old link stops working instantly — then paste the new URL into the same Browser source.',
+      },
+      {
+        title: 'Blurry text?',
+        body: 'The width and height in OBS must match the source’s native size. Scaling a 800×200 widget up to 1600×400 in the canvas is fine; setting the Browser source itself to the wrong size is not.',
+      },
       { title: 'Nothing shows', body: 'Check the source is enabled in WKeyClub, that the URL was pasted without a trailing space, and that the Browser source sits above other sources in the list.' },
     ],
     related: ['obs-widgets', 'obs-overlay', 'streamlabs'],
@@ -78,15 +93,20 @@ export const GUIDES: Guide[] = [
     minutes: 4,
     updated: UPDATED,
     tools: ['OBS Studio', 'Transparent overlay PNG from WKeyClub'],
-    intro:
-      'A static overlay is just a transparent PNG on top of your scene. The only things to get right are the layer order (overlay above camera and game) and fitting your camera into the frame.',
+    intro: 'A static overlay is just a transparent PNG on top of your scene. The only things to get right are the layer order (overlay above camera and game) and fitting your camera into the frame.',
     needs: ['Your overlay exported as a transparent PNG (1920×1080)', 'Your webcam added as a Video Capture Device'],
     steps: [
       { name: 'Add the overlay as an Image source', text: 'In the Sources dock click “+” → “Image” → “Create new”, name it “Overlay”, then browse to your exported PNG and click OK.' },
       { name: 'Fit it to the canvas', text: 'Right-click the Overlay source → Transform → Fit to screen (Ctrl/Cmd + F). A 1920×1080 overlay on a 1920×1080 canvas lines up pixel for pixel.' },
       { name: 'Order the layers', text: 'In the Sources list, the top item draws on top. Order them: Overlay, then Webcam, then Game Capture (or Display Capture) at the bottom.' },
-      { name: 'Fit your camera into the frame', text: 'Select the webcam source and drag its corners until it fills the frame’s camera hole. Hold Alt (Option on Mac) while dragging an edge to crop instead of squash.' },
-      { name: 'Shape the camera (optional)', text: 'For rounded or angled frames, right-click the webcam → Filters → “+” → “Image Mask/Blend” with a mask PNG in the frame’s shape (white shows, black hides), or use Crop/Pad for a simple rectangular crop.' },
+      {
+        name: 'Fit your camera into the frame',
+        text: 'Select the webcam source and drag its corners until it fills the frame’s camera hole. Hold Alt (Option on Mac) while dragging an edge to crop instead of squash.',
+      },
+      {
+        name: 'Shape the camera (optional)',
+        text: 'For rounded or angled frames, right-click the webcam → Filters → “+” → “Image Mask/Blend” with a mask PNG in the frame’s shape (white shows, black hides), or use Crop/Pad for a simple rectangular crop.',
+      },
       { name: 'Lock it', text: 'Click the lock icon next to the Overlay and Webcam sources so a stray click can’t move them mid-stream.' },
     ],
     tips: [
@@ -105,20 +125,28 @@ export const GUIDES: Guide[] = [
     minutes: 6,
     updated: UPDATED,
     tools: ['OBS Studio', 'Stream screens from WKeyClub (PNG or browser-source URL)'],
-    intro:
-      'Stream screens work best as their own scenes. Switching scene swaps everything at once — no hunting for the eye icon on a single source while chat watches.',
+    intro: 'Stream screens work best as their own scenes. Switching scene swaps everything at once — no hunting for the eye icon on a single source while chat watches.',
     needs: ['Your screens exported as PNGs, or their hosted URLs for live countdowns'],
     steps: [
       { name: 'Create a scene per screen', text: 'In the Scenes dock click “+” and add “Starting Soon”, “BRB”, “Ending” and any others you use (Intermission, Just Chatting, Offline).' },
       { name: 'Add the screen', text: 'Select a scene, then add an Image source with that screen’s PNG, or a Browser source with its URL (1920×1080) if it has a live countdown. Fit it to screen.' },
-      { name: 'Add audio and extras', text: 'Add your music source or a Media Source with a looping track, and your Mic/Aux if you talk over the screen. Keep the chat box or alerts if you want them visible.' },
+      {
+        name: 'Add audio and extras',
+        text: 'Add your music source or a Media Source with a looping track, and your Mic/Aux if you talk over the screen. Keep the chat box or alerts if you want them visible.',
+      },
       { name: 'Pick a transition', text: 'In the Scene Transitions dock choose “Fade” with a duration around 300–500 ms. It works for every scene and never looks broken.' },
-      { name: 'Add a stinger (optional)', text: 'Click “+” in Scene Transitions → “Stinger”, choose a video file (WebM with transparency or MP4), and set the Transition Point to the moment the stinger fully covers the screen, in milliseconds.' },
+      {
+        name: 'Add a stinger (optional)',
+        text: 'Click “+” in Scene Transitions → “Stinger”, choose a video file (WebM with transparency or MP4), and set the Transition Point to the moment the stinger fully covers the screen, in milliseconds.',
+      },
       { name: 'Set hotkeys', text: 'Go to Settings → Hotkeys and assign “Switch to scene” keys for each screen, so you can go to BRB without alt-tabbing.' },
     ],
     tips: [
       { title: 'Use Studio Mode', body: 'Turn on Studio Mode to preview the next scene before you send it live — handy when a countdown needs checking.' },
-      { title: 'Countdowns that survive', body: 'Set your Starting Soon countdown to a target time, not a duration. A target time always shows the right remaining time, even after OBS reloads the source.' },
+      {
+        title: 'Countdowns that survive',
+        body: 'Set your Starting Soon countdown to a target time, not a duration. A target time always shows the right remaining time, even after OBS reloads the source.',
+      },
       { title: 'Keep the set consistent', body: 'Generate all screens from the same template in WKeyClub so headlines change but frame, fonts and colors stay put.' },
     ],
     related: ['obs-browser-source', 'obs-overlay', 'streamlabs'],
@@ -133,8 +161,7 @@ export const GUIDES: Guide[] = [
     minutes: 3,
     updated: UPDATED,
     tools: ['OBS Studio', 'A WKeyClub widget URL'],
-    intro:
-      'Every WKeyClub widget is a small transparent web page. Add it once as a Browser source, then change its settings in WKeyClub — the widget on stream updates by itself.',
+    intro: 'Every WKeyClub widget is a small transparent web page. Add it once as a Browser source, then change its settings in WKeyClub — the widget on stream updates by itself.',
     needs: ['A widget created in WKeyClub (Studio → Widgets)'],
     steps: [
       { name: 'Create the widget', text: 'In WKeyClub open Studio → Widgets, pick a type (countdown, goal bar, ticker, rotator, session timer or clock), style it and save.' },
@@ -167,8 +194,7 @@ export const GUIDES: Guide[] = [
     minutes: 4,
     updated: UPDATED,
     tools: ['Streamlabs Desktop', 'WKeyClub exports or source URLs'],
-    intro:
-      'Streamlabs Desktop is built on OBS, so everything works the same way — only the menus are named differently.',
+    intro: 'Streamlabs Desktop is built on OBS, so everything works the same way — only the menus are named differently.',
     needs: ['Streamlabs Desktop installed', 'Your WKeyClub PNGs or source URLs'],
     steps: [
       { name: 'Add a static overlay', text: 'In the Editor, click “+” above Sources, choose “Image”, add a new source, and browse to your transparent PNG.' },
@@ -227,18 +253,23 @@ export const GUIDES: Guide[] = [
     minutes: 5,
     updated: UPDATED,
     tools: ['OBS Studio', 'A Kick account', 'WKeyClub overlay, screens or widgets'],
-    intro:
-      'Kick takes a standard RTMP stream from OBS. That means your overlay is part of your OBS scenes — set the stream destination once and everything you built shows up on Kick unchanged.',
+    intro: 'Kick takes a standard RTMP stream from OBS. That means your overlay is part of your OBS scenes — set the stream destination once and everything you built shows up on Kick unchanged.',
     needs: ['A Kick account with streaming enabled', 'Your scenes set up in OBS (see the overlay and stream screens guides)'],
     steps: [
-      { name: 'Find your stream URL and key', text: 'On Kick, open your Creator Dashboard → Settings → Stream URL & Key. Copy the Stream URL and reveal and copy the Stream Key. Never share the key.' },
+      {
+        name: 'Find your stream URL and key',
+        text: 'On Kick, open your Creator Dashboard → Settings → Stream URL & Key. Copy the Stream URL and reveal and copy the Stream Key. Never share the key.',
+      },
       { name: 'Open OBS stream settings', text: 'In OBS go to Settings → Stream.' },
       { name: 'Set the service', text: 'Choose “Custom…” as the Service (or Kick, if your OBS version lists it). Paste the Stream URL into Server and the key into Stream Key, then Apply.' },
       { name: 'Check output settings', text: 'In Settings → Output and Video, use the resolution, frame rate and bitrate Kick currently recommends for your connection.' },
       { name: 'Go live', text: 'Switch to your Starting Soon scene and click Start Streaming. Your overlay, screens and widgets appear on Kick exactly as in OBS.' },
     ],
     tips: [
-      { title: 'Streaming to Kick and Twitch?', body: 'Your WKeyClub scenes don’t care where the stream goes. Keep one scene collection and change only the stream destination, or use a multistream service.' },
+      {
+        title: 'Streaming to Kick and Twitch?',
+        body: 'Your WKeyClub scenes don’t care where the stream goes. Keep one scene collection and change only the stream destination, or use a multistream service.',
+      },
       { title: 'Kick chat on screen', body: 'Kick provides a chat popout you can add as a Browser source; place it in the chat zone marked on your WKeyClub overlay.' },
     ],
     related: ['obs-overlay', 'obs-stream-screens', 'obs-browser-source'],

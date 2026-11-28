@@ -105,7 +105,10 @@ export function CategoryTabs({ categories, f, counts }: { categories: Category[]
               <Link
                 href={shopHref('/shop', f, { category: t.slug })}
                 aria-current={on ? 'page' : undefined}
-                className={cn('-mb-px flex items-center gap-2 border-b-2 px-4 py-3.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors first:pl-0', on ? 'border-acid text-bone' : 'border-transparent text-mute hover:text-bone')}
+                className={cn(
+                  '-mb-px flex items-center gap-2 border-b-2 px-4 py-3.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors first:pl-0',
+                  on ? 'border-acid text-bone' : 'border-transparent text-mute hover:text-bone',
+                )}
               >
                 {t.name}
                 {n ? <span className={on ? 'text-acid' : 'text-mute-2'}>{n}</span> : null}
@@ -127,7 +130,13 @@ export function SortBar({ base, f, total }: { base: string; f: ShopFilters; tota
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="label text-mute-2">Sort</span>
         {SORTS.map((s) => (
-          <Link key={s.value} href={shopHref(base, f, { sort: s.value })} scroll={false} aria-current={f.sort === s.value ? 'true' : undefined} className={cn('font-mono text-[11px] uppercase tracking-[0.12em]', f.sort === s.value ? 'text-acid' : 'text-bone-2 hover:text-bone')}>
+          <Link
+            key={s.value}
+            href={shopHref(base, f, { sort: s.value })}
+            scroll={false}
+            aria-current={f.sort === s.value ? 'true' : undefined}
+            className={cn('font-mono text-[11px] uppercase tracking-[0.12em]', f.sort === s.value ? 'text-acid' : 'text-bone-2 hover:text-bone')}
+          >
             {s.label}
           </Link>
         ))}
@@ -147,7 +156,12 @@ export function ActiveChips({ base, f, ignoreCategory }: { base: string; f: Shop
   return (
     <div className="flex flex-wrap items-center gap-2">
       {chips.map((c) => (
-        <Link key={c.href} href={c.href} scroll={false} className="inline-flex h-7 items-center gap-2 rounded-xs border border-line-2 px-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-bone hover:border-signal hover:text-signal">
+        <Link
+          key={c.href}
+          href={c.href}
+          scroll={false}
+          className="inline-flex h-7 items-center gap-2 rounded-xs border border-line-2 px-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-bone hover:border-signal hover:text-signal"
+        >
           {c.label} <span aria-label="remove">×</span>
         </Link>
       ))}
@@ -171,7 +185,14 @@ export function SearchForm({ base, f }: { base: string; f: ShopFilters }) {
       <label htmlFor="shop-q" className="sr-only">
         Search products
       </label>
-      <input id="shop-q" name="q" defaultValue={f.q ?? ''} placeholder="Search overlays, screens, kits…" maxLength={60} className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-bone outline-none placeholder:text-mute-2" />
+      <input
+        id="shop-q"
+        name="q"
+        defaultValue={f.q ?? ''}
+        placeholder="Search overlays, screens, kits…"
+        maxLength={60}
+        className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-bone outline-none placeholder:text-mute-2"
+      />
       <button type="submit" className="h-full shrink-0 border-l border-line-2 px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 hover:text-acid">
         Search
       </button>
@@ -186,9 +207,7 @@ export function FilterPanel({ base, f, ignoreCategory }: { base: string; f: Shop
     <>
       <details className="group rounded-xs border border-line lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-[12px] uppercase tracking-[0.12em] [&::-webkit-details-marker]:hidden">
-          <span>
-            Filters {n > 0 && <span className="text-acid">({n})</span>}
-          </span>
+          <span>Filters {n > 0 && <span className="text-acid">({n})</span>}</span>
           <span className="text-acid transition-transform group-open:rotate-45" aria-hidden>
             +
           </span>

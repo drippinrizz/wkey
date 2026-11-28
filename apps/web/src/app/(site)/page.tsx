@@ -5,6 +5,7 @@ import { Container, Marquee } from '@/components/ui/primitives';
 import { ButtonLink } from '@/components/ui/button';
 import { SITE } from '@/lib/site';
 import { pageMetadata, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
+import { UtmCapture } from '@/components/store/utm-capture';
 import { JsonLdScript, ArrowRight, ArrowUpRight } from '@/components/store/bits';
 import { ProductCard, toCardProduct } from '@/components/store/product-card';
 import { BrandHook } from '@/components/store/brand-hook';
@@ -31,6 +32,7 @@ export default async function Home() {
   return (
     <>
       <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
+      <UtmCapture />
 
       {/* ───────────── HERO ───────────── */}
       <section className="grain relative overflow-hidden border-b border-line">
@@ -253,7 +255,8 @@ export default async function Home() {
               <span className="text-acid">Generate everything.</span>
             </h2>
             <p className="mt-6 max-w-md text-bone-2">
-              Your Brand Vault holds the things that make your channel yours. Every generator on WKeyClub reads from it, so the thumbnail you make tonight matches the overlay you made last month — and changing your color updates both.
+              Your Brand Vault holds the things that make your channel yours. Every generator on WKeyClub reads from it, so the thumbnail you make tonight matches the overlay you made last month — and
+              changing your color updates both.
             </p>
             <ol className="mt-10 space-y-5">
               {[
@@ -294,9 +297,14 @@ export default async function Home() {
                 {SITE.sister.name}.
               </h2>
               <p className="mt-6 max-w-md text-ink/75">
-                {SITE.sister.name} watches your VODs and chat to find the moments worth posting, then cuts and captions them. WKeyClub makes those clips look like your channel — thumbnails, closing cards and the brand that ties them together.
+                {SITE.sister.name} watches your VODs and chat to find the moments worth posting, then cuts and captions them. WKeyClub makes those clips look like your channel — thumbnails, closing
+                cards and the brand that ties them together.
               </p>
-              <a href={SITE.sister.url} rel="noopener" className="mt-8 inline-flex h-12 items-center gap-2 rounded-xs bg-ink px-5 font-mono text-[12px] uppercase tracking-[0.12em] text-bone hover:bg-signal hover:text-ink">
+              <a
+                href={SITE.sister.url}
+                rel="noopener"
+                className="mt-8 inline-flex h-12 items-center gap-2 rounded-xs bg-ink px-5 font-mono text-[12px] uppercase tracking-[0.12em] text-bone hover:bg-signal hover:text-ink"
+              >
                 Visit {SITE.sister.name} <ArrowUpRight />
               </a>
             </div>

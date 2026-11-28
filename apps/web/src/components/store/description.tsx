@@ -1,11 +1,7 @@
 import { parseLightMarkdown, type Inline } from './markdown';
 
 function Inl({ parts }: { parts: Inline[] }) {
-  return (
-    <>
-      {parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}
-    </>
-  );
+  return <>{parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</>;
 }
 
 /** Renders admin-written light markdown as React elements (no raw HTML). */

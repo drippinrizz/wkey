@@ -60,7 +60,12 @@ export function ProductCard({
   const styleName = p.style ? STYLE_MAP[p.style as StyleKey]?.name : null;
   return (
     <Link href={`/products/${p.slug}`} className="group flex flex-col">
-      <div className={cn('relative overflow-hidden rounded-xs border border-line bg-ink-2 transition-colors duration-200 group-hover:border-line-2', large ? 'aspect-[16/10] lg:aspect-auto lg:flex-1' : 'aspect-[16/10]')}>
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-xs border border-line bg-ink-2 transition-colors duration-200 group-hover:border-line-2',
+          large ? 'aspect-[16/10] lg:aspect-auto lg:flex-1' : 'aspect-[16/10]',
+        )}
+      >
         <div className="absolute inset-0 transition-transform duration-500 ease-[var(--ease-snap)] group-hover:scale-[1.03]">
           <ProductImage
             src={p.image?.url}

@@ -21,10 +21,7 @@ export function Poster({ name, style, label, index, className }: { name: string;
         <span>{label ?? info?.name ?? 'WKeyClub'}</span>
         <span style={{ color: pal.ink }}>{index ?? 'WKC'}</span>
       </div>
-      <div
-        className="absolute inset-x-[5cqw] bottom-[13cqh] font-display uppercase"
-        style={{ fontSize: long ? '10.5cqw' : '13cqw', lineHeight: 0.86, letterSpacing: '-0.01em' }}
-      >
+      <div className="absolute inset-x-[5cqw] bottom-[13cqh] font-display uppercase" style={{ fontSize: long ? '10.5cqw' : '13cqw', lineHeight: 0.86, letterSpacing: '-0.01em' }}>
         {words.map((w, i) => (
           <span key={i} className="block" style={i === words.length - 1 ? { color: pal.accent } : undefined}>
             {w}
@@ -43,12 +40,7 @@ export function Poster({ name, style, label, index, className }: { name: string;
 function Texture({ style, accent, ink }: { style: StyleKey | null; accent: string; ink: string }) {
   switch (style) {
     case 'tactical':
-      return (
-        <div
-          className="absolute inset-x-0 top-[38%] h-[9%] opacity-90"
-          style={{ background: `repeating-linear-gradient(-45deg, ${accent} 0 12px, transparent 12px 24px)` }}
-        />
-      );
+      return <div className="absolute inset-x-0 top-[38%] h-[9%] opacity-90" style={{ background: `repeating-linear-gradient(-45deg, ${accent} 0 12px, transparent 12px 24px)` }} />;
     case 'competitive-fps':
       return <div className="absolute -right-[10%] top-0 h-full w-[55%] -skew-x-[14deg]" style={{ background: accent, opacity: 0.92 }} />;
     case 'cyberpunk':

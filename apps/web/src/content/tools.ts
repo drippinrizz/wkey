@@ -44,8 +44,7 @@ export const TOOLS: ToolContent[] = [
       'Make YouTube gaming thumbnails in your browser. Original templates in 10 styles, auto-fitting headlines, your brand colors applied automatically. Export 1280×720 PNG, JPG or WebP.',
     eyebrow: 'Free tool · Thumbnails',
     h1: ['YouTube gaming', 'thumbnail maker'],
-    intro:
-      'Headlines that read at phone size, faces that pop, colors that are actually yours. Pick a layout, type the hook, drop in a screenshot — your Brand Vault fills in the rest.',
+    intro: 'Headlines that read at phone size, faces that pop, colors that are actually yours. Pick a layout, type the hook, drop in a screenshot — your Brand Vault fills in the rest.',
     cta: { href: '/studio/new?tool=thumbnail', label: 'Make a thumbnail' },
     whatYouGet: [
       { title: 'Layouts that survive 120px', body: 'Every template is tested at the size YouTube shows in search and suggested — big type, high contrast, one idea.' },
@@ -65,8 +64,14 @@ export const TOOLS: ToolContent[] = [
       { label: 'Price', value: 'Free templates export clean, unlimited. Premium styles preview free.' },
     ],
     faq: [
-      { q: 'What size should a YouTube thumbnail be?', a: 'YouTube recommends 1280×720 pixels at a 16:9 ratio. Every WKeyClub thumbnail template is built on that canvas, so you never need to resize or crop.' },
-      { q: 'Is the thumbnail maker really free?', a: 'Yes. Free templates export without a watermark and without limits. Premium templates are fully editable for free; you only pay if you want to export one without the preview watermark.' },
+      {
+        q: 'What size should a YouTube thumbnail be?',
+        a: 'YouTube recommends 1280×720 pixels at a 16:9 ratio. Every WKeyClub thumbnail template is built on that canvas, so you never need to resize or crop.',
+      },
+      {
+        q: 'Is the thumbnail maker really free?',
+        a: 'Yes. Free templates export without a watermark and without limits. Premium templates are fully editable for free; you only pay if you want to export one without the preview watermark.',
+      },
       { q: 'Can I use my own face or gameplay screenshot?', a: 'Upload any image you have the rights to use. It stays private to your account and is only used in your own projects.' },
       { q: 'Do I need Photoshop?', a: 'No. Everything runs in the browser, and the same renderer produces your export, so what you see in the editor is exactly what you download.' },
     ],
@@ -106,10 +111,22 @@ export const TOOLS: ToolContent[] = [
       { label: 'Works with', value: 'OBS Studio, Streamlabs Desktop, Twitch Studio, Kick, YouTube Live' },
     ],
     faq: [
-      { q: 'How do I add a Starting Soon screen to OBS?', a: 'Create a scene called Starting Soon, add an Image source with the PNG (or a Browser source with your hosted URL for a live countdown) and size it to 1920×1080. The OBS stream screens guide walks through it step by step.' },
-      { q: 'Does the countdown keep running if I switch scenes?', a: 'A countdown set to a target time always shows the right time left. A countdown set as a duration restarts when OBS reloads the source, so use a target time for your start-of-stream timer.' },
-      { q: 'Can I make a stream ending screen with my socials?', a: 'Yes. The Ending and Offline screens pull your socials and schedule from the Brand Vault, so they update everywhere when you change them once.' },
-      { q: 'Are these screens free?', a: 'The generator and free templates are free with clean exports. Premium styles are free to customize and preview; buy the pack to export without the watermark.' },
+      {
+        q: 'How do I add a Starting Soon screen to OBS?',
+        a: 'Create a scene called Starting Soon, add an Image source with the PNG (or a Browser source with your hosted URL for a live countdown) and size it to 1920×1080. The OBS stream screens guide walks through it step by step.',
+      },
+      {
+        q: 'Does the countdown keep running if I switch scenes?',
+        a: 'A countdown set to a target time always shows the right time left. A countdown set as a duration restarts when OBS reloads the source, so use a target time for your start-of-stream timer.',
+      },
+      {
+        q: 'Can I make a stream ending screen with my socials?',
+        a: 'Yes. The Ending and Offline screens pull your socials and schedule from the Brand Vault, so they update everywhere when you change them once.',
+      },
+      {
+        q: 'Are these screens free?',
+        a: 'The generator and free templates are free with clean exports. Premium styles are free to customize and preview; buy the pack to export without the watermark.',
+      },
     ],
     category: 'stream-essentials',
     guides: ['obs-stream-screens', 'obs-browser-source'],
@@ -122,8 +139,7 @@ export const TOOLS: ToolContent[] = [
     name: 'Closing Cards',
     makes: 'End screens and closing cards for YouTube and Shorts',
     metaTitle: 'Closing Card & YouTube End Screen Maker — Free Templates',
-    metaDescription:
-      'Make YouTube end screens and Shorts or TikTok closing cards with slots sized for YouTube end-screen elements. Brand-aware templates, PNG export, free.',
+    metaDescription: 'Make YouTube end screens and Shorts or TikTok closing cards with slots sized for YouTube end-screen elements. Brand-aware templates, PNG export, free.',
     eyebrow: 'Free tool · Closing cards',
     h1: ['Closing card &', 'end screen maker'],
     intro:
@@ -146,8 +162,14 @@ export const TOOLS: ToolContent[] = [
       { label: 'Pairs with', value: 'Clips cut in ChatClipThat' },
     ],
     faq: [
-      { q: 'How long is a YouTube end screen?', a: 'YouTube end screens can run for 5 to 20 seconds and appear in the final 20 seconds of a video. Place your closing card on that stretch of your timeline.' },
-      { q: 'Can I add clickable elements to the card?', a: 'The card is the background; the clickable video, playlist and subscribe elements are added in YouTube Studio. Our templates mark where those elements go so they line up.' },
+      {
+        q: 'How long is a YouTube end screen?',
+        a: 'YouTube end screens can run for 5 to 20 seconds and appear in the final 20 seconds of a video. Place your closing card on that stretch of your timeline.',
+      },
+      {
+        q: 'Can I add clickable elements to the card?',
+        a: 'The card is the background; the clickable video, playlist and subscribe elements are added in YouTube Studio. Our templates mark where those elements go so they line up.',
+      },
       { q: 'Do closing cards work for Shorts and TikTok?', a: 'Yes. Use a 1080×1920 closing card as the last second of your vertical clip to point viewers at your channel or your next video.' },
     ],
     category: 'content-creation',
@@ -186,9 +208,15 @@ export const TOOLS: ToolContent[] = [
       { label: 'Works with', value: 'OBS Studio, Streamlabs Desktop, Twitch, Kick, YouTube Live' },
     ],
     faq: [
-      { q: 'How do I add an overlay in OBS?', a: 'Add an Image source with the transparent PNG and drag it above your camera and game capture in the Sources list. Sources at the top of the list draw on top. Our OBS overlay guide covers layering and fitting your camera into the frame.' },
+      {
+        q: 'How do I add an overlay in OBS?',
+        a: 'Add an Image source with the transparent PNG and drag it above your camera and game capture in the Sources list. Sources at the top of the list draw on top. Our OBS overlay guide covers layering and fitting your camera into the frame.',
+      },
       { q: 'Do these overlays work on Kick?', a: 'Yes. Kick streams from OBS over RTMP like Twitch does, so the overlay is part of your OBS scene and looks identical on every platform.' },
-      { q: 'Image source or browser source — which should I use?', a: 'Use an Image source for a static frame: it is the lightest option. Use a Browser source when the overlay has live parts like a clock or rotating socials, or when you want edits to appear without re-importing.' },
+      {
+        q: 'Image source or browser source — which should I use?',
+        a: 'Use an Image source for a static frame: it is the lightest option. Use a Browser source when the overlay has live parts like a clock or rotating socials, or when you want edits to appear without re-importing.',
+      },
       { q: 'Is the overlay maker free?', a: 'Yes. Free templates export clean. Premium overlays are free to customize and preview; you buy them only to remove the preview watermark.' },
     ],
     category: 'stream-essentials',
@@ -202,8 +230,7 @@ export const TOOLS: ToolContent[] = [
     name: 'OBS Widgets',
     makes: 'Countdown timers, goal bars, tickers and rotators',
     metaTitle: 'OBS Countdown Timer & Stream Goal Widget — Free Browser Source',
-    metaDescription:
-      'Free OBS countdown timer, stream goal bar, social rotator, ticker and session timer widgets. Hosted browser sources: paste one URL into OBS or Streamlabs and update them live.',
+    metaDescription: 'Free OBS countdown timer, stream goal bar, social rotator, ticker and session timer widgets. Hosted browser sources: paste one URL into OBS or Streamlabs and update them live.',
     eyebrow: 'Free tool · Widgets',
     h1: ['OBS countdown', 'timer & goal', 'widgets'],
     intro:
@@ -227,9 +254,15 @@ export const TOOLS: ToolContent[] = [
       { label: 'Works with', value: 'OBS Studio, Streamlabs Desktop, any app with a browser source' },
     ],
     faq: [
-      { q: 'How do I add a countdown timer to OBS?', a: 'Create the countdown in WKeyClub, copy its URL, then in OBS add a Browser source, paste the URL and set the width and height shown next to the widget. The OBS widgets guide walks through every setting.' },
+      {
+        q: 'How do I add a countdown timer to OBS?',
+        a: 'Create the countdown in WKeyClub, copy its URL, then in OBS add a Browser source, paste the URL and set the width and height shown next to the widget. The OBS widgets guide walks through every setting.',
+      },
       { q: 'Can I update my stream goal while live?', a: 'Yes. Change the current value in WKeyClub (from any device) and the goal bar on stream updates within a few seconds without touching OBS.' },
-      { q: 'What happens if someone gets my widget URL?', a: 'They could view the widget, nothing more. If a URL leaks, rotate it in WKeyClub: the old link stops working immediately and you paste the new one into OBS.' },
+      {
+        q: 'What happens if someone gets my widget URL?',
+        a: 'They could view the widget, nothing more. If a URL leaks, rotate it in WKeyClub: the old link stops working immediately and you paste the new one into OBS.',
+      },
       { q: 'Do the widgets cost anything?', a: 'Basic widgets are free. Premium widget styles are sold individually or in packs.' },
     ],
     category: 'widgets',
@@ -243,12 +276,10 @@ export const TOOLS: ToolContent[] = [
     name: 'Media Kit Builder',
     makes: 'Streamer media kits, rate cards and sponsor decks',
     metaTitle: 'Free Streamer Media Kit Template, Sponsorship Rate Card & Twitch Sponsorship Deck',
-    metaDescription:
-      'Build a streamer media kit and sponsorship rate card with your real numbers. Professional templates, a shareable link and PDF export for Twitch, YouTube and Kick creators.',
+    metaDescription: 'Build a streamer media kit and sponsorship rate card with your real numbers. Professional templates, a shareable link and PDF export for Twitch, YouTube and Kick creators.',
     eyebrow: 'Free tool · Business',
     h1: ['Streamer media kit', '& rate card builder'],
-    intro:
-      'Brands reply to creators who make it easy to say yes. Put your audience, past partners and packages on one clean page, share it as a link, and attach the PDF to every pitch.',
+    intro: 'Brands reply to creators who make it easy to say yes. Put your audience, past partners and packages on one clean page, share it as a link, and attach the PDF to every pitch.',
     cta: { href: '/studio/media-kit', label: 'Build my media kit' },
     whatYouGet: [
       { title: 'Media kit that reads in 30 seconds', body: 'Who you are, who watches, what you have done, what it costs — in the order a brand manager scans.' },
@@ -268,8 +299,14 @@ export const TOOLS: ToolContent[] = [
       { label: 'Best for', value: 'Twitch, YouTube, Kick and TikTok creators pitching brands' },
     ],
     faq: [
-      { q: 'What should a streamer media kit include?', a: 'A short bio, your platforms and follower counts, average concurrent viewers, audience demographics and regions, past brand partners, and your packages with prices or a “from” price. Keep it to one or two pages.' },
-      { q: 'How much should I charge for a sponsored stream?', a: 'Rates vary widely by niche, average viewers and deliverables. Start from your average concurrent viewers and the hours of exposure, compare with creators of similar size, and list a “from” price so brands can open a conversation.' },
+      {
+        q: 'What should a streamer media kit include?',
+        a: 'A short bio, your platforms and follower counts, average concurrent viewers, audience demographics and regions, past brand partners, and your packages with prices or a “from” price. Keep it to one or two pages.',
+      },
+      {
+        q: 'How much should I charge for a sponsored stream?',
+        a: 'Rates vary widely by niche, average viewers and deliverables. Start from your average concurrent viewers and the hours of exposure, compare with creators of similar size, and list a “from” price so brands can open a conversation.',
+      },
       { q: 'Is the media kit builder free?', a: 'Yes. The builder, the hosted link and PDF export are free. Premium layouts are available in the shop.' },
       { q: 'Can I keep my media kit private?', a: 'Your kit stays unpublished until you choose to publish it. You can unpublish the link at any time.' },
     ],
@@ -284,8 +321,7 @@ export const TOOLS: ToolContent[] = [
     name: 'Social Graphics',
     makes: 'Twitch panels, channel banners and social posts',
     metaTitle: 'Twitch Panel Maker, Channel Banners & Social Graphics for Streamers',
-    metaDescription:
-      'Make Twitch panels, Twitch and YouTube channel banners, X headers and "going live" posts that match your overlay. Brand-aware templates, free to use.',
+    metaDescription: 'Make Twitch panels, Twitch and YouTube channel banners, X headers and "going live" posts that match your overlay. Brand-aware templates, free to use.',
     eyebrow: 'Free tool · Social',
     h1: ['Twitch panels,', 'banners & socials'],
     intro:
@@ -308,9 +344,18 @@ export const TOOLS: ToolContent[] = [
       { label: 'Formats', value: 'PNG · JPG' },
     ],
     faq: [
-      { q: 'What size are Twitch panels?', a: 'Twitch displays panels at 320 pixels wide. We export them at 640 pixels wide so they stay sharp on high-density screens; Twitch scales them down automatically.' },
-      { q: 'How do I add panels to my Twitch channel?', a: 'Open your channel page, go to About, switch on Edit Panels, then add an image panel and upload each PNG. Our Twitch panels guide covers links and ordering.' },
-      { q: 'What size is a YouTube banner?', a: 'Upload 2560×1440. Only the center 1546×423 is guaranteed to show on every device, so our YouTube banner templates keep your name and schedule inside that safe area.' },
+      {
+        q: 'What size are Twitch panels?',
+        a: 'Twitch displays panels at 320 pixels wide. We export them at 640 pixels wide so they stay sharp on high-density screens; Twitch scales them down automatically.',
+      },
+      {
+        q: 'How do I add panels to my Twitch channel?',
+        a: 'Open your channel page, go to About, switch on Edit Panels, then add an image panel and upload each PNG. Our Twitch panels guide covers links and ordering.',
+      },
+      {
+        q: 'What size is a YouTube banner?',
+        a: 'Upload 2560×1440. Only the center 1546×423 is guaranteed to show on every device, so our YouTube banner templates keep your name and schedule inside that safe area.',
+      },
     ],
     category: 'creator-branding',
     guides: ['twitch-panels'],

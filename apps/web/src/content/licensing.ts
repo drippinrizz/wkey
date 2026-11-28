@@ -60,10 +60,7 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
       'Make finished designs with the product for clients, other creators, teams or businesses, and charge for that work.',
       'Deliver finished exports (PNG, JPG, PDF, video) and hosted browser-source links to your clients.',
     ],
-    cannot: [
-      'Hand over the editable template or source files themselves, or let clients re-use them for further designs.',
-      'Sell the product as a template, preset or “pack” in any marketplace.',
-    ],
+    cannot: ['Hand over the editable template or source files themselves, or let clients re-use them for further designs.', 'Sell the product as a template, preset or “pack” in any marketplace.'],
   },
   {
     id: 'free',

@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BrandProfileSchema,
   KIND_LABELS,
   collectImageSources,
   fontFaceCss,
@@ -16,32 +15,13 @@ import {
 import { renderArtboard, loadImages } from '@wkey/renderer';
 import { cn } from '@/lib/cn';
 import { ArrowUpRight } from './bits';
+import { HOOK_SWATCHES, sanitizeHandle, buildDemoBrand } from './brand-demo';
 
 export interface HookTemplate {
   id: string;
   name: string;
   kind: string;
   template: Template;
-}
-
-export const HOOK_SWATCHES = [
-  { hex: '#C6FF3D', name: 'Acid' },
-  { hex: '#FF4D2E', name: 'Signal' },
-  { hex: '#4061FF', name: 'Cobalt' },
-  { hex: '#FF5FCB', name: 'Bubblegum' },
-  { hex: '#FFD23F', name: 'Arcade gold' },
-  { hex: '#2EF2FF', name: 'Ice' },
-  { hex: '#F2F2EE', name: 'Bone' },
-];
-
-/** Handle input → value allowed by the Brand Vault schema. */
-export function sanitizeHandle(input: string): string {
-  return input.replace(/^@+/, '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 24);
-}
-
-export function buildDemoBrand(handle: string, primary: string): BrandProfile {
-  const h = sanitizeHandle(handle);
-  return BrandProfileSchema.parse({ name: h, handle: h, colors: { primary: /^#[0-9a-fA-F]{6}$/.test(primary) ? primary : '#C6FF3D' } });
 }
 
 let fontsInjected = false;
@@ -125,11 +105,17 @@ export function BrandHook({ items }: { items: HookTemplate[] }) {
                   onClick={() => setColor(s.hex)}
                   aria-label={s.name}
                   aria-pressed={color === s.hex}
-                  className={cn('size-9 rounded-xs border transition-transform hover:-translate-y-0.5', color === s.hex ? 'border-bone ring-2 ring-bone ring-offset-2 ring-offset-ink' : 'border-line-2')}
+                  className={cn(
+                    'size-9 rounded-xs border transition-transform hover:-translate-y-0.5',
+                    color === s.hex ? 'border-bone ring-2 ring-bone ring-offset-2 ring-offset-ink' : 'border-line-2',
+                  )}
                   style={{ background: s.hex }}
                 />
               ))}
-              <label className="relative grid size-9 cursor-pointer place-items-center rounded-xs border border-dashed border-line-2 font-mono text-sm text-mute hover:border-bone hover:text-bone" title="Custom color">
+              <label
+                className="relative grid size-9 cursor-pointer place-items-center rounded-xs border border-dashed border-line-2 font-mono text-sm text-mute hover:border-bone hover:text-bone"
+                title="Custom color"
+              >
                 +
                 <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom color" />
               </label>
@@ -138,9 +124,7 @@ export function BrandHook({ items }: { items: HookTemplate[] }) {
 
           <div className="mt-8 border-t border-line pt-6">
             <div className="label text-acid">Brand Vault</div>
-            <p className="mt-2 max-w-sm text-sm text-mute">
-              Save your handle, colors, fonts, socials and schedule once. Every thumbnail, screen, overlay, widget and media kit inherits them.
-            </p>
+            <p className="mt-2 max-w-sm text-sm text-mute">Save your handle, colors, fonts, socials and schedule once. Every thumbnail, screen, overlay, widget and media kit inherits them.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link href={studioHref} className="inline-flex h-10 items-center gap-2 rounded-xs bg-acid px-4 font-mono text-[12px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">
                 Open in studio <ArrowUpRight />
@@ -221,7 +205,12 @@ function LiveCanvas({ item, brand, index, wide }: { item: HookTemplate; brand: B
   return (
     <figure className={cn('group animate-rise', wide && 'sm:col-span-2')} style={{ animationDelay: `${index * 90}ms` }}>
       <div ref={wrapRef} className="checker relative overflow-hidden rounded-xs border border-line" style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
-        <canvas ref={canvasRef} className={cn('absolute inset-0 size-full transition-opacity duration-500', ready ? 'opacity-100' : 'opacity-0')} role="img" aria-label={`${item.name} — live ${label.toLowerCase()} preview using your handle and color`} />
+        <canvas
+          ref={canvasRef}
+          className={cn('absolute inset-0 size-full transition-opacity duration-500', ready ? 'opacity-100' : 'opacity-0')}
+          role="img"
+          aria-label={`${item.name} — live ${label.toLowerCase()} preview using your handle and color`}
+        />
         {!ready && <div className="label absolute inset-0 grid place-items-center">Rendering…</div>}
       </div>
       <figcaption className="mt-2.5 flex items-center justify-between gap-3">

@@ -38,7 +38,18 @@ export default async function ShopPage({ searchParams }: Props) {
 
   return (
     <Container className="pb-8 pt-10 sm:pt-14">
-      <JsonLdScript data={[breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]), itemListJsonLd('WKeyClub shop', cards.slice(0, 30).map((c) => ({ name: c.name, path: `/products/${c.slug}` })))]} />
+      <JsonLdScript
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Shop', path: '/shop' },
+          ]),
+          itemListJsonLd(
+            'WKeyClub shop',
+            cards.slice(0, 30).map((c) => ({ name: c.name, path: `/products/${c.slug}` })),
+          ),
+        ]}
+      />
       <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="label flex items-center gap-3">

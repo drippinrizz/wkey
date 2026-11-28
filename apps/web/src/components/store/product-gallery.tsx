@@ -40,10 +40,18 @@ export function ProductGallery({ items, name, style, label }: { items: GalleryIt
         className={cn('group relative block aspect-[16/10] w-full overflow-hidden rounded-xs border border-line bg-ink-2', cur.url ? 'cursor-zoom-in' : 'cursor-default')}
         aria-label={cur.url ? `Enlarge image: ${cur.alt}` : cur.alt}
       >
-        <ProductImage key={cur.url || 'none'} src={cur.url || null} alt={cur.alt} name={name} style={style} label={label} index={`${String(active + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`} sizes="(min-width: 1024px) 58vw, 100vw" preload={active === 0} />
-        {cur.url && (
-          <span className="label absolute bottom-3 right-3 rounded-xs bg-ink/85 px-2 py-1 text-bone opacity-0 transition-opacity group-hover:opacity-100">Zoom +</span>
-        )}
+        <ProductImage
+          key={cur.url || 'none'}
+          src={cur.url || null}
+          alt={cur.alt}
+          name={name}
+          style={style}
+          label={label}
+          index={`${String(active + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          preload={active === 0}
+        />
+        {cur.url && <span className="label absolute bottom-3 right-3 rounded-xs bg-ink/85 px-2 py-1 text-bone opacity-0 transition-opacity group-hover:opacity-100">Zoom +</span>}
       </button>
       {list.length > 1 && (
         <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-5">
@@ -78,10 +86,20 @@ export function ProductGallery({ items, name, style, label }: { items: GalleryIt
             </div>
             {list.length > 1 && (
               <>
-                <button type="button" onClick={() => step(-1)} aria-label="Previous image" className="absolute left-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line-2 bg-ink text-bone hover:border-acid sm:left-6">
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="Previous image"
+                  className="absolute left-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line-2 bg-ink text-bone hover:border-acid sm:left-6"
+                >
                   ←
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next image" className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line-2 bg-ink text-bone hover:border-acid sm:right-6">
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="Next image"
+                  className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-line-2 bg-ink text-bone hover:border-acid sm:right-6"
+                >
                   →
                 </button>
               </>

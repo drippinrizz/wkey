@@ -36,9 +36,9 @@ export function SwatchDots({ style, className }: { style?: string | null; classN
   );
 }
 
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumbs({ items, inherit }: { items: BreadcrumbItem[]; /** use the surrounding text color (on light backgrounds) */ inherit?: boolean }) {
   return (
-    <nav aria-label="Breadcrumb" className="label flex flex-wrap items-center gap-2">
+    <nav aria-label="Breadcrumb" className={cn('label flex flex-wrap items-center gap-2', inherit && '!text-current [&_*]:!text-current [&_a]:opacity-70 [&_a:hover]:opacity-100')}>
       {items.map((it, i) => (
         <span key={it.path} className="flex items-center gap-2">
           {i > 0 && <span className="text-mute-2">/</span>}

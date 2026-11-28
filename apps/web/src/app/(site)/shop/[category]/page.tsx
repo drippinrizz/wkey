@@ -40,7 +40,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   for (const p of all) if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
   const cards = list.map(toCardProduct);
   const content = categoryContent(cat.slug);
-  const index = Math.max(0, categories.findIndex((c) => c.slug === cat.slug)) + 1;
+  const index =
+    Math.max(
+      0,
+      categories.findIndex((c) => c.slug === cat.slug),
+    ) + 1;
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Shop', path: '/shop' },
@@ -52,7 +56,15 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <JsonLdScript data={[breadcrumbJsonLd(crumbs), itemListJsonLd(cat.name, cards.slice(0, 30).map((c) => ({ name: c.name, path: `/products/${c.slug}` })))]} />
+      <JsonLdScript
+        data={[
+          breadcrumbJsonLd(crumbs),
+          itemListJsonLd(
+            cat.name,
+            cards.slice(0, 30).map((c) => ({ name: c.name, path: `/products/${c.slug}` })),
+          ),
+        ]}
+      />
       <section className="relative overflow-hidden border-b border-line">
         <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
         <Container className="relative pb-12 pt-10 sm:pt-14">
@@ -95,11 +107,21 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               {cards.length ? (
                 <ProductGrid products={cards} className="lg:grid-cols-2 xl:grid-cols-3" />
               ) : inCategory.length ? (
-                <EmptyState title="Nothing matches that" body="Loosen a filter or two to see more of this department." action={<ButtonLink href={base} variant="secondary">Clear filters</ButtonLink>} />
+                <EmptyState
+                  title="Nothing matches that"
+                  body="Loosen a filter or two to see more of this department."
+                  action={
+                    <ButtonLink href={base} variant="secondary">
+                      Clear filters
+                    </ButtonLink>
+                  }
+                />
               ) : (
                 <EmptyState
                   title={`No ${cat.name.toLowerCase()} listed`}
-                  body={tools.length ? `Nothing is for sale in this department right now — but the free ${tools[0].name.toLowerCase()} works today.` : 'Nothing is for sale in this department right now.'}
+                  body={
+                    tools.length ? `Nothing is for sale in this department right now — but the free ${tools[0].name.toLowerCase()} works today.` : 'Nothing is for sale in this department right now.'
+                  }
                   action={tools.length ? <ButtonLink href={`/tools/${tools[0].slug}`}>Open {tools[0].name}</ButtonLink> : <ButtonLink href="/shop">Browse the shop</ButtonLink>}
                 />
               )}
@@ -119,7 +141,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 {cat.name.toLowerCase()}
               </h2>
             </div>
-            <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+            <div className="grid gap-px border border-line bg-line sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 lg:col-span-8">
               {tools.map((t) => (
                 <Link key={t.slug} href={`/tools/${t.slug}`} className="group flex flex-col justify-between gap-8 bg-ink p-6 hover:bg-ink-2">
                   <span className="label flex items-center justify-between">
