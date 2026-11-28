@@ -15,7 +15,7 @@ export function KeycapMark({ size = 28, className }: { size?: number; className?
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('flex items-center gap-1', className)}>
-      <Keycap3D fallback="/brand/keycap-icon.png" idleSpeed={0.012} className="-my-2 -ml-2 size-[46px] shrink-0" />
+      <Keycap3D fallback="/brand/keycap-icon.png" idleSpeed={0.012} className="keycap-mono -my-2 -ml-2 size-[46px] shrink-0" />
       <Link href="/" aria-label="WKeyClub home" className="text-[22px] font-extrabold uppercase leading-none tracking-[-0.045em]">
         KeyClub
       </Link>
