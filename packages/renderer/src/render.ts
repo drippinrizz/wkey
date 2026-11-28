@@ -640,8 +640,18 @@ function drawWidget(ctx: Ctx2D, layer: WidgetLayer, opts: RenderOptions) {
   }
 
   if (frame.prevText !== undefined && frame.mix !== undefined) {
-    put(frame.prevText, 1 - frame.mix, h / 2 - frame.mix * h * 0.15);
-    put(frame.text, frame.mix, h / 2 + (1 - frame.mix) * h * 0.15);
+    // rotator transition: 'fade' = pure crossfade, 'slide' = clipped vertical slide, default = subtle drift
+    const transition = (layer.config as { transition?: unknown } | undefined)?.transition;
+    const travel = transition === 'fade' ? 0 : transition === 'slide' ? 0.6 : 0.15;
+    if (transition === 'slide') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.clip();
+    }
+    put(frame.prevText, 1 - frame.mix, h / 2 - frame.mix * h * travel);
+    put(frame.text, frame.mix, h / 2 + (1 - frame.mix) * h * travel);
+    if (transition === 'slide') ctx.restore();
     return;
   }
   put(frame.text);
