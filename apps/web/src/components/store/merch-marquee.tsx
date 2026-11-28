@@ -41,7 +41,7 @@ export function MerchMarquee() {
   return (
     <section aria-label="WKeyClub members-only merch" className="border-y border-line bg-ink py-6">
       <Link
-        href="/shop"
+        href="/merch"
         aria-label="Shop WKeyClub members-only merch"
         className="wkey-merch group block overflow-hidden focus-visible:outline-none"
       >
