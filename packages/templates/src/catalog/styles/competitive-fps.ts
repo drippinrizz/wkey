@@ -451,5 +451,60 @@ function panels() {
   });
 }
 
-export const templates = [thumbClutch(), thumbRank(), screens(), overlay(), webcam(), closing(), panels()];
+/* ------------------------------------------------------------------ stream screens: GAMERTAG (name first) */
+
+function screensGamertag() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-fps-gamertag',
+    name: 'Gamertag',
+    kind: 'stream-screen',
+    style: 'competitive-fps',
+    description: 'Six screens with your gamertag slanted across the full width, a small status line above and below, a countdown plate and rotating socials.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'esports'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'MATCH STARTING', subline: 'QUEUE UP. WE GO LIVE IN A MOMENT.' },
+        brb: { headline: 'BE RIGHT BACK', subline: 'TACTICAL PAUSE. HOLD POSITION.' },
+        intermission: { headline: 'INTERMISSION', subline: 'NEXT MAP LOADING.' },
+        'just-chatting': { headline: 'JUST CHATTING', subline: 'MICS HOT. GAME PAUSED.' },
+        ending: { headline: 'GG WP', subline: 'THANKS FOR WATCHING THE GRIND.' },
+        offline: { headline: 'OFFLINE', subline: 'CATCH THE NEXT MATCH:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...field(W, H),
+          plate([96, 296, 14, 44], ref('primary')),
+          text([134, 296, 900, 44], '{{headline}}', { id: 'headline', name: 'Status line', font: BODY, weight: 700, size: 30, fill: DIM, letterSpacing: 0.18, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          text([88, 370, 1744, 380], '{{name}}', { id: 'name', name: 'Gamertag', font: D, size: 340, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle', autoFit: true, stroke: { color: ref('bg'), width: 6 }, shadow: { color: '#000000CC', blur: 0, x: 12, y: 12 } }),
+          plate([96, 778, 440, 14], ref('primary'), { animation: sheenlessPulse() }),
+          text([134, 814, 1400, 40], '{{subline}}', { id: 'subline', name: 'Second line', font: BODY, weight: 700, size: 26, fill: DIM, letterSpacing: 0.12, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          plate([96, 884, 380, 80], alpha('#0D0F12', 0.85), { visibleWhen: 'showCountdown' }),
+          widget([118, 890, 336, 68], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 56, fill: ref('ink'), align: 'left', config: countdownConfig('LIVE'), visibleWhen: 'showCountdown' }),
+          plate([96, 884, 760, 80], alpha('#0D0F12', 0.85), { visibleWhen: 'showSchedule' }),
+          text([130, 884, 700, 80], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 40, fill: ref('ink'), maxLines: 1, valign: 'middle', visibleWhen: 'showSchedule' }),
+          widget([96, 1002, 1000, 40], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 22, fill: DIM, align: 'left', config: rotatorConfig(4000) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+/** Slow red pulse for the underline plate. */
+function sheenlessPulse(): Obj {
+  return glowPulse({ intensity: 0.4, duration: 2800 });
+}
+
+export const templates = [thumbClutch(), thumbRank(), screens(), overlay(), webcam(), closing(), panels(), screensGamertag()];
 void frame;

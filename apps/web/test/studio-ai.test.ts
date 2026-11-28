@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { sql } from '@/server/db';
 import { HttpError } from '@/server/http';
 import { serverEnv } from '@/lib/env';
-import { thumbnailConcepts, clearConceptCache, estimateCostMicros, normalizeConcepts, AI_FEATURE } from '@/server/studio/ai';
+import { thumbnailConcepts, thumbnailFill, FillBody, clearConceptCache, estimateCostMicros, normalizeConcepts, AI_FEATURE, FILL_FEATURE } from '@/server/studio/ai';
 import { makeUser } from './studio-helpers';
 
 type ParseArgs = Record<string, unknown> & { output_config: { effort: string; format: unknown }; max_tokens: number; model: string };
@@ -79,6 +79,59 @@ describe('AI thumbnail concepts', () => {
     if (serverEnv().anthropicApiKey) return; // configured environment: covered by the mocked tests
     const user = await makeUser('ai-501');
     await expect(thumbnailConcepts(user.id, { topic: 'anything at all' })).rejects.toMatchObject({ status: 501 });
+  });
+
+  it('generates full-template variants, records usage and caches', async () => {
+    const user = await makeUser('ai-fill');
+    const fields = [
+      { key: 'title', label: 'Headline', type: 'text' as const, maxLength: 20 },
+      { key: 'bg', label: 'Background color', type: 'color' as const },
+      { key: 'mode', label: 'Layout', type: 'select' as const, options: [{ value: 'left', label: 'Face left' }, { value: 'right', label: 'Face right' }] },
+    ];
+    const { client, parse } = mockClient({
+      ...GOOD,
+      parsed_output: {
+        variants: [
+          { hook: 'Can it survive?', values: [{ key: 'title', value: 'ONE LIFE LEFT TO SAVE THE WHOLE RUN' }, { key: 'bg', value: '#101820' }, { key: 'mode', value: 'Face right' }, { key: 'hacker', value: 'x' }] },
+          { hook: 'Zero mistakes.', values: [{ key: 'title', value: 'NO HIT' }, { key: 'bg', value: 'red' }, { key: 'mode', value: 'nope' }] },
+          { hook: 'empty', values: [{ key: 'unknown', value: 'x' }] },
+        ],
+      },
+    });
+    const out = await thumbnailFill(user.id, { topic: 'no-hit soulslike final boss', fields }, { client });
+    expect(parse).toHaveBeenCalledTimes(1);
+    const args = parse.mock.calls[0][0];
+    expect(args.output_config.effort).toBe('low');
+    expect(String(args.system)).toMatch(/Never invent statistics/);
+    const prompt = JSON.stringify(args.messages);
+    expect(prompt).toContain('title (text; label \\"Headline\\"; max 20 characters)');
+    expect(prompt).toContain('\\"left\\" (Face left)');
+
+    expect(out.variants).toHaveLength(2); // variant with no known fields dropped
+    expect(out.variants[0].values).toEqual({ title: 'ONE LIFE LEFT TO', bg: '#101820', mode: 'right' }); // label → option value, unknown key dropped, text fitted
+    expect(out.variants[1].values).toEqual({ title: 'NO HIT' }); // bad hex + bad option dropped
+
+    const [usage] = await sql<{ input_tokens: number }[]>`select input_tokens from ai_usage where user_id = ${user.id} and feature = ${FILL_FEATURE}`;
+    expect(usage.input_tokens).toBe(400);
+    const again = await thumbnailFill(user.id, { topic: 'No-hit soulslike final boss', fields }, { client });
+    expect(again.cached).toBe(true);
+    expect(parse).toHaveBeenCalledTimes(1);
+  });
+
+  it('shares the daily cap with concepts for full generation', async () => {
+    const user = await makeUser('ai-fill-quota');
+    const limit = serverEnv().aiDailyLimit;
+    for (let i = 0; i < limit; i++) await sql`insert into ai_usage (user_id, feature, model) values (${user.id}, ${AI_FEATURE}, 'claude-opus-5-5')`;
+    const { client, parse } = mockClient(GOOD);
+    const err = await thumbnailFill(user.id, { topic: 'quota test video', fields: [{ key: 'title', label: 'Title', type: 'text' }] }, { client }).catch((e) => e);
+    expect(err.status).toBe(429);
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed field briefs', () => {
+    expect(FillBody.safeParse({ topic: 'abc video', fields: [{ key: 'bad key', label: 'x', type: 'text' }] }).success).toBe(false);
+    expect(FillBody.safeParse({ topic: 'abc video', fields: [{ key: 'photo', label: 'x', type: 'image' }] }).success).toBe(false);
+    expect(FillBody.safeParse({ topic: 'abc video', fields: [] }).success).toBe(false);
   });
 
   it('normalises titles to ≤ 40 chars and caps at 5 concepts', () => {

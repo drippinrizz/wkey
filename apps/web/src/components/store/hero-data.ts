@@ -12,20 +12,23 @@ export interface HeroSet {
   screen: string;
   thumb: string;
   card: string;
-  /** social banner for the same style: the design that puts the creator's name front and center */
-  banner?: string;
 }
 
 export interface HeroData {
   sets: HeroSet[];
   /** full definitions for the first set (others are fetched on demand) */
   initial: Template[];
-  /** the AI chat-questions widget, featured in the hero product box (null until it is in the catalog) */
+  /** the AI chat-questions widget, featured first in the hero (null until it is in the catalog) */
   ai: Template | null;
+  /** stream screens where the viewer's gamertag IS the design, shown right after the AI product */
+  nameFirst: Template[];
 }
 
 /** Template featured in the hero's AI product box. */
 export const HERO_AI_TEMPLATE_ID = 'widget-cozy-questions';
+
+/** Name-first stream screens (gamertag huge and centered), in hero order. */
+export const HERO_NAME_FIRST_IDS = ['screens-minimal-nameplate', 'screens-fps-gamertag', 'screens-editorial-frontpage'];
 
 /** One stream screen, thumbnail and closing card per style, for the homepage stage. */
 export async function heroData(): Promise<HeroData> {
@@ -37,21 +40,22 @@ export async function heroData(): Promise<HeroData> {
       const screen = of('stream-screen');
       const thumb = of('thumbnail');
       const card = of('closing-card');
-      const banner = of('social-banner');
-      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card, banner });
+      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card });
     }
     // open on a set that shows the brand colour well
     const first = sets.findIndex((x) => x.style === 'tactical');
     if (first > 0) sets.unshift(...sets.splice(first, 1));
-    const firstIds = sets[0] ? [sets[0].screen, sets[0].thumb, sets[0].card, ...(sets[0].banner ? [sets[0].banner] : [])] : [];
-    const [initial, ai] = await Promise.all([
-      Promise.all(firstIds.map((id) => getTemplate(id))).then((list) => list.filter((t): t is Template => !!t)),
+    const firstIds = sets[0] ? [sets[0].screen, sets[0].thumb, sets[0].card] : [];
+    const found = (list: (Template | null)[]) => list.filter((t): t is Template => !!t);
+    const [initial, ai, nameFirst] = await Promise.all([
+      Promise.all(firstIds.map((id) => getTemplate(id))).then(found),
       getTemplate(HERO_AI_TEMPLATE_ID).catch(() => null),
+      Promise.all(HERO_NAME_FIRST_IDS.map((id) => getTemplate(id).catch(() => null))).then(found),
     ]);
-    return { sets, initial, ai };
+    return { sets, initial, ai, nameFirst };
   } catch (err) {
     console.error('[home] hero data failed', err);
-    return { sets: [], initial: [], ai: null };
+    return { sets: [], initial: [], ai: null, nameFirst: [] };
   }
 }
 

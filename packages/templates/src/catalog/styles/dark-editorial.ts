@@ -365,5 +365,57 @@ function banner() {
   });
 }
 
-export const templates = [thumbCover(), thumbFeature(), screens(), overlay(), closing(), banner()];
+/* ------------------------------------------------------------------ stream screens: FRONT PAGE (name first) */
+
+function screensFrontPage() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-editorial-frontpage',
+    name: 'Front Page',
+    kind: 'stream-screen',
+    style: 'dark-editorial',
+    description: 'Six screens that set your name like a serif masthead between hairlines, with a small line above and below, a countdown and rotating socials in small caps.',
+    tags: ['starting soon', 'brb', 'name screen', 'masthead', 'editorial'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'This evening’s programme', subline: 'begins shortly' },
+        brb: { headline: 'A brief interlude', subline: 'the broadcast resumes in a moment' },
+        intermission: { headline: 'Intermission', subline: 'refreshments recommended' },
+        'just-chatting': { headline: 'In conversation', subline: 'questions welcome' },
+        ending: { headline: 'Tonight’s final page', subline: 'thank you for reading along' },
+        offline: { headline: 'Between issues', subline: 'the next edition airs soon:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          hair([96, 150, 1728, 2]),
+          hair([96, 164, 1728, 1]),
+          folio([96, 190, 800, 30], 'LIVE BROADCAST'),
+          folio([1024, 190, 800, 30], 'NIGHTLY EDITION', { align: 'right' }),
+          text([260, 300, 1400, 46], '{{headline}}', { id: 'headline', name: 'Top line', font: BODY, weight: 500, size: 30, fill: DIM, align: 'center', maxLines: 1, valign: 'middle' }),
+          text([60, 380, 1800, 340], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 900, size: 300, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true }),
+          rect([W / 2 - 25, 742, 50, 4], { fill: ref('primary') }),
+          text([260, 772, 1400, 42], '{{subline}}', { id: 'subline', name: 'Bottom line', font: D, weight: 400, italic: true, size: 30, fill: DIM, align: 'center', maxLines: 1, valign: 'middle' }),
+          widget([760, 838, 400, 62], 'countdown', { id: 'countdown', name: 'Countdown', font: NUM, size: 52, fill: ref('ink'), align: 'center', config: countdownConfig('ON AIR'), visibleWhen: 'showCountdown' }),
+          text([460, 842, 1000, 56], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: NUM, size: 38, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', visibleWhen: 'showSchedule' }),
+          hair([96, 946, 1728, 1]),
+          widget([510, 968, 900, 36], 'rotator', { id: 'socials', name: 'Socials', font: MONO, weight: 400, size: 18, fill: DIM, align: 'center', config: rotatorConfig(4600) }),
+          grain(W, H),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumbCover(), thumbFeature(), screens(), overlay(), closing(), banner(), screensFrontPage()];
 void anim;

@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-editorial-frontpage",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Front Page",
+  "description": "Six screens that set your name like a serif masthead between hairlines, with a small line above and below, a countdown and rotating socials in small caps.",
+  "style": "dark-editorial",
+  "tags": [
+    "starting soon",
+    "brb",
+    "name screen",
+    "masthead",
+    "editorial"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "starting",
+      "group": "content",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting Soon"
+        },
+        {
+          "value": "brb",
+          "label": "Be Right Back"
+        },
+        {
+          "value": "intermission",
+          "label": "Intermission"
+        },
+        {
+          "value": "just-chatting",
+          "label": "Just Chatting"
+        },
+        {
+          "value": "ending",
+          "label": "Stream Ending"
+        },
+        {
+          "value": "offline",
+          "label": "Offline"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "headline": "This evening’s programme",
+          "subline": "begins shortly",
+          "showCountdown": true,
+          "showSchedule": false
+        },
+        "brb": {
+          "headline": "A brief interlude",
+          "subline": "the broadcast resumes in a moment",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "intermission": {
+          "headline": "Intermission",
+          "subline": "refreshments recommended",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "just-chatting": {
+          "headline": "In conversation",
+          "subline": "questions welcome",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "ending": {
+          "headline": "Tonight’s final page",
+          "subline": "thank you for reading along",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "offline": {
+          "headline": "Between issues",
+          "subline": "the next edition airs soon:",
+          "showCountdown": false,
+          "showSchedule": true
+        }
+      }
+    },
+    {
+      "key": "headline",
+      "label": "Headline",
+      "type": "text",
+      "default": "This evening’s programme",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "subline",
+      "label": "Second line",
+      "type": "text",
+      "default": "begins shortly",
+      "group": "content",
+      "maxLength": 90
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "name",
+      "label": "Display name",
+      "type": "text",
+      "default": "YOUR NAME",
+      "bind": "brand.name",
+      "group": "brand",
+      "maxLength": 60
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, for example “Twitch  yourname”."
+    },
+    {
+      "key": "schedule",
+      "label": "Schedule",
+      "type": "text",
+      "default": "MON · WED · FRI — 8PM",
+      "bind": "brand.schedule",
+      "group": "brand",
+      "maxLength": 200
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#D9C9A3",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background color",
+      "type": "color",
+      "default": "#0B0B0C",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#EDE7DA",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fraunces",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
+      "layers": [
+        {
+          "id": "d01",
+          "x": 96,
+          "y": 150,
+          "width": 1728,
+          "height": 2,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 96,
+          "y": 164,
+          "width": 1728,
+          "height": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 96,
+          "y": 190,
+          "width": 800,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "LIVE BROADCAST",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.14,
+          "fill": "#EDE7DA8C",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d04",
+          "x": 1024,
+          "y": 190,
+          "width": 800,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "NIGHTLY EDITION",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.14,
+          "fill": "#EDE7DA8C",
+          "align": "right",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "headline",
+          "name": "Top line",
+          "x": 260,
+          "y": 300,
+          "width": 1400,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": "Inter Tight",
+          "fontWeight": 500,
+          "italic": false,
+          "fontSize": 30,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#EDE7DA8C",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "name",
+          "name": "Name",
+          "x": 60,
+          "y": 380,
+          "width": 1800,
+          "height": 340,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 900,
+          "italic": false,
+          "fontSize": 300,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 935,
+          "y": 742,
+          "width": 50,
+          "height": 4,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "subline",
+          "name": "Bottom line",
+          "x": 260,
+          "y": 772,
+          "width": 1400,
+          "height": 42,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{subline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": true,
+          "fontSize": 30,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#EDE7DA8C",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 760,
+          "y": 838,
+          "width": 400,
+          "height": 62,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": "DM Serif Display",
+          "fontWeight": 700,
+          "fontSize": 52,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "ON AIR"
+          }
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 460,
+          "y": 842,
+          "width": 1000,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": "DM Serif Display",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 38,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 96,
+          "y": 946,
+          "width": 1728,
+          "height": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 510,
+          "y": 968,
+          "width": 900,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "fontSize": 18,
+          "fill": "#EDE7DA8C",
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4600,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d07",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 0.05,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 23
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "DM Serif Display",
+    "Fraunces",
+    "Inter Tight",
+    "JetBrains Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

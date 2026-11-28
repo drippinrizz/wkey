@@ -137,7 +137,8 @@ function nameFor(group: Group, style: StyleKey, templates: Template[]): string {
     case 'thumbnails':
       return templates.length > 1 ? `${s} thumbnail pack` : `${s} thumbnail`;
     case 'screens':
-      return `${s} stream screens`;
+      // "pack" when it holds more than one design (also keeps the name distinct from a free single-design product)
+      return templates.length > 1 ? `${s} stream screen pack` : `${s} stream screens`;
     case 'overlay':
       if (has('overlay') && has('webcam-frame')) return `${s} overlay and webcam frame`;
       return has('overlay') ? `${s} stream overlay` : `${s} webcam frame`;
@@ -167,7 +168,7 @@ function includedFor(group: Group, templates: Template[]): string[] {
     }
     case 'screens':
       return [
-        `6 screens: ${STREAM_SCREEN_TYPES.map((s) => s.label).join(', ')}`,
+        templates.length > 1 ? `${templates.length} designs (${names}), each with 6 screens: ${STREAM_SCREEN_TYPES.map((s) => s.label).join(', ')}` : `6 screens: ${STREAM_SCREEN_TYPES.map((s) => s.label).join(', ')}`,
         'Live countdown on Starting Soon, your schedule on Offline',
         'Your socials from your brand vault, on rotation',
         `Hosted OBS browser source, or ${px(1920, 1080)} PNG and JPG`,
@@ -242,6 +243,7 @@ const TAGLINES: Record<string, string> = {
   'panels-tactical-fieldkit': 'Seven stencil panels with matching icons.',
   'thumb-fps-clutch+thumb-fps-rankup': 'A clutch highlight layout and a rank-change layout.',
   'screens-fps-lobby': 'Six screens laid out like a tournament broadcast.',
+  'screens-fps-lobby+screens-fps-gamertag': 'A tournament-broadcast layout, plus a set with your gamertag slanted across the full screen.',
   'overlay-fps-killcam': 'A cut-corner webcam with kill-feed style follower and sub alerts.',
   'overlay-fps-killcam+webcam-fps-frag': 'Kill-feed style alerts on a gameplay overlay, plus a camera frame with a session timer.',
   'closing-fps-gg': 'An animated GG WP outro with cut-corner end-screen slots.',
@@ -283,6 +285,7 @@ const TAGLINES: Record<string, string> = {
   'panels-cozy-buttons': 'Seven rounded panels with lowercase titles.',
   'thumb-editorial-cover+thumb-editorial-feature': 'A magazine-cover layout and a large-numeral ranking layout.',
   'screens-editorial-issue': 'Six screens laid out like a magazine spread.',
+  'screens-editorial-issue+screens-editorial-frontpage': 'A magazine-spread layout, plus a set with your name as a serif masthead.',
   'overlay-editorial-byline': 'A 3:2 camera in a hairline frame with an italic serif byline.',
   'closing-editorial-colophon': 'An italic serif sign-off with hairline end-screen frames.',
   'banner-editorial-masthead': 'Your name set like a magazine masthead.',
@@ -312,6 +315,7 @@ const TAGLINES: Record<string, string> = {
   'panels-paint-palette': 'Seven chrome-window panels with beveled edges and a palette strip.',
   'thumb-minimal-plain': 'A single word over a full photo.',
   'screens-minimal-air': 'Six screens in one typeface, with a countdown and a pulsing dot.',
+  'screens-minimal-air+screens-minimal-nameplate': 'A quiet one-typeface layout, plus a set with your name very large in the centre.',
   'overlay-minimal-frame': 'A hairline camera frame with a small handle label.',
   'closing-minimal-quiet': 'A transparent end card that fades in over your last shot.',
   'panels-minimal-line': 'Seven hairline panels, each with a small icon and an arrow.',

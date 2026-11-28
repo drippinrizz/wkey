@@ -236,5 +236,52 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), panels()];
+/* ------------------------------------------------------------------ stream screens: NAMEPLATE (name first) */
+
+function screensNameplate() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-minimal-nameplate',
+    name: 'Nameplate',
+    kind: 'stream-screen',
+    style: 'minimalist',
+    description: 'Six screens built around your display name set very large in the centre, with a small line above and below, a countdown and rotating socials.',
+    tags: ['starting soon', 'brb', 'name screen', 'gamertag', 'minimal'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'starting soon', subline: 'get comfortable' },
+        brb: { headline: 'we’ll be back', subline: 'stream resumes shortly' },
+        intermission: { headline: 'intermission', subline: 'back in a few' },
+        'just-chatting': { headline: 'just chatting', subline: 'come say hello' },
+        ending: { headline: 'that’s all for today', subline: 'thank you for watching' },
+        offline: { headline: 'offline', subline: 'next stream' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          dot(W / 2 - 8, 234, 8, { animation: anim('pulse', { duration: 2400, loop: true, intensity: 1 }) }),
+          text([260, 282, 1400, 48], '{{headline}}', { id: 'headline', name: 'Top line', font: D, weight: 500, size: 34, fill: ref('accent'), align: 'center', maxLines: 1, valign: 'middle' }),
+          text([60, 380, 1800, 330], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 300, letterSpacing: -0.05, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true }),
+          text([260, 740, 1400, 46], '{{subline}}', { id: 'subline', name: 'Bottom line', font: D, weight: 500, size: 30, fill: ref('accent'), align: 'center', maxLines: 1, valign: 'middle' }),
+          widget([760, 822, 400, 70], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 500, size: 56, fill: ref('ink'), align: 'center', config: countdownConfig('live'), visibleWhen: 'showCountdown' }),
+          text([460, 826, 1000, 62], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 500, size: 38, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', visibleWhen: 'showSchedule' }),
+          rect([W / 2 - 100, 952, 200, 2], { fill: ref('ink') }),
+          widget([560, 972, 800, 40], 'rotator', { id: 'socials', name: 'Socials', font: D, weight: 500, size: 22, fill: ref('ink'), align: 'center', config: rotatorConfig(4200) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), panels(), screensNameplate()];
 void ICONS;

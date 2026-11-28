@@ -52,7 +52,13 @@ export default async function Home() {
       <UtmCapture />
 
       {hero.sets.length > 0 ? (
-        <Hero sets={hero.sets} initial={hero.initial} ai={hero.ai} aiProduct={aiProduct ? { slug: aiProduct.slug, priceCents: aiProduct.priceCents } : null} />
+        <Hero
+          sets={hero.sets}
+          initial={hero.initial}
+          ai={hero.ai}
+          aiProduct={aiProduct ? { slug: aiProduct.slug, priceCents: aiProduct.priceCents } : null}
+          nameFirst={hero.nameFirst}
+        />
       ) : (
         <Container className="pb-16 pt-14">
           <h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">Design your whole stream in one place</h1>

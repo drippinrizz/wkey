@@ -21,6 +21,7 @@ export type AnalyticsEvent =
   | 'export_failed'
   | 'widget_created'
   | 'ai_concepts'
+  | 'ai_fill'
   | 'chat_prompts_generated'
   | 'signup'
   | 'paywall_shown'
