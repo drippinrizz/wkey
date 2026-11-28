@@ -154,9 +154,9 @@
           "mask": "none",
           "radius": 0,
           "filters": {
-            "brightness": 0.55,
+            "brightness": 0.72,
             "contrast": 1,
-            "saturate": 1.2,
+            "saturate": 1.15,
             "grayscale": 0,
             "blur": 0
           },
@@ -178,8 +178,8 @@
           "fill": {
             "type": "radial",
             "cx": 0.5,
-            "cy": 0.5,
-            "r": 0.75,
+            "cy": 0.45,
+            "r": 0.85,
             "stops": [
               {
                 "offset": 0,
@@ -187,7 +187,7 @@
               },
               {
                 "offset": 1,
-                "color": "#05020Ceb"
+                "color": "#05020Cbf"
               }
             ]
           },
@@ -216,12 +216,12 @@
                 "color": "#00000000"
               },
               {
-                "offset": 0.75,
-                "color": "#FF2E8814"
+                "offset": 0.8,
+                "color": "#FF2E880d"
               },
               {
                 "offset": 1,
-                "color": "#FF2E882e"
+                "color": "#FF2E881f"
               }
             ]
           },
@@ -241,8 +241,8 @@
           "locked": true,
           "type": "pattern",
           "pattern": "scanlines",
-          "color": "#00000055",
-          "spacing": 4,
+          "color": "#00000038",
+          "spacing": 6,
           "size": 1.5,
           "seed": 1
         },
@@ -253,7 +253,7 @@
           "width": 1920,
           "height": 1080,
           "rotation": 0,
-          "opacity": 0.05,
+          "opacity": 0.035,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -277,7 +277,7 @@
           "locked": true,
           "type": "shape",
           "shape": "rect",
-          "fill": "#0A061473",
+          "fill": "#0A061452",
           "radius": 0,
           "chamfer": 0
         },
@@ -286,7 +286,7 @@
           "name": "Glitch cyan",
           "x": 74.75,
           "y": 80,
-          "width": 1150,
+          "width": 990,
           "height": 200,
           "rotation": 0,
           "opacity": 0.85,
@@ -326,7 +326,7 @@
           "name": "Glitch pink",
           "x": 85.25,
           "y": 82.1,
-          "width": 1150,
+          "width": 990,
           "height": 200,
           "rotation": 0,
           "opacity": 0.9,
@@ -366,7 +366,7 @@
           "name": "Headline",
           "x": 80,
           "y": 80,
-          "width": 1150,
+          "width": 990,
           "height": 200,
           "rotation": 0,
           "opacity": 1,
@@ -887,9 +887,9 @@
           "mask": "none",
           "radius": 0,
           "filters": {
-            "brightness": 0.55,
+            "brightness": 0.72,
             "contrast": 1,
-            "saturate": 1.2,
+            "saturate": 1.15,
             "grayscale": 0,
             "blur": 0
           },
@@ -911,8 +911,8 @@
           "fill": {
             "type": "radial",
             "cx": 0.5,
-            "cy": 0.5,
-            "r": 0.75,
+            "cy": 0.45,
+            "r": 0.85,
             "stops": [
               {
                 "offset": 0,
@@ -920,7 +920,7 @@
               },
               {
                 "offset": 1,
-                "color": "#05020Ceb"
+                "color": "#05020Cbf"
               }
             ]
           },
@@ -949,12 +949,12 @@
                 "color": "#00000000"
               },
               {
-                "offset": 0.75,
-                "color": "#FF2E8814"
+                "offset": 0.8,
+                "color": "#FF2E880d"
               },
               {
                 "offset": 1,
-                "color": "#FF2E882e"
+                "color": "#FF2E881f"
               }
             ]
           },
@@ -974,8 +974,8 @@
           "locked": true,
           "type": "pattern",
           "pattern": "scanlines",
-          "color": "#00000055",
-          "spacing": 4,
+          "color": "#00000038",
+          "spacing": 6,
           "size": 1.5,
           "seed": 1
         },
@@ -986,7 +986,7 @@
           "width": 1080,
           "height": 1920,
           "rotation": 0,
-          "opacity": 0.05,
+          "opacity": 0.035,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -1010,7 +1010,7 @@
           "locked": true,
           "type": "shape",
           "shape": "rect",
-          "fill": "#0A061466",
+          "fill": "#0A061447",
           "radius": 0,
           "chamfer": 0
         },
@@ -1500,9 +1500,9 @@
           "mask": "none",
           "radius": 0,
           "filters": {
-            "brightness": 0.55,
+            "brightness": 0.72,
             "contrast": 1,
-            "saturate": 1.2,
+            "saturate": 1.15,
             "grayscale": 0,
             "blur": 0
           },
@@ -1524,8 +1524,8 @@
           "fill": {
             "type": "radial",
             "cx": 0.5,
-            "cy": 0.5,
-            "r": 0.75,
+            "cy": 0.45,
+            "r": 0.85,
             "stops": [
               {
                 "offset": 0,
@@ -1533,7 +1533,7 @@
               },
               {
                 "offset": 1,
-                "color": "#05020Ceb"
+                "color": "#05020Cbf"
               }
             ]
           },
@@ -1562,12 +1562,12 @@
                 "color": "#00000000"
               },
               {
-                "offset": 0.75,
-                "color": "#FF2E8814"
+                "offset": 0.8,
+                "color": "#FF2E880d"
               },
               {
                 "offset": 1,
-                "color": "#FF2E882e"
+                "color": "#FF2E881f"
               }
             ]
           },
@@ -1587,8 +1587,8 @@
           "locked": true,
           "type": "pattern",
           "pattern": "scanlines",
-          "color": "#00000055",
-          "spacing": 4,
+          "color": "#00000038",
+          "spacing": 6,
           "size": 1.5,
           "seed": 1
         },
@@ -1599,7 +1599,7 @@
           "width": 1080,
           "height": 1080,
           "rotation": 0,
-          "opacity": 0.05,
+          "opacity": 0.035,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -1623,7 +1623,7 @@
           "locked": true,
           "type": "shape",
           "shape": "rect",
-          "fill": "#0A061466",
+          "fill": "#0A061447",
           "radius": 0,
           "chamfer": 0
         },

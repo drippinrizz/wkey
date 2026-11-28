@@ -39,10 +39,18 @@
       "maxLength": 40
     },
     {
+      "key": "showPhoto",
+      "label": "Add a cutout photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the thumbnail is built to look finished on its own. Turn it on to drop a transparent PNG of you into the HUD frame."
+    },
+    {
       "key": "photo",
       "label": "Cutout photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout-mono.png",
+      "default": "",
       "group": "media",
       "help": "A transparent PNG of you works best."
     },
@@ -343,7 +351,7 @@
           "width": 640,
           "height": 640,
           "rotation": 0,
-          "opacity": 0.22,
+          "opacity": 0.4,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -379,6 +387,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showPhoto",
           "locked": false,
           "shadow": {
             "color": "#000000AA",
@@ -733,7 +742,6 @@
     "JetBrains Mono"
   ],
   "assets": [
-    "samples/creator-cutout-mono.png",
     "samples/scene-arena.webp"
   ],
   "license": {

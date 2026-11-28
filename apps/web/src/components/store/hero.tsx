@@ -86,55 +86,125 @@ function BannerPreview({ banner, brand }: { banner: Template; brand: Parameters<
   );
 }
 
-/** Hero preview cycles questions faster than the shipping default so the box reads as alive. */
-const AI_PREVIEW_FIELDS = { intervalSec: 5 };
-
 /** The topics the AI writes on, shown as example chips so the box's range is obvious at a glance. */
-const AI_TOPICS = ['Icebreakers', 'Would you rather', 'Gaming', 'This or that', 'Hot takes', 'Your own topic'];
+const AI_TOPICS = ['Icebreakers', 'Would you rather', 'Gaming', 'This or that', 'Hot takes'];
+
+/** Box geometry (px): front face W×H, D deep. The faces are placed in 3D from these. */
+const BOX = { w: 232, h: 312, d: 72 };
 
 /**
- * Featured product box: the AI chat-questions widget. A live preview cycles real questions with the typed
- * channel name, and the topic chips below show the range of what the AI writes — the "examples" that make
- * the feature land at a glance.
+ * The AI chat-questions widget rendered as a 3D boxed-software product (like a VST / sample-pack box):
+ * a dark standing box with a branded front and a visible spine, turning gently, with a ground shadow.
  */
-function AiWidgetBox({ template, product, brand }: { template: Template; product: { slug: string; priceCents: number } | null; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
+function ProductBox3D() {
+  const { w, h, d } = BOX;
+  const face = 'wkey-box-face';
+  return (
+    <div className="wkey-box-scene mx-auto w-full max-w-[280px]" aria-hidden>
+      <div className="relative" style={{ height: h + 40 }}>
+        <div className="wkey-box absolute left-1/2 top-1" style={{ width: w, height: h, marginLeft: -w / 2 }}>
+          {/* front face: the product art */}
+          <div
+            className={face}
+            style={{
+              width: w,
+              height: h,
+              transform: `translateZ(${d / 2}px)`,
+              background: 'linear-gradient(150deg, #1b1b1e 0%, #0b0b0c 55%, #000 100%)',
+              borderRadius: 6,
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08), inset -14px 0 28px rgba(0,0,0,0.5)',
+            }}
+          >
+            {/* gloss sweep */}
+            <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(118deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 30%)' }} />
+            <div className="flex h-full flex-col p-5 text-bone">
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-extrabold tracking-[-0.03em] text-bone">wkey<span className="text-acid">club</span></span>
+                <span className="rounded-full bg-acid px-2 py-[2px] text-[10px] font-bold uppercase tracking-[0.1em] text-[#111110]">AI</span>
+              </div>
+              {/* center mark: acid disc with a chat-question glyph */}
+              <div className="flex flex-1 items-center justify-center">
+                <div className="grid size-[120px] place-items-center rounded-full bg-acid shadow-[0_14px_30px_-8px_rgba(198,255,61,0.5)]">
+                  <span className="display text-[84px] leading-none text-[#111110]">?</span>
+                </div>
+              </div>
+              <div>
+                <div className="text-[26px] font-extrabold uppercase leading-[0.95] tracking-[-0.02em]">Chat<br />Questions</div>
+                <div className="mt-2 text-[12px] font-medium text-bone-2">AI asks your chat, live on stream</div>
+              </div>
+            </div>
+          </div>
+          {/* right spine */}
+          <div
+            className={face}
+            style={{
+              width: d,
+              height: h,
+              left: (w - d) / 2,
+              transform: `rotateY(90deg) translateZ(${w / 2}px)`,
+              background: 'linear-gradient(#17171a, #050506)',
+              borderRadius: 6,
+            }}
+          >
+            <div className="flex h-full items-center justify-center">
+              <span className="whitespace-nowrap text-[13px] font-extrabold uppercase tracking-[0.2em] text-bone-2" style={{ transform: 'rotate(90deg)' }}>
+                Chat Questions
+              </span>
+            </div>
+          </div>
+          {/* top */}
+          <div
+            className={face}
+            style={{
+              width: w,
+              height: d,
+              top: (h - d) / 2,
+              transform: `rotateX(90deg) translateZ(${h / 2}px)`,
+              background: 'linear-gradient(#242428, #141417)',
+              borderRadius: 6,
+            }}
+          />
+        </div>
+        <div className="wkey-box-shadow" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Featured product: the AI chat-questions widget presented as a 3D software box, with the headline,
+ * example topics and buy CTA beside it.
+ */
+function AiWidgetBox({ template, product }: { template: Template; product: { slug: string; priceCents: number } | null; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
   const price = product ? (product.priceCents === 0 ? 'Free' : `$${(product.priceCents / 100).toFixed(product.priceCents % 100 ? 2 : 0)}`) : null;
   return (
-    <div className="flex h-full flex-col rounded-[12px] border-2 border-[#111110] bg-[#FFFDF6] p-4 shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)] sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <span className="rounded-full bg-[#111110] px-3 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-acid">New · AI</span>
-        {price && <span className="text-[16px] font-bold">{price}</span>}
+    <div className="flex h-full flex-col rounded-[16px] border-2 border-[#111110] bg-[#111110] p-5 text-bone shadow-[0_40px_80px_-30px_rgba(20,30,0,0.8)] sm:p-6">
+      <div className="flex items-center justify-between">
+        <span className="inline-block rounded-full bg-acid px-3 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-[#111110]">New · AI</span>
+        {price && <span className="text-[16px] font-bold text-bone">{price}</span>}
       </div>
-      <h2 className="mt-3 text-[22px] font-extrabold leading-[1.05] tracking-[-0.02em]">AI asks your chat a question every few seconds</h2>
-      <LiveArtboard
-        template={template}
-        brand={brand}
-        fields={AI_PREVIEW_FIELDS}
-        plain
-        label="Chat questions widget, live preview: a lined-paper note cycling through questions for your chat"
-        className="mt-3 rounded-[8px] ring-1 ring-[#111110]/10"
-      />
-      <p className="mt-3 text-[14px] font-medium leading-snug text-[#111110]/80">
+      <div className="py-6">
+        <ProductBox3D />
+      </div>
+      <h2 className="text-[24px] font-extrabold leading-[1.02] tracking-[-0.02em] text-bone">AI asks your chat a question every few seconds</h2>
+      <p className="mt-2.5 text-[14px] font-medium leading-snug text-bone-2">
         Fresh questions written live on the topic you pick, in a design that matches your stream. One OBS browser source.
       </p>
-      <div className="mt-3">
-        <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#111110]/55">Writes on</span>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {AI_TOPICS.map((t) => (
-            <span key={t} className="rounded-full border border-[#111110]/20 bg-white px-2.5 py-1 text-[12px] font-semibold">
-              {t}
-            </span>
-          ))}
-        </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {AI_TOPICS.map((t) => (
+          <span key={t} className="rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-bone-2">
+            {t}
+          </span>
+        ))}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
         <Link
           href={product ? `/products/${product.slug}` : '/shop/widgets'}
-          className="inline-flex h-10 items-center rounded-full bg-[#111110] px-5 text-[14px] font-semibold text-acid hover:bg-black"
+          className="inline-flex h-11 items-center rounded-full bg-acid px-6 text-[15px] font-bold text-[#111110] hover:bg-[#d4ff5e]"
         >
           Get the widget{price ? ` · ${price}` : ''}
         </Link>
-        <Link href={`/studio/new?template=${encodeURIComponent(template.id)}`} className="text-[14px] font-semibold underline underline-offset-4 hover:no-underline">
+        <Link href={`/studio/new?template=${encodeURIComponent(template.id)}`} className="text-[14px] font-semibold text-bone underline underline-offset-4 hover:no-underline">
           Try it in the studio
         </Link>
       </div>

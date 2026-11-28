@@ -32,11 +32,11 @@ const DEPTH = { vignette: VIG, texture: GRAIN };
 
 function atmosphere(w: number, h: number, o: { scene?: boolean; scan?: number } = {}): Obj[] {
   return [
-    o.scene ? image([0, 0, w, h], ref('scene'), { id: 'scene', name: 'Background image', filters: { brightness: 0.55, saturate: 1.2 } }) : null,
-    rect([0, 0, w, h], { fill: radial(0.5, 0.5, 0.75, [0, '#00000000'], [1, alpha('#05020C', 0.92)]) }),
-    rect([0, 0, w, h], { fill: linear(90, [0, '#00000000'], [0.75, alpha('#FF2E88', 0.08)], [1, alpha('#FF2E88', 0.18)]) }),
-    pattern([0, 0, w, h], 'scanlines', { color: '#00000055', spacing: o.scan ?? 4, size: 1.5 }),
-    pattern([0, 0, w, h], 'noise', { color: '#FFFFFF', size: 1.5, seed: 17, opacity: 0.05 }),
+    o.scene ? image([0, 0, w, h], ref('scene'), { id: 'scene', name: 'Background image', filters: { brightness: 0.72, saturate: 1.15 } }) : null,
+    rect([0, 0, w, h], { fill: radial(0.5, 0.45, 0.85, [0, '#00000000'], [1, alpha('#05020C', 0.75)]) }),
+    rect([0, 0, w, h], { fill: linear(90, [0, '#00000000'], [0.8, alpha('#FF2E88', 0.05)], [1, alpha('#FF2E88', 0.12)]) }),
+    pattern([0, 0, w, h], 'scanlines', { color: '#00000038', spacing: o.scan ?? 6, size: 1.5 }),
+    pattern([0, 0, w, h], 'noise', { color: '#FFFFFF', size: 1.5, seed: 17, opacity: 0.035 }),
   ].filter(Boolean) as Obj[];
 }
 
@@ -94,12 +94,13 @@ function thumbGlitch() {
     name: 'Glitch',
     kind: 'thumbnail',
     style: 'cyberpunk',
-    description: 'Neon headline with an RGB split over a rainy city, glitch slices and a rim-lit cutout photo. For open-world, sci-fi and late-night videos.',
+    description: 'Neon headline with an RGB split over a rainy city, glitch slices and falling data rain. Add a cutout photo if you want one. For open-world, sci-fi and late-night videos.',
     tags: ['cyberpunk', 'neon', 'sci-fi', 'open world', 'glitch'],
     fields: [
       F.text('title', 'Headline', 'NIGHT CITY RUN', { maxLength: 30 }),
       F.text('tag', 'Tag', 'NO HUD // HARD MODE', { maxLength: 28 }),
-      F.image('photo', 'Cutout photo', SAMPLE.cutout),
+      F.toggle('showPhoto', 'Add a cutout photo', false, { help: 'Off by default: the thumbnail is built to look finished on its own. Turn it on to drop a transparent PNG of you into the data rain.' }),
+      F.image('photo', 'Cutout photo', '', { help: 'A transparent PNG of you works best.' }),
       F.image('scene', 'Background image', SAMPLE.city),
       ...styleFields(kit),
     ],
@@ -111,7 +112,11 @@ function thumbGlitch() {
         [
           ...atmosphere(W, H, { scene: true }),
           rect([0, 0, W, H], { fill: linear(0, [0.1, alpha('#0A0614', 0.95)], [0.6, '#00000000']) }),
-          image([690, 30, 620, 690], ref('photo'), { id: 'photo', name: 'Cutout photo', fit: 'contain', focusY: 1, shadow: glow(ref('primary'), 50) }),
+          rain(770, 36, 660, 11),
+          rain(910, 74, 612, 29, 24, ref('primary')),
+          rain(1058, 30, 666, 7),
+          rain(1198, 90, 600, 23, 24, ref('primary')),
+          image([690, 30, 620, 690], ref('photo'), { id: 'photo', name: 'Cutout photo', fit: 'contain', focusY: 1, visibleWhen: 'showPhoto', shadow: glow(ref('primary'), 50) }),
           ...slices([640, 120, 640, 500], 5),
           sys([60, 70, 600, 36], '{{tag}}', { locked: false, id: 'tag', name: 'Tag', fill: ref('accent'), size: 24, shadow: glow(ref('accent'), 12), animation: anim('glitch', { duration: 3800, loop: true, intensity: 0.45 }) }),
           rect([60, 116, 90, 4], { fill: ref('primary'), shadow: glow(ref('primary'), 10), animation: glowPulse({ intensity: 0.5, duration: 2800 }) }),
@@ -205,7 +210,7 @@ function screens() {
         H,
         [
           ...atmosphere(W, H, { scene: true }),
-          rect([0, 0, W, H], { fill: alpha('#0A0614', 0.35) }),
+          rect([0, 0, W, H], { fill: alpha('#0A0614', 0.22) }),
           rain(60, 120, 820, 3, 24),
           rain(110, 260, 560, 7, 18, ref('primary')),
           rain(1800, 160, 760, 11, 24),
@@ -308,8 +313,8 @@ function closing() {
     1080,
     [
       ...atmosphere(1920, 1080, { scene: true }),
-      rect([0, 0, 1920, 1080], { fill: alpha('#0A0614', 0.45) }),
-      ...glitchText([80, 80, 1150, 200], '{{headline}}', { id: 'headline', name: 'Headline', size: 150, animate: true }).map((l) => ({ ...l, animation: (l as { animation?: unknown }).animation ?? enter('fade-in', 0) })),
+      rect([0, 0, 1920, 1080], { fill: alpha('#0A0614', 0.32) }),
+      ...glitchText([80, 80, 990, 200], '{{headline}}', { id: 'headline', name: 'Headline', size: 150, animate: true }).map((l) => ({ ...l, animation: (l as { animation?: unknown }).animation ?? enter('fade-in', 0) })),
       neonBox([96, 400, 800, 450], ref('primary'), { animation: enter('scale-in', 1) }),
       sys([96, 864, 600, 30], '> next_video', { fill: ref('primary'), animation: enter('fade-in', 2) }),
       neonBox([960, 400, 800, 450], ref('accent'), { animation: enter('scale-in', 2) }),
@@ -343,7 +348,7 @@ function closing() {
       h,
       [
         ...atmosphere(w, h, { scene: true }),
-        rect([0, 0, w, h], { fill: alpha('#0A0614', 0.4) }),
+        rect([0, 0, w, h], { fill: alpha('#0A0614', 0.28) }),
         rain(60, top, 700, 5, 22),
         rain(w - 90, top + 200, 600, 9, 22, ref('primary')),
         image([w / 2 - 160, top, 320, 320], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('accent'), width: 6 }, shadow: glow(ref('accent'), 40), animation: enter('scale-in', 0) }),

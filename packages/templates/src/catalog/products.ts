@@ -233,7 +233,7 @@ function useFor(group: Group, style: StyleKey, templates: Template[]): string {
  * the description carries the detail. Products without an entry fall back to a generated line.
  */
 const TAGLINES: Record<string, string> = {
-  'thumb-tactical-breach': 'Stencil headline, callout plate and a bracketed cutout photo.',
+  'thumb-tactical-breach': 'Stencil headline, a callout plate and a bracketed HUD reticle, with an optional cutout photo.',
   'thumb-tactical-breach+thumb-tactical-debrief': 'A stencil headline layout and a side-by-side versus layout.',
   'screens-tactical-sitrep': 'Six HUD-style screens with a live countdown and a running clock.',
   'overlay-tactical-overwatch+webcam-tactical-scope': 'A bracketed gameplay overlay with event labels, plus a matching camera frame.',

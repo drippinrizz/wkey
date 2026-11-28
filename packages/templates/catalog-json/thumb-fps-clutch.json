@@ -4,7 +4,7 @@
   "version": 1,
   "kind": "thumbnail",
   "name": "Clutch",
-  "description": "Slanted headline on a red plate, two kill-feed style lines and a lit cutout photo. For clutch rounds, aces and highlight videos.",
+  "description": "Slanted headline on a red plate, two kill-feed style lines and a rank emblem. Add a cutout photo if you want one. For clutch rounds, aces and highlight videos.",
   "style": "competitive-fps",
   "tags": [
     "fps",
@@ -48,11 +48,20 @@
       "maxLength": 14
     },
     {
+      "key": "showPhoto",
+      "label": "Add a cutout photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the thumbnail is built to look finished on its own. Turn it on to drop a transparent PNG of you over the emblem."
+    },
+    {
       "key": "photo",
       "label": "Cutout photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout-mono.png",
-      "group": "media"
+      "default": "",
+      "group": "media",
+      "help": "A transparent PNG of you works best."
     },
     {
       "key": "scene",
@@ -375,6 +384,44 @@
           "chamfer": 0
         },
         {
+          "id": "d08",
+          "x": 802,
+          "y": 96,
+          "width": 436,
+          "height": 524,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.42
+          },
+          "shadow": {
+            "color": "#FFB020b3",
+            "blur": 55,
+            "x": 0,
+            "y": 0
+          },
+          "type": "vector",
+          "path": "M50 0L100 18V62C100 92 78 110 50 120C22 110 0 92 0 62V18Z M50 10L10 25V62C10 86 28 101 50 109C72 101 90 86 90 62V25ZM22 44L50 34L78 44V54L50 44L22 54ZM22 64L50 54L78 64V74L50 64L22 74ZM22 84L50 74L78 84V94L50 84L22 94Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            120
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "evenodd"
+        },
+        {
           "id": "photo",
           "name": "Cutout photo",
           "x": 700,
@@ -385,6 +432,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showPhoto",
           "locked": false,
           "shadow": {
             "color": "#FF3B3Be6",
@@ -450,7 +498,7 @@
           "skewX": 10
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 24,
           "y": 370,
           "width": 700,
@@ -501,7 +549,7 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 24,
           "y": 370,
           "width": 700,
@@ -583,7 +631,7 @@
           "skewX": 10
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 40,
           "y": 548,
           "width": 420,
@@ -618,7 +666,7 @@
           "chamfer": 0
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 454,
           "y": 548,
           "width": 6,
@@ -637,7 +685,7 @@
           "chamfer": 0
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 62,
           "y": 548,
           "width": 150,
@@ -666,7 +714,7 @@
           "skewX": 0
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 220,
           "y": 558,
           "width": 24,
@@ -690,7 +738,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 256,
           "y": 548,
           "width": 180,
@@ -719,7 +767,7 @@
           "skewX": 0
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 40,
           "y": 600,
           "width": 420,
@@ -754,7 +802,7 @@
           "chamfer": 0
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 454,
           "y": 600,
           "width": 6,
@@ -773,7 +821,7 @@
           "chamfer": 0
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 62,
           "y": 600,
           "width": 150,
@@ -802,7 +850,7 @@
           "skewX": 0
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 220,
           "y": 610,
           "width": 24,
@@ -826,7 +874,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d19",
+          "id": "d20",
           "x": 256,
           "y": 600,
           "width": 180,
@@ -855,7 +903,7 @@
           "skewX": 0
         },
         {
-          "id": "d20",
+          "id": "d21",
           "x": 1110,
           "y": 52,
           "width": 120,
@@ -914,7 +962,6 @@
     "Russo One"
   ],
   "assets": [
-    "samples/creator-cutout-mono.png",
     "samples/scene-arena.webp"
   ],
   "license": {

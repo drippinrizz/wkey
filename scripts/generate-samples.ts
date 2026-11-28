@@ -201,103 +201,213 @@ async function neonCity() {
   const c = createCanvas(W, H);
   const ctx = c.getContext('2d');
   const r = rng(11);
+  const horizon = H * 0.74;
+  // sky: deep indigo up top into a smoggy magenta band at the skyline
   ctx.fillStyle = lin(ctx, 0, 0, 0, H, [
-    [0, '#07040f'],
-    [0.55, '#1a0b33'],
-    [0.75, '#3a0f45'],
+    [0, '#060312'],
+    [0.42, '#160a2e'],
+    [0.62, '#3c1150'],
+    [0.74, '#5c1a55'],
     [1, '#05030a'],
   ]);
   ctx.fillRect(0, 0, W, H);
-  // haze glow
-  ctx.fillStyle = rad(ctx, W * 0.62, H * 0.62, 900, [
-    [0, 'rgba(255,46,136,0.35)'],
-    [1, 'rgba(255,46,136,0)'],
-  ]);
-  ctx.fillRect(0, 0, W, H);
+  // city glow pools on the horizon
+  for (const [gx, gy, col, rr] of [
+    [W * 0.3, H * 0.52, 'rgba(255,46,136,0.33)', 740],
+    [W * 0.72, H * 0.5, 'rgba(46,160,255,0.24)', 780],
+    [W * 0.52, H * 0.6, 'rgba(255,120,80,0.16)', 560],
+  ] as const) {
+    ctx.fillStyle = rad(ctx, gx, gy, rr, [
+      [0, col],
+      [1, 'rgba(0,0,0,0)'],
+    ]);
+    ctx.fillRect(0, 0, W, H);
+  }
 
-  const horizon = H * 0.74;
-  const neon = ['#2EF2FF', '#FF2E88', '#FFB020', '#9B5CFF'];
-  // three building layers, back to front
+  // windows lit in contiguous runs (whole floors and office blocks), not confetti
+  const paintWindows = (x: number, top: number, bw: number, bh: number, dim: number, tintWarm: boolean) => {
+    const gx = 7;
+    const gy = 5;
+    const cw = 16;
+    const chh = 23;
+    const cols = Math.floor((bw - gx * 2) / cw);
+    const rows = Math.floor((bh - 26) / chh);
+    for (let cy = 0; cy < rows; cy++) {
+      const floorOn = r() < 0.52; // many floors fully dark
+      let lit = false;
+      for (let cx = 0; cx < cols; cx++) {
+        lit = r() < (lit ? 0.8 : floorOn ? 0.3 : 0.03); // clustered runs
+        if (!lit) continue;
+        const warm = tintWarm ? r() > 0.18 : r() > 0.72;
+        ctx.fillStyle = warm ? '#ffd9a0' : '#a9c6ff';
+        ctx.globalAlpha = dim * (0.5 + r() * 0.5);
+        ctx.fillRect(x + gx + cx * cw, top + gy + 12 + cy * chh, 9, 13);
+        if (r() > 0.88) {
+          // the odd bright room bleeds a little light
+          ctx.globalAlpha = dim * 0.1;
+          ctx.fillRect(x + gx + cx * cw - 3, top + gy + 9 + cy * chh, 15, 19);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  // kanji-ish vertical neon sign; returns its x for street reflections
+  const signs: [number, number, string][] = [];
+  const drawSign = (sx: number, sy: number, col: string, sc: number) => {
+    const sw = 44 * sc;
+    const sh = (150 + r() * 90) * sc;
+    ctx.save();
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 26;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3.5 * sc;
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sh, 7 * sc);
+    ctx.stroke();
+    // glyph strokes: short random horizontals/verticals/diagonals per cell
+    const cells = Math.max(2, Math.floor(sh / (46 * sc)));
+    for (let k = 0; k < cells; k++) {
+      const cy0 = sy + 10 * sc + k * (sh - 20 * sc) / cells;
+      const ch = (sh - 20 * sc) / cells - 10 * sc;
+      ctx.lineWidth = 3 * sc;
+      ctx.beginPath();
+      for (let s2 = 0; s2 < 3; s2++) {
+        const fx = sx + 8 * sc + r() * (sw - 26 * sc);
+        const fy = cy0 + r() * ch * 0.6;
+        if (r() > 0.5) {
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + (sw - 20 * sc) * (0.4 + r() * 0.5), fy);
+        } else {
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + (r() - 0.5) * 10 * sc, fy + ch * (0.4 + r() * 0.5));
+        }
+      }
+      ctx.stroke();
+    }
+    // bright core pass
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = '#ffffff';
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1.4 * sc;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sh, 7 * sc);
+    ctx.stroke();
+    ctx.restore();
+    signs.push([sx + sw / 2, sy + sh, col]);
+  };
+
+  const neon = ['#2EF2FF', '#FF2E88', '#FFB020'];
+  // four building layers, back to front, with atmospheric haze between them
   const layers = [
-    { minH: 300, maxH: 620, color: '#160b2a', win: 0.18, wmin: 90, wmax: 180 },
-    { minH: 200, maxH: 520, color: '#0f0820', win: 0.3, wmin: 120, wmax: 240 },
-    { minH: 120, maxH: 420, color: '#07040f', win: 0.42, wmin: 160, wmax: 320 },
+    { minH: 280, maxH: 620, color: '#241036', win: 0.0, wmin: 70, wmax: 150, rise: 0 },
+    { minH: 220, maxH: 520, color: '#180b29', win: 0.35, wmin: 90, wmax: 190, rise: 30 },
+    { minH: 210, maxH: 470, color: '#120822', win: 0.8, wmin: 130, wmax: 250, rise: 60 },
+    { minH: 130, maxH: 380, color: '#070310', win: 1, wmin: 170, wmax: 330, rise: 95 },
   ];
   for (const [li, L] of layers.entries()) {
-    let x = -40;
+    let x = -40 - r() * 60;
     while (x < W) {
       const bw = L.wmin + r() * (L.wmax - L.wmin);
       const bh = L.minH + r() * (L.maxH - L.minH);
-      const top = horizon - bh + li * 40;
+      const top = horizon - bh + L.rise;
       ctx.fillStyle = L.color;
       ctx.fillRect(x, top, bw, H - top);
-      // windows
-      const cols = Math.floor(bw / 22);
-      const rows = Math.floor(bh / 26);
-      for (let cy = 0; cy < rows; cy++)
-        for (let cx = 0; cx < cols; cx++) {
-          if (r() > L.win) continue;
-          const col = r() > 0.82 ? neon[Math.floor(r() * neon.length)] : r() > 0.5 ? '#ffd9a0' : '#7fa8ff';
-          ctx.globalAlpha = 0.25 + r() * 0.6 * (li + 1) * 0.4;
-          ctx.fillStyle = col;
-          ctx.fillRect(x + 8 + cx * 22, top + 14 + cy * 26, 10, 12);
-        }
-      ctx.globalAlpha = 1;
-      // neon sign on some front buildings
-      if (li >= 1 && r() > 0.55) {
-        const col = neon[Math.floor(r() * neon.length)];
-        const sw = 30 + r() * 40;
-        const sh = 90 + r() * 160;
-        const sx = x + bw * (0.2 + r() * 0.5);
-        const sy = top + 30 + r() * 80;
-        ctx.save();
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 30;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, sw, sh, 8);
-        ctx.stroke();
-        ctx.fillStyle = col;
-        for (let k = 0; k < 4; k++) ctx.fillRect(sx + 9, sy + 14 + k * (sh / 4.5), sw - 18, 6);
-        ctx.restore();
+      // stepped crowns + rooftop antennas on taller towers
+      if (li >= 1 && r() > 0.5) {
+        const cw2 = bw * (0.3 + r() * 0.3);
+        ctx.fillRect(x + (bw - cw2) / 2, top - 18 - r() * 22, cw2, 40);
       }
-      x += bw + 4 + r() * 10;
+      if (li >= 2 && bh > 300 && r() > 0.45) {
+        const ax = x + bw * (0.25 + r() * 0.5);
+        const ah = 26 + r() * 46;
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ax, top);
+        ctx.lineTo(ax, top - ah);
+        ctx.stroke();
+        ctx.fillStyle = '#ff3b4e';
+        ctx.shadowColor = '#ff3b4e';
+        ctx.shadowBlur = 10;
+        ctx.fillRect(ax - 2, top - ah - 3, 4, 4);
+        ctx.shadowBlur = 0;
+      }
+      if (L.win > 0 && r() < L.win) paintWindows(x, top, bw, bh, li === 1 ? 0.3 : li === 2 ? 0.6 : 0.95, r() > 0.35);
+      // faint cool rim along front-building tops, lit by the sky glow
+      if (li === 3) {
+        ctx.fillStyle = 'rgba(46,242,255,0.14)';
+        ctx.fillRect(x, top, bw, 2);
+      }
+      if (li >= 2 && r() > 0.62) drawSign(x + bw * (0.15 + r() * 0.5), top + 40 + r() * 90, neon[Math.floor(r() * neon.length)], li === 3 ? 1 : 0.7);
+      x += bw + 4 + r() * 10 + (li === 0 && r() > 0.6 ? 60 + r() * 120 : 0);
     }
+    // haze band separating this layer from the next
+    ctx.fillStyle = lin(ctx, 0, horizon - 320 + li * 90, 0, horizon + 40 + li * 30, [
+      [0, 'rgba(92,26,85,0)'],
+      [1, `rgba(92,26,85,${0.26 - li * 0.06})`],
+    ]);
+    ctx.fillRect(0, 0, W, horizon + 40 + li * 30);
   }
-  // street + reflection
-  ctx.fillStyle = lin(ctx, 0, horizon + 80, 0, H, [
-    [0, '#0a0614'],
+
+  // street: wet asphalt + mirrored skyline + neon smear under the signs
+  const street = horizon + 80;
+  ctx.fillStyle = lin(ctx, 0, street, 0, H, [
+    [0, '#0b0714'],
     [1, '#020105'],
   ]);
-  ctx.fillRect(0, horizon + 80, W, H);
+  ctx.fillRect(0, street, W, H);
   ctx.save();
-  ctx.globalAlpha = 0.35;
-  ctx.filter = 'blur(6px)';
-  ctx.translate(0, (horizon + 80) * 2);
+  ctx.globalAlpha = 0.4;
+  ctx.filter = 'blur(5px)';
+  ctx.translate(0, street * 2);
   ctx.scale(1, -1);
-  ctx.drawImage(c, 0, 0, W, horizon + 80, 0, 0, W, horizon + 80);
+  ctx.drawImage(c, 0, 0, W, street, 0, 0, W, street);
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.filter = 'blur(16px)';
+  ctx.translate(0, street * 2);
+  ctx.scale(1, -1.6);
+  ctx.drawImage(c, 0, 0, W, street, 0, -street * 0.22, W, street);
   ctx.restore();
   ctx.filter = 'none';
-  // rain
-  ctx.strokeStyle = 'rgba(180,220,255,0.16)';
-  ctx.lineWidth = 1.5;
+  for (const [sx2, , col] of signs) {
+    ctx.fillStyle = lin(ctx, 0, street, 0, H, [
+      [0, col + '55'],
+      [1, col + '00'],
+    ]);
+    ctx.globalAlpha = 0.16;
+    ctx.fillRect(sx2 - 26, street, 52, H - street);
+    ctx.globalAlpha = 1;
+  }
+  // darken street edges so the smear reads as puddle light
+  ctx.fillStyle = lin(ctx, 0, street, 0, H, [
+    [0, 'rgba(2,1,5,0)'],
+    [1, 'rgba(2,1,5,0.8)'],
+  ]);
+  ctx.fillRect(0, street, W, H - street);
+
+  // rain: sparse, consistent angle, mostly over the sky
+  ctx.strokeStyle = 'rgba(190,225,255,0.10)';
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 420; i++) {
     const x = r() * W;
     const y = r() * H;
-    const l = 20 + r() * 40;
+    const l = 24 + r() * 34;
     ctx.moveTo(x, y);
-    ctx.lineTo(x - l * 0.18, y + l);
+    ctx.lineTo(x - l * 0.16, y + l);
   }
   ctx.stroke();
-  // fog bottom
-  ctx.fillStyle = lin(ctx, 0, H * 0.6, 0, H, [
-    [0, 'rgba(46,242,255,0)'],
-    [1, 'rgba(46,242,255,0.10)'],
+  // low fog hugging the skyline
+  ctx.fillStyle = lin(ctx, 0, horizon - 120, 0, street, [
+    [0, 'rgba(155,92,255,0)'],
+    [1, 'rgba(155,92,255,0.10)'],
   ]);
-  ctx.fillRect(0, 0, W, H);
-  grain(ctx, W, H, 0.05);
+  ctx.fillRect(0, 0, W, street);
+  grain(ctx, W, H, 0.04);
   await save(c, 'scene-neon-city.webp');
 }
 

@@ -4,7 +4,7 @@
   "version": 1,
   "kind": "thumbnail",
   "name": "Cover",
-  "description": "Laid out like a magazine cover: a black-and-white photo, a large serif masthead, an issue number and short cover lines. For video essays, retrospectives and deep dives.",
+  "description": "Laid out like a magazine cover: a large serif masthead, an issue number and short cover lines over a black-and-white scene. Add a cutout photo if you want one. For video essays, retrospectives and deep dives.",
   "style": "dark-editorial",
   "tags": [
     "video essay",
@@ -47,11 +47,20 @@
       "maxLength": 28
     },
     {
+      "key": "showPhoto",
+      "label": "Add a cutout photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the cover reads as a type-led masthead on its own. Turn it on to drop a transparent PNG of you into the cover frame."
+    },
+    {
       "key": "photo",
       "label": "Photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout-mono.png",
-      "group": "media"
+      "default": "",
+      "group": "media",
+      "help": "A transparent PNG of you works best."
     },
     {
       "key": "scene",
@@ -170,6 +179,55 @@
           "hideIfEmpty": true
         },
         {
+          "id": "d01",
+          "x": 544,
+          "y": 96,
+          "width": 672,
+          "height": 600,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": "#EDE7DA40",
+            "width": 1,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "name": "Cover numeral",
+          "x": 560,
+          "y": 150,
+          "width": 640,
+          "height": 500,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{issue}}",
+          "fontFamily": "DM Serif Display",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 440,
+          "lineHeight": 0.9,
+          "letterSpacing": 0,
+          "fill": "#EDE7DA14",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
           "id": "photo",
           "name": "Photo",
           "x": 560,
@@ -180,6 +238,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showPhoto",
           "locked": false,
           "shadow": {
             "color": "#000000B3",
@@ -207,7 +266,7 @@
           "hideIfEmpty": true
         },
         {
-          "id": "d01",
+          "id": "d03",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -275,7 +334,7 @@
           "skewX": 0
         },
         {
-          "id": "d02",
+          "id": "d04",
           "x": 30,
           "y": 0,
           "width": 1220,
@@ -325,7 +384,7 @@
           "chamfer": 0
         },
         {
-          "id": "d03",
+          "id": "d05",
           "x": 48,
           "y": 220,
           "width": 1184,
@@ -370,7 +429,7 @@
           "skewX": 0
         },
         {
-          "id": "d04",
+          "id": "d06",
           "x": 732,
           "y": 228,
           "width": 500,
@@ -491,7 +550,7 @@
           "skewX": 0
         },
         {
-          "id": "d05",
+          "id": "d07",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -528,7 +587,6 @@
     "JetBrains Mono"
   ],
   "assets": [
-    "samples/creator-cutout-mono.png",
     "samples/scene-low-poly.webp"
   ],
   "license": {
