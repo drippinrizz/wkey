@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { Container } from '@/components/ui/primitives';
 import { MerchBag } from '@/components/merch/picker';
 import { merchEnabled, merchProducts } from '@/server/merch';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
+import { JsonLdScript } from '@/components/store/bits';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 300;
@@ -24,6 +25,15 @@ export default async function MerchPage() {
 
   return (
     <Container className="pb-16 pt-12">
+      <JsonLdScript
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Merch', path: '/merch' },
+          ]),
+          itemListJsonLd('WKeyClub merch', products.map((p) => ({ name: p.name, path: `/merch/${p.slug}` }))),
+        ]}
+      />
       <h1 className="text-[40px] font-extrabold leading-none tracking-[-0.035em] sm:text-[56px]">Merch</h1>
       <p className="mt-4 max-w-xl text-bone-2">Heavyweight hoodies, printed to order. Pick a size here and pay on the secure checkout page.</p>
 

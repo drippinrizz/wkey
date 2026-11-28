@@ -143,10 +143,12 @@ export interface ProductLdInput {
   sku?: string;
   /** published products are always purchasable digital goods */
   available?: boolean;
+  /** page path when the product does not live at /products/[slug] (e.g. /merch/[slug]) */
+  path?: string;
 }
 
 export function productJsonLd(p: ProductLdInput): JsonLd {
-  const url = absoluteUrl(`/products/${p.slug}`);
+  const url = absoluteUrl(p.path ?? `/products/${p.slug}`);
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',

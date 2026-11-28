@@ -2,6 +2,9 @@ import type { MetadataRoute } from 'next';
 import { STYLES } from '@wkey/templates';
 import { absoluteUrl } from '@/lib/site';
 import { products, storeCategories } from '@/components/store/queries';
+import { toAbsolute } from '@/lib/seo';
+import { listMarketProducts } from '@/server/market/catalog';
+import { merchEnabled, merchProducts } from '@/server/merch';
 import { TOOLS } from '@/content/tools';
 import { GUIDES } from '@/content/guides';
 import { LICENSE_UPDATED } from '@/content/licensing';
@@ -10,8 +13,15 @@ import { LICENSE_UPDATED } from '@/content/licensing';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [list, categories] = await Promise.all([products({ limit: 500 }), storeCategories()]);
+  // Market and merch are optional surfaces: never let an outage there 500 the whole sitemap.
+  const [list, categories, market, merch] = await Promise.all([
+    products({ limit: 500 }),
+    storeCategories(),
+    listMarketProducts({ limit: 200 }).catch(() => []),
+    merchEnabled() ? merchProducts().catch(() => []) : Promise.resolve([]),
+  ]);
   const newest = list.reduce<Date | undefined>((d, p) => (!d || p.updatedAt > d ? p.updatedAt : d), undefined) ?? new Date();
+  const marketNewest = market.reduce<Date | undefined>((d, m) => (!d || m.product.updatedAt > d ? m.product.updatedAt : d), undefined) ?? newest;
   const byCategory = new Map<string, Date>();
   const byStyle = new Map<string, Date>();
   for (const p of list) {
@@ -35,6 +45,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((m) => absoluteUrl(m.url))
         .slice(0, 5),
     })),
+    { url: absoluteUrl('/market'), lastModified: marketNewest, changeFrequency: 'daily', priority: 0.8 },
+    ...market.map((m) => ({
+      url: absoluteUrl(`/products/${m.product.slug}`),
+      lastModified: m.product.updatedAt,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+      images: m.product.media
+        .filter((x) => x.kind === 'image')
+        .map((x) => toAbsolute(x.url))
+        .slice(0, 5),
+    })),
+    { url: absoluteUrl('/sell'), lastModified: contentDate, changeFrequency: 'monthly', priority: 0.5 },
+    ...(merch.length
+      ? [
+          { url: absoluteUrl('/merch'), lastModified: newest, changeFrequency: 'weekly' as const, priority: 0.7 },
+          ...merch.map((p) => ({
+            url: absoluteUrl(`/merch/${p.slug}`),
+            lastModified: newest,
+            changeFrequency: 'weekly' as const,
+            priority: 0.6,
+            images: p.images.map((i) => i.url).slice(0, 5),
+          })),
+        ]
+      : []),
     { url: absoluteUrl('/tools'), lastModified: contentDate, changeFrequency: 'monthly', priority: 0.8 },
     ...TOOLS.map((t) => ({ url: absoluteUrl(`/tools/${t.slug}`), lastModified: contentDate, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: absoluteUrl('/guides'), lastModified: contentDate, changeFrequency: 'monthly', priority: 0.6 },
