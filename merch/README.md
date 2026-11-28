@@ -1,5 +1,27 @@
 # WKeyClub merch
 
+## Current drop (live on Fourthwall)
+
+Three Lane Seven LS17001 super heavyweight hoodies (16.5 oz, oversized, no drawcords),
+$68 each. Source art is in `art/`. `art/drop-mockups.webp` is the reference.
+
+| Hoodie | Color | Front, left chest | Back |
+| --- | --- | --- | --- |
+| Hold W | Black | `chest-hold-w.png` (3D keycap) | `back-hold-w.png` |
+| Forward Only | Cream | `chest-forward-only.png` (WKEYCLUB + acid bar) | `back-forward-only.png` |
+| No Reverse | Asphalt | `chest-no-reverse.png` (keycap in brackets) | `back-no-reverse.png` |
+
+The back files are the art in `art/`, upscaled 3x (Lanczos plus a light unsharp mask)
+to about 3300 x 4100 px. The originals are 1122 x 1402, so redraw them at full size
+for the sharpest print. Chest marks are rendered by `node build.mjs chest-hold-w
+chest-forward-only chest-no-reverse`.
+
+The earlier Club and Online/Offline hoodies are hidden in Fourthwall, not deleted.
+
+---
+
+## Earlier pieces
+
 Merch for the WKeyClub creator-commerce site (`claude/wkeyclub-creator-commerce-jyk28m`),
 built from that site's own brand: the 3D W keycap, the KEYCLUB wordmark, Archivo,
 ink `#111110`, bone `#F3F1EA` and acid green `#C6FF3D`. The keycap uses the same 3D

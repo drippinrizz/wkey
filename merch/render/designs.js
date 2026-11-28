@@ -158,7 +158,31 @@ function clubStack(ctx, x, y, W, color, sub) {
 const stackDesign = (id, color, sub) => ({ id, w: 3000, h: sub ? 2950 : 2700, note: `WKEY/CLUB stack in ${color}. Centre chest, 10 in.`,
   draw: (ctx, w) => clubStack(ctx, w * 0.02, w * 0.02, w * 0.96, color, sub) });
 
+// ---------- 2026 hoodie drop: small chest marks for Hold W, Forward Only, No Reverse ----------
+function keyShot(px) { return renderKeycap(px); }
+function fitDraw(ctx, img, x, y, w, h) { const s = Math.min(w / img.width, h / img.height); ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s); }
+function brackets(ctx, x, y, w, h, len, lw, color) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'square';
+  const c = [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]];
+  for (const [cx, cy, dx, dy] of c) { ctx.beginPath(); ctx.moveTo(cx + dx * len, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * len); ctx.stroke(); }
+  ctx.restore();
+}
+
 export const DESIGNS = [
+  { id: 'chest-hold-w', w: 1050, h: 900, note: 'Hold W hoodie, left chest 3.5 in: the 3D keycap.',
+    draw: (ctx, w, h) => fitDraw(ctx, keyShot(1600), 0, 0, w, h) },
+  { id: 'chest-forward-only', w: 1200, h: 300, note: 'Forward Only hoodie, left chest 4 in: WKEYCLUB with the acid bar.',
+    draw: (ctx, w, h) => {
+      ctx.font = '900 300px ArchivoX'; ctx.letterSpacing = '0px'; ctx.textBaseline = 'alphabetic';
+      const m = ctx.measureText('WKEYCLUB'); const tw = m.actualBoundingBoxRight + m.actualBoundingBoxLeft; const cap = m.actualBoundingBoxAscent;
+      const s = (w * 0.98) / tw, top = 10;
+      ctx.save(); ctx.translate(w * 0.01 + m.actualBoundingBoxLeft * s, top + cap * s); ctx.scale(s, s); ctx.fillStyle = C.ink; ctx.fillText('WKEYCLUB', 0, 0); ctx.restore();
+      const by = top + cap * s + h * 0.12; ctx.fillStyle = C.acid;
+      ctx.beginPath(); ctx.roundRect(w * 0.06, by, w * 0.62, h * 0.075, h * 0.04); ctx.fill();
+    } },
+  { id: 'chest-no-reverse', w: 1050, h: 1050, note: 'No Reverse hoodie, left chest 3.5 in: keycap in corner brackets.',
+    draw: (ctx, w, h) => { brackets(ctx, w * 0.04, h * 0.04, w * 0.92, h * 0.92, w * 0.16, w * 0.025, C.bone); fitDraw(ctx, keyShot(1400), w * 0.18, h * 0.18, w * 0.64, h * 0.64); } },
+
   ...[...new Set(COLORWAYS.map((c) => c[4]))].map((ink) => stackDesign(`club-stack-${COLORWAYS.find((c) => c[4] === ink)[3]}`, ink, 'MEMBERS ONLY')),
 
   // ---- print files (flat artwork for embroidery) ----
