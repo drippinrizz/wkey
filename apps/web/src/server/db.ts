@@ -42,7 +42,8 @@ export const sql: postgres.Sql =
         // `next build` statically generates many DB pages in one process: give it room
         max: process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build' ? 3 : 10,
         prepare: false,
-        idle_timeout: 20,
+        // session-mode slots are capped (pool_size): hand idle ones back fast
+        idle_timeout: process.env.NODE_ENV === 'production' ? 5 : 20,
         connect_timeout: 10,
         onnotice: () => {},
         transform: { undefined: null },
