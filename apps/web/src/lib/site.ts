@@ -7,7 +7,7 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   twitter: '@wkeyclub',
   sister: { name: 'ChatClipThat', url: 'https://chatclipthat.com' },
-  /** The hosted Fourthwall shop. /merch falls back to it until FW_STOREFRONT_TOKEN is set. */
+  /** Fallback shop. /merch redirects here until WooCommerce (WOO_*) and Stripe are configured. */
   merch: { name: 'Merch', url: (process.env.NEXT_PUBLIC_MERCH_URL || 'https://wkeyclub-shop.fourthwall.com').replace(/\/$/, '') },
 } as const;
 
