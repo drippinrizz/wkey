@@ -1,0 +1,92 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { cn } from '@/lib/cn';
+import { buttonClass } from '@/components/ui/button';
+import { adminFetch, errorText } from './api';
+import { Notice, inputCls } from './fields';
+import { money } from './format';
+
+export function GrantProduct({ userId, products, owned }: { userId: string; products: { id: string; name: string; priceCents: number; status: string }[]; owned: string[] }) {
+  const router = useRouter();
+  const [productId, setProductId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const ownedSet = new Set(owned);
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!productId) return;
+        setBusy(true);
+        setMsg(null);
+        try {
+          const r = await adminFetch<{ created: boolean }>(`/api/admin/customers/${userId}/grant`, 'POST', { productId });
+          setMsg({ tone: 'ok', text: r.created ? 'Granted' : 'Access restored (entitlement existed)' });
+          setProductId('');
+          router.refresh();
+        } catch (err) {
+          setMsg({ tone: 'error', text: errorText(err) });
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="flex gap-2">
+        <select value={productId} onChange={(e) => setProductId(e.target.value)} className={cn(inputCls, 'h-9 min-w-0 flex-1')} aria-label="Product to grant">
+          <option value="">Choose a product…</option>
+          {products.map((p) => (
+            <option key={p.id} value={p.id} disabled={ownedSet.has(p.id)}>
+              {p.name} — {p.priceCents ? money(p.priceCents) : 'free'}
+              {ownedSet.has(p.id) ? ' (owned)' : ''}
+              {p.status !== 'published' ? ` [${p.status}]` : ''}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={!productId || busy} className={buttonClass('primary', 'sm')}>
+          {busy ? 'Granting…' : 'Grant'}
+        </button>
+      </div>
+      {msg && (
+        <Notice tone={msg.tone} onClose={() => setMsg(null)}>
+          {msg.text}
+        </Notice>
+      )}
+    </form>
+  );
+}
+
+export function RoleToggle({ userId, role, isSelf, envAdmin }: { userId: string; role: string; isSelf: boolean; envAdmin: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (isSelf) return <span className="font-mono text-[11px] text-mute">This is you — your own role cannot be changed here.</span>;
+  const next = role === 'admin' ? 'customer' : 'admin';
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        disabled={busy}
+        className={buttonClass(role === 'admin' ? 'danger' : 'secondary', 'sm')}
+        onClick={async () => {
+          if (!confirm(next === 'admin' ? 'Give this user full admin access?' : 'Remove admin access?')) return;
+          setBusy(true);
+          setErr(null);
+          try {
+            await adminFetch(`/api/admin/customers/${userId}/role`, 'POST', { role: next });
+            router.refresh();
+          } catch (e) {
+            setErr(errorText(e));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {role === 'admin' ? 'Remove admin' : 'Make admin'}
+      </button>
+      {envAdmin && role === 'admin' && <span className="font-mono text-[11px] text-warn">Listed in ADMIN_EMAILS — re-promoted on next sign-in unless removed from the env.</span>}
+      {err && <span className="font-mono text-[11px] text-signal">{err}</span>}
+    </div>
+  );
+}

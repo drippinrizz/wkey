@@ -22,7 +22,9 @@ export type AnalyticsEvent =
   | 'widget_created'
   | 'ai_concepts'
   | 'signup'
-  | 'paywall_shown';
+  | 'paywall_shown'
+  /** admin mutations (audit trail): props = { action, adminId, target… } */
+  | 'admin_action';
 
 export const CLIENT_EVENTS: AnalyticsEvent[] = ['page_view', 'view_product', 'add_to_cart', 'open_tool', 'paywall_shown'];
 
