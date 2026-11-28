@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { STREAM_SCREEN_TYPES, getArtboard, type BrandProfile, type ProjectDocument, type Template } from '@wkey/templates';
-import { screenField, screenForceFields, setFieldValue } from '@/lib/studio/doc-ops';
+import { aiFillFields, applyFillVariant, screenField, screenForceFields, setFieldValue } from '@/lib/studio/doc-ops';
 import { ApiError, api, errorMessage } from '@/lib/studio/client';
 import { serverExport, triggerDownload } from '@/lib/studio/exporting';
 import { ArtboardPreview } from './artboard-preview';
@@ -10,33 +10,39 @@ import { sentenceCase } from '@/lib/studio/tools';
 import { Btn, Hint, Icon, Label, Modal, Row, SelectBox, Spinner, TextInput, capitalize } from './ui';
 import { cn } from '@/lib/cn';
 
-/* ------------------------------------------------------------------ AI concepts */
+/* ------------------------------------------------------------------ AI thumbnail generator */
 
-type Concept = { title: string; hook: string; layoutHint: string; palette: [string, string, string] };
+type FillVariant = { hook: string; values: Record<string, string> };
 
 export function titleFieldKey(template: Template): string | null {
   const texts = template.fields.filter((f) => f.type === 'text' || f.type === 'longtext');
   return (texts.find((f) => f.key === 'title') ?? texts.find((f) => /title|headline/i.test(f.key)) ?? texts[0])?.key ?? null;
 }
 
-export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { template: Template; doc: ProjectDocument; change: (d: ProjectDocument) => void; signedIn: boolean; onNeedSignIn: () => void }) {
+export function AiGenerate({ template, doc, change, signedIn, onNeedSignIn }: { template: Template; doc: ProjectDocument; change: (d: ProjectDocument) => void; signedIn: boolean; onNeedSignIn: () => void }) {
   const [topic, setTopic] = useState('');
   const [game, setGame] = useState('');
   const [tone, setTone] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'error' | 'unavailable'>('idle');
   const [msg, setMsg] = useState('');
-  const [concepts, setConcepts] = useState<Concept[]>([]);
-  const key = titleFieldKey(template);
-  const colorFields = template.fields.filter((f) => f.type === 'color');
+  const [variants, setVariants] = useState<FillVariant[]>([]);
+  const [applied, setApplied] = useState(-1);
+  const [pickColors, setPickColors] = useState(true);
+  const titleKey = titleFieldKey(template);
+  const fields = aiFillFields(template, { colors: pickColors });
+  const hasColors = template.fields.some((f) => f.type === 'color');
+  const fieldType = new Map(fields.map((f) => [f.key, f.type]));
+  const fieldLabel = new Map(fields.map((f) => [f.key, f.label]));
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!signedIn) return onNeedSignIn();
     setState('busy');
     setMsg('');
+    setApplied(-1);
     try {
-      const r = await api<{ concepts: Concept[] }>('/api/ai/thumbnail-concepts', { method: 'POST', json: { topic, game: game || undefined, tone: tone || undefined } });
-      setConcepts(r.concepts);
+      const r = await api<{ variants: FillVariant[] }>('/api/ai/thumbnail-fill', { method: 'POST', json: { topic, game: game || undefined, tone: tone || undefined, fields } });
+      setVariants(r.variants);
       setState('idle');
     } catch (err) {
       if (err instanceof ApiError && err.status === 501) setState('unavailable');
@@ -47,8 +53,13 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
     }
   };
 
+  const apply = (v: FillVariant, i: number) => {
+    change(applyFillVariant(template, doc, v.values));
+    setApplied(i);
+  };
+
   if (state === 'unavailable')
-    return <Hint>AI title concepts aren’t set up on this server. Write your title in the Fields panel instead.</Hint>;
+    return <Hint>AI generation isn’t set up on this server. Fill in your thumbnail in the Fields panel instead.</Hint>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,49 +78,53 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
             ))}
           </SelectBox>
         </div>
-        <Btn type="submit" variant="bone" disabled={state === 'busy' || topic.trim().length < 3}>
-          {state === 'busy' && <Spinner />} {state === 'busy' ? 'Writing concepts…' : 'Get title concepts'}
+        {hasColors && (
+          <label className="flex cursor-pointer items-center gap-2 text-[12px] text-bone-2">
+            <input type="checkbox" checked={pickColors} onChange={(e) => setPickColors(e.target.checked)} className="accent-acid" data-testid="ai-pick-colors" />
+            Pick colors too (turn off to keep your brand colors)
+          </label>
+        )}
+        <Btn type="submit" variant="bone" disabled={state === 'busy' || topic.trim().length < 3} data-testid="ai-generate">
+          {state === 'busy' && <Spinner />} {state === 'busy' ? 'Designing…' : 'Generate thumbnail'}
         </Btn>
       </form>
       {state === 'error' && <p className="text-[12px] text-danger">{msg}</p>}
-      {concepts.map((c, i) => (
-        <div key={i} className="rounded-[6px] bg-ink-3 p-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="text-[15px] font-semibold leading-snug">{c.title}</div>
-            <div className="mt-1 flex shrink-0 gap-1">
-              {c.palette.map((p, j) => (
-                <span key={j} className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]" style={{ background: p }} title={p} />
-              ))}
+      {variants.map((v, i) => {
+        const title = (titleKey && v.values[titleKey]) || Object.entries(v.values).find(([k]) => fieldType.get(k) === 'text' || fieldType.get(k) === 'longtext')?.[1] || '';
+        const colors = Object.entries(v.values).filter(([k]) => fieldType.get(k) === 'color');
+        const extras = Object.entries(v.values).filter(([k, val]) => k !== titleKey && fieldType.get(k) !== 'color' && val !== title);
+        return (
+          <div key={i} className="rounded-[6px] bg-ink-3 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="text-[15px] font-semibold leading-snug">{title}</div>
+              {colors.length > 0 && (
+                <div className="mt-1 flex shrink-0 gap-1">
+                  {colors.map(([k, p]) => (
+                    <span key={k} className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]" style={{ background: p }} title={`${fieldLabel.get(k) ?? k}: ${p}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <p className="mt-1.5 text-[12px] leading-snug text-bone-2">{v.hook}</p>
+            {extras.length > 0 && (
+              <p className="mt-1 text-[12px] leading-snug text-mute">
+                {extras.map(([k, val]) => `${fieldLabel.get(k) ?? k}: ${val}`).join(' · ')}
+              </p>
+            )}
+            <div className="mt-2.5 flex gap-1.5">
+              <Btn className="h-7" variant={applied === i ? 'ghost' : undefined} onClick={() => apply(v, i)} data-testid="apply-variant">
+                {applied === i ? 'Applied' : 'Use this design'}
+              </Btn>
+              {titleKey && v.values[titleKey] && (
+                <Btn variant="ghost" className="h-7" onClick={() => change(setFieldValue(template, doc, titleKey, v.values[titleKey]))} data-testid="apply-title">
+                  Title only
+                </Btn>
+              )}
             </div>
           </div>
-          <p className="mt-1.5 text-[12px] leading-snug text-bone-2">{c.hook}</p>
-          <p className="mt-1 text-[12px] leading-snug text-mute">{c.layoutHint}</p>
-          <div className="mt-2.5 flex gap-1.5">
-            {key && (
-              <Btn className="h-7" onClick={() => change(setFieldValue(template, doc, key, c.title))} data-testid="apply-concept">
-                Use title
-              </Btn>
-            )}
-            {colorFields.length > 0 && (
-              <Btn
-                variant="ghost"
-                className="h-7"
-                onClick={() => {
-                  let d = doc;
-                  const accent = colorFields.find((f) => /accent|primary|neon/i.test(f.key));
-                  const bg = colorFields.find((f) => /bg|background|paper/i.test(f.key));
-                  if (accent) d = setFieldValue(template, d, accent.key, c.palette[2]);
-                  if (bg) d = setFieldValue(template, d, bg.key, c.palette[0]);
-                  change(d);
-                }}
-              >
-                Use palette
-              </Btn>
-            )}
-          </div>
-        </div>
-      ))}
-      <Hint>Concepts are suggestions. They don’t make up numbers about your channel.</Hint>
+        );
+      })}
+      <Hint>Every design fills the whole template — texts, colors and styles. It won’t make up numbers about your channel, and you can edit anything after.</Hint>
     </div>
   );
 }

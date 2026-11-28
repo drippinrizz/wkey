@@ -19,7 +19,7 @@ import { PropertiesPanel } from './properties-panel';
 import { ExportMenu } from './export-menu';
 import { PageStrip } from './page-strip';
 import { Timeline } from './timeline';
-import { AiConcepts, ObsUrl, RealSizesModal, ScreenSetModal } from './tool-panels';
+import { AiGenerate, ObsUrl, RealSizesModal, ScreenSetModal } from './tool-panels';
 import { Btn, Hint, Icon, IconBtn, Modal, Section, Segmented, Spinner } from './ui';
 import { cn } from '@/lib/cn';
 
@@ -595,8 +595,8 @@ function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, 
       </div>
       {toolMode === 'thumbnail' && (
         <>
-          <Section title="AI title concepts">
-            <AiConcepts template={template} doc={doc} change={change} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to generate AI title concepts.')} />
+          <Section title="AI thumbnail generator">
+            <AiGenerate template={template} doc={doc} change={change} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to generate thumbnails with AI.')} />
           </Section>
           <Section title="Readability">
             <Hint>See your thumbnail next to other videos at the sizes YouTube uses on the home page, in search, in the sidebar and on phones.</Hint>

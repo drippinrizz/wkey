@@ -225,6 +225,35 @@ export function setFieldValue(template: Template, doc: ProjectDocument, key: str
   return next;
 }
 
+/**
+ * The template fields AI generation may fill: text, select and (when `colors`) color fields.
+ * Identity fields bound to the brand (handle, socials, fonts…) always stay the user's; brand color
+ * bindings are design choices, so they are included only when the user lets the AI pick colors.
+ */
+export function aiFillFields(template: Template, { colors = true }: { colors?: boolean } = {}) {
+  return template.fields
+    .filter((f) => (f.type === 'color' ? colors && (!f.bind || f.bind.startsWith('brand.colors.')) : !f.bind && f.group !== 'brand'))
+    .filter((f) => f.type === 'text' || f.type === 'longtext' || f.type === 'color' || (f.type === 'select' && (f.options?.length ?? 0) > 0))
+    .slice(0, 24)
+    .map((f) => ({
+      key: f.key,
+      label: f.label,
+      type: f.type as 'text' | 'longtext' | 'color' | 'select',
+      maxLength: f.maxLength,
+      help: f.help,
+      options: f.type === 'select' ? f.options?.slice(0, 20) : undefined,
+    }));
+}
+
+/** Write a generated design into the document. Selects go first so an option's presets never wipe texts the design also sets. */
+export function applyFillVariant(template: Template, doc: ProjectDocument, values: Record<string, string>): ProjectDocument {
+  const isSelect = (k: string) => template.fields.find((f) => f.key === k)?.type === 'select';
+  const entries = Object.entries(values).sort(([a], [b]) => Number(isSelect(b)) - Number(isSelect(a)));
+  let d = doc;
+  for (const [k, val] of entries) d = setFieldValue(template, d, k, val);
+  return d;
+}
+
 /** Remove the user's value so the brand value (if brand sync) or the default applies. */
 export function resetField(doc: ProjectDocument, key: string): ProjectDocument {
   if (!doc.fields || !(key in doc.fields)) return doc;
