@@ -25,7 +25,7 @@ function TimeZoneSelect({ value, onChange, allowLocal = false }: { value: string
   const zones = useTimeZones();
   return (
     <Select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Timezone">
-      {allowLocal && <option value="">OBS computer’s local time</option>}
+      {allowLocal && <option value="">Local time on the OBS computer</option>}
       {!zones.includes(value) && value && <option value={value}>{value}</option>}
       {zones.map((z) => (
         <option key={z} value={z}>
@@ -52,7 +52,7 @@ function ItemsField({ label, items, onChange, hint }: { label: string; items: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
   return (
-    <Field label={label} hint={hint ?? 'One per line · up to 30'}>
+    <Field label={label} hint={hint ?? 'One per line, up to 30.'}>
       <Textarea
         value={text}
         rows={5}
@@ -74,17 +74,19 @@ const FORMAT_OPTIONS = [
 function CountdownForm({ cfg, set }: { cfg: ConfigOf<'countdown'>; set: Patch<ConfigOf<'countdown'>> }) {
   return (
     <>
-      <Segmented
-        label="Countdown mode"
-        value={cfg.mode}
-        onChange={(mode) => set(mode === 'target' && cfg.timezone === 'UTC' && !cfg.target ? { mode, timezone: localZone() } : { mode })}
-        options={[
-          { value: 'duration', label: 'Minutes from load' },
-          { value: 'target', label: 'To a date & time' },
-        ]}
-      />
+      <Field label="Count down">
+        <Segmented
+          label="Countdown mode"
+          value={cfg.mode}
+          onChange={(mode) => set(mode === 'target' && cfg.timezone === 'UTC' && !cfg.target ? { mode, timezone: localZone() } : { mode })}
+          options={[
+            { value: 'duration', label: 'Number of minutes' },
+            { value: 'target', label: 'Until a date and time' },
+          ]}
+        />
+      </Field>
       {cfg.mode === 'duration' ? (
-        <Field label="Minutes" hint="Starts counting when OBS loads the source (e.g. when you switch to your Starting Soon scene).">
+        <Field label="Minutes" hint="The countdown starts when OBS loads the source, for example when you switch to your Starting Soon scene.">
           <NumberInput value={cfg.minutes} min={1} max={1440} onChange={(minutes) => set({ minutes: Math.round(minutes) })} aria-label="Minutes" />
         </Field>
       ) : (
@@ -98,10 +100,10 @@ function CountdownForm({ cfg, set }: { cfg: ConfigOf<'countdown'>; set: Patch<Co
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Caption above" hint="Leave empty to hide">
+        <Field label="Text above the timer" hint="Leave empty to hide it.">
           <Input value={cfg.caption} maxLength={48} onChange={(e) => set({ caption: e.target.value })} />
         </Field>
-        <Field label="Text when it hits zero">
+        <Field label="Text when it reaches zero">
           <Input value={cfg.endText} maxLength={48} onChange={(e) => set({ endText: e.target.value })} />
         </Field>
       </div>
@@ -115,33 +117,35 @@ function CountdownForm({ cfg, set }: { cfg: ConfigOf<'countdown'>; set: Patch<Co
 function RotatorForm({ cfg, set, brandItems }: { cfg: ConfigOf<'social-rotator'>; set: Patch<ConfigOf<'social-rotator'>>; brandItems: string[] }) {
   return (
     <>
-      <Segmented
-        label="Items source"
-        value={cfg.source}
-        onChange={(source) => set(source === 'custom' && cfg.items.length === 0 ? { source, items: brandItems } : { source })}
-        options={[
-          { value: 'brand', label: 'Brand Vault socials' },
-          { value: 'custom', label: 'Custom list' },
-        ]}
-      />
+      <Field label="Handles to show">
+        <Segmented
+          label="Items source"
+          value={cfg.source}
+          onChange={(source) => set(source === 'custom' && cfg.items.length === 0 ? { source, items: brandItems } : { source })}
+          options={[
+            { value: 'brand', label: 'Brand vault socials' },
+            { value: 'custom', label: 'My own list' },
+          ]}
+        />
+      </Field>
       {cfg.source === 'brand' ? (
-        <div className="rounded-xs border border-line bg-ink-2 p-3 text-sm">
+        <div className="rounded-[6px] bg-ink-2 p-3 text-[14px]">
           {brandItems.length ? (
-            <ul className="flex flex-col gap-1 font-mono text-xs text-bone-2">
+            <ul className="flex flex-col gap-1 text-bone-2">
               {brandItems.map((it) => (
                 <li key={it}>{it}</li>
               ))}
             </ul>
           ) : (
             <p className="text-mute">
-              Your Brand Vault has no socials yet.{' '}
-              <a href="/brand" className="text-acid underline underline-offset-2">
+              Your brand vault has no socials yet.{' '}
+              <a href="/brand" className="text-bone underline underline-offset-4">
                 Add them
-              </a>{' '}
-              or switch to a custom list.
+              </a>
+              , or switch to your own list.
             </p>
           )}
-          <p className="mt-2 text-xs text-mute">Updates automatically when you edit your Brand Vault.</p>
+          <p className="mt-2 text-[13px] text-mute">This list changes when you edit your brand vault.</p>
         </div>
       ) : (
         <ItemsField label="Items" items={cfg.items} onChange={(items) => set({ items })} />
@@ -169,22 +173,24 @@ function GoalForm({ cfg, set }: { cfg: ConfigOf<'goal-bar'>; set: Patch<ConfigOf
           <NumberInput value={cfg.target} min={1} max={1_000_000_000} onChange={(target) => set({ target: Math.round(target) })} aria-label="Target" />
         </Field>
       </div>
-      <Toggle checked={cfg.showNumbers} onChange={(showNumbers) => set({ showNumbers })} label="Show numbers" hint="“42 / 100” next to the label" />
+      <Toggle checked={cfg.showNumbers} onChange={(showNumbers) => set({ showNumbers })} label="Show numbers" hint="Shows the count next to the label, like 42 / 100." />
     </>
   );
 }
+
+const SEPARATORS = ['/', '•', '·', '|', '+', '×', '::'];
 
 function TickerForm({ cfg, set }: { cfg: ConfigOf<'event-ticker'>; set: Patch<ConfigOf<'event-ticker'>> }) {
   return (
     <>
       <ItemsField label="Items" items={cfg.items} onChange={(items) => set({ items })} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Speed (px / second)">
+        <Field label="Speed in pixels per second">
           <NumberInput value={cfg.speed} min={10} max={600} onChange={(speed) => set({ speed })} aria-label="Speed" />
         </Field>
         <Field label="Separator">
           <Select value={cfg.separator} onChange={(e) => set({ separator: e.target.value })}>
-            {['/', '•', '—', '|', '+', '×', '::'].map((s) => (
+            {[...new Set([...SEPARATORS, cfg.separator])].map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -212,15 +218,17 @@ function AnnouncementForm({ cfg, set }: { cfg: ConfigOf<'announcement'>; set: Pa
 function SessionForm({ cfg, set }: { cfg: ConfigOf<'session-timer'>; set: Patch<ConfigOf<'session-timer'>> }) {
   return (
     <>
-      <Segmented
-        label="Start"
-        value={cfg.mode}
-        onChange={(mode) => set(mode === 'fixed' && cfg.timezone === 'UTC' && !cfg.startAt ? { mode, timezone: localZone() } : { mode })}
-        options={[
-          { value: 'load', label: 'When source loads' },
-          { value: 'fixed', label: 'At a set time' },
-        ]}
-      />
+      <Field label="Start counting">
+        <Segmented
+          label="Start"
+          value={cfg.mode}
+          onChange={(mode) => set(mode === 'fixed' && cfg.timezone === 'UTC' && !cfg.startAt ? { mode, timezone: localZone() } : { mode })}
+          options={[
+            { value: 'load', label: 'When OBS loads it' },
+            { value: 'fixed', label: 'From a set time' },
+          ]}
+        />
+      </Field>
       {cfg.mode === 'fixed' && (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Stream started at">
@@ -231,7 +239,7 @@ function SessionForm({ cfg, set }: { cfg: ConfigOf<'session-timer'>; set: Patch<
           </Field>
         </div>
       )}
-      <Field label="Prefix" hint="e.g. “Live for” — leave empty for just the time">
+      <Field label="Text before the time" hint="For example “Live for”. Leave empty to show only the time.">
         <Input value={cfg.prefix} maxLength={30} onChange={(e) => set({ prefix: e.target.value })} />
       </Field>
       <Field label="Format">

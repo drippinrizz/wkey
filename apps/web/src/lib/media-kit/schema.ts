@@ -11,9 +11,9 @@ export const MEDIA_KIT_LAYOUTS = ['clean-professional', 'dark-editorial', 'minim
 export const MediaKitLayout = z.enum(MEDIA_KIT_LAYOUTS);
 export type MediaKitLayout = z.infer<typeof MediaKitLayout>;
 export const LAYOUT_INFO: Record<MediaKitLayout, { name: string; blurb: string }> = {
-  'clean-professional': { name: 'Clean professional', blurb: 'White, structured, reads well in a brand manager’s inbox.' },
-  'dark-editorial': { name: 'Dark editorial', blurb: 'Magazine serif, huge numerals, your accent color.' },
-  minimalist: { name: 'Minimalist', blurb: 'One typeface, generous space, nothing extra.' },
+  'clean-professional': { name: 'Clean professional', blurb: 'White page with a dark header band.' },
+  'dark-editorial': { name: 'Dark editorial', blurb: 'Dark page with large serif headings and numbers.' },
+  minimalist: { name: 'Minimalist', blurb: 'Off-white page set entirely in Space Grotesk.' },
 };
 
 export const KIT_PLATFORMS = ['twitch', 'youtube', 'kick', 'tiktok', 'instagram', 'x', 'facebook', 'discord', 'podcast', 'website', 'other'] as const;
@@ -43,28 +43,28 @@ export const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'JPY', 'KRW
 const text = (max: number) => z.string().trim().max(max).default('');
 /** optional non-negative number with a sanity ceiling; null = not provided (omitted everywhere) */
 const stat = (max: number, opts: { int?: boolean } = {}) => {
-  let n = z.number({ error: 'must be a number' }).min(0, 'cannot be negative').max(max, `must be at most ${max.toLocaleString('en-US')}`);
-  if (opts.int) n = n.int('must be a whole number');
+  let n = z.number({ error: 'Enter a number' }).min(0, 'Can’t be negative').max(max, `Must be ${max.toLocaleString('en-US')} or less`);
+  if (opts.int) n = n.int('Use a whole number');
   return n.nullable().default(null);
 };
-const percent = z.number({ error: 'must be a number' }).min(0, 'cannot be negative').max(100, 'must be 0–100');
+const percent = z.number({ error: 'Enter a number' }).min(0, 'Can’t be negative').max(100, 'Use a number from 0 to 100');
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'use YYYY-MM-DD')
-  .refine((d) => !Number.isNaN(Date.parse(d)), 'invalid date')
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a date')
+  .refine((d) => !Number.isNaN(Date.parse(d)), 'Enter a real date')
   .or(z.literal(''))
   .default('');
 const url = z
   .string()
   .trim()
   .max(300)
-  .refine((v) => v === '' || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v), 'use a full https:// link')
+  .refine((v) => v === '' || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v), 'Use a full link that starts with https://')
   .default('');
 /** image refs the server knows how to resolve: owner uploads or bundled static assets */
 const imageRef = z
   .string()
   .max(300)
-  .refine((v) => v === '' || /^asset:\/\/[0-9a-f-]{36}$/i.test(v) || /^\/(template-assets|previews)\/[\w./-]+$/.test(v), 'unsupported image')
+  .refine((v) => v === '' || /^asset:\/\/[0-9a-f-]{36}$/i.test(v) || /^\/(template-assets|previews)\/[\w./-]+$/.test(v), 'Use an uploaded image or one from your brand vault')
   .default('');
 
 const sumAtMost100 = (rows: { percent: number | null }[]) => rows.reduce((a, r) => a + (r.percent ?? 0), 0) <= 100.0001;
@@ -77,7 +77,7 @@ export const Identity = z.object({
     .string()
     .trim()
     .max(40)
-    .regex(/^@?[A-Za-z0-9_.-]*$/, 'letters, numbers, _ . - only')
+    .regex(/^@?[A-Za-z0-9_.-]*$/, 'Use letters, numbers, underscores, dots and hyphens')
     .transform((h) => h.replace(/^@/, ''))
     .default(''),
   tagline: text(120),
@@ -108,19 +108,19 @@ export const Audience = z.object({
     .array(PercentRow(z.enum(AGE_BRACKETS)))
     .max(AGE_BRACKETS.length)
     .default([])
-    .refine(sumAtMost100, 'age brackets add up to more than 100%')
-    .refine((rows) => new Set(rows.map((r) => r.label)).size === rows.length, 'duplicate age bracket'),
+    .refine(sumAtMost100, 'Age groups add up to more than 100%')
+    .refine((rows) => new Set(rows.map((r) => r.label)).size === rows.length, 'Each age group can only appear once'),
   gender: z
     .array(PercentRow(z.enum(GENDER_LABELS)))
     .max(GENDER_LABELS.length)
     .default([])
-    .refine(sumAtMost100, 'gender split adds up to more than 100%')
-    .refine((rows) => new Set(rows.map((r) => r.label)).size === rows.length, 'duplicate gender row'),
+    .refine(sumAtMost100, 'Gender groups add up to more than 100%')
+    .refine((rows) => new Set(rows.map((r) => r.label)).size === rows.length, 'Each gender group can only appear once'),
   countries: z
     .array(PercentRow(z.string().trim().min(1).max(60)))
     .max(10)
     .default([])
-    .refine(sumAtMost100, 'countries add up to more than 100%'),
+    .refine(sumAtMost100, 'Countries add up to more than 100%'),
   interests: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
   asOf: isoDate,
 });
@@ -128,7 +128,7 @@ export type Audience = z.infer<typeof Audience>;
 
 export const Partnership = z.object({
   /** brand name as text only — no third-party logos */
-  brand: z.string().trim().min(1, 'brand name required').max(60),
+  brand: z.string().trim().min(1, 'Enter the brand name').max(60),
   campaign: text(100),
   deliverables: text(200),
   outcome: text(240),
@@ -136,7 +136,7 @@ export const Partnership = z.object({
 });
 
 export const RateItem = z.object({
-  deliverable: z.string().trim().min(1, 'describe the deliverable').max(100),
+  deliverable: z.string().trim().min(1, 'Describe what you deliver').max(100),
   platform: KitPlatform.or(z.literal('')).default(''),
   /** major units (e.g. 450 = $450) */
   price: stat(10_000_000),
@@ -146,7 +146,7 @@ export const RateItem = z.object({
 });
 
 export const RatePackage = z.object({
-  name: z.string().trim().min(1, 'name the package').max(60),
+  name: z.string().trim().min(1, 'Name the package').max(60),
   includes: text(300),
   price: stat(10_000_000),
   notes: text(160),
@@ -173,7 +173,7 @@ export const MediaKitData = z.object({
     .default({ currency: 'USD', items: [], packages: [], terms: '', opportunities: [] }),
   contact: z
     .object({
-      email: z.union([z.literal(''), z.email('invalid email').max(200)]).default(''),
+      email: z.union([z.literal(''), z.email('Enter a valid email address').max(200)]).default(''),
       inquiriesUrl: url,
     })
     .default({ email: '', inquiriesUrl: '' }),
@@ -191,8 +191,8 @@ export const KitSlug = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/, '3–40 characters: lowercase letters, numbers and single hyphens')
-  .refine((s) => !RESERVED_SLUGS.has(s), 'that address is reserved');
+  .regex(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,39}$/, 'Use 3 to 40 lowercase letters, numbers or single hyphens')
+  .refine((s) => !RESERVED_SLUGS.has(s), 'That address is taken by the site. Try another.');
 
 export function slugify(input: string): string {
   return input

@@ -118,16 +118,16 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
   };
 
   const slugCheck = KitSlug.safeParse(slug);
-  const badge = { saved: 'Saved', dirty: 'Unsaved', saving: 'Saving…', error: 'Save failed', invalid: 'Fix errors' }[save];
+  const badge = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Not saved', invalid: 'Not saved, check fields' }[save];
   const sectionProps = { data, set, issues };
 
   return (
     <div className="min-h-dvh bg-ink">
       <StudioBar
         active="media-kit"
-        crumbs={[{ href: '/studio/media-kit', label: 'Media kit' }, { label: data.title || data.identity.displayName || 'Untitled' }]}
+        crumbs={[{ href: '/studio/media-kit', label: 'Media kits' }, { label: data.title || data.identity.displayName || 'Untitled' }]}
         right={
-          <span className={cn('label px-2', save === 'saved' && 'text-acid', (save === 'error' || save === 'invalid') && 'text-danger')} title={saveError ?? undefined} aria-live="polite">
+          <span className={cn('px-2 text-[13px] text-mute', (save === 'error' || save === 'invalid') && 'text-danger')} title={saveError ?? undefined} aria-live="polite">
             {badge}
           </span>
         }
@@ -135,13 +135,13 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(420px,520px)_minmax(0,1fr)]">
         <aside className="border-line lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-r">
           <div className="border-b border-line px-4 py-5 sm:px-6">
-            <TextField label="Kit name (only you see this)" value={data.title} maxLength={80} onChange={(title) => set((d) => ({ ...d, title }))} error={issues.get('title')} />
-            {save === 'invalid' && <p className="mt-3 text-xs text-danger">Some fields need fixing before this saves ({issues.size}).</p>}
+            <TextField label="Kit name" hint="Only you see this." value={data.title} maxLength={80} onChange={(title) => set((d) => ({ ...d, title }))} error={issues.get('title')} />
+            {save === 'invalid' && <p className="mt-3 text-[13px] text-danger">{issues.size === 1 ? '1 field needs' : `${issues.size} fields need`} fixing before your changes save.</p>}
             {save === 'error' && saveError && (
               <div className="mt-3 flex items-center gap-3">
-                <p className="text-xs text-danger">{saveError}</p>
+                <p className="text-[13px] text-danger">Couldn’t save: {saveError}</p>
                 <Button size="sm" variant="secondary" onClick={() => validation.success && persist(validation.data)}>
-                  Retry
+                  Try again
                 </Button>
               </div>
             )}
@@ -154,11 +154,11 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
           <PartnershipsSection {...sectionProps} />
           <RatesSection {...sectionProps} />
           <ContactSection {...sectionProps} />
-          <Section index="09" title="Share & export">
+          <Section title="Share and download">
             <div className="flex flex-col gap-2">
-              <span className="label">Public address</span>
+              <span className="text-[13px] font-medium text-bone-2">Page address</span>
               <div className="flex gap-2">
-                <div className="flex h-10 min-w-0 flex-1 items-center rounded-xs border border-line bg-ink-2 pl-3 text-sm focus-within:border-acid">
+                <div className="flex h-10 min-w-0 flex-1 items-center rounded-[6px] border border-line bg-ink-2 pl-3 text-[14px] focus-within:border-bone-2">
                   <span className="shrink-0 text-mute">/kit/</span>
                   <input aria-label="Public address" value={slug} maxLength={40} onChange={(e) => setSlug(e.target.value.toLowerCase())} className="h-full min-w-0 flex-1 bg-transparent pr-3 text-bone outline-none" />
                 </div>
@@ -166,13 +166,13 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
                   Save
                 </Button>
               </div>
-              {(slugError || (!slugCheck.success && slug !== kit.slug)) && <span className="text-xs text-danger">{slugError ?? slugCheck.error?.issues[0]?.message}</span>}
+              {(slugError || (!slugCheck.success && slug !== kit.slug)) && <span className="text-[13px] text-danger">{slugError ?? slugCheck.error?.issues[0]?.message}</span>}
             </div>
-            <Toggle checked={kit.published} onChange={(published) => void share({ published })} label="Published" hint="Anyone with the link can view the page and download the PDFs." />
-            <Toggle checked={data.indexable} onChange={(indexable) => set((d) => ({ ...d, indexable }))} label="Let search engines index it" hint="Off by default — the page is noindex unless you opt in." />
+            <Toggle checked={kit.published} onChange={(published) => void share({ published })} label="Publish the page" hint="Anyone with the link can see it and download the PDFs." />
+            <Toggle checked={data.indexable} onChange={(indexable) => set((d) => ({ ...d, indexable }))} label="Show in search results" hint="Off by default. Search engines are asked not to list the page unless you turn this on." />
             {kit.published && (
               <div className="flex gap-2">
-                <input readOnly value={kit.publicUrl} aria-label="Public URL" onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-xs border border-line bg-ink-2 px-3 font-mono text-xs text-bone-2 outline-none" />
+                <input readOnly value={kit.publicUrl} aria-label="Public URL" onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-[6px] border border-line bg-ink-2 px-3 font-mono text-[13px] text-bone-2 outline-none focus:border-bone-2" />
                 <Button
                   size="md"
                   onClick={async () => {
@@ -182,7 +182,7 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
                     }
                   }}
                 >
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? 'Copied' : 'Copy link'}
                 </Button>
               </div>
             )}
@@ -195,12 +195,12 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
               </a>
               {kit.published && (
                 <a href={kit.publicUrl} target="_blank" rel="noopener" className={buttonClass('ghost', 'sm')}>
-                  Open page ↗
+                  Open page
                 </a>
               )}
             </div>
-            <p className="text-xs text-mute">PDFs use your last saved version.</p>
-            <div className="border-t border-line pt-4">
+            <p className="text-[13px] text-mute">PDFs use your last saved version.</p>
+            <div className="pt-2">
               {confirmDelete ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-bone-2">Delete this kit and its public page?</span>
@@ -222,17 +222,17 @@ export function KitBuilder({ initial, brand, brandImages }: { initial: BuilderKi
 
         <main className="min-w-0 p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <div role="tablist" aria-label="Right panel" className="flex gap-1 border-b border-line">
+            <div role="tablist" aria-label="Right panel" className="flex gap-1 rounded-[6px] bg-ink-2 p-0.5">
               {(['preview', 'outreach'] as const).map((t) => (
-                <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] ${tab === t ? 'border-acid text-bone' : 'border-transparent text-mute hover:text-bone'}`}>
-                  {t === 'preview' ? 'Live preview' : 'Outreach templates'}
+                <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={cn('h-8 rounded-[5px] px-3 text-[14px] font-medium transition-colors', tab === t ? 'bg-ink-4 text-bone' : 'text-mute hover:text-bone')}>
+                  {t === 'preview' ? 'Preview' : 'Email templates'}
                 </button>
               ))}
             </div>
-            <span className="label hidden sm:block">{kit.published ? <span className="text-acid">● Published</span> : '○ Private draft'}</span>
+            <span className="hidden text-[13px] text-mute sm:block">{kit.published ? 'Published' : 'Draft. Only you can see it.'}</span>
           </div>
           {tab === 'preview' ? (
-            <div className="overflow-hidden rounded-sm border border-line">
+            <div className="overflow-hidden rounded-[8px] ring-1 ring-line">
               <KitDocument kit={view} theme={theme} compact />
             </div>
           ) : (

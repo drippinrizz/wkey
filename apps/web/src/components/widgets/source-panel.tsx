@@ -7,7 +7,7 @@ import type { OwnerSource } from '@/lib/widgets/payload';
 import { apiFetch, copyText } from './api';
 import { Toggle } from './controls';
 
-/** The OBS URL card: copy, size, enable/disable, rotate (invalidates the old URL), delete, setup steps. */
+/** The OBS URL panel: copy, setup steps with the size, enable/disable, rotate (invalidates the old URL), delete. */
 export function SourcePanel({ source, onChange }: { source: OwnerSource; onChange: (s: OwnerSource) => void }) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -58,53 +58,58 @@ export function SourcePanel({ source, onChange }: { source: OwnerSource; onChang
   const h = source.size?.height ?? 1080;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="label">Browser source URL</span>
-          <span className={`label ${source.enabled ? 'text-acid' : ''}`}>{source.enabled ? '● Enabled' : '○ Disabled'}</span>
-        </div>
-        <div className="flex gap-2">
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="obs-url">
+        <h2 id="obs-url" className="text-[15px] font-semibold">
+          Add to OBS
+        </h2>
+        <div className="mt-3 flex gap-2">
           <input
             readOnly
             value={source.url}
             aria-label="Browser source URL"
             onFocus={(e) => e.currentTarget.select()}
-            className="h-10 min-w-0 flex-1 rounded-xs border border-line bg-ink-2 px-3 font-mono text-xs text-bone-2 outline-none focus:border-acid"
+            className="h-10 min-w-0 flex-1 rounded-[6px] border border-line bg-ink-2 px-3 font-mono text-[13px] text-bone-2 outline-none focus:border-bone-2"
           />
-          <Button type="button" onClick={copy} className="w-24 shrink-0">
-            {copied ? 'Copied' : 'Copy'}
+          <Button type="button" onClick={copy} className="w-28 shrink-0">
+            {copied ? 'Copied' : 'Copy URL'}
           </Button>
         </div>
-        <p className="mt-2 text-xs text-mute">Treat this link like a password: anyone with it can show this source. Rotate it if it leaks.</p>
-      </div>
+        <p className="mt-2 text-[13px] text-mute">Keep this URL private. Anyone who has it can show this source. If it leaks, replace it below.</p>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-line bg-line text-sm">
-        <div className="bg-ink-2 p-3">
-          <dt className="label">OBS width</dt>
-          <dd className="mt-1.5 font-mono text-bone">{w}</dd>
-        </div>
-        <div className="bg-ink-2 p-3">
-          <dt className="label">OBS height</dt>
-          <dd className="mt-1.5 font-mono text-bone">{h}</dd>
-        </div>
-      </dl>
+        <ol className="mt-5 flex list-decimal flex-col gap-2 pl-5 text-[14px] text-bone-2 marker:text-mute">
+          <li>Copy the URL above.</li>
+          <li>In OBS, click + under Sources and choose Browser. Give it a name and click OK.</li>
+          <li>
+            Paste the URL into the URL field. Set Width to <span className="font-mono text-[13px] text-bone">{w}</span> and Height to{' '}
+            <span className="font-mono text-[13px] text-bone">{h}</span>.
+          </li>
+          <li>Leave Custom CSS empty, since the page is already transparent. Click OK.</li>
+          <li>Move the source where you want it in your scene. Changes you make here show up on stream within about 5 seconds.</li>
+        </ol>
+        <Link href="/guides/obs-browser-source" className="mt-3 inline-block text-[14px] text-bone-2 underline underline-offset-4 hover:text-bone">
+          Read the full OBS and Streamlabs guide
+        </Link>
+      </section>
 
-      <Toggle checked={source.enabled} onChange={(v) => void setEnabled(v)} label="Enabled" hint="Disabled sources render nothing in OBS (transparent)." />
+      <section aria-labelledby="source-manage" className="flex flex-col gap-4">
+        <h2 id="source-manage" className="text-[15px] font-semibold">
+          Manage source
+        </h2>
+        <Toggle checked={source.enabled} onChange={(v) => void setEnabled(v)} label="Show on stream" hint="When this is off, the source is blank in OBS." />
 
-      {error && (
-        <p role="alert" className="border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p role="alert" className="rounded-[6px] bg-danger/10 px-3 py-2 text-[14px] text-danger">
+            {error}
+          </p>
+        )}
 
-      <div className="flex flex-wrap gap-2">
         {confirm === 'rotate' ? (
-          <div className="flex w-full flex-col gap-2 rounded-xs border border-warn/40 bg-warn/5 p-3">
-            <p className="text-sm text-bone-2">The current URL stops working immediately. You’ll need to paste the new one into OBS.</p>
+          <div className="flex flex-col gap-3 rounded-[6px] bg-ink-2 p-4">
+            <p className="text-[14px] text-bone-2">The current URL stops working right away. You’ll need to paste the new one into OBS.</p>
             <div className="flex gap-2">
-              <Button size="sm" onClick={rotate} disabled={busy === 'rotate'}>
-                {busy === 'rotate' ? 'Rotating…' : 'Rotate URL'}
+              <Button size="sm" variant="secondary" onClick={rotate} disabled={busy === 'rotate'}>
+                {busy === 'rotate' ? 'Replacing…' : 'Replace URL'}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirm(null)}>
                 Cancel
@@ -112,8 +117,8 @@ export function SourcePanel({ source, onChange }: { source: OwnerSource; onChang
             </div>
           </div>
         ) : confirm === 'delete' ? (
-          <div className="flex w-full flex-col gap-2 rounded-xs border border-danger/40 bg-danger/5 p-3">
-            <p className="text-sm text-bone-2">Delete “{source.name}”? The URL stops working and this can’t be undone.</p>
+          <div className="flex flex-col gap-3 rounded-[6px] bg-danger/10 p-4">
+            <p className="text-[14px] text-bone-2">Delete “{source.name}”? Its URL stops working, and you can’t undo this.</p>
             <div className="flex gap-2">
               <Button size="sm" variant="danger" onClick={remove} disabled={busy === 'delete'}>
                 {busy === 'delete' ? 'Deleting…' : 'Delete source'}
@@ -124,32 +129,16 @@ export function SourcePanel({ source, onChange }: { source: OwnerSource; onChang
             </div>
           </div>
         ) : (
-          <>
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => setConfirm('rotate')}>
-              Rotate URL
+              Replace URL
             </Button>
             <Button size="sm" variant="danger" onClick={() => setConfirm('delete')}>
-              Delete
+              Delete source
             </Button>
-          </>
+          </div>
         )}
-      </div>
-
-      <div className="rounded-xs border border-line p-4">
-        <div className="label mb-3">Add to OBS</div>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-bone-2 marker:font-mono marker:text-acid">
-          <li>Copy the URL above.</li>
-          <li>
-            In OBS: <span className="text-bone">Sources → + → Browser</span>, name it, press OK.
-          </li>
-          <li>Paste the URL, set Width {w} and Height {h}.</li>
-          <li>Leave Custom CSS empty (the page is already transparent), then OK.</li>
-          <li>Position it in your scene. Edits here appear on stream within ~5 seconds.</li>
-        </ol>
-        <Link href="/guides/obs-browser-source" className="mt-3 inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-acid hover:underline">
-          Full OBS / Streamlabs guide →
-        </Link>
-      </div>
+      </section>
     </div>
   );
 }

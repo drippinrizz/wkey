@@ -10,9 +10,10 @@ import type { KitTheme } from '@/lib/media-kit/theme';
 
 const fam = (f: string) => `"${f}", "Inter Tight", system-ui, sans-serif`;
 
-function Label({ children, theme, accent = false, className = '' }: { children: ReactNode; theme: KitTheme; accent?: boolean; className?: string }) {
+/** Small sentence-case label in the layout's body font (table headers, group titles, dates). */
+function Label({ children, theme, className = '' }: { children: ReactNode; theme: KitTheme; className?: string }) {
   return (
-    <div className={`text-[10px] uppercase tracking-[0.16em] ${className}`} style={{ fontFamily: fam(theme.monoFamily), color: accent ? theme.accentText : theme.muted }}>
+    <div className={`text-[13px] font-medium ${className}`} style={{ color: theme.muted }}>
       {children}
     </div>
   );
@@ -20,11 +21,11 @@ function Label({ children, theme, accent = false, className = '' }: { children: 
 
 function Section({ title, aside, theme, children }: { title: string; aside?: string; theme: KitTheme; children: ReactNode }) {
   return (
-    <section className="mt-10 border-t pt-5" style={{ borderColor: theme.line }}>
+    <section className="mt-10 border-t pt-6" style={{ borderColor: theme.line }}>
       <div className="mb-5 flex items-baseline justify-between gap-4">
-        <Label theme={theme} accent>
+        <h2 className="text-xl leading-tight" style={{ fontFamily: fam(theme.displayFamily), fontWeight: Math.min(theme.displayWeight, 800) }}>
           {title}
-        </Label>
+        </h2>
         {aside && <Label theme={theme}>{aside}</Label>}
       </div>
       {children}
@@ -35,9 +36,7 @@ function Section({ title, aside, theme, children }: { title: string; aside?: str
 function Bars({ title, rows, theme }: { title: string; rows: PercentView[]; theme: KitTheme }) {
   return (
     <div>
-      <Label theme={theme} className="mb-3">
-        {title}
-      </Label>
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
       <ul className="flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.label}>
@@ -80,11 +79,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
       <header style={band ? { background: band, color: theme.onHeader } : undefined} className={`${pad} ${compact ? 'pb-8 pt-8' : 'pb-10 pt-10 sm:pt-14'}`}>
         <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            {editorial && <div className="mb-4 h-1 w-8" style={{ background: theme.accent }} />}
-            <Label theme={theme} accent={!band} className={band ? 'opacity-90' : ''}>
-              <span style={band ? { color: theme.accent } : undefined}>Media kit</span>
-            </Label>
-            <h1 className={`mt-3 break-words leading-[0.95] ${compact ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl lg:text-7xl'}`} style={display}>
+            <h1 className={`break-words leading-[0.95] ${compact ? 'text-4xl sm:text-5xl' : 'text-5xl sm:text-6xl lg:text-7xl'}`} style={display}>
               {kit.displayName}
             </h1>
             {(kit.handle || kit.tagline) && (
@@ -116,18 +111,16 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
               {kit.platforms.map((p) => (
                 <div key={`${p.platform}-${p.handle}`} className="border p-4" style={{ borderColor: theme.line, background: theme.panel, borderTop: `3px solid ${theme.accent}` }}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <Label theme={theme} accent>
-                      {p.label}
-                    </Label>
-                    {p.asOf && <Label theme={theme}>as of {p.asOf}</Label>}
+                    <h3 className="text-[15px] font-semibold">{p.label}</h3>
+                    {p.asOf && <Label theme={theme} className="text-xs font-normal">As of {p.asOf}</Label>}
                   </div>
                   {p.handle &&
                     (p.url ? (
-                      <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate font-semibold underline-offset-4 hover:underline">
+                      <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block truncate text-sm underline-offset-4 hover:underline" style={{ color: theme.muted }}>
                         {p.handle}
                       </a>
                     ) : (
-                      <div className="mt-2 truncate font-semibold">{p.handle}</div>
+                      <div className="mt-1 truncate text-sm" style={{ color: theme.muted }}>{p.handle}</div>
                     ))}
                   {p.stats.length > 0 && (
                     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
@@ -150,7 +143,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
         )}
 
         {kit.audience && (
-          <Section title="Audience" aside={kit.audience.asOf ? `as of ${kit.audience.asOf}` : undefined} theme={theme}>
+          <Section title="Audience" aside={kit.audience.asOf ? `As of ${kit.audience.asOf}` : undefined} theme={theme}>
             <div className="grid gap-8 sm:grid-cols-3">
               {kit.audience.age.length > 0 && <Bars title="Age" rows={kit.audience.age} theme={theme} />}
               {kit.audience.gender.length > 0 && <Bars title="Gender" rows={kit.audience.gender} theme={theme} />}
@@ -158,9 +151,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
             </div>
             {kit.audience.interests.length > 0 && (
               <div className="mt-6">
-                <Label theme={theme} className="mb-3">
-                  Interests
-                </Label>
+                <h3 className="mb-3 text-sm font-semibold">Interests</h3>
                 <Chips items={kit.audience.interests} theme={theme} />
               </div>
             )}
@@ -168,13 +159,13 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
         )}
 
         {kit.categories.length > 0 && (
-          <Section title="Content & games" theme={theme}>
+          <Section title="Games and categories" theme={theme}>
             <Chips items={kit.categories} theme={theme} />
           </Section>
         )}
 
         {kit.partnerships.length > 0 && (
-          <Section title="Previous partnerships" theme={theme}>
+          <Section title="Past partnerships" theme={theme}>
             <ul className="divide-y" style={{ borderColor: theme.line }}>
               {kit.partnerships.map((p, i) => (
                 <li key={i} className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-6" style={{ borderColor: theme.line }}>
@@ -183,7 +174,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
                     {p.year && <Label theme={theme}>{p.year}</Label>}
                   </div>
                   <div className="text-sm">
-                    {(p.campaign || p.deliverables) && <div>{[p.campaign, p.deliverables].filter(Boolean).join(' — ')}</div>}
+                    {(p.campaign || p.deliverables) && <div>{[p.campaign, p.deliverables].filter(Boolean).join('. ')}</div>}
                     {p.outcome && <div style={{ color: theme.muted }}>{p.outcome}</div>}
                   </div>
                 </li>
@@ -196,9 +187,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
           <Section title="Sponsorship rates" aside={kit.rates.currency} theme={theme}>
             {kit.rates.opportunities.length > 0 && (
               <div className="mb-5">
-                <Label theme={theme} className="mb-3">
-                  Open to
-                </Label>
+                <h3 className="mb-3 text-sm font-semibold">Open to</h3>
                 <Chips items={kit.rates.opportunities} theme={theme} />
               </div>
             )}
@@ -241,10 +230,7 @@ export function KitDocument({ kit, theme, actions, compact = false }: { kit: Kit
               <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {kit.rates.packages.map((p, i) => (
                   <div key={i} className="border p-4" style={{ borderColor: theme.line, background: theme.panel }}>
-                    <Label theme={theme} accent>
-                      Package
-                    </Label>
-                    <div className="mt-2 font-semibold">{p.name}</div>
+                    <div className="font-semibold">{p.name}</div>
                     <div className="mt-1 text-2xl tabular-nums" style={display}>
                       {p.price}
                     </div>

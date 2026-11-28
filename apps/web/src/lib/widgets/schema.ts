@@ -10,22 +10,22 @@ export const WIDGET_TYPES = ['countdown', 'social-rotator', 'goal-bar', 'event-t
 export const WidgetType = z.enum(WIDGET_TYPES);
 export type WidgetType = z.infer<typeof WidgetType>;
 
-export const WIDGET_INFO: Record<WidgetType, { name: string; blurb: string; index: string }> = {
-  countdown: { name: 'Countdown', blurb: 'Count down to a set time, or N minutes from when the source loads.', index: '01' },
-  'social-rotator': { name: 'Social rotator', blurb: 'Cycles your handles from the Brand Vault with a fade or slide.', index: '02' },
-  'goal-bar': { name: 'Goal bar', blurb: 'Sub, follower or donation goal you update live from here.', index: '03' },
-  'event-ticker': { name: 'Event ticker', blurb: 'Scrolling strip for schedules, shout-outs and announcements.', index: '04' },
-  announcement: { name: 'Announcement', blurb: 'A styled custom label with optional blink or pulse.', index: '05' },
-  'session-timer': { name: 'Session timer', blurb: 'Counts up from when the source loads or a set start time.', index: '06' },
-  clock: { name: 'Clock', blurb: 'Local time in any timezone, 12h or 24h.', index: '07' },
+export const WIDGET_INFO: Record<WidgetType, { name: string; blurb: string }> = {
+  countdown: { name: 'Countdown', blurb: 'Counts down to a date and time, or for a set number of minutes after OBS loads it.' },
+  'social-rotator': { name: 'Social rotator', blurb: 'Shows your social handles one at a time, from your brand vault or a list you type.' },
+  'goal-bar': { name: 'Goal bar', blurb: 'A progress bar toward a sub, follower or donation target. You update the number from this page.' },
+  'event-ticker': { name: 'Event ticker', blurb: 'Scrolls a line of text across the screen, such as your schedule or a shout-out.' },
+  announcement: { name: 'Announcement', blurb: 'One line of styled text. It can blink or pulse.' },
+  'session-timer': { name: 'Session timer', blurb: 'Counts up from when OBS loads it, or from a start time you set.' },
+  clock: { name: 'Clock', blurb: 'The current time in any timezone, in 12-hour or 24-hour format.' },
 };
 
 /** #rrggbb or #rrggbbaa (what <input type=color> + an alpha slider produce) */
-export const HexColor = z.string().regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, 'use #rrggbb or #rrggbbaa');
+export const HexColor = z.string().regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, 'Use a hex color like #C6FF3D');
 
-const FontFamily = z.string().refine((f) => (FONT_FAMILIES as string[]).includes(f), 'unknown font');
-const TimeZone = z.string().max(64).refine((tz) => tz === '' || isValidTimeZone(tz), 'unknown timezone');
-const LocalDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'use YYYY-MM-DDTHH:mm');
+const FontFamily = z.string().refine((f) => (FONT_FAMILIES as string[]).includes(f), 'Pick a font from the list');
+const TimeZone = z.string().max(64).refine((tz) => tz === '' || isValidTimeZone(tz), 'Pick a timezone from the list');
+const LocalDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Enter a date and time');
 const ShortText = (max: number) => z.string().trim().max(max);
 
 export const WidgetStyle = z.object({
@@ -131,7 +131,7 @@ export const LiveDataUpdate = z
     goalIncrement: z.number().int().min(-1_000_000).max(1_000_000).optional(),
   })
   .strict()
-  .refine((v) => v.goalCurrent !== undefined || v.goalIncrement !== undefined, 'nothing to update');
+  .refine((v) => v.goalCurrent !== undefined || v.goalIncrement !== undefined, 'Nothing to update');
 
 const TYPE_STYLE_DEFAULTS: Record<WidgetType, Partial<WidgetStyle>> = {
   countdown: { fontSize: 150, plate: 'solid' },

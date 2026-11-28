@@ -1,6 +1,9 @@
 /**
  * Sponsorship outreach templates filled from the kit (client-safe). Only data the creator entered is
  * used — a missing stat simply leaves its sentence out. Bracketed slots are for the creator to fill.
+ *
+ * Copy rules: short, plain, written the way a creator would type it. No filler openers, no em dashes,
+ * no three-item sales lists.
  */
 import type { KitView } from './present';
 
@@ -27,6 +30,11 @@ export interface OutreachTemplate {
 
 const slot = (v: string, fallback: string) => (v.trim() ? v.trim() : `[${fallback}]`);
 
+/** "A", "A and B" (two at most, so it reads like a sentence, not a list) */
+const pair = (items: string[]) => (items.length > 1 ? `${items[0]} and ${items[1]}` : (items[0] ?? ''));
+
+const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+
 function headlineStats(kit: KitView, max = 3): string[] {
   const lines: string[] = [];
   for (const p of kit.platforms) {
@@ -46,93 +54,95 @@ function signature(kit: KitView): string {
   return lines.join('\n');
 }
 
+/** Joins paragraphs, dropping the empty ones a missing stat leaves behind. */
+const paragraphs = (...parts: (string | false | null | undefined)[]) => parts.filter((p): p is string => !!p && p.trim() !== '').join('\n\n');
+
 export function outreachTemplates(kit: KitView, ctx: OutreachContext): OutreachTemplate[] {
   const brand = slot(ctx.brandName, 'Brand');
-  const hi = ctx.contactName.trim() ? `Hi ${ctx.contactName.trim()},` : 'Hi there,';
-  const campaign = slot(ctx.campaign, 'product / campaign');
+  const hi = ctx.contactName.trim() ? `Hi ${ctx.contactName.trim()},` : 'Hi,';
+  const campaign = slot(ctx.campaign, 'product or campaign');
+  const name = kit.displayName;
   const stats = headlineStats(kit);
-  const what = kit.categories.length ? kit.categories.slice(0, 3).join(', ') : kit.tagline || '[what you stream]';
-  const kitLine = ctx.kitUrl ? `My media kit (audience, rates, past partners): ${ctx.kitUrl}` : 'I’ve attached my media kit with audience details and rates.';
-  const statsBlock = stats.length ? `\nA quick snapshot (self-reported${kit.platforms[0]?.asOf ? `, as of ${kit.platforms[0].asOf}` : ''}):\n${stats.map((s) => `• ${s}`).join('\n')}\n` : '';
+  const asOf = kit.platforms.find((p) => p.stats.length && p.asOf)?.asOf;
+
+  const intro = `I’m ${name}${kit.handle ? ` (@${kit.handle})` : ''}. ${
+    kit.categories.length ? `I mostly stream ${pair(kit.categories)}.` : kit.tagline ? sentence(kit.tagline) : 'I stream [what you stream].'
+  }`;
   const audienceLine = kit.audience?.age.length
     ? (() => {
         const top = [...kit.audience.age].sort((a, b) => b.percent - a.percent)[0];
-        return ` ${top.display} of my audience is ${top.label}.`;
+        return `${top.display} of my audience is ${top.label}.`;
       })()
     : '';
-  const pastPartners = kit.partnerships.slice(0, 3).map((p) => p.brand);
-  const partnersLine = pastPartners.length ? `I’ve previously worked with ${pastPartners.join(', ')}.` : '';
+  const statsBlock = stats.length ? `My numbers right now (self-reported${asOf ? `, as of ${asOf}` : ''}):\n${stats.map((s) => `• ${s}`).join('\n')}` : '';
+  const pastPartners = kit.partnerships.slice(0, 2).map((p) => p.brand);
+  const partnersLine = pastPartners.length ? `I’ve done sponsored work with ${pair(pastPartners)} before.` : '';
   const priced = (kit.rates?.items ?? []).filter((r) => r.amount !== null).sort((a, b) => (a.amount as number) - (b.amount as number));
   const lowest = priced[0];
+  const rateLine = lowest ? `My rates start at ${lowest.price.replace(/^from /, '')}.` : '';
+  const kitLine = ctx.kitUrl ? `My media kit, with audience numbers and rates: ${ctx.kitUrl}` : 'I’ve attached my media kit with my audience numbers and rates.';
   const rateLines = kit.rates?.items.length ? kit.rates.items.slice(0, 6).map((r) => `• ${r.deliverable}${r.platform ? ` (${r.platform})` : ''}: ${r.price}`).join('\n') : '';
-  const pkgLines = kit.rates?.packages.length ? kit.rates.packages.map((p) => `• ${p.name}: ${p.price}${p.includes ? ` — ${p.includes}` : ''}`).join('\n') : '';
-  const name = kit.displayName;
+  const pkgLines = kit.rates?.packages.length ? kit.rates.packages.map((p) => `• ${p.name}: ${p.price}${p.includes ? `. Includes ${p.includes}` : ''}`).join('\n') : '';
+  const firstPackage = kit.rates?.packages[0];
 
   return [
     {
       kind: 'cold-pitch',
-      title: 'Cold pitch',
+      title: 'First email',
       channel: 'Email',
-      subject: `${name} × ${brand} — partnership idea`,
-      body: `${hi}
-
-I’m ${name}${kit.handle ? ` (@${kit.handle})` : ''}, a creator focused on ${what}.${audienceLine} I think ${campaign} would land naturally with my community, and I’d love to explore a partnership with ${brand}.
-${statsBlock}
-${partnersLine ? `${partnersLine}\n\n` : ''}${lowest ? `Sponsored placements start at ${lowest.price.replace(/^from /, '')}; ` : ''}happy to shape something around your goals — a dedicated segment, an integration, or a longer run.
-
-${kitLine}
-
-Would you be open to a quick call next week?
-
-${signature(kit)}`,
+      subject: `Sponsorship idea for ${brand}`,
+      body: paragraphs(
+        hi,
+        [intro, audienceLine].filter(Boolean).join(' '),
+        `I’d like to feature ${campaign} on my channel. Is ${brand} booking creator sponsorships this quarter?`,
+        statsBlock,
+        [partnersLine, rateLine].filter(Boolean).join(' '),
+        kitLine,
+        'Could we set up a 15-minute call next week?',
+        signature(kit),
+      ),
     },
     {
       kind: 'follow-up',
       title: 'Follow-up',
-      channel: 'Email / DM',
-      subject: `Re: ${name} × ${brand}`,
-      body: `${hi}
-
-Following up on my note about ${campaign}. I know inboxes get busy — if partnerships aren’t a fit right now, no worries at all.
-
-If it’s useful, I can put together a one-off test (a single sponsored segment) so you can see how my audience responds before committing to more.
-
-${ctx.kitUrl ? `Kit again for reference: ${ctx.kitUrl}\n\n` : ''}Thanks,
-${signature(kit)}`,
+      channel: 'Email or DM',
+      subject: `Re: Sponsorship idea for ${brand}`,
+      body: paragraphs(
+        hi,
+        `Following up on my email about ${campaign}. If the timing’s wrong, just let me know and I’ll stop following up.`,
+        'If you’d like to test it first, I can do a single sponsored segment so you can see the results before booking more.',
+        ctx.kitUrl && `Here’s my media kit again: ${ctx.kitUrl}`,
+        `Thanks,\n${signature(kit)}`,
+      ),
     },
     {
       kind: 'rate-card-reply',
-      title: 'Rate card reply',
+      title: 'Reply with rates',
       channel: 'Email',
-      subject: `Rates — ${name} × ${brand}`,
-      body: `${hi}
-
-Thanks for reaching out about ${campaign}! Here are my current rates${kit.rates ? ` (${kit.rates.currency})` : ''}:
-
-${rateLines || '[add your rates in the Rate card section]'}
-${pkgLines ? `\nPackages:\n${pkgLines}\n` : ''}${kit.rates?.terms ? `\n${kit.rates.terms}\n` : ''}
-Every campaign is a little different, so I’m happy to adjust deliverables to fit your budget and timeline. What dates are you targeting?
-
-${signature(kit)}`,
+      subject: `My rates for ${campaign}`,
+      body: paragraphs(
+        hi,
+        `Thanks for getting in touch about ${campaign}. Here are my current rates${kit.rates ? ` in ${kit.rates.currency}` : ''}:`,
+        rateLines || '[Add your rates in the Rates section of your media kit]',
+        pkgLines && `Packages:\n${pkgLines}`,
+        kit.rates?.terms,
+        'I can change the deliverables to fit your budget. When do you want it to go live?',
+        signature(kit),
+      ),
     },
     {
       kind: 'recap',
-      title: 'Post-campaign recap',
+      title: 'Results recap',
       channel: 'Email',
-      subject: `${campaign} recap — ${name}`,
-      body: `${hi}
-
-Thanks again for partnering with me on ${campaign} — it was a great fit for the community.
-
-Results (from my platform analytics):
-• Deliverables completed: [list]
-• Views / impressions: [number]
-• Clicks / code uses: [number]
-• Notable chat & community reactions: [highlights]
-
-Screenshots of the analytics are attached. I’d love to talk about what a next round could look like${kit.rates?.packages.length ? ` — my ${kit.rates.packages[0].name} package would be a natural next step` : ''}.
-
-${signature(kit)}`,
+      subject: `${campaign} results`,
+      body: paragraphs(
+        hi,
+        `Thanks for working with me on ${campaign}. Here’s how it went, from my platform analytics:`,
+        ['• Delivered: [what you posted, and when]', '• Views or impressions: [number]', '• Clicks or code uses: [number]', '• What chat said: [two or three real comments]'].join('\n'),
+        'Screenshots of the analytics are attached.',
+        firstPackage ? `If you want to run it again, my ${firstPackage.name} package is ${firstPackage.price}.` : 'Let me know if you want to run it again.',
+        signature(kit),
+      ),
     },
   ];
 }

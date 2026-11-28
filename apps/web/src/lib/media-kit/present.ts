@@ -52,16 +52,16 @@ export interface KitView {
   rates: { currency: string; items: RateView[]; packages: { name: string; includes: string; price: string; notes: string }[]; terms: string; opportunities: string[] } | null;
   contact: { email: string; inquiriesUrl: string } | null;
   updatedAt: Date;
-  /** "Self-reported by the creator · last updated Nov 28, 2026" */
+  /** "Numbers are self-reported by the creator. Last updated Nov 28, 2026." */
   provenance: string;
 }
 
 const STAT_LABELS: Record<StatView['key'], string> = {
   followers: 'Followers',
   avgLiveViewers: 'Avg live viewers',
-  avgViewsPerVideo: 'Avg views / video',
+  avgViewsPerVideo: 'Avg views per video',
   engagementRate: 'Engagement rate',
-  hoursPerMonth: 'Hours streamed / mo',
+  hoursPerMonth: 'Hours streamed per month',
 };
 
 export function compactNumber(n: number): string {
@@ -144,6 +144,6 @@ export function buildKitView(data: MediaKitData, opts: { updatedAt: Date; imageU
     rates: hasRates ? { currency: cur, items, packages, terms: data.rates.terms, opportunities: data.rates.opportunities.filter(Boolean) } : null,
     contact: data.contact.email || data.contact.inquiriesUrl ? { email: data.contact.email, inquiriesUrl: data.contact.inquiriesUrl } : null,
     updatedAt: opts.updatedAt,
-    provenance: `Self-reported by the creator · last updated ${updatedLabel}`,
+    provenance: `Numbers are self-reported by the creator. Last updated ${updatedLabel}.`,
   };
 }

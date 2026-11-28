@@ -20,10 +20,35 @@ type PreviewBg = 'checker' | 'dark' | 'light';
 
 const BG_CLASS: Record<PreviewBg, string> = { checker: 'checker', dark: 'bg-[#1d2128]', light: 'bg-[#e9e7e1]' };
 
+/** Readable names for validation messages ("target: …" → "Go-live time: …"). */
+const FIELD_NAMES: Record<string, string> = {
+  target: 'Go-live time',
+  startAt: 'Start time',
+  timezone: 'Timezone',
+  minutes: 'Minutes',
+  caption: 'Caption',
+  endText: 'Text at zero',
+  items: 'Items',
+  intervalSec: 'Seconds per item',
+  label: 'Label',
+  speed: 'Speed',
+  separator: 'Separator',
+  text: 'Text',
+  prefix: 'Prefix',
+  fontFamily: 'Font',
+  fontWeight: 'Weight',
+  fontSize: 'Size',
+  textColor: 'Text color',
+  accentColor: 'Accent color',
+  trackColor: 'Bar track color',
+  plateColor: 'Background color',
+  letterSpacing: 'Letter spacing',
+};
+
 function SaveBadge({ state, error }: { state: SaveState; error: string | null }) {
-  const text = { saved: 'Saved', dirty: 'Unsaved', saving: 'Saving…', error: 'Save failed', invalid: 'Fix errors' }[state];
+  const text = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Not saved', invalid: 'Not saved, check settings' }[state];
   return (
-    <span title={error ?? undefined} className={cn('label px-2', state === 'saved' && 'text-acid', (state === 'error' || state === 'invalid') && 'text-danger')} aria-live="polite">
+    <span title={error ?? undefined} className={cn('px-2 text-[13px] text-mute', (state === 'error' || state === 'invalid') && 'text-danger')} aria-live="polite">
       {text}
     </span>
   );
@@ -47,39 +72,39 @@ function GoalControls({ token, live, target, onLive }: { token: string; live: Li
   };
 
   return (
-    <div className="rounded-sm border border-line bg-ink-2 p-4">
+    <div className="rounded-[8px] bg-ink-2 p-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="label">Live goal value</div>
-          <div className="mt-2 font-mono text-3xl text-bone">
-            {current.toLocaleString('en-US')} <span className="text-mute">/ {target.toLocaleString('en-US')}</span>
+          <h2 className="text-[15px] font-semibold">Goal progress</h2>
+          <div className="mt-2 text-3xl font-semibold tabular-nums text-bone">
+            {current.toLocaleString('en-US')} <span className="text-mute">of {target.toLocaleString('en-US')}</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {[-1, 1, 5, 10].map((n) => (
-            <Button key={n} size="sm" variant={n > 0 ? 'secondary' : 'ghost'} disabled={busy || (n < 0 && current <= 0)} onClick={() => send({ goalIncrement: n })}>
+            <Button key={n} size="sm" variant="secondary" disabled={busy || (n < 0 && current <= 0)} onClick={() => send({ goalIncrement: n })} aria-label={n > 0 ? `Add ${n}` : `Subtract ${Math.abs(n)}`}>
               {n > 0 ? `+${n}` : `−${Math.abs(n)}`}
             </Button>
           ))}
         </div>
       </div>
       <form
-        className="mt-4 flex gap-2"
+        className="mt-4 flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           void send({ goalCurrent: Math.max(0, Math.round(value)) });
         }}
       >
-        <NumberInput value={value} min={0} max={1_000_000_000} onChange={setValue} aria-label="Set goal value" className="max-w-40" />
+        <NumberInput value={value} min={0} max={1_000_000_000} onChange={setValue} aria-label="Set goal value" className="max-w-36" />
         <Button type="submit" size="md" variant="secondary" disabled={busy}>
-          Set value
+          Set number
         </Button>
         <Button type="button" size="md" variant="ghost" disabled={busy || current === 0} onClick={() => send({ goalCurrent: 0 })}>
-          Reset
+          Reset to 0
         </Button>
       </form>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-      <p className="mt-3 text-xs text-mute">You enter these numbers by hand. Automatic sub / follower counts need platform sign-in, which isn’t connected yet.</p>
+      {error && <p className="mt-2 text-[14px] text-danger">{error}</p>}
+      <p className="mt-3 text-[13px] text-mute">You update this number by hand. WKeyClub doesn’t connect to Twitch or YouTube yet, so subs and follows aren’t counted for you.</p>
     </div>
   );
 }
@@ -98,7 +123,10 @@ export function WidgetBuilder({ initial, brand }: { initial: OwnerSource; brand:
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const validation = useMemo(() => WidgetConfig.safeParse(config), [config]);
-  const issues = validation.success ? [] : validation.error.issues.map((i) => `${i.path.filter((p) => p !== 'style').join('.') || 'config'}: ${i.message}`);
+  const issues = validation.success ? [] : validation.error.issues.map((i) => {
+    const key = i.path.filter((p) => p !== 'style').join('.');
+    return `${FIELD_NAMES[key] ?? (key || 'Settings')}: ${i.message}`;
+  });
 
   const persist = useCallback(async (cfg: WidgetConfig, nm: string) => {
     const snapshot = JSON.stringify({ config: cfg, name: nm });
@@ -157,64 +185,67 @@ export function WidgetBuilder({ initial, brand }: { initial: OwnerSource; brand:
       <StudioBar active="widgets" crumbs={[{ href: '/studio/widgets', label: 'Widgets' }, { label: name || 'Untitled' }]} right={<SaveBadge state={save} error={saveError} />} />
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[440px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {/* preview */}
-        <div className="border-b border-line p-4 sm:p-6 lg:col-start-2 lg:row-start-1">
+        <div className="p-4 sm:p-6 lg:col-start-2 lg:row-start-1">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="label">
-              <span className="text-acid">[ Live ]</span> {info.name} · {size.width}×{size.height}
-            </div>
+            <p className="text-[14px] text-bone-2">
+              <span className="font-semibold text-bone">{info.name}</span>
+              <span className="ml-2 font-mono text-[13px] text-mute">
+                {size.width} × {size.height}
+              </span>
+            </p>
             <div className="flex items-center gap-2">
-              <div className="w-56">
-                <Segmented label="Preview background" value={bg} onChange={setBg} options={[{ value: 'checker', label: 'Alpha' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />
+              <div className="w-60">
+                <Segmented label="Preview background" value={bg} onChange={setBg} options={[{ value: 'checker', label: 'Transparent' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />
               </div>
-              <Button size="sm" variant="ghost" onClick={replay} title="Restart timers and animations as if OBS just loaded the source">
+              <Button size="sm" variant="secondary" onClick={replay} title="Restart the preview as if OBS just loaded the source">
                 Replay
               </Button>
             </div>
           </div>
-          <div className={cn('relative flex aspect-[16/9] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-sm border border-line', BG_CLASS[bg])}>
+          <div className={cn('relative flex aspect-[16/9] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-[8px]', BG_CLASS[bg])}>
             {artboard ? (
               <LiveCanvas artboard={artboard} data={data} epoch={epoch} className="absolute inset-4 sm:inset-8" label={`${info.name} preview`} />
             ) : (
-              <p className="label text-danger">Fix the highlighted settings to preview</p>
+              <p className="px-6 text-center text-[14px] text-danger">Fix the settings listed on the left to see the preview.</p>
             )}
           </div>
           {config.type === 'goal-bar' && (
-            <div className="mt-4">
+            <div className="mt-5">
               <GoalControls token={source.token} live={live} target={config.target} onLive={setLive} />
             </div>
           )}
         </div>
 
         {/* settings */}
-        <aside className="border-line lg:sticky lg:top-14 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-r">
-          <Section index="01" title="Widget">
-            <Field label="Name" error={!name.trim() ? 'Give it a name' : undefined}>
+        <aside className="border-t border-line lg:sticky lg:top-14 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:border-r lg:border-t-0">
+          <Section title="Settings">
+            <Field label="Name" hint="Only you see this." error={!name.trim() ? 'Enter a name' : undefined}>
               <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
             </Field>
             <ConfigForm config={config} onChange={setConfig} brandItems={brandItems} />
             {issues.length > 0 && (
-              <ul role="alert" className="flex flex-col gap-1 border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
+              <ul role="alert" className="flex flex-col gap-1 rounded-[6px] bg-danger/10 px-3 py-2 text-[13px] text-danger">
                 {issues.map((m) => (
                   <li key={m}>{m}</li>
                 ))}
               </ul>
             )}
           </Section>
-          <Section index="02" title="Style">
+          <Section title="Style">
             <StyleForm style={config.style} onChange={(style) => setConfig({ ...config, style } as WidgetConfig)} brand={brand} usesTrack={config.type === 'goal-bar'} maxFont={config.type === 'countdown' ? 300 : 200} />
           </Section>
           {save === 'error' && saveError && (
             <div className="px-4 py-4 sm:px-6">
-              <p className="text-sm text-danger">{saveError}</p>
+              <p className="text-[14px] text-danger">Couldn’t save: {saveError}</p>
               <Button size="sm" variant="secondary" className="mt-2" onClick={() => validation.success && persist(validation.data, name)}>
-                Retry save
+                Try again
               </Button>
             </div>
           )}
         </aside>
 
         {/* OBS */}
-        <div className="p-4 sm:p-6 lg:col-start-2 lg:row-start-2">
+        <div className="border-t border-line p-4 sm:p-6 lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:pt-4">
           <div className="max-w-2xl">
             <SourcePanel source={source} onChange={setSource} />
           </div>

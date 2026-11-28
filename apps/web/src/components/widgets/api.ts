@@ -15,12 +15,12 @@ export async function apiFetch<T>(url: string, opts: { method?: string; body?: u
     const json = text ? (JSON.parse(text) as unknown) : {};
     if (!res.ok) {
       const err = (json as { error?: { message?: string; details?: unknown } }).error;
-      const message = res.status === 401 ? 'Your session expired — sign in again.' : (err?.message ?? `Request failed (${res.status})`);
+      const message = res.status === 401 ? 'Your session expired. Sign in again.' : (err?.message ?? `Something went wrong (error ${res.status}). Try again.`);
       return { ok: false, status: res.status, error: message, details: err?.details };
     }
     return { ok: true, data: json as T };
   } catch {
-    return { ok: false, status: 0, error: 'Network error — check your connection and try again.' };
+    return { ok: false, status: 0, error: 'Couldn’t reach the server. Check your connection and try again.' };
   }
 }
 

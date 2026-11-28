@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { buttonClass } from '@/components/ui/button';
 
-const inputCls = 'h-10 w-full min-w-0 rounded-xs border bg-ink-2 px-3 text-sm text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-acid';
+const inputCls = 'h-10 w-full min-w-0 rounded-[6px] border bg-ink-2 px-3 text-[14px] text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-bone-2';
 
 /** Error lookup by dotted path (e.g. "platforms.0.followers") from zod issues. */
 export type Issues = Map<string, string>;
@@ -10,9 +11,9 @@ export type Issues = Map<string, string>;
 export function FieldShell({ label, error, hint, children, className }: { label: string; error?: string; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <label className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <span className="label">{label}</span>
+      <span className="text-[13px] font-medium text-bone-2">{label}</span>
       {children}
-      {error ? <span className="text-xs text-danger">{error}</span> : hint ? <span className="text-xs text-mute">{hint}</span> : null}
+      {error ? <span className="text-[13px] text-danger">{error}</span> : hint ? <span className="text-[13px] text-mute">{hint}</span> : null}
     </label>
   );
 }
@@ -52,7 +53,6 @@ export function StatField({ label, value, onChange, error, suffix, className, st
           inputMode="decimal"
           step={step}
           value={text}
-          placeholder="—"
           aria-invalid={!!(local ?? error)}
           onChange={(e) => {
             const raw = e.target.value;
@@ -73,7 +73,7 @@ export function StatField({ label, value, onChange, error, suffix, className, st
           }}
           className={cn(inputCls, suffix && 'pr-8', local ?? error ? 'border-danger' : 'border-line')}
         />
-        {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-mute">{suffix}</span>}
+        {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-mute">{suffix}</span>}
       </div>
     </FieldShell>
   );
@@ -88,7 +88,7 @@ export function ListField({ label, value, onChange, error, hint, max, placeholde
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
   return (
-    <FieldShell label={label} error={error} hint={hint ?? `Separate with commas · up to ${max}`}>
+    <FieldShell label={label} error={error} hint={hint ?? `Separate with commas, up to ${max}.`}>
       <input
         value={text}
         placeholder={placeholder}
@@ -121,22 +121,23 @@ export function SelectField({ label, value, onChange, children, error }: { label
 }
 
 export function RowCard({ title, onRemove, children, onUp, onDown }: { title: string; onRemove: () => void; children: ReactNode; onUp?: () => void; onDown?: () => void }) {
+  const iconBtn = 'grid size-7 place-items-center rounded-[6px] text-[14px] text-mute hover:bg-ink-4 hover:text-bone';
   return (
-    <div className="rounded-xs border border-line bg-ink-2/50 p-3">
+    <div className="rounded-[8px] bg-ink-2 p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="label truncate text-bone-2">{title}</span>
+        <span className="truncate text-[14px] font-semibold text-bone">{title}</span>
         <div className="flex shrink-0 items-center gap-1">
           {onUp && (
-            <button type="button" onClick={onUp} aria-label="Move up" className="grid size-7 place-items-center rounded-xs font-mono text-xs text-mute hover:bg-ink-3 hover:text-bone">
+            <button type="button" onClick={onUp} aria-label="Move up" title="Move up" className={iconBtn}>
               ↑
             </button>
           )}
           {onDown && (
-            <button type="button" onClick={onDown} aria-label="Move down" className="grid size-7 place-items-center rounded-xs font-mono text-xs text-mute hover:bg-ink-3 hover:text-bone">
+            <button type="button" onClick={onDown} aria-label="Move down" title="Move down" className={iconBtn}>
               ↓
             </button>
           )}
-          <button type="button" onClick={onRemove} className="h-7 rounded-xs px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-mute hover:bg-danger/10 hover:text-danger">
+          <button type="button" onClick={onRemove} className="h-7 rounded-[6px] px-2 text-[13px] font-medium text-mute hover:bg-danger/10 hover:text-danger">
             Remove
           </button>
         </div>
@@ -148,13 +149,8 @@ export function RowCard({ title, onRemove, children, onUp, onDown }: { title: st
 
 export function AddButton({ onClick, children, disabled }: { onClick: () => void; children: ReactNode; disabled?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex h-10 items-center justify-center rounded-xs border border-dashed border-line-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-2 transition-colors hover:border-acid hover:text-acid disabled:opacity-40"
-    >
-      + {children}
+    <button type="button" onClick={onClick} disabled={disabled} className={buttonClass('secondary', 'sm', 'self-start')}>
+      {children}
     </button>
   );
 }

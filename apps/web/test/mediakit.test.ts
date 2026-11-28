@@ -99,7 +99,7 @@ describe('no-fabrication rule', () => {
     expect(view.audience).toBeNull();
     expect(view.rates).toBeNull();
     expect(view.contact).toBeNull();
-    expect(view.provenance).toBe('Self-reported by the creator · last updated Nov 28, 2026');
+    expect(view.provenance).toBe('Numbers are self-reported by the creator. Last updated Nov 28, 2026.');
   });
 
   it('omits empty stats and keeps only what the creator entered', () => {
@@ -118,6 +118,11 @@ describe('no-fabrication rule', () => {
     expect(t[0].body).toContain('48.2K followers');
     expect(t[0].body).not.toMatch(/YouTube: /);
     expect(t[0].body).toContain('start at $900');
+    // reads like a person wrote it: no em dashes, no filler openers
+    for (const x of t) {
+      expect(`${x.subject}\n${x.body}`).not.toContain('—');
+      expect(x.body).not.toMatch(/hope this (email )?finds you/i);
+    }
   });
 
   it('ships no analytics adapters until authenticated integrations exist', () => {
@@ -139,7 +144,7 @@ describe('media kit PDF', () => {
       expect(pages).toBeLessThanOrEqual(3);
       expect(text).toContain('@nightowl_test');
       expect(text).toContain('48.2K');
-      expect(text).toContain('Self-reported by the creator');
+      expect(text).toContain('self-reported by the creator');
       expect(text).toContain('Sponsored stream');
     }
   });
@@ -168,9 +173,9 @@ describe('media kit PDF', () => {
     const bytes = await renderKitPdf({ kit: buildKitView(sparse, { updatedAt: new Date() }), brand: BRAND, image: null, kitUrl: null, variant: 'kit' });
     const { text } = await pdfText(bytes);
     expect(text).toContain('@sparse');
-    expect(text).not.toMatch(/FOLLOWERS|Followers/);
-    expect(text).not.toMatch(/AUDIENCE/);
-    expect(text).not.toMatch(/SPONSORSHIP RATES/);
+    expect(text).not.toMatch(/followers/i);
+    expect(text).not.toMatch(/audience/i);
+    expect(text).not.toMatch(/sponsorship rates/i);
     expect(text).not.toMatch(/\b0\b(?! \/)/); // no zero stats invented
   });
 });

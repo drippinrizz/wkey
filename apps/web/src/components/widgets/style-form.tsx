@@ -4,7 +4,7 @@ import { Select } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
 import type { WidgetStyle } from '@/lib/widgets/schema';
 import { PRESET_LIST, applyBrand, applyPreset } from '@/lib/widgets/presets';
-import { ColorField, Range, Segmented, Toggle } from './controls';
+import { ColorField, ControlLabel, Range, Segmented, Toggle } from './controls';
 
 const CATEGORY_LABEL: Record<string, string> = { display: 'Display', sans: 'Sans', serif: 'Serif', mono: 'Mono', pixel: 'Pixel' };
 
@@ -20,7 +20,7 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
   return (
     <>
       <div className="flex flex-col gap-2">
-        <span className="label">Style presets</span>
+        <ControlLabel>Start from a style</ControlLabel>
         <div className="grid grid-cols-2 gap-1.5">
           {PRESET_LIST.map((p) => (
             <button
@@ -29,16 +29,16 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
               onClick={() => onChange(applyPreset(style, p.key))}
               aria-pressed={style.preset === p.key}
               className={cn(
-                'flex items-center gap-2.5 rounded-xs border px-2 py-2 text-left transition-colors',
-                style.preset === p.key ? 'border-acid bg-ink-3' : 'border-line hover:border-line-2',
+                'flex items-center gap-2.5 rounded-[6px] px-2 py-2 text-left transition-colors',
+                style.preset === p.key ? 'bg-ink-4 ring-1 ring-bone-2' : 'bg-ink-3 hover:bg-ink-4',
               )}
             >
-              <span className="flex h-4 w-9 shrink-0 overflow-hidden rounded-[2px] border border-line">
+              <span className="flex h-4 w-9 shrink-0 overflow-hidden rounded-[3px]">
                 {p.swatch.map((c) => (
                   <span key={c} className="flex-1" style={{ background: c }} />
                 ))}
               </span>
-              <span className="truncate font-mono text-[10px] uppercase tracking-[0.1em] text-bone-2">{p.name}</span>
+              <span className="truncate text-[13px] text-bone-2">{p.name}</span>
             </button>
           ))}
         </div>
@@ -46,24 +46,24 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
           type="button"
           disabled={!brand}
           onClick={() => brand && onChange(applyBrand(style, brand))}
-          className="mt-1 flex h-10 items-center justify-between rounded-xs border border-line-2 px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-acid hover:text-acid disabled:opacity-40"
+          className="mt-1 flex h-10 items-center justify-between rounded-[6px] bg-ink-3 px-3 text-[14px] font-semibold text-bone transition-colors hover:bg-ink-4 disabled:opacity-40"
         >
           <span>Use my brand colors</span>
           {brand ? (
             <span className="flex gap-1">
               {[brand.colors.primary, brand.colors.text, brand.colors.background].filter(Boolean).map((c, i) => (
-                <span key={i} className="size-3 rounded-full border border-line-2" style={{ background: c }} />
+                <span key={i} className="size-3.5 rounded-full ring-1 ring-line-2" style={{ background: c }} />
               ))}
             </span>
           ) : (
-            <span className="text-mute">Set up Brand Vault</span>
+            <span className="text-[13px] font-normal text-mute">Set up your brand vault first</span>
           )}
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
         <label className="flex flex-col gap-1.5">
-          <span className="label">Font</span>
+          <ControlLabel>Font</ControlLabel>
           <Select
             value={style.fontFamily}
             onChange={(e) => {
@@ -85,7 +85,7 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
           </Select>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="label">Weight</span>
+          <ControlLabel>Weight</ControlLabel>
           <Select value={String(style.fontWeight)} onChange={(e) => set({ fontWeight: parseInt(e.target.value, 10) })}>
             {[...new Set(weights)].map((w) => (
               <option key={w} value={w}>
@@ -100,23 +100,27 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
       <Range label="Letter spacing" value={Math.round(style.letterSpacing * 100)} min={-10} max={50} onChange={(v) => set({ letterSpacing: v / 100 })} unit="%" />
 
       <div className="grid grid-cols-2 gap-4">
-        <ColorField label="Text" value={style.textColor} onChange={(textColor) => set({ textColor })} />
-        <ColorField label="Accent" value={style.accentColor} onChange={(accentColor) => set({ accentColor })} />
-        {usesTrack && <ColorField label="Bar track" value={style.trackColor} alpha onChange={(trackColor) => set({ trackColor })} />}
+        <ColorField label="Text color" value={style.textColor} onChange={(textColor) => set({ textColor })} />
+        <ColorField label="Accent color" value={style.accentColor} onChange={(accentColor) => set({ accentColor })} />
+        {usesTrack && (
+          <div className="col-span-2">
+            <ColorField label="Bar track color" value={style.trackColor} alpha onChange={(trackColor) => set({ trackColor })} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="label">Background plate</span>
-        <Segmented label="Background plate" value={style.plate} onChange={(plate) => set({ plate })} options={[{ value: 'none', label: 'None' }, { value: 'solid', label: 'Solid' }, { value: 'glass', label: 'Glass' }]} />
+        <ControlLabel>Background</ControlLabel>
+        <Segmented label="Background" value={style.plate} onChange={(plate) => set({ plate })} options={[{ value: 'none', label: 'None' }, { value: 'solid', label: 'Solid' }, { value: 'glass', label: 'Glass' }]} />
       </div>
-      {style.plate !== 'none' && <ColorField label="Plate color" value={style.plateColor} onChange={(plateColor) => set({ plateColor })} />}
+      {style.plate !== 'none' && <ColorField label="Background color" value={style.plateColor} onChange={(plateColor) => set({ plateColor })} />}
 
       <div className="flex flex-col gap-1.5">
-        <span className="label">Alignment</span>
+        <ControlLabel>Alignment</ControlLabel>
         <Segmented label="Alignment" value={style.align} onChange={(align) => set({ align })} options={[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]} />
       </div>
-      <Toggle checked={style.uppercase} onChange={(uppercase) => set({ uppercase })} label="Uppercase" />
-      <Toggle checked={style.shadow} onChange={(shadow) => set({ shadow })} label="Drop shadow" hint="Helps text read over busy gameplay" />
+      <Toggle checked={style.uppercase} onChange={(uppercase) => set({ uppercase })} label="All caps" />
+      <Toggle checked={style.shadow} onChange={(shadow) => set({ shadow })} label="Drop shadow" hint="Makes text easier to read over gameplay." />
     </>
   );
 }

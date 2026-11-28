@@ -43,47 +43,31 @@ export function NewWidgetGrid({ brand, atLimit }: { brand: BrandProfile | null; 
   return (
     <div>
       {error && (
-        <p role="alert" className="mb-4 border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="mb-4 rounded-[6px] bg-danger/10 px-3 py-2 text-[14px] text-danger">
           {error}
         </p>
       )}
-      <ul className="grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {WIDGET_TYPES.map((type) => {
           const info = WIDGET_INFO[type];
           const size = WIDGET_SIZES[type];
           return (
-            <li key={type} className="bg-ink">
-              <button
-                type="button"
-                onClick={() => create(type)}
-                disabled={!!busy || atLimit}
-                className="group flex h-full w-full flex-col text-left transition-colors hover:bg-ink-2 disabled:opacity-50"
-              >
-                <div className="relative aspect-[16/7] w-full overflow-hidden border-b border-line">
+            <li key={type}>
+              <button type="button" onClick={() => create(type)} disabled={!!busy || atLimit} className="group flex w-full flex-col text-left disabled:cursor-not-allowed disabled:opacity-50">
+                <div className="relative aspect-[16/7] w-full overflow-hidden rounded-[6px]">
                   <Thumb type={type} brand={brand} />
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="label">
-                      <span className="text-acid">[ {info.index} ]</span> {size.width}×{size.height}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute transition-colors group-hover:text-acid">
-                      {busy === type ? 'Creating…' : 'Create →'}
-                    </span>
-                  </div>
-                  <div className="text-lg font-bold">{info.name}</div>
-                  <p className="text-sm text-mute">{info.blurb}</p>
+                <div className="mt-3 flex items-baseline justify-between gap-3">
+                  <span className="font-semibold text-bone group-hover:underline group-hover:underline-offset-4 group-disabled:no-underline">{info.name}</span>
+                  <span className="shrink-0 font-mono text-[12px] text-mute">
+                    {size.width} × {size.height}
+                  </span>
                 </div>
+                <p className="mt-1 text-[14px] text-mute">{busy === type ? 'Creating widget…' : info.blurb}</p>
               </button>
             </li>
           );
         })}
-        <li className="grid-bg hidden flex-col justify-end gap-2 bg-ink p-4 sm:flex xl:flex">
-          <span className="label">
-            <span className="text-acid">[ + ]</span> Overlays & screens
-          </span>
-          <p className="text-sm text-mute">Full overlay and stream-screen designs get their OBS URL from the studio editor (“Get OBS URL”) and show up below.</p>
-        </li>
       </ul>
     </div>
   );

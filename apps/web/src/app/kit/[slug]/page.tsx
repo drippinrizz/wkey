@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!kit) return { title: 'Media kit not found', robots: { index: false, follow: false } };
   const id = kit.data.identity;
   const name = id.displayName || (id.handle ? `@${id.handle}` : 'Creator');
-  const title = `${name} — Media kit`;
-  const description = id.tagline || (id.bio ? id.bio.slice(0, 155) : `Audience, platforms and sponsorship rates for ${name}.`);
+  const title = `Media kit for ${name}`;
+  const description = id.tagline || (id.bio ? id.bio.slice(0, 155) : `Platforms, audience and sponsorship rates for ${name}.`);
   const url = kitPublicUrl(kit.slug);
   return {
     title: { absolute: `${title} · ${SITE.name}` },
@@ -41,8 +41,7 @@ export default async function PublicKitPage({ params }: Props) {
   const brand = await kitBrand(kit.ownerId);
   const view = buildKitView(kit.data, { updatedAt: kit.updatedAt, imageUrl: kit.imageUrl });
   const theme = kitTheme(kit.data.layout, brand);
-  const btn = 'inline-flex h-10 items-center gap-2 border px-4 text-[11px] uppercase tracking-[0.14em] transition-opacity hover:opacity-80';
-  const mono = { fontFamily: '"JetBrains Mono", ui-monospace, monospace' };
+  const btn = 'inline-flex h-10 items-center rounded-[6px] border px-4 text-[14px] font-semibold transition-opacity hover:opacity-80';
   const onHeader = theme.headerBand ? theme.onHeader : theme.fg;
 
   return (
@@ -54,17 +53,17 @@ export default async function PublicKitPage({ params }: Props) {
           theme={theme}
           actions={
             <>
-              <a href={`/api/media-kits/${kit.id}/pdf?download=1`} className={btn} style={{ ...mono, background: theme.accent, color: theme.onAccent, borderColor: theme.accent }}>
+              <a href={`/api/media-kits/${kit.id}/pdf?download=1`} className={btn} style={{ background: theme.accent, color: theme.onAccent, borderColor: theme.accent }}>
                 Download PDF
               </a>
               {view.rates && (
-                <a href={`/api/media-kits/${kit.id}/pdf?variant=rate-card&download=1`} className={btn} style={{ ...mono, color: onHeader, borderColor: theme.headerBand ? theme.headerMuted : theme.line }}>
-                  Rate card PDF
+                <a href={`/api/media-kits/${kit.id}/pdf?variant=rate-card&download=1`} className={btn} style={{ color: onHeader, borderColor: theme.headerBand ? theme.headerMuted : theme.line }}>
+                  Download rate card
                 </a>
               )}
               {view.contact?.email && (
-                <a href={`mailto:${view.contact.email}`} className={btn} style={{ ...mono, color: onHeader, borderColor: theme.headerBand ? theme.headerMuted : theme.line }}>
-                  Contact
+                <a href={`mailto:${view.contact.email}`} className={btn} style={{ color: onHeader, borderColor: theme.headerBand ? theme.headerMuted : theme.line }}>
+                  Email {view.displayName}
                 </a>
               )}
             </>
@@ -73,12 +72,9 @@ export default async function PublicKitPage({ params }: Props) {
       </div>
       <div className="border-t" style={{ borderColor: theme.line }}>
         <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-5 py-5 sm:px-10 lg:px-14" style={{ color: theme.muted }}>
-          <Link href="/tools/media-kit" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] hover:opacity-80" style={mono}>
-            <KeycapMark size={18} /> Made with WKeyClub
+          <Link href="/tools/media-kit" className="flex items-center gap-2 text-[13px] hover:opacity-80">
+            <KeycapMark size={18} /> Made with the WKeyClub media kit builder
           </Link>
-          <span className="hidden text-[11px] uppercase tracking-[0.14em] sm:inline" style={mono}>
-            Stats are self-reported
-          </span>
         </div>
       </div>
     </div>
