@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "widget-minimal-session",
+  "version": 1,
+  "kind": "widget",
+  "name": "Uptime · Minimalist Session Timer",
+  "description": "A small off-white badge with a pulsing dot that shows how long you have been live. Counts up from when OBS loads the source, or from a start time you set.",
+  "style": "minimalist",
+  "tags": [
+    "session timer",
+    "uptime",
+    "live timer",
+    "minimal"
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "label": "Label",
+      "type": "text",
+      "default": "Live for",
+      "group": "content",
+      "maxLength": 16
+    },
+    {
+      "key": "startedAt",
+      "label": "Stream started at",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Leave empty to count from when OBS loads the source."
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#8C8C86",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F4F3EF",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#111111",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Space Grotesk",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "Browser source 480×120",
+      "width": 480,
+      "height": 120,
+      "aspect": "4:1",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 12,
+          "y": 12,
+          "width": 456,
+          "height": 96,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#0000002E",
+            "blur": 16,
+            "x": 0,
+            "y": 4
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "stroke": {
+            "color": "#11111126",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 48,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 44,
+          "y": 48,
+          "width": 24,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse",
+            "duration": 1800,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 1
+          },
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "ref": "primary"
+          },
+          "stroke": {
+            "color": "#111111",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "title",
+          "name": "Label",
+          "x": 88,
+          "y": 30,
+          "width": 140,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 500,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.06,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 88,
+          "y": 60,
+          "width": 160,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "@{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 500,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "timer",
+          "name": "Session timer",
+          "x": 236,
+          "y": 24,
+          "width": 210,
+          "height": 72,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "session-timer",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 500,
+          "fontSize": 46,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "right",
+          "transform": "none",
+          "letterSpacing": -0.02,
+          "config": {
+            "startedAt": {
+              "ref": "startedAt"
+            },
+            "format": "hh:mm:ss"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "OBS browser source: 480×120",
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 120,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Space Grotesk"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

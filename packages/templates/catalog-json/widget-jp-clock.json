@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "widget-jp-clock",
+  "version": 1,
+  "kind": "widget",
+  "name": "Jikan · Japanese Streetwear Clock & Date",
+  "description": "A poster-style clock and date stamp: bold time, a red hanko block and a date line that updates by itself. Set your time zone so viewers see your local time.",
+  "style": "japanese-streetwear",
+  "tags": [
+    "obs clock",
+    "date stamp",
+    "japanese",
+    "streetwear"
+  ],
+  "fields": [
+    {
+      "key": "timezone",
+      "label": "Time zone",
+      "type": "text",
+      "default": "",
+      "group": "widget",
+      "help": "IANA name, e.g. America/New_York or Asia/Tokyo. Empty = the viewer’s OBS machine time."
+    },
+    {
+      "key": "clockFormat",
+      "label": "Clock format",
+      "type": "select",
+      "default": "24h",
+      "group": "widget",
+      "options": [
+        {
+          "value": "24h",
+          "label": "24-hour"
+        },
+        {
+          "value": "12h",
+          "label": "12-hour"
+        }
+      ]
+    },
+    {
+      "key": "jp",
+      "label": "Stamp text",
+      "type": "text",
+      "default": "時間",
+      "group": "content",
+      "maxLength": 4
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E63B2E",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#2340D9",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Dela Gothic One",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "Browser source 560×180",
+      "width": 560,
+      "height": 180,
+      "aspect": "28:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 20,
+          "y": 20,
+          "width": 520,
+          "height": 140,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#11111159",
+            "blur": 0,
+            "x": 8,
+            "y": 8
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#F1EDE4",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 20,
+          "y": 20,
+          "width": 520,
+          "height": 140,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": "#111111",
+            "width": 3,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 36,
+          "y": 36,
+          "width": 110,
+          "height": 108,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "jp",
+          "name": "Stamp text",
+          "x": 36,
+          "y": 36,
+          "width": 110,
+          "height": 108,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{jp}}",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 42,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "fill": "#F1EDE4",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "clock",
+          "name": "Clock",
+          "x": 166,
+          "y": 32,
+          "width": 350,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "clock",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 72,
+          "fill": "#111111",
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "format": {
+              "ref": "clockFormat"
+            },
+            "timezone": {
+              "ref": "timezone"
+            }
+          }
+        },
+        {
+          "id": "d04",
+          "x": 166,
+          "y": 116,
+          "width": 350,
+          "height": 3,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#111111",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "date",
+          "name": "Date",
+          "x": 166,
+          "y": 122,
+          "width": 260,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "clock",
+          "fontFamily": "Space Mono",
+          "fontWeight": 700,
+          "fontSize": 20,
+          "fill": "#111111",
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0.1,
+          "config": {
+            "format": "date",
+            "timezone": {
+              "ref": "timezone"
+            }
+          }
+        },
+        {
+          "id": "d05",
+          "x": 436,
+          "y": 128,
+          "width": 64,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "shimmer",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "x": 436,
+          "y": 128,
+          "width": 64,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "LIVE",
+          "fontFamily": "Space Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 13,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "OBS browser source: 560×180",
+          "x": 0,
+          "y": 0,
+          "width": 560,
+          "height": 180,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Dela Gothic One",
+    "Space Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

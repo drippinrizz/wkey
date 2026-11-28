@@ -10,6 +10,8 @@
  *   apps/web/public/previews/<id>--<artboardId>.webp   every artboard (multi-artboard templates)
  *   apps/web/public/previews/<id>--<screen>.webp       every screen of a stream-screen set
  *   apps/web/public/previews/<id>--scene.webp          transparent templates composited over a sample scene
+ *   business documents + widgets: <id>.webp is a 16:10 showcase (pages on a backdrop / widget over a
+ *   scene) and <id>--<artboardId>.webp a 16:10 staged view of each page, sized for the store gallery
  *   packages/templates/catalog-json/<id>.json          pretty template JSON
  *   apps/web/public/og.png                             1200×630 site share image
  *
@@ -19,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
-import { resolveArtboard, STREAM_SCREEN_TYPES, type BrandProfile, type Template } from '../packages/templates/src/index';
+import { DOCUMENT_KINDS, resolveArtboard, STREAM_SCREEN_TYPES, type BrandProfile, type Template } from '../packages/templates/src/index';
 import { CATALOG } from '../packages/templates/src/catalog/index';
 import { registerNodeFonts, renderToBuffer } from '../packages/renderer/src/node';
 
@@ -76,8 +78,17 @@ async function write(file: string, buf: Buffer) {
   bytes += buf.length;
 }
 
+/** Storefront-only field values that show a widget doing its job (template defaults stay at zero). */
+const PREVIEW_FIELDS: Record<string, Record<string, unknown>> = {
+  'widget-cozy-goal': { goalCurrent: 64 },
+  'widget-tactical-goal': { goalCurrent: 31 },
+  'widget-fps-goal': { goalCurrent: 17 },
+  'widget-minimal-session': { startedAt: new Date(Date.parse('2026-11-28T20:00:00Z') - (2 * 3600 + 14 * 60 + 37) * 1000).toISOString() },
+};
+
 async function renderPreview(t: Template, artboardId: string, fields: Record<string, unknown> = {}, maxW = 1280) {
   const ab = t.artboards.find((a) => a.id === artboardId)!;
+  fields = { ...(PREVIEW_FIELDS[t.id] ?? {}), ...fields };
   const project = { schemaVersion: 1 as const, templateId: t.id, templateVersion: t.version, artboardId, brandSync: true, fields, artboards: {} };
   const resolved = resolveArtboard(t, project, SAMPLE_BRAND, { artboardId });
   const scale = Math.min(1, maxW / ab.width);
@@ -117,6 +128,157 @@ async function renderComposite(t: Template, artboardId: string, maxW = 1280) {
   return c.encode('webp', 82);
 }
 
+/* ------------------------------------------------------------------ showcase previews (documents + widgets) */
+
+const SHOW_W = 1280;
+const SHOW_H = 800;
+type Ctx = ReturnType<ReturnType<typeof createCanvas>['getContext']>;
+
+/** Studio backdrop: dark neutral with a soft light from the top. */
+function backdrop(ctx: Ctx, light = false) {
+  const g = ctx.createLinearGradient(0, 0, 0, SHOW_H);
+  g.addColorStop(0, light ? '#E9E6DF' : '#1C1C20');
+  g.addColorStop(1, light ? '#D6D2C8' : '#0E0E10');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, SHOW_W, SHOW_H);
+  const r = ctx.createRadialGradient(SHOW_W * 0.5, -SHOW_H * 0.2, 0, SHOW_W * 0.5, -SHOW_H * 0.2, SHOW_W * 0.9);
+  r.addColorStop(0, light ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.10)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = r;
+  ctx.fillRect(0, 0, SHOW_W, SHOW_H);
+}
+
+async function pageImage(t: Template, artboardId: string, targetH: number) {
+  const ab = t.artboards.find((a) => a.id === artboardId)!;
+  const maxW = Math.ceil((ab.width / ab.height) * targetH * 1.6);
+  const out = await renderPreview(t, artboardId, {}, Math.min(ab.width, maxW));
+  return loadImage(out.buffer);
+}
+
+/** Draw a page with a soft drop shadow. */
+function placePage(ctx: Ctx, img: Awaited<ReturnType<typeof loadImage>>, x: number, y: number, w: number, h: number, rot = 0) {
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate((rot * Math.PI) / 180);
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.shadowColor = 'transparent';
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+/** 16:10 hero image for a business document: its pages arranged on a studio backdrop. */
+async function documentShowcase(t: Template): Promise<Buffer> {
+  const c = createCanvas(SHOW_W, SHOW_H);
+  const ctx = c.getContext('2d');
+  backdrop(ctx, false);
+  const abs = t.artboards;
+  const wide = (a: (typeof abs)[number]) => a.width > a.height;
+  if (abs.every(wide) && abs.length >= 3) {
+    // big cover + three slides stacked on the right
+    const big = { w: 820, h: (820 * abs[0].height) / abs[0].width };
+    placePage(ctx, await pageImage(t, abs[0].id, big.h), 52, (SHOW_H - big.h) / 2, big.w, big.h);
+    const sw = 340;
+    for (let i = 1; i <= 3 && i < abs.length; i++) {
+      const sh = (sw * abs[i].height) / abs[i].width;
+      placePage(ctx, await pageImage(t, abs[i].id, sh), 900, 70 + (i - 1) * (sh + 34), sw, sh);
+    }
+  } else if (abs.length === 1) {
+    // one page + a loupe on its upper half
+    const a = abs[0];
+    const h = 700;
+    const w = (a.width / a.height) * h;
+    const img = await pageImage(t, a.id, h * 1.6);
+    placePage(ctx, img, 120, (SHOW_H - h) / 2, w, h, 0);
+    const lw = 560;
+    const lh = 600;
+    const lx = 120 + w + 70;
+    const ly = (SHOW_H - lh) / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 50;
+    ctx.shadowOffsetY = 20;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, lw, lh, 18);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.clip();
+    const sx = 0;
+    const sy = img.height * 0.3;
+    const sw = img.width * 0.52;
+    const sh = (sw * lh) / lw;
+    ctx.drawImage(img, sx, sy, sw, sh, lx, ly, lw, lh);
+    ctx.restore();
+  } else {
+    // pages side by side, scaled to a common height, slight fan
+    const H = abs.length > 2 ? 560 : 640;
+    const sizes = abs.map((a) => ({ a, w: (a.width / a.height) * H }));
+    const gap = abs.length > 2 ? -60 : 48;
+    let total = sizes.reduce((n, x) => n + x.w, 0) + gap * (sizes.length - 1);
+    const k = total > SHOW_W - 120 ? (SHOW_W - 120) / total : 1;
+    total *= k;
+    let x = (SHOW_W - total) / 2;
+    for (const [i, { a, w }] of sizes.entries()) {
+      const pw = w * k;
+      const ph = H * k;
+      const rot = abs.length > 2 ? (i - 1) * 3 : 0;
+      placePage(ctx, await pageImage(t, a.id, ph), x, (SHOW_H - ph) / 2 + (abs.length > 2 ? Math.abs(i - 1) * 20 : 0), pw, ph, rot);
+      x += pw + gap * k;
+    }
+  }
+  return c.encode('webp', 84);
+}
+
+/** 16:10 staged view of one page (product gallery). */
+async function stagedPage(t: Template, artboardId: string): Promise<Buffer> {
+  const a = t.artboards.find((x) => x.id === artboardId)!;
+  const c = createCanvas(SHOW_W, SHOW_H);
+  const ctx = c.getContext('2d');
+  backdrop(ctx, false);
+  const pad = 56;
+  const k = Math.min((SHOW_W - pad * 2) / a.width, (SHOW_H - pad * 2) / a.height);
+  const w = a.width * k;
+  const h = a.height * k;
+  placePage(ctx, await pageImage(t, artboardId, h * 1.4), (SHOW_W - w) / 2, (SHOW_H - h) / 2, w, h);
+  return c.encode('webp', 84);
+}
+
+/** Widget over its style's sample scene, scaled up so it reads on a product card. */
+async function widgetShowcase(t: Template, plain = false): Promise<Buffer> {
+  const a = t.artboards[0];
+  const c = createCanvas(SHOW_W, SHOW_H);
+  const ctx = c.getContext('2d');
+  if (plain) {
+    backdrop(ctx, false);
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let y = 0; y < SHOW_H; y += 32) for (let x = (y / 32) % 2 ? 32 : 0; x < SHOW_W; x += 64) ctx.fillRect(x, y, 32, 32);
+  } else {
+    const src = t.style === 'clean-professional' || t.style === 'minimalist' ? '/template-assets/samples/scene-low-poly.webp' : sceneFor(t);
+    const scene = await loadImage((await loadImageBytes(src))!);
+    const r = Math.max(SHOW_W / scene.width, SHOW_H / scene.height);
+    ctx.drawImage(scene, (SHOW_W - scene.width * r) / 2, (SHOW_H - scene.height * r) / 2, scene.width * r, scene.height * r);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(0, 0, SHOW_W, SHOW_H);
+  }
+  const wide = a.width >= 1600;
+  // lower-third tickers run off the right edge at a readable size; everything else is centred
+  const k = wide ? 0.8 : Math.min((SHOW_W - 120) / a.width, 1.35, (SHOW_H - 200) / a.height);
+  const w = Math.round(a.width * k);
+  const h = Math.round(a.height * k);
+  const project = { schemaVersion: 1 as const, templateId: t.id, templateVersion: t.version, artboardId: a.id, brandSync: true, fields: PREVIEW_FIELDS[t.id] ?? {}, artboards: {} };
+  const resolved = resolveArtboard(t, project, SAMPLE_BRAND, { artboardId: a.id });
+  const out = await renderToBuffer(resolved, { format: 'png', scale: k, now: NOW, loadImageBytes });
+  const img = await loadImage(out.buffer);
+  ctx.drawImage(img, wide ? 0 : (SHOW_W - w) / 2, wide ? SHOW_H - h - 70 : (SHOW_H - h) / 2, w, h);
+  return c.encode('webp', 84);
+}
+
+const isDocument = (t: Template) => DOCUMENT_KINDS.includes(t.kind);
+
 async function main() {
   registerNodeFonts(FONTS);
   const templates = CATALOG.templates.filter((t) => !filters.length || filters.some((f) => t.id.includes(f)));
@@ -128,6 +290,21 @@ async function main() {
   for (const t of templates) {
     const started = Date.now();
     const def = t.artboards[0];
+    if (isDocument(t) || t.kind === 'widget') {
+      if (t.kind === 'widget') {
+        await write(path.join(OUT, `${t.id}.webp`), await widgetShowcase(t));
+        await write(path.join(OUT, `${t.id}--${def.id}.webp`), await widgetShowcase(t, true));
+      } else {
+        await write(path.join(OUT, `${t.id}.webp`), await documentShowcase(t));
+        for (const ab of t.artboards) await write(path.join(OUT, `${t.id}--${ab.id}.webp`), await stagedPage(t, ab.id));
+      }
+      if (full || filters.length) {
+        fs.mkdirSync(JSON_OUT, { recursive: true });
+        fs.writeFileSync(path.join(JSON_OUT, `${t.id}.json`), JSON.stringify(t, null, 2) + '\n');
+      }
+      console.log(`${t.id.padEnd(44)} ${t.artboards.length} artboard(s)  ${Date.now() - started} ms`);
+      continue;
+    }
     const main = await renderPreview(t, def.id);
     await write(path.join(OUT, `${t.id}.webp`), main.buffer);
     if (t.artboards.length > 1) {

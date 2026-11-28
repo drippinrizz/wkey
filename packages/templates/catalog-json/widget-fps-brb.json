@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "id": "widget-fps-brb",
+  "version": 1,
+  "kind": "widget",
+  "name": "Timeout · Competitive FPS Mini Timer",
+  "description": "A compact “starting soon / be right back / live” timer for a corner of any scene. Pick the mode and the label, countdown and live dot switch with it.",
+  "style": "competitive-fps",
+  "tags": [
+    "brb timer",
+    "be right back",
+    "starting soon timer",
+    "obs countdown timer",
+    "fps"
+  ],
+  "fields": [
+    {
+      "key": "mode",
+      "label": "Mode",
+      "type": "select",
+      "default": "brb",
+      "group": "content",
+      "help": "Choosing a mode sets the label and shows or hides the timer.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting soon"
+        },
+        {
+          "value": "brb",
+          "label": "Be right back"
+        },
+        {
+          "value": "live",
+          "label": "Now live"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "title": "Starting soon",
+          "showCountdown": true
+        },
+        "brb": {
+          "title": "Be right back",
+          "showCountdown": true
+        },
+        "live": {
+          "title": "Now live",
+          "showCountdown": false
+        }
+      }
+    },
+    {
+      "key": "title",
+      "label": "Label",
+      "type": "text",
+      "default": "Be right back",
+      "group": "content",
+      "maxLength": 24
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show timer",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Leave empty to count down the minutes below from when OBS loads the source."
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "key": "endText",
+      "label": "Text at zero",
+      "type": "text",
+      "default": "Back now",
+      "group": "widget",
+      "maxLength": 16
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF3B3B",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FFB020",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0D0F12",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#F2F2EE",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Russo One",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "Browser source 640×220",
+      "width": 640,
+      "height": 220,
+      "aspect": "32:11",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 20,
+          "y": 20,
+          "width": 600,
+          "height": 180,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12EB",
+          "stroke": {
+            "color": "#F2F2EE26",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0.14444444444444443
+            ],
+            [
+              0.043333333333333335,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0.8555555555555556
+            ],
+            [
+              0.9566666666666667,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 20,
+          "y": 20,
+          "width": 600,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0.4642857142857143
+            ],
+            [
+              0.043333333333333335,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "title",
+          "name": "Label",
+          "x": 60,
+          "y": 20,
+          "width": 440,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 32,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#0D0F12",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 10
+        },
+        {
+          "id": "d03",
+          "x": 548,
+          "y": 38,
+          "width": 20,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "mode=live",
+          "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": "#0D0F12",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 480,
+          "y": 20,
+          "width": 60,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "mode=live",
+          "locked": true,
+          "type": "text",
+          "text": "REC",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 20,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#0D0F12",
+          "align": "right",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 60,
+          "y": 84,
+          "width": 520,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 88,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "{{endText}}"
+          }
+        },
+        {
+          "id": "liveHandle",
+          "name": "Handle (live)",
+          "x": 60,
+          "y": 84,
+          "width": 520,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "!showCountdown",
+          "locked": false,
+          "type": "text",
+          "text": "@{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 60,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 440,
+          "y": 168,
+          "width": 140,
+          "height": 10,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "shimmer",
+            "duration": 1600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 1
+          },
+          "type": "vector",
+          "path": "M0 0h23.2v10h-23.2ZM29.2 0h23.2v10h-23.2ZM58.4 0h23.2v10h-23.2ZM87.6 0h23.2v10h-23.2ZM116.8 0h23.2v10h-23.2Z",
+          "viewBox": [
+            0,
+            0,
+            140,
+            10
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "OBS browser source: 640×220",
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 220,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Chakra Petch",
+    "Russo One"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "widget-editorial-socials",
+  "version": 1,
+  "kind": "widget",
+  "name": "Byline · Dark Editorial Socials Rotator",
+  "description": "A quiet black plate that rotates through your socials in an italic serif, with a mono “Follow” folio and an acid rule. Pulls handles from your Brand Vault.",
+  "style": "dark-editorial",
+  "tags": [
+    "social rotator",
+    "socials widget",
+    "editorial",
+    "browser source"
+  ],
+  "fields": [
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#D9C9A3",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0B0B0C",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#EDE7DA",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fraunces",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "Browser source 640×120",
+      "width": 640,
+      "height": 120,
+      "aspect": "16:3",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 10,
+          "y": 10,
+          "width": 620,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#0B0B0Ce6",
+          "stroke": {
+            "color": "#EDE7DA33",
+            "width": 1,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 10,
+          "y": 10,
+          "width": 6,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 40,
+          "y": 22,
+          "width": 140,
+          "height": 28,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "Follow",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 15,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.16,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d04",
+          "x": 40,
+          "y": 54,
+          "width": 90,
+          "height": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA59",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 40,
+          "y": 62,
+          "width": 140,
+          "height": 28,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "shimmer",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "text",
+          "text": "No. 01",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 13,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.16,
+          "fill": "#EDE7DA80",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 180,
+          "y": 16,
+          "width": 430,
+          "height": 88,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "fontSize": 40,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4500,
+            "transition": "slide"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "OBS browser source: 640×120",
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 120,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Fraunces",
+    "JetBrains Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}
