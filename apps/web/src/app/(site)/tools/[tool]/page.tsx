@@ -1,26 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { previewPath } from '@wkey/templates';
 import { Container } from '@/components/ui/primitives';
 import { ButtonLink } from '@/components/ui/button';
 import { pageMetadata, breadcrumbJsonLd, softwareApplicationJsonLd } from '@/lib/seo';
-import { JsonLdScript, Breadcrumbs, Faq, ArrowRight } from '@/components/store/bits';
+import { JsonLdScript, Breadcrumbs, Faq } from '@/components/store/bits';
 import { ProductGrid, toCardProduct } from '@/components/store/product-card';
+import { ProductImage } from '@/components/store/product-image';
 import { TemplateCard } from '@/components/store/template-card';
 import { UtmCapture } from '@/components/store/utm-capture';
+import { categoryLabel, inSentence } from '@/components/store/filters';
+import { templateKindLabel, templateName, TRANSPARENT_KINDS } from '@/components/store/files';
 import { products, templatesForKinds } from '@/components/store/queries';
-import { TOOL_BY_SLUG, TOOLS, type ToolContent } from '@/content/tools';
+import { TOOL_BY_SLUG, TOOLS } from '@/content/tools';
 import { GUIDE_BY_SLUG } from '@/content/guides';
 import { cn } from '@/lib/cn';
+import type { TemplateRow } from '@/server/types';
 
 type Props = { params: Promise<{ tool: string }> };
-
-const ACCENT: Record<ToolContent['accent'], { text: string; bg: string; ink: string }> = {
-  acid: { text: 'text-acid', bg: 'bg-acid', ink: 'text-acid-ink' },
-  signal: { text: 'text-signal', bg: 'bg-signal', ink: 'text-ink' },
-  cobalt: { text: 'text-cobalt', bg: 'bg-cobalt', ink: 'text-bone' },
-  bubble: { text: 'text-bubble', bg: 'bg-bubble', ink: 'text-ink' },
-};
 
 export function generateStaticParams() {
   return TOOLS.map((t) => ({ tool: t.slug }));
@@ -33,6 +31,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ title: t.metaTitle, description: t.metaDescription, path: `/tools/${t.slug}` });
 }
 
+/** Up to three templates for the hero, one per style where possible, free ones first. */
+function heroPicks(list: TemplateRow[]): TemplateRow[] {
+  const ordered = [...list.filter((x) => x.tier === 'free'), ...list.filter((x) => x.tier !== 'free')];
+  const out: TemplateRow[] = [];
+  for (const x of ordered) if (!out.some((o) => o.style === x.style)) out.push(x);
+  for (const x of ordered) if (out.length < 3 && !out.includes(x)) out.push(x);
+  return out.slice(0, 3);
+}
+
 export default async function ToolPage({ params }: Props) {
   const t = TOOL_BY_SLUG[(await params).tool];
   if (!t) notFound();
@@ -40,13 +47,13 @@ export default async function ToolPage({ params }: Props) {
   const byTool = all.filter((p) => p.tool === t.tool);
   const related = (byTool.length ? byTool : all.filter((p) => p.categorySlug === t.category)).slice(0, 4).map(toCardProduct);
   const guides = t.guides.map((g) => GUIDE_BY_SLUG[g]).filter(Boolean);
-  const a = ACCENT[t.accent];
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Free tools', path: '/tools' },
     { name: t.name, path: `/tools/${t.slug}` },
   ];
   const freeCount = tpls.filter((x) => x.tier === 'free').length;
+  const hero = heroPicks(tpls);
 
   return (
     <>
@@ -58,147 +65,141 @@ export default async function ToolPage({ params }: Props) {
         ]}
       />
 
-      {/* hero */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-        <Container className="relative pb-16 pt-10 sm:pt-14">
-          <Breadcrumbs items={crumbs} />
-          <div className="mt-10 grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="label flex items-center gap-3">
-                <span className={a.text}>[ Free ]</span> {t.eyebrow}
-              </div>
-              <h1 className="display mt-5 text-[clamp(3.2rem,9.5vw,8.5rem)]">
-                {t.h1.map((l, i) => (
-                  <span key={i} className={cn('block', i === t.h1.length - 1 && a.text)}>
-                    {l}
-                  </span>
-                ))}
-              </h1>
-              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-bone-2">{t.intro}</p>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={t.cta.href} size="lg">
-                  {t.cta.label} <ArrowRight />
+      <Container className="pt-8 sm:pt-10">
+        <Breadcrumbs items={crumbs} />
+        <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5 lg:pt-4">
+            <h1 className="display text-[40px] sm:text-[52px]">{t.title}</h1>
+            <p className="mt-5 text-[17px] text-bone-2">{t.intro}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href={t.cta.href} size="lg">
+                {t.cta.label}
+              </ButtonLink>
+              {tpls.length > 0 && (
+                <ButtonLink href="#templates" size="lg" variant="secondary">
+                  See all {tpls.length} templates
                 </ButtonLink>
-                {tpls.length > 0 && (
-                  <ButtonLink href="#templates" size="lg" variant="secondary">
-                    Browse {tpls.length} templates
-                  </ButtonLink>
-                )}
-              </div>
-              <p className="label mt-5">No card · No trial · Free templates export clean</p>
+              )}
             </div>
-            <div className="lg:col-span-4 lg:self-end">
-              <dl className="rounded-xs border border-line bg-ink/80">
-                <div className="border-b border-line px-5 py-3">
-                  <dt className="label text-bone">Spec sheet</dt>
-                </div>
-                {t.specs.map((s) => (
-                  <div key={s.label} className="grid grid-cols-[96px_1fr] gap-4 border-b border-line px-5 py-3.5 last:border-b-0">
-                    <dt className="label pt-0.5">{s.label}</dt>
-                    <dd className="text-sm text-bone">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </Container>
-      </section>
+            <p className="mt-4 text-[14px] text-mute">Free to use. Sign in to save your work and download it.</p>
 
-      <Container>
-        {/* what you get */}
-        <section className="mt-24" aria-labelledby="get-title">
-          <div className="label flex items-center gap-3 border-t border-line pt-6">
-            <span className={a.text}>[ 01 ]</span> What you get
+            <dl className="mt-10 space-y-3 border-t border-line pt-6 text-[14px]">
+              {t.specs.map((s) => (
+                <div key={s.label} className="grid grid-cols-[104px_1fr] gap-4">
+                  <dt className="text-mute">{s.label}</dt>
+                  <dd className="text-bone-2">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h2 id="get-title" className="sr-only">
-            What you get
+
+          {hero.length > 0 && (
+            <div className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-7">
+              {hero.map((x, i) => {
+                const kind = templateKindLabel(x.kind);
+                const name = templateName(x.name);
+                return (
+                  <figure key={x.id} className={cn(i === 0 && 'sm:col-span-2')}>
+                    <Link href={`/studio/new?template=${encodeURIComponent(x.id)}`} className="group block">
+                      <div className={cn('relative aspect-[16/10] overflow-hidden rounded-[6px]', TRANSPARENT_KINDS.has(x.kind) ? 'checker' : 'bg-ink-2')}>
+                        <ProductImage
+                          src={x.previewUrl || previewPath(x.id)}
+                          alt={`${name}, ${kind.toLowerCase()} template`}
+                          name={name}
+                          label={kind}
+                          sizes={i === 0 ? '(min-width: 1024px) 55vw, 100vw' : '(min-width: 1024px) 27vw, 50vw'}
+                          preload
+                        />
+                      </div>
+                      <figcaption className="mt-2 flex items-baseline justify-between gap-3 text-[14px]">
+                        <span className="truncate font-medium text-bone group-hover:underline group-hover:underline-offset-4">{name}</span>
+                        <span className="shrink-0 text-mute">{x.tier === 'free' ? 'Free' : 'Premium'}</span>
+                      </figcaption>
+                    </Link>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <section className="mt-20" aria-labelledby="get-title">
+          <h2 id="get-title" className="display text-3xl">
+            What it does
           </h2>
-          <div
-            className={cn(
-              'mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2',
-              t.whatYouGet.length === 3 ? 'lg:grid-cols-3 lg:[&>*:last-child:nth-child(odd)]:col-span-1' : 'lg:grid-cols-4',
-            )}
-          >
-            {t.whatYouGet.map((w, i) => (
-              <div key={w.title} className="bg-ink p-6">
-                <div className={cn('display text-5xl', a.text)}>{String(i + 1).padStart(2, '0')}</div>
-                <h3 className="mt-6 text-lg font-semibold">{w.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mute">{w.body}</p>
-              </div>
+          <ul className={cn('mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2', t.whatYouGet.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
+            {t.whatYouGet.map((w) => (
+              <li key={w.title}>
+                <h3 className="font-semibold">{w.title}</h3>
+                <p className="mt-1 text-[15px] text-bone-2">{w.body}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* templates */}
-        <section id="templates" className="mt-28 scroll-mt-24" aria-labelledby="tpl-title">
-          <div className="flex flex-col gap-4 border-t border-line pt-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="label flex items-center gap-3">
-                <span className={a.text}>[ 02 ]</span> Templates {tpls.length > 0 && `· ${freeCount} free · ${tpls.length - freeCount} premium`}
-              </div>
-              <h2 id="tpl-title" className="display mt-4 text-5xl sm:text-6xl lg:text-7xl">
-                Pick a starting point
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-mute">
-              Every template opens in the studio with your Brand Vault applied. Premium ones are free to customize — you only pay to export without the watermark.
-            </p>
+        <section id="templates" className="mt-20 scroll-mt-24" aria-labelledby="tpl-title">
+          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between md:gap-6">
+            <h2 id="tpl-title" className="display text-3xl">
+              Templates
+            </h2>
+            {tpls.length > 0 && (
+              <p className="max-w-xl text-[15px] text-mute">
+                {freeCount} free, {tpls.length - freeCount} premium. Premium templates are free to edit; you pay to download them without the watermark.
+              </p>
+            )}
           </div>
           {tpls.length ? (
-            <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {tpls.slice(0, 12).map((x, i) => (
-                <TemplateCard key={x.id} t={x} index={i} />
+            <div className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {tpls.slice(0, 12).map((x) => (
+                <TemplateCard key={x.id} t={x} />
               ))}
             </div>
           ) : (
-            <div className="grid-bg mt-10 flex flex-col items-start gap-5 rounded-xs border border-dashed border-line-2 p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col items-start gap-4 rounded-[8px] bg-ink-2 p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="display text-3xl">Start from a blank canvas</div>
-                <p className="mt-1 text-sm text-mute">The studio opens with the right size and your Brand Vault already applied.</p>
+                <h3 className="text-xl font-bold">Start from a blank canvas</h3>
+                <p className="mt-1 text-[15px] text-bone-2">The editor opens at the right size, with your brand vault already applied.</p>
               </div>
-              <ButtonLink href={t.cta.href}>{t.cta.label}</ButtonLink>
+              <ButtonLink href={t.cta.href} variant="secondary">
+                {t.cta.label}
+              </ButtonLink>
             </div>
           )}
         </section>
 
-        {/* how it works */}
-        <section className="mt-28" aria-labelledby="how-title">
-          <div className="label flex items-center gap-3 border-t border-line pt-6">
-            <span className={a.text}>[ 03 ]</span> How it works
-          </div>
-          <h2 id="how-title" className="display mt-4 text-5xl sm:text-6xl lg:text-7xl">
-            Three steps. That’s it.
+        <section className="mt-20" aria-labelledby="how-title">
+          <h2 id="how-title" className="display text-3xl">
+            How it works
           </h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+          <ol className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-3">
             {t.steps.map((s, i) => (
-              <li key={s.title} className="relative border-t border-line-2 pt-6">
-                <span className={cn('absolute -top-px left-0 h-px w-16', a.bg)} aria-hidden />
-                <div className="label">Step {String(i + 1).padStart(2, '0')}</div>
-                <h3 className="display mt-4 text-4xl">{s.title}</h3>
-                <p className="mt-3 max-w-sm text-bone-2">{s.body}</p>
+              <li key={s.title}>
+                <h3 className="font-semibold">
+                  {i + 1}. {s.title}
+                </h3>
+                <p className="mt-1 text-[15px] text-bone-2">{s.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* FAQ */}
-        <section className="mt-28 grid gap-10 lg:grid-cols-12" aria-labelledby="faq-title">
+        <section className="mt-20 grid gap-10 lg:grid-cols-12" aria-labelledby="faq-title">
           <div className="lg:col-span-4">
-            <div className="label flex items-center gap-3 border-t border-line pt-6">
-              <span className={a.text}>[ 04 ]</span> Questions
-            </div>
-            <h2 id="faq-title" className="display mt-4 text-5xl sm:text-6xl">
-              Good to know
+            <h2 id="faq-title" className="display text-3xl">
+              Common questions
             </h2>
             {guides.length > 0 && (
-              <div className="mt-8 space-y-2">
-                <div className="label">Install guides</div>
-                {guides.map((g) => (
-                  <Link key={g.slug} href={`/guides/${g.slug}`} className="group flex items-center justify-between gap-4 border-b border-line py-3 text-sm hover:text-acid">
-                    {g.title} <ArrowRight className="shrink-0 text-mute group-hover:text-acid" />
-                  </Link>
-                ))}
+              <div className="mt-6">
+                <h3 className="text-[14px] font-semibold text-bone-2">Setup guides</h3>
+                <ul className="mt-2 space-y-2 text-[15px]">
+                  {guides.map((g) => (
+                    <li key={g.slug}>
+                      <Link href={`/guides/${g.slug}`} className="text-bone-2 underline decoration-line-2 underline-offset-4 hover:text-bone">
+                        {g.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>
@@ -206,38 +207,19 @@ export default async function ToolPage({ params }: Props) {
         </section>
 
         {related.length > 0 && (
-          <section className="mt-28" aria-labelledby="rel-title">
-            <div className="flex items-end justify-between gap-6 border-t border-line pt-6">
-              <div>
-                <div className="label flex items-center gap-3">
-                  <span className={a.text}>[ 05 ]</span> From the shop
-                </div>
-                <h2 id="rel-title" className="display mt-4 text-5xl sm:text-6xl">
-                  Ready-made packs
-                </h2>
-              </div>
-              <Link href={`/shop/${t.category}`} className="label hidden items-center gap-2 text-bone hover:text-acid sm:flex">
-                Shop the department <ArrowRight />
+          <section className="mt-20" aria-labelledby="rel-title">
+            <div className="flex items-end justify-between gap-6">
+              <h2 id="rel-title" className="display text-3xl">
+                Ready-made packs in the shop
+              </h2>
+              <Link href={`/shop/${t.category}`} className="hidden text-[15px] font-medium text-bone-2 hover:text-bone sm:block">
+                See all {inSentence(categoryLabel(t.category, 'products'))}
               </Link>
             </div>
-            <ProductGrid products={related} className="mt-10" />
+            <ProductGrid products={related} className="mt-6" />
           </section>
         )}
       </Container>
-
-      {/* closing band */}
-      <section className={cn('mt-28', a.bg, a.ink)}>
-        <Container className="flex flex-col items-start gap-8 py-16 md:flex-row md:items-end md:justify-between">
-          <h2 className="display text-5xl sm:text-7xl">
-            {t.name}.
-            <br />
-            Free. Right now.
-          </h2>
-          <Link href={t.cta.href} className="inline-flex h-13 items-center gap-2 rounded-xs bg-ink px-6 font-mono text-[13px] uppercase tracking-[0.12em] text-bone hover:bg-bone hover:text-ink">
-            {t.cta.label} <ArrowRight />
-          </Link>
-        </Container>
-      </section>
     </>
   );
 }

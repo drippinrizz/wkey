@@ -14,11 +14,8 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   const suggestions = [...all.filter((p) => p.priceCents === 0), ...all.filter((p) => p.featured && p.priceCents > 0)].slice(0, 4).map(toCardProduct);
   return (
     <Container className="pb-8 pt-10 sm:pt-14">
-      <div className="label flex items-center gap-3">
-        <span className="text-acid">[ Cart ]</span> Checkout in one step
-      </div>
-      <h1 className="display mt-5 text-[clamp(4.5rem,14vw,10rem)]">Your cart</h1>
-      <div className="mt-10">
+      <h1 className="display text-[40px] sm:text-[52px]">Cart</h1>
+      <div className="mt-8">
         <CartView catalog={catalog} suggestions={suggestions} canceled={sp.canceled === '1'} />
       </div>
     </Container>

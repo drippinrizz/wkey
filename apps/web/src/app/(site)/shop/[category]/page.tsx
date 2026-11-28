@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { Container, EmptyState } from '@/components/ui/primitives';
 import { ButtonLink } from '@/components/ui/button';
 import { pageMetadata, breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
-import { JsonLdScript, Breadcrumbs, Faq, ArrowRight, ArrowUpRight } from '@/components/store/bits';
+import { JsonLdScript, Breadcrumbs, Faq } from '@/components/store/bits';
 import { ProductGrid, toCardProduct } from '@/components/store/product-card';
 import { CategoryTabs, FilterPanel, SortBar, ActiveChips } from '@/components/store/shop-filters';
-import { parseShopFilters, toProductQuery, activeFilterCount } from '@/components/store/filters';
+import { parseShopFilters, toProductQuery, activeFilterCount, categoryLabel, CATEGORY_LINES, inSentence } from '@/components/store/filters';
 import { products, storeCategories, storeCategory } from '@/components/store/queries';
 import { categoryContent } from '@/content/categories';
 import { TOOL_BY_SLUG } from '@/content/tools';
@@ -20,7 +20,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const cat = await storeCategory(category);
   if (!cat) return { title: 'Not found', robots: { index: false } };
   const meta = pageMetadata({
-    title: cat.seoTitle || `${cat.name} for Streamers`,
+    title: cat.seoTitle || `${categoryLabel(cat.slug, cat.name)} for streamers`,
     description: cat.seoDescription || cat.tagline || cat.description,
     path: `/shop/${cat.slug}`,
   });
@@ -40,15 +40,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   for (const p of all) if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
   const cards = list.map(toCardProduct);
   const content = categoryContent(cat.slug);
-  const index =
-    Math.max(
-      0,
-      categories.findIndex((c) => c.slug === cat.slug),
-    ) + 1;
+  const name = categoryLabel(cat.slug, cat.name);
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Shop', path: '/shop' },
-    { name: cat.name, path: base },
+    { name, path: base },
   ];
   const tools = content.tools.map((s) => TOOL_BY_SLUG[s]).filter(Boolean);
   const guides = content.guides.map((s) => GUIDE_BY_SLUG[s]).filter(Boolean);
@@ -65,37 +61,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           ),
         ]}
       />
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-        <Container className="relative pb-12 pt-10 sm:pt-14">
-          <Breadcrumbs items={crumbs} />
-          <div className="mt-10 grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="label flex items-center gap-3">
-                <span className="text-acid">[ {String(index).padStart(2, '0')} ]</span> Department · {inCategory.length} {inCategory.length === 1 ? 'product' : 'products'}
-              </div>
-              <h1 className="display mt-5 text-[clamp(3.8rem,12vw,10.5rem)]">
-                {content.headline.map((l, i) => (
-                  <span key={i} className={i === content.headline.length - 1 ? 'block text-acid' : 'block'}>
-                    {l}
-                  </span>
-                ))}
-              </h1>
-              <p className="mt-6 max-w-2xl text-xl leading-snug text-bone">{cat.tagline}</p>
-            </div>
-            <div className="space-y-4 text-bone-2 lg:col-span-4 lg:self-end">
-              {intro.map((p, i) => (
-                <p key={i} className="leading-relaxed">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </section>
+      <Container className="pt-8 sm:pt-10">
+        <Breadcrumbs items={crumbs} />
+        <div className="mt-6 max-w-2xl">
+          <h1 className="display text-[40px] sm:text-[52px]">{name}</h1>
+          <p className="mt-3 text-[17px] text-bone-2">{CATEGORY_LINES[cat.slug] ?? cat.tagline}</p>
+          <p className="mt-2 text-[14px] text-mute">
+            {inCategory.length} {inCategory.length === 1 ? 'product' : 'products'}
+          </p>
+        </div>
 
-      <Container className="pt-8">
-        <CategoryTabs categories={categories} f={f} counts={counts} />
+        <div className="mt-8">
+          <CategoryTabs categories={categories} f={f} counts={counts} />
+        </div>
         <div className="mt-8 grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
           <FilterPanel base={base} f={f} ignoreCategory />
           <div className="min-w-0">
@@ -108,8 +86,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 <ProductGrid products={cards} className="lg:grid-cols-2 xl:grid-cols-3" />
               ) : inCategory.length ? (
                 <EmptyState
-                  title="Nothing matches that"
-                  body="Loosen a filter or two to see more of this department."
+                  title="No products match these filters"
+                  body="Remove a filter to see more of this category."
                   action={
                     <ButtonLink href={base} variant="secondary">
                       Clear filters
@@ -118,63 +96,64 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 />
               ) : (
                 <EmptyState
-                  title={`No ${cat.name.toLowerCase()} listed`}
-                  body={
-                    tools.length ? `Nothing is for sale in this department right now — but the free ${tools[0].name.toLowerCase()} works today.` : 'Nothing is for sale in this department right now.'
-                  }
-                  action={tools.length ? <ButtonLink href={`/tools/${tools[0].slug}`}>Open {tools[0].name}</ButtonLink> : <ButtonLink href="/shop">Browse the shop</ButtonLink>}
+                  title="Nothing is listed here yet"
+                  body={tools.length ? `You can still make one yourself with the free ${inSentence(tools[0].name)}.` : 'Check back soon, or browse the rest of the shop.'}
+                  action={tools.length ? <ButtonLink href={`/tools/${tools[0].slug}`}>Open the {inSentence(tools[0].name)}</ButtonLink> : <ButtonLink href="/shop">Browse the shop</ButtonLink>}
                 />
               )}
             </div>
           </div>
         </div>
 
-        {(tools.length > 0 || guides.length > 0) && (
-          <section className="mt-28 grid gap-12 border-t border-line pt-8 lg:grid-cols-12" aria-labelledby="related-tools">
-            <div className="lg:col-span-4">
-              <div className="label flex items-center gap-3">
-                <span className="text-acid">[ + ]</span> Make it yourself
-              </div>
-              <h2 id="related-tools" className="display mt-4 text-5xl sm:text-6xl">
-                Free tools for
-                <br />
-                {cat.name.toLowerCase()}
-              </h2>
-            </div>
-            <div className="grid gap-px border border-line bg-line sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2 lg:col-span-8">
-              {tools.map((t) => (
-                <Link key={t.slug} href={`/tools/${t.slug}`} className="group flex flex-col justify-between gap-8 bg-ink p-6 hover:bg-ink-2">
-                  <span className="label flex items-center justify-between">
-                    Free tool <ArrowUpRight className="text-mute group-hover:text-acid" />
-                  </span>
-                  <span>
-                    <span className="display block text-3xl group-hover:text-acid">{t.name}</span>
-                    <span className="mt-1 block text-sm text-mute">{t.makes}</span>
-                  </span>
-                </Link>
-              ))}
-              {guides.map((g) => (
-                <Link key={g.slug} href={`/guides/${g.slug}`} className="group flex flex-col justify-between gap-8 bg-ink p-6 hover:bg-ink-2">
-                  <span className="label flex items-center justify-between">
-                    Guide · {g.minutes} min <ArrowRight className="text-mute group-hover:text-acid" />
-                  </span>
-                  <span className="text-lg font-semibold leading-snug group-hover:text-acid">{g.title}</span>
-                </Link>
+        {intro.length > 0 && (
+          <section className="mt-24 grid gap-6 lg:grid-cols-12" aria-labelledby="about-title">
+            <h2 id="about-title" className="display text-3xl lg:col-span-4">
+              About {inSentence(name)}
+            </h2>
+            <div className="max-w-2xl space-y-4 text-bone-2 lg:col-span-8">
+              {intro.map((p, i) => (
+                <p key={i}>{p}</p>
               ))}
             </div>
           </section>
         )}
 
-        {content.faq.length > 0 && (
-          <section className="mt-28 grid gap-10 lg:grid-cols-12" aria-labelledby="faq-title">
+        {(tools.length > 0 || guides.length > 0) && (
+          <section className="mt-20 grid gap-10 lg:grid-cols-12" aria-labelledby="related-tools">
             <div className="lg:col-span-4">
-              <div className="label flex items-center gap-3">
-                <span className="text-acid">[ ? ]</span> Questions
-              </div>
-              <h2 id="faq-title" className="display mt-4 text-5xl sm:text-6xl">
-                Asked a lot
+              <h2 id="related-tools" className="display text-3xl">
+                Free tools and setup guides
               </h2>
+              <p className="mt-3 max-w-sm text-bone-2">Make your own from a blank canvas, or read how to add what you bought to OBS.</p>
             </div>
+            <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
+              {tools.map((t) => (
+                <li key={t.slug} className="border-t border-line py-4">
+                  <Link href={`/tools/${t.slug}`} className="group block">
+                    <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{t.name}</span>
+                    <span className="mt-1 block text-[14px] text-mute">{t.makes}</span>
+                  </Link>
+                </li>
+              ))}
+              {guides.map((g) => (
+                <li key={g.slug} className="border-t border-line py-4">
+                  <Link href={`/guides/${g.slug}`} className="group block">
+                    <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{g.title}</span>
+                    <span className="mt-1 block text-[14px] text-mute">
+                      Guide for {g.app}, {g.minutes} min
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {content.faq.length > 0 && (
+          <section className="mt-20 grid gap-10 lg:grid-cols-12" aria-labelledby="faq-title">
+            <h2 id="faq-title" className="display text-3xl lg:col-span-4">
+              Common questions
+            </h2>
             <Faq items={content.faq} className="lg:col-span-8" />
           </section>
         )}

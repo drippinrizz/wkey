@@ -66,6 +66,13 @@ export async function relatedProducts(p: Product, limit = 4): Promise<Product[]>
   return out;
 }
 
+/** Template definitions for a product page's file list (missing or unreadable ones are skipped). */
+export async function productTemplates(ids: string[]): Promise<Template[]> {
+  const unique = [...new Set(ids)].slice(0, 40);
+  const defs = await Promise.all(unique.map((id) => safe(`getTemplate ${id}`, () => getTemplate(id), null as Template | null)));
+  return defs.filter((t): t is Template => !!t);
+}
+
 export const bundleParts = (p: Product) => safe('bundleParts', () => getProductsByIds(p.bundleProductIds), [] as Product[]);
 
 export interface HeroTemplate {

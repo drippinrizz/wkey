@@ -14,9 +14,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const f = parseShopFilters(await searchParams);
   const meta = pageMetadata({
-    title: f.price === 'free' && activeFilterCount(f) === 1 ? 'Free Stream Overlays, Screens & Templates' : 'Shop Stream Overlays, Thumbnails, Brand Kits & Widgets',
+    title: f.price === 'free' && activeFilterCount(f) === 1 ? 'Free stream overlays, screens and templates' : 'Shop stream overlays, thumbnails, brand kits and widgets',
     description:
-      'Original stream overlays, Starting Soon screens, YouTube thumbnail templates, OBS widgets, brand kits and media kits for Twitch, Kick and YouTube creators. Customize free in the browser.',
+      'Stream overlays, Starting Soon screens, YouTube thumbnail templates, OBS widgets, brand kits and media kits for Twitch, Kick and YouTube. Edit any of them free in your browser before you buy.',
     path: f.price === 'free' && activeFilterCount(f) === 1 ? '/shop?price=free' : '/shop',
   });
   // filtered and searched views are crawlable but point to the canonical listing
@@ -50,20 +50,19 @@ export default async function ShopPage({ searchParams }: Props) {
           ),
         ]}
       />
-      <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="label flex items-center gap-3">
-            <span className="text-acid">[ Shop ]</span> {f.price === 'free' ? 'Free downloads' : 'Every drop, every style'}
-          </div>
-          <h1 className="display mt-5 flex items-start gap-3 text-[clamp(4.5rem,16vw,12rem)]">
-            {f.price === 'free' ? 'Free stuff' : 'The shop'}
-            <span className="mt-[0.12em] font-mono text-sm tracking-normal text-acid sm:text-base">({all.length})</span>
-          </h1>
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="display text-[40px] sm:text-[52px]">{f.price === 'free' ? 'Free templates' : 'Shop'}</h1>
+          <p className="mt-3 text-[17px] text-bone-2">
+            {f.price === 'free'
+              ? 'Templates you can download and keep for free, with no watermark. Sign in to save them to your library.'
+              : `${all.length} templates, packs and kits for Twitch, YouTube and Kick. You can try any template in the editor before you buy.`}
+          </p>
         </div>
         <SearchForm base="/shop" f={f} />
       </div>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <CategoryTabs categories={categories} f={f} counts={counts} />
       </div>
 
@@ -79,8 +78,8 @@ export default async function ShopPage({ searchParams }: Props) {
               <ProductGrid products={cards} className="lg:grid-cols-2 xl:grid-cols-3" />
             ) : all.length ? (
               <EmptyState
-                title="Nothing matches that"
-                body="Try a different style or type — or clear your filters to see the whole shop."
+                title="No products match these filters"
+                body="Remove a filter, or clear them all to see the whole shop."
                 action={
                   <ButtonLink href="/shop" variant="secondary">
                     Clear filters
@@ -89,8 +88,8 @@ export default async function ShopPage({ searchParams }: Props) {
               />
             ) : (
               <EmptyState
-                title="The shelves are empty"
-                body="Nothing is listed right now. The free tools don’t need the shop — make a thumbnail, a stream screen or an OBS widget in your browser."
+                title="Nothing is listed yet"
+                body="The free tools still work. Make a thumbnail, a stream screen or an OBS widget in your browser."
                 action={<ButtonLink href="/tools">Open the free tools</ButtonLink>}
               />
             )}
