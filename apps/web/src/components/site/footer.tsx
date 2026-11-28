@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { KeycapMark } from './logo';
+import { Logo } from './logo';
 import { SITE } from '@/lib/site';
 
 const COLS = [
@@ -42,10 +42,7 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr] lg:px-10">
         <div className="max-w-xs">
-          <div className="flex items-center gap-2.5">
-            <KeycapMark size={28} />
-            <span className="text-lg font-extrabold tracking-[-0.02em]">WKeyClub</span>
-          </div>
+          <Logo />
           <p className="mt-4 text-[14px] text-bone-2">
             Templates and browser tools for streamers. Every design is original and licensed for monetized channels. For clipping and captions, see{' '}
             <a href={SITE.sister.url} className="text-bone underline underline-offset-4" rel="noopener">

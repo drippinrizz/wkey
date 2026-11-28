@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<defs>
-<linearGradient id="wk-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D4C5"/><stop offset="1" stop-color="#A8A292"/></linearGradient>
-<linearGradient id="wk-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF9F2"/><stop offset="1" stop-color="#E9E5D8"/></linearGradient>
-</defs>
-<rect x="1.5" y="2" width="29" height="28.5" rx="6.5" fill="url(#wk-side)"/>
-<rect x="4.25" y="2.75" width="23.5" height="21.5" rx="4.5" fill="url(#wk-top)"/>
-<rect x="4.25" y="2.75" width="23.5" height="21.5" rx="4.5" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width=".6"/>
-<path d="M9.12 8.04 L11.96 8.04 L13.51 15.09 L15.01 9.24 L16.99 9.24 L18.49 15.09 L20.04 8.04 L22.88 8.04 L19.87 18.36 L17.29 18.36 L16.00 13.11 L14.71 18.36 L12.13 18.36 Z" fill="#141412"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="6.5" fill="#C4BEAC"/><rect x="1" y="1" width="30" height="26.5" rx="6.5" fill="#F4F1E8"/><path d="M6.2 7.5h4.1l2 10.2 2.3-8.4h2.8l2.3 8.4 2-10.2h4.1l-3.6 14.2h-4l-2.2-8-2.2 8h-4z" fill="#111110"/></svg>
