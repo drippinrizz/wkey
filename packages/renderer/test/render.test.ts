@@ -157,6 +157,31 @@ describe('depth / texture / light effects', () => {
     expect(Buffer.compare(fx.buffer, branded.buffer)).not.toBe(0);
   });
 
+  it('keeps a single depth render fast and bounded on the server (every catalog effect at once)', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const { CATALOG } = await import('@wkey/templates/catalog');
+    const heavy = ['screens-cyberpunk-uplink', 'screens-cozy-hearth', 'deck-tactical-brief', 'thumb-cyberpunk-overclock'];
+    for (const id of heavy) {
+      const t = CATALOG.templates.find((x) => x.id === id)!;
+      const r = resolveArtboard(t, null, EMPTY_BRAND);
+      await renderToBuffer(r, { scale: 1, format: 'png' }); // warm fonts/tiles
+      const started = Date.now();
+      await renderToBuffer(r, { scale: 1, format: 'png' });
+      expect(Date.now() - started, `${id} @1x`).toBeLessThan(1000);
+    }
+    // an absurd glow blur and a huge texture'd surface must still finish promptly (caps engage)
+    const extreme = parseTemplate({
+      schemaVersion: 1, id: 'fx-extreme', version: 1, kind: 'thumbnail', name: 'X', style: 'cyberpunk', license: { tier: 'free' }, fields: [],
+      artboards: [{ id: 'm', label: 'm', width: 1280, height: 720, aspect: '16:9', background: '#000',
+        vignette: { intensity: 1 }, texture: { type: 'grain', intensity: 1 },
+        layers: [{ id: 'p', type: 'shape', shape: 'rect', x: 0, y: 0, width: 1280, height: 720, fill: '#123', locked: true,
+          glow: { color: '#fff', blur: 200, spread: 3 }, innerShadow: { color: '#000', blur: 200 }, bevel: { intensity: 1 }, texture: { type: 'speckle', color: '#fff' } }] }],
+    });
+    const s2 = Date.now();
+    await renderToBuffer(resolveArtboard(extreme, null, EMPTY_BRAND), { scale: 2, format: 'png' });
+    expect(Date.now() - s2).toBeLessThan(5000);
+  }, 60_000);
+
   it('skips artboard vignette / grain on transparent artboards (clean alpha for OBS)', async () => {
     registerNodeFonts(FONTS_DIR);
     const base = {

@@ -76,9 +76,24 @@ function rgba(color: unknown, a: number): string {
   return `rgba(0,0,0,${clamp})`;
 }
 
+/**
+ * Hard cost bounds. Blur is the operation whose cost varies most between Skia builds, so effect
+ * blurs are capped in device pixels; full-surface passes (grain, vignette) are skipped beyond a
+ * pixel budget so no single effect can scale without limit. Both caps sit above anything the
+ * catalog renders at its export limits, so normal output is unchanged.
+ */
+export const MAX_EFFECT_BLUR_PX = 160;
+export const EFFECT_PIXEL_BUDGET = 3840 * 2160 * 2;
+
+/** device-pixel area of a w×h box at `scale` exceeds the budget → skip the full-surface pass */
+function overBudget(w: number, h: number, scale: number | undefined): boolean {
+  const s = scale ?? 1;
+  return !(w * h * s * s <= EFFECT_PIXEL_BUDGET);
+}
+
 function setShadow(ctx: Ctx2D, color: string, blur: number, x: number, y: number, scale: number) {
   ctx.shadowColor = color;
-  ctx.shadowBlur = blur * scale;
+  ctx.shadowBlur = Math.min(Math.max(0, blur * scale), MAX_EFFECT_BLUR_PX);
   ctx.shadowOffsetX = x * scale;
   ctx.shadowOffsetY = y * scale;
 }
@@ -281,6 +296,7 @@ function grainPattern(ctx: Ctx2D, tex: Texture, opts: RenderOptions) {
 
 /** Grain clipped to a silhouette (layer-level texture). */
 export function drawSurfaceTexture(ctx: Ctx2D, trace: Trace, w: number, h: number, tex: Texture, opts: RenderOptions) {
+  if (overBudget(w, h, opts.scale)) return;
   const pat = grainPattern(ctx, tex, opts);
   if (!pat) return;
   ctx.save();
@@ -300,6 +316,7 @@ export function drawSurfaceTexture(ctx: Ctx2D, trace: Trace, w: number, h: numbe
 
 /** Full-artboard grain overlay (drawn last, under the watermark). Local coords 0,0 = artboard origin. */
 export function drawArtboardTexture(ctx: Ctx2D, w: number, h: number, tex: Texture, opts: RenderOptions) {
+  if (overBudget(w, h, opts.scale)) return;
   const pat = grainPattern(ctx, tex, opts);
   if (!pat) return;
   ctx.save();
@@ -317,9 +334,9 @@ export function drawArtboardTexture(ctx: Ctx2D, w: number, h: number, tex: Textu
 /* ------------------------------------------------------------------ vignette */
 
 /** Radial edge darkening over the whole artboard. */
-export function drawVignette(ctx: Ctx2D, w: number, h: number, vig: Vignette) {
+export function drawVignette(ctx: Ctx2D, w: number, h: number, vig: Vignette, scale?: number) {
   const intensity = Math.max(0, Math.min(1, vig.intensity ?? 0.4));
-  if (intensity <= 0) return;
+  if (intensity <= 0 || overBudget(w, h, scale)) return;
   const color = typeof vig.color === 'string' ? vig.color : '#000000';
   const cx = w / 2;
   const cy = h / 2;
