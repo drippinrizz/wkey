@@ -113,7 +113,9 @@ export function LiveArtboard({
     canvas.height = Math.round(resolved.height * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const draw = () => renderArtboard(ctx, resolved, { scale, images: imageCache as Map<string, never>, now: Date.now(), data: { loadedAt: loadedAt.current } });
+    // `now` = wall clock (drives countdown/clock widgets); `time` = the animation clock that drives the
+    // layers' loop animations (radar sweep, scanlines, glow pulse). Both must advance for the graphics to move.
+    const draw = () => renderArtboard(ctx, resolved, { scale, images: imageCache as Map<string, never>, now: Date.now(), time: performance.now(), data: { loadedAt: loadedAt.current } });
     draw();
 
     const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
