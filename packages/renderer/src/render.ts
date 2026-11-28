@@ -433,6 +433,8 @@ function drawPattern(ctx: Ctx2D, layer: PatternLayer, opts: RenderOptions) {
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   ctx.clip();
+  // glow (e.g. neon grid floors); applied per primitive drawn below
+  setShadow(ctx, layer.shadow, opts.scale ?? 1);
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = size;

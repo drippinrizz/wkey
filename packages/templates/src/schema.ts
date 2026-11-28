@@ -129,7 +129,10 @@ const LayerBase = z.object({
   opacity: z.number().min(0).max(1).default(1),
   blend: BlendMode.default('normal'),
   visible: z.boolean().default(true),
-  /** hide unless this toggle field is truthy (or `!key` for falsy) */
+  /**
+   * hide unless this toggle field is truthy (or `!key` for falsy).
+   * Also `key=value` / `key!=value` to compare a field (e.g. a select) with a literal: `label=DONATE`.
+   */
   visibleWhen: z.string().optional(),
   /** locked = part of the design, not user-editable at all */
   locked: z.boolean().default(false),
