@@ -1,0 +1,89 @@
+import Link from 'next/link';
+import { requireAdminPage } from '@/server/auth';
+import { listPromos } from '@/server/admin/promos';
+import { productOptions } from '@/server/admin/products';
+import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, StatGrid, Stat } from '@/components/admin/ui';
+import { PromoActiveToggle, PromoForm } from '@/components/admin/promo-form';
+import { money, num, ymd } from '@/components/admin/format';
+
+export const metadata = { title: 'Promo codes' };
+
+export default async function PromosPage() {
+  await requireAdminPage();
+  const [promos, products] = await Promise.all([listPromos(), productOptions()]);
+  const live = promos.filter((p) => p.state === 'live').length;
+  const revenue = promos.reduce((a, p) => a + p.revenueCents, 0);
+  const discount = promos.reduce((a, p) => a + p.discountCents, 0);
+  const orders = promos.reduce((a, p) => a + p.orders, 0);
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader eyebrow="[ 08 ] Catalog" title="Promo codes">
+        Codes are validated at checkout by commerce; attribution below counts paid orders that used each code.
+      </PageHeader>
+      <StatGrid cols={4}>
+        <Stat label="Live codes" value={num(live)} hint={`${promos.length} total`} />
+        <Stat label="Orders with a code" value={num(orders)} />
+        <Stat label="Revenue attributed" value={money(revenue)} tone="acid" />
+        <Stat label="Discount given" value={money(discount)} />
+      </StatGrid>
+      <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
+        <Section title="All codes" bodyClass="p-0">
+          <Table>
+            <thead>
+              <tr>
+                <Th>Code</Th>
+                <Th>State</Th>
+                <Th align="right">Discount</Th>
+                <Th align="right">Redeemed</Th>
+                <Th align="right">Paid orders</Th>
+                <Th align="center">Active</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {promos.map((p) => (
+                <Tr key={p.id}>
+                  <Td>
+                    <Link href={`/admin/promos/${p.id}`} className="font-mono text-[13px] font-bold tracking-[0.06em] text-bone hover:text-acid">
+                      {p.code}
+                    </Link>
+                    {p.description && <div className="max-w-[220px] truncate text-[11px] text-mute">{p.description}</div>}
+                    {(p.startsAt || p.endsAt) && (
+                      <div className="font-mono text-[10px] text-mute">
+                        {p.startsAt ? ymd(p.startsAt) : 'now'} → {p.endsAt ? ymd(p.endsAt) : '∞'}
+                      </div>
+                    )}
+                  </Td>
+                  <Td>
+                    <Pill status={p.state} />
+                  </Td>
+                  <Td align="right" mono>
+                    {p.kind === 'percent' ? `${p.amount}%` : money(p.amount)}
+                    <div className="text-[10px] text-mute">
+                      {p.minSubtotalCents ? `min ${money(p.minSubtotalCents)}` : ''}
+                      {p.productIds?.length ? ` · ${p.productIds.length} product${p.productIds.length > 1 ? 's' : ''}` : ''}
+                    </div>
+                  </Td>
+                  <Td align="right" mono>
+                    {num(p.redemptions)}
+                    <span className="text-mute"> / {p.maxRedemptions ?? '∞'}</span>
+                  </Td>
+                  <Td align="right" mono>
+                    {money(p.revenueCents)}
+                    <div className="text-[10px] text-mute">{num(p.orders)} orders</div>
+                  </Td>
+                  <Td align="center">
+                    <PromoActiveToggle id={p.id} active={p.active} />
+                  </Td>
+                </Tr>
+              ))}
+              {!promos.length && <EmptyRow cols={6}>No promo codes yet</EmptyRow>}
+            </tbody>
+          </Table>
+        </Section>
+        <Section title="New code">
+          <PromoForm initial={null} products={products} />
+        </Section>
+      </div>
+    </div>
+  );
+}

@@ -260,8 +260,9 @@ export function parseJsonWithLocation(text: string): { ok: true; value: unknown 
     const lc = /line (\d+) column (\d+)/.exec(msg);
     if (lc) return { ok: false, message: msg, line: Number(lc[1]), column: Number(lc[2]) };
     const pos = /position (\d+)/.exec(msg);
-    if (pos) {
-      const p = Number(pos[1]);
+    const at = pos ? Number(pos[1]) : jsonErrorOffset(text);
+    if (at !== null) {
+      const p = at;
       const before = text.slice(0, p);
       const line = before.split('\n').length;
       const column = p - before.lastIndexOf('\n');
@@ -271,7 +272,93 @@ export function parseJsonWithLocation(text: string): { ok: true; value: unknown 
   }
 }
 
-const IMAGE_SRC_OK = (s: string) => s === '' || s.startsWith('/template-assets/') || s.startsWith('/previews/') || s.startsWith('asset://');
+/**
+ * Offset of the first JSON syntax error (engines differ in whether their message has a position).
+ * Strict mini-parser; returns null if the text parses.
+ */
+export function jsonErrorOffset(text: string): number | null {
+  let i = 0;
+  class Stop extends Error {}
+  const fail = (): never => {
+    throw new Stop();
+  };
+  const ws = () => {
+    while (i < text.length && ' \t\n\r'.includes(text[i])) i++;
+  };
+  const lit = (w: string) => (text.startsWith(w, i) ? (i += w.length) : fail());
+  const str = () => {
+    i++;
+    while (i < text.length && text[i] !== '"') {
+      if (text[i] === '\\') {
+        i++;
+        if (text[i] === 'u') {
+          if (!/^[0-9a-fA-F]{4}$/.test(text.slice(i + 1, i + 5))) fail();
+          i += 4;
+        } else if (!'"\\/bfnrt'.includes(text[i] ?? '')) fail();
+      } else if (text.charCodeAt(i) < 0x20) fail();
+      i++;
+    }
+    if (text[i] !== '"') fail();
+    i++;
+  };
+  const value = (): void => {
+    ws();
+    const c = text[i];
+    if (c === '{') {
+      i++;
+      ws();
+      if (text[i] === '}') return void i++;
+      for (;;) {
+        ws();
+        if (text[i] !== '"') fail();
+        str();
+        ws();
+        if (text[i] !== ':') fail();
+        i++;
+        value();
+        ws();
+        if (text[i] === ',') {
+          i++;
+          continue;
+        }
+        if (text[i] === '}') return void i++;
+        fail();
+      }
+    }
+    if (c === '[') {
+      i++;
+      ws();
+      if (text[i] === ']') return void i++;
+      for (;;) {
+        value();
+        ws();
+        if (text[i] === ',') {
+          i++;
+          continue;
+        }
+        if (text[i] === ']') return void i++;
+        fail();
+      }
+    }
+    if (c === '"') return str();
+    if (c === 't') return void lit('true');
+    if (c === 'f') return void lit('false');
+    if (c === 'n') return void lit('null');
+    const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(text.slice(i));
+    if (!m) fail();
+    i += m![0].length;
+  };
+  try {
+    value();
+    ws();
+    return i < text.length ? i : null;
+  } catch (e) {
+    if (e instanceof Stop) return Math.min(i, text.length);
+    throw e;
+  }
+}
+
+const IMAGE_SRC_OK =(s: string) => s === '' || s.startsWith('/template-assets/') || s.startsWith('/previews/') || s.startsWith('asset://');
 
 function isRefObj(v: unknown): v is { ref: string } {
   return !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && typeof (v as { ref?: unknown }).ref === 'string';
