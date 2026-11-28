@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Field, Input, Select, Textarea } from '@/components/ui/primitives';
-import type { ConfigOf, WidgetConfig } from '@/lib/widgets/schema';
+import { PROMPT_TOPICS, type ConfigOf, type WidgetConfig } from '@/lib/widgets/schema';
 import { COMMON_TIME_ZONES, allTimeZones } from '@/lib/widgets/time';
 import { NumberInput, Segmented, Toggle } from './controls';
 
@@ -249,6 +249,36 @@ function SessionForm({ cfg, set }: { cfg: ConfigOf<'session-timer'>; set: Patch<
   );
 }
 
+function PromptsForm({ cfg, set }: { cfg: ConfigOf<'chat-prompts'>; set: Patch<ConfigOf<'chat-prompts'>> }) {
+  return (
+    <>
+      <Field label="Topic" hint="AI writes fresh questions on this topic while the source is live in OBS.">
+        <Select value={cfg.topic} onChange={(e) => set({ topic: e.target.value as ConfigOf<'chat-prompts'>['topic'] })} aria-label="Topic">
+          {PROMPT_TOPICS.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {cfg.topic === 'custom' && (
+        <Field label="My topic" hint="A few words, for example “cooking fails” or “my Elden Ring playthrough”.">
+          <Input value={cfg.customTopic} maxLength={120} onChange={(e) => set({ customTopic: e.target.value })} />
+        </Field>
+      )}
+      <Field label="Seconds per question">
+        <NumberInput value={cfg.intervalSec} min={5} max={300} onChange={(intervalSec) => set({ intervalSec: Math.round(intervalSec) })} aria-label="Seconds per question" />
+      </Field>
+      <ItemsField
+        label="Backup questions"
+        items={cfg.items}
+        onChange={(items) => set({ items })}
+        hint="Shown until AI questions arrive, and whenever AI is unavailable. One per line."
+      />
+    </>
+  );
+}
+
 function ClockForm({ cfg, set }: { cfg: ConfigOf<'clock'>; set: Patch<ConfigOf<'clock'>> }) {
   return (
     <>
@@ -279,5 +309,7 @@ export function ConfigForm({ config, onChange, brandItems }: { config: WidgetCon
       return <SessionForm cfg={config} set={set} />;
     case 'clock':
       return <ClockForm cfg={config} set={set} />;
+    case 'chat-prompts':
+      return <PromptsForm cfg={config} set={set} />;
   }
 }

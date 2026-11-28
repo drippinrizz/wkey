@@ -237,7 +237,7 @@ export function resolveArtboard(
     if (resolved.type === 'image' && typeof resolved.src !== 'string') {
       resolved = { ...resolved, src: stringifyValue(resolved.src) };
     }
-    if (resolved.type === 'widget') {
+    if (resolved.type === 'widget' || resolved.type === 'effect') {
       const cfg = { ...resolved.config };
       for (const [k, v] of Object.entries(cfg)) if (typeof v === 'string') cfg[k] = interpolate(v, values);
       resolved = { ...resolved, config: cfg };

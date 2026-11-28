@@ -256,6 +256,20 @@ html[data-surface='inverse'] body {
   will-change: transform;
 }
 
+/* Mobile: the preview stage slides toward the left border and eases back, a pronounced leftward
+   showcase slide (the section clips the right edge). Desktop keeps the subtler cinematic drift above. */
+@media (max-width: 639px) {
+  @keyframes wkey-hero-slide-mobile {
+    0% { transform: translate3d(0, 0, 0); }
+    45% { transform: translate3d(-22%, 0, 0); }
+    55% { transform: translate3d(-22%, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  .wkey-hero-drift {
+    animation: wkey-hero-slide-mobile 14s ease-in-out infinite;
+  }
+}
+
 /* A newly chosen style set is pulled into place with a weighted snap while it dissolves in, */
 /* cross-fading over the outgoing set which slides away. */
 @keyframes wkey-hero-set-enter {
@@ -273,11 +287,38 @@ html[data-surface='inverse'] body {
   animation: wkey-hero-set-exit 0.62s var(--ease-snap) both;
 }
 
+/* 3D product box (the AI widget shown as a boxed-software mockup, like a VST / sample-pack box). */
+.wkey-box-scene { perspective: 1300px; }
+.wkey-box {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(3deg) rotateY(-27deg);
+  animation: wkey-box-turn 10s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes wkey-box-turn {
+  0%, 100% { transform: rotateX(3deg) rotateY(-27deg); }
+  50% { transform: rotateX(3deg) rotateY(-19deg); }
+}
+.wkey-box-face { position: absolute; top: 0; left: 0; overflow: hidden; backface-visibility: hidden; }
+/* soft contact shadow on the ground under the box */
+.wkey-box-shadow {
+  position: absolute;
+  left: 8%;
+  right: 2%;
+  bottom: -26px;
+  height: 46px;
+  background: radial-gradient(50% 60% at 50% 50%, rgba(10,14,0,0.5), rgba(10,14,0,0));
+  filter: blur(6px);
+  transform: rotateX(72deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wkey-hero-flow,
   .wkey-hero-drift,
   .wkey-hero-set-enter,
-  .wkey-hero-set-exit {
+  .wkey-hero-set-exit,
+  .wkey-box {
     animation: none !important;
   }
   .wkey-hero-flow { transform: none !important; }

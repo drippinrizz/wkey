@@ -50,12 +50,18 @@ export function LiveArtboard({
   template,
   artboardId,
   brand,
+  fields,
+  plain = false,
   className,
   label,
 }: {
   template: Template;
   artboardId?: string;
   brand: BrandProfile | null;
+  /** field overrides for the preview (resolve-time forceFields) */
+  fields?: Record<string, unknown>;
+  /** no backdrop behind transparent artboards (e.g. widgets shown on their own card) */
+  plain?: boolean;
   className?: string;
   label: string;
 }) {
@@ -66,7 +72,7 @@ export function LiveArtboard({
   const [onScreen, setOnScreen] = useState(true);
   const loadedAt = useRef(Date.now());
 
-  const resolved = useMemo(() => resolveArtboard(template, null, brand, { artboardId }), [template, brand, artboardId]);
+  const resolved = useMemo(() => resolveArtboard(template, null, brand, { artboardId, forceFields: fields }), [template, brand, artboardId, fields]);
   const animated = useMemo(() => hasMotion(resolved), [resolved]);
 
   useEffect(() => {
@@ -136,7 +142,7 @@ export function LiveArtboard({
   }, [ready, width, resolved, animated, onScreen]);
 
   return (
-    <div ref={wrapRef} className={cn('relative overflow-hidden bg-ink-3', className)} style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
+    <div ref={wrapRef} className={cn('relative overflow-hidden', !plain && 'bg-ink-3', className)} style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
       <canvas ref={canvasRef} role="img" aria-label={label} className={cn('absolute inset-0 size-full transition-opacity duration-300', ready ? 'opacity-100' : 'opacity-0')} />
     </div>
   );

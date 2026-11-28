@@ -367,6 +367,10 @@ export interface Attention {
   failedJobs24h: number;
   draftProducts: number;
   draftTemplates: number;
+  marketQueue: number;
+  openReports: number;
+  payoutRequests: number;
+  creatorApplications: number;
 }
 
 /** Things the founder should act on (shown as a strip on the overview). */
@@ -376,7 +380,11 @@ export async function attention(): Promise<Attention> {
       (select count(*) from orders where status = 'paid' and fulfilled_at is null)::int as "unfulfilledPaid",
       (select count(*) from orders where status = 'pending' and created_at < now() - interval '1 day' and created_at > now() - interval '7 days')::int as "pendingOld",
       (select count(*) from export_jobs where status = 'failed' and created_at >= now() - interval '24 hours')::int as "failedJobs24h",
-      (select count(*) from products where status = 'draft')::int as "draftProducts",
-      (select count(*) from templates where status = 'draft')::int as "draftTemplates"`;
+      (select count(*) from products where status = 'draft' and creator_id is null)::int as "draftProducts",
+      (select count(*) from templates where status = 'draft')::int as "draftTemplates",
+      (select count(*) from products where review_status = 'pending_review')::int as "marketQueue",
+      (select count(*) from product_reports where status = 'open')::int as "openReports",
+      (select count(*) from creator_payouts where status = 'requested')::int as "payoutRequests",
+      (select count(*) from creator_profiles where status = 'pending')::int as "creatorApplications"`;
   return r;
 }

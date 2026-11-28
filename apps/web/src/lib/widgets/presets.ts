@@ -18,6 +18,10 @@ export const WIDGET_STYLE_PRESETS: Record<StyleKey, PresetValues> = {
   'clean-professional': { fontFamily: 'Inter Tight', fontWeight: 700, textColor: '#1D2A3A', accentColor: '#3D7BFF', trackColor: '#1D2A3A1F', plate: 'solid', plateColor: '#FFFFFF', uppercase: false, letterSpacing: 0, shadow: false },
   cozy: { fontFamily: 'Fredoka', fontWeight: 700, textColor: '#5B3A29', accentColor: '#F29E4C', trackColor: '#5B3A2922', plate: 'solid', plateColor: '#F6EADB', uppercase: false, letterSpacing: 0, shadow: false },
   'dark-editorial': { fontFamily: 'Fraunces', fontWeight: 900, textColor: '#EDE7DA', accentColor: '#C6FF3D', trackColor: '#EDE7DA22', plate: 'solid', plateColor: '#0B0B0C', uppercase: false, letterSpacing: -0.01, shadow: false },
+  scrapbook: { fontFamily: 'Caveat', fontWeight: 700, textColor: '#473A54', accentColor: '#E9619E', trackColor: '#473A5422', plate: 'solid', plateColor: '#F4E9F2', uppercase: false, letterSpacing: 0, shadow: false },
+  'comic-book': { fontFamily: 'Bangers', fontWeight: 400, textColor: '#1B1430', accentColor: '#E5352E', trackColor: '#1B143022', plate: 'solid', plateColor: '#F8EFD8', uppercase: true, letterSpacing: 0.04, shadow: false },
+  'hand-drawn': { fontFamily: 'Gochi Hand', fontWeight: 400, textColor: '#3A3330', accentColor: '#E2574C', trackColor: '#3A333022', plate: 'solid', plateColor: '#F6ECD4', uppercase: false, letterSpacing: 0.01, shadow: false },
+  paint: { fontFamily: 'Comic Neue', fontWeight: 700, textColor: '#17171F', accentColor: '#E8252A', trackColor: '#17171F22', plate: 'solid', plateColor: '#FFFFFF', uppercase: false, letterSpacing: 0, shadow: false },
 };
 
 export const PRESET_LIST = STYLES.map((s) => ({ key: s.key, name: s.name, swatch: s.swatch }));

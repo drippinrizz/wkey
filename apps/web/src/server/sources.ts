@@ -221,6 +221,7 @@ function defaultName(type: WidgetType): string {
     announcement: 'Announcement',
     'session-timer': 'Session timer',
     clock: 'Clock',
+    'chat-prompts': 'Chat questions',
   };
   return names[type];
 }

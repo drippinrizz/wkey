@@ -1,0 +1,1117 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-drawn-recess",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Recess",
+  "description": "Six screens on torn construction paper with a handwritten headline, a crayon-framed countdown, a sun doodle, stick figures and rotating socials on a paper strip.",
+  "style": "hand-drawn",
+  "tags": [
+    "starting soon",
+    "brb",
+    "hand-drawn",
+    "crayon",
+    "doodle"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "starting",
+      "group": "content",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting Soon"
+        },
+        {
+          "value": "brb",
+          "label": "Be Right Back"
+        },
+        {
+          "value": "intermission",
+          "label": "Intermission"
+        },
+        {
+          "value": "just-chatting",
+          "label": "Just Chatting"
+        },
+        {
+          "value": "ending",
+          "label": "Stream Ending"
+        },
+        {
+          "value": "offline",
+          "label": "Offline"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "headline": "starting soon!",
+          "subline": "get your juice box and find a seat",
+          "showCountdown": true,
+          "showSchedule": false
+        },
+        "brb": {
+          "headline": "be right back",
+          "subline": "went to sharpen my crayons",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "intermission": {
+          "headline": "snack break",
+          "subline": "back in five-ish minutes",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "just-chatting": {
+          "headline": "just chatting",
+          "subline": "draw with me or just hang out",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "ending": {
+          "headline": "the end",
+          "subline": "thanks for coming to my show and tell",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "offline": {
+          "headline": "gone home",
+          "subline": "find me on these:",
+          "showCountdown": false,
+          "showSchedule": true
+        }
+      }
+    },
+    {
+      "key": "headline",
+      "label": "Headline",
+      "type": "text",
+      "default": "starting soon!",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "subline",
+      "label": "Second line",
+      "type": "text",
+      "default": "get your juice box and find a seat",
+      "group": "content",
+      "maxLength": 90
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "name",
+      "label": "Display name",
+      "type": "text",
+      "default": "YOUR NAME",
+      "bind": "brand.name",
+      "group": "brand",
+      "maxLength": 60
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, for example “Twitch  yourname”."
+    },
+    {
+      "key": "schedule",
+      "label": "Schedule",
+      "type": "text",
+      "default": "MON · WED · FRI — 8PM",
+      "bind": "brand.schedule",
+      "group": "brand",
+      "maxLength": 200
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E2574C",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#4C9A62",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background color",
+      "type": "color",
+      "default": "#F6ECD4",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#3A3330",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Gochi Hand",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 0.09,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#8A7A58",
+          "spacing": 24,
+          "size": 1.6,
+          "seed": 17
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#3A33300a",
+          "spacing": 9,
+          "size": 2,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 1660,
+          "y": 60,
+          "width": 180,
+          "height": 180,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "spin",
+            "duration": 26000,
+            "delay": 0,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M26 50a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z M33 50a17 17 0 1 1 34 0a17 17 0 1 1 -34 0ZM82 52.6L97 52.6L97 47.4L82 47.4ZM70.79 74.47L81.4 85.07L85.07 81.4L74.47 70.79ZM47.4 82L47.4 97L52.6 97L52.6 82ZM25.53 70.79L14.93 81.4L18.6 85.07L29.21 74.47ZM18 47.4L3 47.4L3 52.6L18 52.6ZM29.21 25.53L18.6 14.93L14.93 18.6L25.53 29.21ZM52.6 18L52.6 3L47.4 3L47.4 18ZM74.47 29.21L85.07 18.6L81.4 14.93L70.79 25.53Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#F2C14E",
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d04",
+          "x": 120,
+          "y": 640,
+          "width": 260,
+          "height": 300,
+          "rotation": -5,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#3A333033",
+            "blur": 18,
+            "x": 2,
+            "y": 8
+          },
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#B5CDA3",
+          "radius": 0,
+          "points": [
+            [
+              0.022455461248285322,
+              0.020641310871056237
+            ],
+            [
+              0.1643715094062316,
+              0.03466237078679209
+            ],
+            [
+              0.2885354999510092,
+              0.031795570620223396
+            ],
+            [
+              0.41871286498138344,
+              0.029324860988634138
+            ],
+            [
+              0.5579282958553792,
+              0.01990456287967862
+            ],
+            [
+              0.7040212987458359,
+              0.03378158987360376
+            ],
+            [
+              0.8535350835292964,
+              0.014351003698804623
+            ],
+            [
+              0.9939387860082305,
+              0.03204490312071331
+            ],
+            [
+              0.9795401663237312,
+              0.2704832175925926
+            ],
+            [
+              0.9893030692729766,
+              0.5002435485253772
+            ],
+            [
+              0.9601410751028806,
+              0.729535772462277
+            ],
+            [
+              0.9871159122085048,
+              0.957495691872428
+            ],
+            [
+              0.8455406317362336,
+              0.9886691621350187
+            ],
+            [
+              0.6935589726631394,
+              0.9701152661424652
+            ],
+            [
+              0.5523437744953948,
+              0.9904142508083481
+            ],
+            [
+              0.44177158044287684,
+              0.9812945111943954
+            ],
+            [
+              0.30264485964138743,
+              0.9665214793993728
+            ],
+            [
+              0.15224756270821094,
+              0.984119846781305
+            ],
+            [
+              0.01823401063100137,
+              0.9969291195130315
+            ],
+            [
+              0.027636831275720163,
+              0.7275639360425239
+            ],
+            [
+              0.02706537208504801,
+              0.507422003600823
+            ],
+            [
+              0.016951731824417008,
+              0.26045393947187934
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 180,
+          "y": 690,
+          "width": 130,
+          "height": 182,
+          "rotation": -5,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M36 20a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z M41 20a9 9 0 1 1 18 0a9 9 0 1 1 -18 0ZM47.5 36h5v40h-5ZM48 46L27 28L31 24L52 42Z M52 42L73 24L77 28L56 46ZM48 74L33 112L38 115L52 80Z M52 74L67 112L62 115L48 80Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            140
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d06",
+          "x": 440,
+          "y": 150,
+          "width": 1040,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#3A333033",
+            "blur": 18,
+            "x": 2,
+            "y": 8
+          },
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#FDF6E6",
+          "radius": 0,
+          "points": [
+            [
+              0.015478116426611798,
+              0.014357124485596704
+            ],
+            [
+              0.1651539382471095,
+              0.03203301979227905
+            ],
+            [
+              0.29794189998530274,
+              0.0207222895845581
+            ],
+            [
+              0.4311259522584754,
+              0.01844962522045855
+            ],
+            [
+              0.5573604160542818,
+              0.02305453287281991
+            ],
+            [
+              0.7068922049529689,
+              0.03108022241818538
+            ],
+            [
+              0.8581163806829315,
+              0.029995829659024104
+            ],
+            [
+              0.9764650420096022,
+              0.013751971879286694
+            ],
+            [
+              0.9719866898148148,
+              0.2605982081618656
+            ],
+            [
+              0.9588303540809328,
+              0.5035195473251028
+            ],
+            [
+              0.9802059113511659,
+              0.7325777177640603
+            ],
+            [
+              0.9652491640946502,
+              0.9598714849108367
+            ],
+            [
+              0.8227916819762885,
+              0.9756874448853615
+            ],
+            [
+              0.7006068336027828,
+              0.9672698657652361
+            ],
+            [
+              0.5822748658877132,
+              0.989495290760337
+            ],
+            [
+              0.43452417389280823,
+              0.9831661890064667
+            ],
+            [
+              0.2811201897168333,
+              0.9655665111209092
+            ],
+            [
+              0.16008760471781314,
+              0.9643505780913187
+            ],
+            [
+              0.034265925068587104,
+              0.9747653034979423
+            ],
+            [
+              0.03198407493141289,
+              0.7362771776406035
+            ],
+            [
+              0.00892547582304527,
+              0.4882468707133059
+            ],
+            [
+              0.029040745027434842,
+              0.28036574074074083
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
+          "x": 466,
+          "y": 176,
+          "width": 988,
+          "height": 668,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M3.15 2.38L37.87 2.17L67.97 3.93L102.56 -0.24L137.27 1.01L173.09 3.87L203.59 3.2L240.51 -0.19L272.6 0.98L307.91 4.37L339.25 0.23L373.19 1.94L407.18 -0.05L445.17 3.93L476.5 3.41L513.07 1.58L544.94 2.59L579.21 2.05L612.25 0.95L645.21 2.87L682.99 -0.46L716.38 -0.28L747.66 1.44L784.5 2.53L817.13 -0.45L848.95 -0.04L885.4 2.7L916.17 2.11L950.76 0.1L987.38 1.72L986.23 37.27L986.87 69.92L985.29 100.84L985.05 134.9L987.9 167.9L987.59 202.14L987.16 235.26L984.44 267.5L985.97 302.28L984.22 335.01L988.15 365.39L987.07 397.93L987.9 435.83L985.7 468.23L987.57 500.75L984.87 534.38L983.77 567.7L984.14 597.42L986.79 632.33L984.01 665.44L954.51 666.4L917.47 664.95L886.3 663.55L851.41 666.16L817.51 667.09L784.1 668.27L749.38 664.75L712.5 663.64L679.07 666.28L645.08 663.86L614.11 666.24L577.89 664.24L545.18 665.14L509.01 666.59L477.21 663.83L441.34 665.26L408.86 666.32L373.72 666.7L340.24 665.9L305.33 667.13L274.06 664.52L238.53 663.71L205.09 665.66L169.92 663.97L137.89 665.36L104.8 663.6L67.95 666.7L34.98 667.52L1.13 667.59L3.75 631.19L4.32 600.46L2.55 564.72L2.93 530.89L3.67 499.04L3.91 466.25L4.28 433.89L0.75 398.13L1.9 368.84L4.47 331.84L2.22 299.39L3.18 269.17L0.17 236.4L-0.24 199.5L4.4 168.89L3.05 134.26L0.03 100.12L2.25 69.67L-0.23 37.07ZM7.7 10.91L45.96 9.39L79.15 10.89L112.15 12.15L150.76 11.91L182.27 8.21L219.33 8.89L252.18 10.49L284.23 10.48L320.91 7.81L356.89 11.8L391.71 9.37L423.55 10.57L461.56 7.51L496.35 11.55L528.92 8.85L562.84 9.29L599.85 8.68L633.7 9.29L667.42 8.8L703.85 12.43L734.53 8.59L771.94 7.7L805.02 9.47L838.1 8.39L873.09 7.67L910.04 11.46L941.07 10.36L977.52 10.37L976 44.17L975.96 79.39L978.19 114.79L979.99 148.39L979 178.04L980.48 215.27L977.82 247.56L976.45 283.86L976.06 318.48L976.16 353.35L979.96 383.52L976.6 421.09L976.68 452.42L976.21 488.69L978.75 519.76L976.04 556.45L976.85 591.04L979.19 626.17L975.91 657.1L943.98 658.12L910.44 658.76L874.24 658.72L839.71 657.51L803.74 658.32L771.42 660.3L734.83 659.06L700.33 655.6L669.1 658.49L631.01 659.47L596.87 657.29L563.96 659.98L529.93 660.38L495.03 660.03L457.66 656.41L423.25 658.47L391.48 655.51L356.87 659.47L322.63 660.4L287.88 660.39L253.26 655.81L219.74 657.83L180.91 656.33L148.49 657.11L111.25 657.45L77.22 660.01L44.23 660.03L8.83 655.91L8.05 623.97L11.29 588.02L7.85 557.56L9.65 520.79L11.76 486.86L11.27 451.39L9.54 420.35L7.74 387.33L10.75 349.06L9.37 319.3L10.89 281.08L7.97 247.23L10.83 214.31L7.89 179.78L9.58 147.59L10.58 112.06L10.4 80.1L12.26 41.79Z",
+          "viewBox": [
+            0,
+            0,
+            988,
+            668
+          ],
+          "fill": "#E2574C8c",
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "hello",
+          "name": "Greeting",
+          "x": 530,
+          "y": 216,
+          "width": 860,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{name}} is live (sort of)",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 32,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "headline",
+          "name": "Headline",
+          "x": 510,
+          "y": 260,
+          "width": 900,
+          "height": 280,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 160,
+          "lineHeight": 0.92,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "d08",
+          "x": 740,
+          "y": 538,
+          "width": 440,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 18.72L36.67 0L73.33 18.72L110 0L146.67 18.72L183.33 0L220 18.72L256.67 0L293.33 18.72L330 0L366.67 18.72L403.33 0L440 18.72L440 24L403.33 5.28L366.67 24L330 5.28L293.33 24L256.67 5.28L220 24L183.33 5.28L146.67 24L110 5.28L73.33 24L36.67 5.28L0 24Z",
+          "viewBox": [
+            0,
+            0,
+            440,
+            24
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "subline",
+          "name": "Subline",
+          "x": 530,
+          "y": 570,
+          "width": 860,
+          "height": 48,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{subline}}",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 34,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#3A3330d9",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d09",
+          "x": 750,
+          "y": 630,
+          "width": 420,
+          "height": 130,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "vector",
+          "path": "M-0.26 0.82L35.43 0.77L72.29 1.46L105.93 4.24L142.34 0.29L175.11 4.49L210.95 2.62L243.65 1.99L281.21 0.24L316.49 2.63L351.02 2.53L382.28 0.4L419.2 0.91L416.46 35.08L415.62 64.62L416.76 98.66L416.96 127.81L382.93 126.57L350.49 130.02L314.53 129.88L280.85 129.92L246.73 128.17L209.83 127.46L175.39 129.33L141.81 126.27L104.52 127.21L73.22 126.48L37.4 125.99L0.29 125.81L0.67 96.52L-0.49 66L2.78 35.41ZM14.07 9.63L43.12 10.97L75.67 10.2L109.76 9.97L143.24 10.55L177.63 10.32L210.41 9.71L240.53 13.42L277.31 10.95L307.67 10.52L341.67 11.25L376.4 13.76L408.23 14.05L410.32 46.03L405.55 81.08L409.73 117.98L377.14 119.42L343.43 118.58L308.86 116.98L276.81 117.11L242.71 117.91L211.27 118.71L176.98 116.42L143.06 116.09L108.64 119.84L79.33 119.01L46.13 119.78L12.62 117.03L13.53 81.22L9.61 44.98Z",
+          "viewBox": [
+            0,
+            0,
+            420,
+            130
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 770,
+          "y": 646,
+          "width": 380,
+          "height": 98,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 80,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "go time!"
+          }
+        },
+        {
+          "id": "d10",
+          "x": 630,
+          "y": 630,
+          "width": 660,
+          "height": 120,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "shadow": {
+            "color": "#3A333033",
+            "blur": 18,
+            "x": 2,
+            "y": 8
+          },
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#E8A49C",
+          "radius": 0,
+          "points": [
+            [
+              0.019664523319615913,
+              0.032127636316872425
+            ],
+            [
+              0.14368448094258277,
+              0.019610630388986867
+            ],
+            [
+              0.29229805996472663,
+              0.02736625820595728
+            ],
+            [
+              0.4166780998922202,
+              0.038974766681363904
+            ],
+            [
+              0.5717011439349402,
+              0.021164550876935136
+            ],
+            [
+              0.6981696612286891,
+              0.03270104289143641
+            ],
+            [
+              0.8483676023907505,
+              0.0066089340828924155
+            ],
+            [
+              0.9799492884087792,
+              0.01072773062414266
+            ],
+            [
+              0.9835187757201647,
+              0.2455292138203018
+            ],
+            [
+              0.977113983196159,
+              0.4945539480452675
+            ],
+            [
+              0.9611670096021947,
+              0.7167525505829904
+            ],
+            [
+              0.985369212962963,
+              0.9864460090877915
+            ],
+            [
+              0.8224410518322556,
+              0.9694764752351558
+            ],
+            [
+              0.7173781170389968,
+              0.9619771059915736
+            ],
+            [
+              0.5643162110523222,
+              0.9760466667891436
+            ],
+            [
+              0.43887261782284936,
+              0.9680431823192239
+            ],
+            [
+              0.28703499167156576,
+              0.9941394920879874
+            ],
+            [
+              0.16238357951205182,
+              0.9692121393053106
+            ],
+            [
+              0.031646776406035665,
+              0.9740635931069959
+            ],
+            [
+              0.015375728737997255,
+              0.7520492326817557
+            ],
+            [
+              0.019809413580246914,
+              0.4997519504458162
+            ],
+            [
+              0.00778733710562414,
+              0.28241865997942395
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 670,
+          "y": 640,
+          "width": 580,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 52,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFF9EC",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d11",
+          "x": 1390,
+          "y": 740,
+          "width": 110,
+          "height": 154,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "float",
+            "duration": 4600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.35
+          },
+          "type": "vector",
+          "path": "M36 20a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z M41 20a9 9 0 1 1 18 0a9 9 0 1 1 -18 0ZM47.5 36h5v40h-5ZM48 44L25 60L28 65L51 49Z M52 46L73 28L77 32L55 50ZM48 74L33 112L38 115L52 80Z M52 74L67 112L62 115L48 80Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            140
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d12",
+          "x": 620,
+          "y": 940,
+          "width": 680,
+          "height": 86,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#3A333033",
+            "blur": 18,
+            "x": 2,
+            "y": 8
+          },
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#B5CDA3",
+          "radius": 0,
+          "points": [
+            [
+              0.026641868141289438,
+              0.03841182270233196
+            ],
+            [
+              0.14290205210170484,
+              0.0222399813834999
+            ],
+            [
+              0.2828916599304331,
+              0.03843953924162258
+            ],
+            [
+              0.4392650126151283,
+              0.014850002449539485
+            ],
+            [
+              0.5722690237360376,
+              0.018014580883793846
+            ],
+            [
+              0.6952987550215559,
+              0.03540241034685479
+            ],
+            [
+              0.8437863052371153,
+              0.02596410812267294
+            ],
+            [
+              0.9974230324074074,
+              0.029020661865569272
+            ],
+            [
+              0.991072252229081,
+              0.2554142232510288
+            ],
+            [
+              0.972586698388203,
+              0.49127794924554186
+            ],
+            [
+              0.9761021733539094,
+              0.748710605281207
+            ],
+            [
+              0.9722359610768175,
+              0.9840702160493827
+            ],
+            [
+              0.8451900015922007,
+              0.9824581924848128
+            ],
+            [
+              0.7103302560993534,
+              0.9648225063688026
+            ],
+            [
+              0.5693851196600039,
+              0.9769656268371546
+            ],
+            [
+              0.446120024372918,
+              0.9661715045071526
+            ],
+            [
+              0.30855966159611997,
+              0.9600944603664511
+            ],
+            [
+              0.15454353750244962,
+              0.9889814079952969
+            ],
+            [
+              0.015614861968449929,
+              0.9962274091220851
+            ],
+            [
+              0.011028485082304525,
+              0.7433359910836762
+            ],
+            [
+              0.03794930984224966,
+              0.5189270833333334
+            ],
+            [
+              0.03069832390260631,
+              0.2625068587105625
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d13",
+          "x": 664,
+          "y": 962,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 724,
+          "y": 952,
+          "width": 540,
+          "height": 62,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 700,
+          "fontSize": 30,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4200,
+            "transition": "fade"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Gochi Hand",
+    "Patrick Hand"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

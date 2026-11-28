@@ -63,8 +63,9 @@ const SAMPLE_BRAND = {
 
 describe('catalog templates', () => {
   it('has a healthy catalog', () => {
+    // strategy range: wide enough to browse, small enough to curate (14 styles × ~6 + business + widgets)
     expect(templates.length).toBeGreaterThanOrEqual(80);
-    expect(templates.length).toBeLessThanOrEqual(110);
+    expect(templates.length).toBeLessThanOrEqual(140);
   });
 
   it('every template parses and nothing is silently stripped', () => {

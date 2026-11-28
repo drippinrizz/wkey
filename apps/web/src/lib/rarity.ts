@@ -40,7 +40,10 @@ export const RARITY: Record<RarityTier, RarityMeta> = {
  * Leave empty to derive every tier automatically; add an entry to pin a flagship drop.
  * Example: `{ 'tactical-brand-kit': 'legendary' }`.
  */
-export const RARITY_OVERRIDES: Record<string, RarityTier> = {};
+export const RARITY_OVERRIDES: Record<string, RarityTier> = {
+  // flagship drop: the AI chat-questions widget
+  'cozy-chat-questions-widget': 'legendary',
+};
 
 /** Price bands (cents) between the paid tiers. Legendary is kept scarce so the top badge carries weight. */
 const ULTRA_MIN_CENTS = 1300; // $13.00

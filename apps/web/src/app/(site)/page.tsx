@@ -11,7 +11,7 @@ import { ProductImage } from '@/components/store/product-image';
 import { Hero } from '@/components/store/hero';
 import { MerchMarquee } from '@/components/store/merch-marquee';
 import { DropClub } from '@/components/store/drop-club';
-import { heroData } from '@/components/store/hero-data';
+import { heroData, HERO_AI_TEMPLATE_ID } from '@/components/store/hero-data';
 import { products, storeCategories } from '@/components/store/queries';
 import { TOOL_BY_SLUG, FEATURED_TOOL_SLUGS } from '@/content/tools';
 import type { Product } from '@/server/types';
@@ -44,7 +44,7 @@ export default async function Home() {
   const [hero, featured, all, categories] = await Promise.all([heroData(), products({ featured: true, limit: 8 }), products({ limit: 500 }), storeCategories()]);
   const freeCount = all.filter((p) => p.priceCents === 0).length;
   const picks = (featured.length ? featured : all).slice(0, 8).map(toCardProduct);
-  const kits = all.filter((p) => p.kind === 'bundle' && p.categorySlug === 'creator-branding');
+  const aiProduct = all.find((p) => p.kind !== 'bundle' && p.templateIds.includes(HERO_AI_TEMPLATE_ID));
 
   return (
     <>
@@ -52,7 +52,7 @@ export default async function Home() {
       <UtmCapture />
 
       {hero.sets.length > 0 ? (
-        <Hero sets={hero.sets} initial={hero.initial} />
+        <Hero sets={hero.sets} initial={hero.initial} ai={hero.ai} aiProduct={aiProduct ? { slug: aiProduct.slug, priceCents: aiProduct.priceCents } : null} />
       ) : (
         <Container className="pb-16 pt-14">
           <h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">Design your whole stream in one place</h1>
@@ -71,10 +71,12 @@ export default async function Home() {
               const inCat = all.filter((p) => p.categorySlug === c.slug);
               const img = firstImage(inCat.filter((p) => p.featured).concat(inCat));
               const copy = CATEGORY_COPY[c.slug] ?? { name: c.name, line: c.tagline };
+              // branded tile per category (scripts/render-category-tiles.ts); product preview for custom DB categories
+              const tile = CATEGORY_COPY[c.slug] ? `/previews/categories/${c.slug}.webp` : undefined;
               return (
                 <Link key={c.slug} href={`/shop/${c.slug}`} className="group">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-ink-2">
-                    <ProductImage src={img?.url} alt={img?.alt ?? copy.name} name={copy.name} style={null} sizes="(min-width: 1024px) 20vw, 50vw" />
+                    <ProductImage src={tile ?? img?.url} alt={tile ? copy.name : (img?.alt ?? copy.name)} name={copy.name} style={null} sizes="(min-width: 1024px) 20vw, 50vw" />
                   </div>
                   <h3 className="mt-3 font-semibold group-hover:underline group-hover:underline-offset-4">{copy.name}</h3>
                   <p className="mt-1 text-[14px] text-mute">{copy.line}</p>
@@ -132,12 +134,11 @@ export default async function Home() {
         <p className="mt-3 max-w-xl text-bone-2">Each style is a full set: thumbnails, stream screens, an overlay, closing cards and more, designed to match.</p>
         <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
           {STYLES.map((s) => {
-            const kit = kits.find((k) => k.style === s.key) ?? all.find((p) => p.style === s.key);
-            const img = kit ? firstImage([kit]) : null;
+            // branded tile per style (scripts/render-style-tiles.ts); ProductImage falls back to the typographic poster
             return (
               <Link key={s.key} href={`/styles/${s.key}`} className="group">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-ink-2">
-                  <ProductImage src={img?.url} alt={img?.alt ?? `${s.name} templates`} name={s.name} style={s.key} sizes="(min-width: 1024px) 20vw, 50vw" />
+                  <ProductImage src={`/previews/styles/${s.key}.webp`} alt={`${s.name} templates`} name={s.name} style={s.key} sizes="(min-width: 1024px) 20vw, 50vw" />
                 </div>
                 <h3 className="mt-2.5 font-semibold group-hover:underline group-hover:underline-offset-4">{s.name}</h3>
                 <p className="mt-0.5 text-[14px] text-mute">{s.blurb}</p>

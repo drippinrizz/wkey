@@ -12,13 +12,20 @@ export interface HeroSet {
   screen: string;
   thumb: string;
   card: string;
+  /** social banner for the same style: the design that puts the creator's name front and center */
+  banner?: string;
 }
 
 export interface HeroData {
   sets: HeroSet[];
   /** full definitions for the first set (others are fetched on demand) */
   initial: Template[];
+  /** the AI chat-questions widget, featured in the hero product box (null until it is in the catalog) */
+  ai: Template | null;
 }
+
+/** Template featured in the hero's AI product box. */
+export const HERO_AI_TEMPLATE_ID = 'widget-cozy-questions';
 
 /** One stream screen, thumbnail and closing card per style, for the homepage stage. */
 export async function heroData(): Promise<HeroData> {
@@ -30,16 +37,21 @@ export async function heroData(): Promise<HeroData> {
       const screen = of('stream-screen');
       const thumb = of('thumbnail');
       const card = of('closing-card');
-      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card });
+      const banner = of('social-banner');
+      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card, banner });
     }
     // open on a set that shows the brand colour well
     const first = sets.findIndex((x) => x.style === 'tactical');
     if (first > 0) sets.unshift(...sets.splice(first, 1));
-    const initial = sets[0] ? (await Promise.all([sets[0].screen, sets[0].thumb, sets[0].card].map((id) => getTemplate(id)))).filter((t): t is Template => !!t) : [];
-    return { sets, initial };
+    const firstIds = sets[0] ? [sets[0].screen, sets[0].thumb, sets[0].card, ...(sets[0].banner ? [sets[0].banner] : [])] : [];
+    const [initial, ai] = await Promise.all([
+      Promise.all(firstIds.map((id) => getTemplate(id))).then((list) => list.filter((t): t is Template => !!t)),
+      getTemplate(HERO_AI_TEMPLATE_ID).catch(() => null),
+    ]);
+    return { sets, initial, ai };
   } catch (err) {
     console.error('[home] hero data failed', err);
-    return { sets: [], initial: [] };
+    return { sets: [], initial: [], ai: null };
   }
 }
 

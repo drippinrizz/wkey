@@ -5,10 +5,10 @@ import { editedLayers, isUserLayerId, layerCan, renameLayer, reorderLayer, setLa
 import { Icon, IconBtn, type IconName } from './ui';
 import { cn } from '@/lib/cn';
 
-const TYPE_ICON: Record<Layer['type'], IconName> = { text: 'text', image: 'image', shape: 'rect', vector: 'sticker', pattern: 'grid', widget: 'film' };
+const TYPE_ICON: Record<Layer['type'], IconName> = { text: 'text', image: 'image', shape: 'rect', vector: 'sticker', pattern: 'grid', widget: 'film', effect: 'film' };
 
 const SHAPE_NAMES: Record<string, string> = { rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line' };
-const TYPE_NAMES: Record<Layer['type'], string> = { text: 'Text', image: 'Image', shape: 'Shape', vector: 'Graphic', pattern: 'Pattern', widget: 'Widget' };
+const TYPE_NAMES: Record<Layer['type'], string> = { text: 'Text', image: 'Image', shape: 'Shape', vector: 'Graphic', pattern: 'Pattern', widget: 'Widget', effect: 'Effect' };
 
 /** "Text", "Image", "Rectangle"… for the layer list and the properties header. */
 export function layerTypeLabel(l: Layer): string {

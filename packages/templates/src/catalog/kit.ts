@@ -155,10 +155,17 @@ export interface WidgetOpts extends Common {
   stroke?: Obj;
   config?: Obj;
 }
-export function widget(b: Box, kind: 'countdown' | 'clock' | 'session-timer' | 'rotator' | 'ticker' | 'goal-bar' | 'label', o: WidgetOpts): Obj {
+export function widget(b: Box, kind: 'countdown' | 'clock' | 'session-timer' | 'rotator' | 'ticker' | 'goal-bar' | 'label' | 'prompt', o: WidgetOpts): Obj {
   const { font, size, weight, ...rest } = o;
   return { type: 'widget', widget: kind, ...boxProps(b), fontFamily: font, fontSize: size, ...(weight ? { fontWeight: weight } : {}), ...rest };
 }
+
+export interface EffectOpts extends Common {
+  /** paper-crumple: { intensity, fps, tint, seed } — values may be literals or ref() */
+  config?: Obj;
+}
+/** Curated effect layer (first-party browser runtime + static 2D fallback). Locked by default like other decoration. */
+export const effect = (b: Box, kind: 'paper-crumple', o: EffectOpts = {}): Obj => deco({ type: 'effect', effect: kind, ...boxProps(b), ...o });
 
 /** Helpers for common animation objects. */
 export const anim = (preset: string, o: { duration?: number; delay?: number; loop?: boolean; easing?: string; intensity?: number } = {}): Obj => ({

@@ -5,6 +5,7 @@ import { CartButton, MobileMenu, HeaderFrame } from './header-client';
 
 export const NAV = [
   { href: '/shop', label: 'Shop' },
+  { href: '/market', label: 'Creator market' },
   { href: '/tools', label: 'Free tools' },
   { href: '/shop/creator-branding', label: 'Brand kits' },
   { href: '/guides', label: 'OBS guides' },

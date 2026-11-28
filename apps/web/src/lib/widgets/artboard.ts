@@ -17,6 +17,7 @@ export const WIDGET_SIZES: Record<WidgetType, { width: number; height: number }>
   announcement: { width: 1400, height: 180 },
   'session-timer': { width: 640, height: 150 },
   clock: { width: 520, height: 150 },
+  'chat-prompts': { width: 1400, height: 180 },
 };
 
 export interface WidgetArtboardOptions {
@@ -24,7 +25,7 @@ export interface WidgetArtboardOptions {
   brand?: BrandProfile | null;
 }
 
-const WIDGET_KIND: Record<WidgetType, 'countdown' | 'clock' | 'session-timer' | 'rotator' | 'ticker' | 'goal-bar' | 'label'> = {
+const WIDGET_KIND: Record<WidgetType, 'countdown' | 'clock' | 'session-timer' | 'rotator' | 'ticker' | 'goal-bar' | 'label' | 'prompt'> = {
   countdown: 'countdown',
   'social-rotator': 'rotator',
   'goal-bar': 'goal-bar',
@@ -32,6 +33,7 @@ const WIDGET_KIND: Record<WidgetType, 'countdown' | 'clock' | 'session-timer' | 
   announcement: 'label',
   'session-timer': 'session-timer',
   clock: 'clock',
+  'chat-prompts': 'prompt',
 };
 
 export const WIDGET_LAYER_ID = 'widget';
@@ -165,6 +167,12 @@ export function widgetArtboard(cfg: WidgetConfig, opts: WidgetArtboardOptions = 
       if (cfg.timezone) config.timezone = cfg.timezone;
       fontSize = Math.min(fontSize, box.height * 0.85);
       break;
+    case 'chat-prompts':
+      config.items = cfg.items;
+      config.intervalMs = Math.round(cfg.intervalSec * 1000);
+      config.transition = 'fade';
+      fontSize = Math.min(fontSize, box.height * 0.6);
+      break;
   }
 
   layers.push({
@@ -211,5 +219,6 @@ export function widgetArtboard(cfg: WidgetConfig, opts: WidgetArtboardOptions = 
 export function widgetRenderData(live: LiveData | undefined, loadedAt: number): Record<string, unknown> {
   const data: Record<string, unknown> = { loadedAt, sessionStart: loadedAt };
   if (typeof live?.goalCurrent === 'number') data.goalCurrent = live.goalCurrent;
+  if (live?.questions?.length) data.promptItems = live.questions;
   return data;
 }

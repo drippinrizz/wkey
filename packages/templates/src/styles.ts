@@ -19,6 +19,10 @@ export const STYLES: StyleInfo[] = [
   { key: 'clean-professional', name: 'Clean professional', blurb: 'White and navy layouts with room for a sponsor logo.', swatch: ['#FFFFFF', '#1D2A3A', '#3D7BFF'] },
   { key: 'cozy', name: 'Cozy', blurb: 'Warm paper colors and rounded type.', swatch: ['#F6EADB', '#5B3A29', '#F29E4C'] },
   { key: 'dark-editorial', name: 'Dark editorial', blurb: 'Serif headlines and large numerals on black.', swatch: ['#0B0B0C', '#EDE7DA', '#C6FF3D'] },
+  { key: 'scrapbook', name: 'Scrapbook', blurb: 'Stickers, photo corners and doodles on pastel paper.', swatch: ['#F4E9F2', '#E9619E', '#7FA8E0'] },
+  { key: 'comic-book', name: 'Comic book', blurb: 'Halftone dots, speech bubbles and bold inked panels.', swatch: ['#F8EFD8', '#E5352E', '#2E9BD6'] },
+  { key: 'hand-drawn', name: 'Hand-drawn', blurb: 'Crayon strokes and construction paper cutouts.', swatch: ['#F6ECD4', '#E2574C', '#4C9A62'] },
+  { key: 'paint', name: 'Paint', blurb: 'Hard shapes and primary colors from a 90s paint program.', swatch: ['#FFFFFF', '#E8252A', '#2653E8'] },
 ];
 
 export const STYLE_MAP = Object.fromEntries(STYLES.map((s) => [s.key, s])) as Record<StyleKey, StyleInfo>;

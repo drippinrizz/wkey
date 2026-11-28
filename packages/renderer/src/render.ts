@@ -1,5 +1,6 @@
-import type { ImageLayer, Layer, PatternLayer, ResolvedArtboard, ShapeLayer, TextLayer, Texture, VectorLayer, Vignette, WidgetLayer } from '@wkey/templates';
+import type { EffectLayer, ImageLayer, Layer, PatternLayer, ResolvedArtboard, ShapeLayer, TextLayer, Texture, VectorLayer, Vignette, WidgetLayer } from '@wkey/templates';
 import { animationState, type AnimState } from './animation';
+import { drawEffectFallback } from './effect-layers';
 import { cssFont, layoutText, measure, applyCase } from './text';
 import { widgetText } from './widgets';
 import {
@@ -707,6 +708,16 @@ function drawWidget(ctx: Ctx2D, layer: WidgetLayer, opts: RenderOptions) {
   put(frame.text);
 }
 
+function drawEffect(ctx: Ctx2D, layer: EffectLayer, opts: RenderOptions) {
+  const frame = opts.effectFrames?.get(layer.id);
+  if (frame && (frame.width ?? 0) > 0 && (frame.height ?? 0) > 0) {
+    // live frame from the browser effect runtime, stretched to the layer box
+    ctx.drawImage(frame, 0, 0, layer.width, layer.height);
+    return;
+  }
+  drawEffectFallback(ctx, layer, opts);
+}
+
 /* ------------------------------------------------------------------ watermark */
 
 function drawWatermark(ctx: Ctx2D, width: number, height: number) {
@@ -817,6 +828,9 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
           break;
         case 'widget':
           drawWidget(ctx, layer, opts);
+          break;
+        case 'effect':
+          drawEffect(ctx, layer, opts);
           break;
       }
     } catch (err) {

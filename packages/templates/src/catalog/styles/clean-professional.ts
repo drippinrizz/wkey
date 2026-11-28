@@ -56,7 +56,8 @@ function thumb() {
       F.text('badge', 'Badge number', '7', { maxLength: 3 }),
       F.text('badgeLabel', 'Badge label', 'TIPS', { maxLength: 8 }),
       F.image('photo', 'Photo', SAMPLE.studio),
-      F.image('cutout', 'Cutout (optional)', SAMPLE.cutoutMono),
+      F.toggle('showCutout', 'Add a cutout photo', false, { help: 'Off by default: the photo card reads finished on its own. Turn it on to drop a transparent PNG of you in front of the card.' }),
+      F.image('cutout', 'Cutout photo', '', { help: 'A transparent PNG of you works best.' }),
       ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
     ],
     artboards: [
@@ -70,7 +71,7 @@ function thumb() {
           card([680, 60, 560, 600], { radius: 28 }),
           image([696, 76, 528, 568], ref('photo'), { id: 'photo', name: 'Photo', mask: 'rounded', radius: 20 }),
           sheen([696, 76, 528, 568], { color: '#FFFFFF', strength: 0.22, band: 0.1, intensity: 0.4, duration: 6000, delay: 400 }),
-          image([740, 150, 470, 494], ref('cutout'), { id: 'cutout', name: 'Cutout', fit: 'contain', focusY: 1, shadow: { color: '#1D2A3A55', blur: 30, y: 10 } }),
+          image([740, 150, 470, 494], ref('cutout'), { id: 'cutout', name: 'Cutout', fit: 'contain', focusY: 1, visibleWhen: 'showCutout', shadow: { color: '#1D2A3A55', blur: 30, y: 10 } }),
           rect([1060, 40, 160, 160], { fill: ref('accent'), radius: 80, shadow: soft }),
           text([1060, 58, 160, 90], '{{badge}}', { id: 'badge', name: 'Badge number', font: D, weight: 800, size: 84, fill: '#FFFFFF', align: 'center', valign: 'middle', maxLines: 1 }),
           text([1060, 138, 160, 30], '{{badgeLabel}}', { id: 'badgeLabel', name: 'Badge label', font: LABEL, weight: 700, size: 20, fill: '#FFFFFF', align: 'center', letterSpacing: 0.1, transform: 'uppercase', maxLines: 1, valign: 'middle' }),

@@ -4,7 +4,7 @@
   "version": 1,
   "kind": "thumbnail",
   "name": "High Score",
-  "description": "Pixel headline with a hard drop shadow, your photo in a player-select card, a score line and a neon checker floor. For speedruns, retro games and challenge runs.",
+  "description": "Pixel headline with a hard drop shadow, a player-select card, a score line and a neon checker floor. Add a photo to the card if you want one. For speedruns, retro games and challenge runs.",
   "style": "retro-arcade",
   "tags": [
     "retro",
@@ -31,11 +31,20 @@
       "maxLength": 24
     },
     {
+      "key": "showPhoto",
+      "label": "Add a photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the card shows a controller sprite and reads finished on its own. Turn it on to drop a transparent PNG of you into the card."
+    },
+    {
       "key": "photo",
       "label": "Photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout.png",
-      "group": "media"
+      "default": "",
+      "group": "media",
+      "help": "A transparent PNG of you works best."
     },
     {
       "key": "player",
@@ -501,6 +510,47 @@
           "chamfer": 0
         },
         {
+          "id": "d16",
+          "x": 888,
+          "y": 262,
+          "width": 248,
+          "height": 142,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.4
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 18,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
+          "type": "vector",
+          "path": "M2 0h10v1h-10ZM1 1h12v1h-12ZM0 2h2v1h-2ZM3 2h8v1h-8ZM12 2h2v1h-2ZM0 3h1v1h-1ZM4 3h6v1h-6ZM11 3h1v1h-1ZM13 3h1v1h-1ZM0 4h2v1h-2ZM3 4h8v1h-8ZM12 4h2v1h-2ZM0 5h14v1h-14ZM0 6h4v1h-4ZM10 6h4v1h-4ZM1 7h2v1h-2ZM11 7h2v1h-2Z",
+          "viewBox": [
+            0,
+            0,
+            14,
+            8
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
           "id": "photo",
           "name": "Photo",
           "x": 830,
@@ -511,6 +561,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showPhoto",
           "locked": false,
           "type": "image",
           "src": {
@@ -525,7 +576,7 @@
           "hideIfEmpty": true
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 808,
           "y": 108,
           "width": 404,
@@ -581,7 +632,7 @@
           "skewX": 0
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 56,
           "y": 52,
           "width": 700,
@@ -656,7 +707,7 @@
           "skewX": 0
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 56,
           "y": 500,
           "width": 640,
@@ -726,7 +777,7 @@
           "skewX": 0
         },
         {
-          "id": "d19",
+          "id": "d20",
           "x": 56,
           "y": 600,
           "width": 42,
@@ -748,7 +799,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d20",
+          "id": "d21",
           "x": 110,
           "y": 600,
           "width": 42,
@@ -770,7 +821,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d21",
+          "id": "d22",
           "x": 164,
           "y": 600,
           "width": 42,
@@ -792,7 +843,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d22",
+          "id": "d23",
           "x": 230,
           "y": 598,
           "width": 44,
@@ -833,7 +884,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d23",
+          "id": "d24",
           "x": 284,
           "y": 600,
           "width": 160,
@@ -864,7 +915,7 @@
           "skewX": 0
         },
         {
-          "id": "d24",
+          "id": "d25",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -882,7 +933,7 @@
           "seed": 1
         },
         {
-          "id": "d25",
+          "id": "d26",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -930,9 +981,7 @@
   "fonts": [
     "Press Start 2P"
   ],
-  "assets": [
-    "samples/creator-cutout.png"
-  ],
+  "assets": [],
   "license": {
     "tier": "premium",
     "type": "standard",

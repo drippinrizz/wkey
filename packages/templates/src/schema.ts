@@ -321,7 +321,7 @@ export type PatternLayer = z.infer<typeof PatternLayer>;
  */
 export const WidgetLayer = LayerBase.extend({
   type: z.literal('widget'),
-  widget: z.enum(['countdown', 'clock', 'session-timer', 'rotator', 'ticker', 'goal-bar', 'label']),
+  widget: z.enum(['countdown', 'clock', 'session-timer', 'rotator', 'ticker', 'goal-bar', 'label', 'prompt']),
   /** text styling shared by all widgets */
   fontFamily: dyn(z.string()),
   fontWeight: z.number().min(100).max(900).default(700),
@@ -342,12 +342,35 @@ export const WidgetLayer = LayerBase.extend({
    *  ticker:        { items: string[] | {ref}, speed: px/s, separator }
    *  goal-bar:      { label, current: number|{ref}, target: number|{ref}, showNumbers }
    *  label:         { text } (static text that can be swapped by data at runtime)
+   *  prompt:        { items: string[] | {ref}, intervalMs, transition, topic?, customTopic? } — rotates chat
+   *                 questions; live AI questions arrive via data.promptItems and replace `items`
    */
   config: z.record(z.string(), z.unknown()).default({}),
 });
 export type WidgetLayer = z.infer<typeof WidgetLayer>;
 
-export const Layer = z.discriminatedUnion('type', [TextLayer, ImageLayer, ShapeLayer, VectorLayer, PatternLayer, WidgetLayer]);
+/**
+ * Curated effect layers: rich browser-only visuals (WebGL / three.js / procedural canvas)
+ * drawn by first-party runtime modules in the web app — never arbitrary code in the document.
+ * Each registered effect also ships a static 2D fallback that the shared renderer draws for
+ * server exports, previews, and browsers without WebGL. `effect` must name a registry entry.
+ */
+export const EffectName = z.enum(['paper-crumple']);
+export type EffectName = z.infer<typeof EffectName>;
+
+export const EffectLayer = LayerBase.extend({
+  type: z.literal('effect'),
+  effect: EffectName,
+  /**
+   * effect config. Values may be literals or {ref}.
+   *  paper-crumple: { intensity: 0..1 (displacement strength), fps: 4..24 (stop-motion step rate),
+   *                   tint: Color (paper color), seed: int }
+   */
+  config: z.record(z.string(), z.unknown()).default({}),
+});
+export type EffectLayer = z.infer<typeof EffectLayer>;
+
+export const Layer = z.discriminatedUnion('type', [TextLayer, ImageLayer, ShapeLayer, VectorLayer, PatternLayer, WidgetLayer, EffectLayer]);
 export type Layer = z.infer<typeof Layer>;
 export type LayerType = Layer['type'];
 
@@ -437,6 +460,10 @@ export const StyleKey = z.enum([
   'clean-professional',
   'cozy',
   'dark-editorial',
+  'scrapbook',
+  'comic-book',
+  'hand-drawn',
+  'paint',
 ]);
 export type StyleKey = z.infer<typeof StyleKey>;
 

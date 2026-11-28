@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const { sql } = await import('@/server/db');
-const { requireAdmin, requireAdminPage, DEV_SESSION_COOKIE } = await import('@/server/auth');
+const { requireAdmin, requireAdminPage, requireModerator, DEV_SESSION_COOKIE } = await import('@/server/auth');
 const { signToken } = await import('@/server/crypto');
 const { HttpError } = await import('@/server/http');
 const { makeUser } = await import('./admin-helpers');
@@ -33,7 +33,7 @@ afterAll(async () => {
   await sql.end();
 });
 
-async function signInAs(role: 'admin' | 'customer') {
+async function signInAs(role: 'admin' | 'moderator' | 'customer') {
   const u = await makeUser();
   created.push(u.id);
   await sql`update profiles set role = ${role} where id = ${u.id}`;
@@ -52,6 +52,18 @@ describe('admin authorization helpers', () => {
     expect(err.status).toBe(403);
     const admin = await signInAs('admin');
     expect((await requireAdmin()).id).toBe(admin.id);
+  });
+
+  it('requireModerator: moderators and admins pass, customers do not, and moderators are not admins', async () => {
+    await signInAs('moderator');
+    expect((await requireModerator()).role).toBe('moderator');
+    await expect(requireAdmin()).rejects.toMatchObject({ status: 403 });
+    jar.clear();
+    await signInAs('admin');
+    expect((await requireModerator()).role).toBe('admin');
+    jar.clear();
+    await signInAs('customer');
+    await expect(requireModerator()).rejects.toMatchObject({ status: 403 });
   });
 
   it('rejects forged / wrong-purpose session tokens', async () => {
@@ -90,9 +102,9 @@ describe('every /api/admin handler is guarded', () => {
     const handlers = [...src.matchAll(/export (?:const|async function) (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]);
     expect(handlers.length).toBeGreaterThan(0);
     for (const h of handlers) {
-      // export const X = withApi<...>(async (...) => {  <first statement awaits requireAdmin()>
-      const re = new RegExp(`export const ${h} = withApi(?:<\\w+>)?\\(async \\([^)]*\\) => \\{\\s*(?:const \\w+ = )?await requireAdmin\\(\\);`);
-      expect(re.test(src), `${h} must be wrapped in withApi and call requireAdmin() first`).toBe(true);
+      // export const X = withApi<...>(async (...) => {  <first statement awaits requireAdmin() or requireModerator()>
+      const re = new RegExp(`export const ${h} = withApi(?:<\\w+>)?\\(async \\([^)]*\\) => \\{\\s*(?:const \\w+ = )?await require(?:Admin|Moderator)\\(\\);`);
+      expect(re.test(src), `${h} must be wrapped in withApi and call requireAdmin() or requireModerator() first`).toBe(true);
     }
   });
 });

@@ -4,7 +4,7 @@
   "version": 1,
   "kind": "thumbnail",
   "name": "Glitch",
-  "description": "Neon headline with an RGB split over a rainy city, glitch slices and a rim-lit cutout photo. For open-world, sci-fi and late-night videos.",
+  "description": "Neon headline with an RGB split over a rainy city, glitch slices and falling data rain. Add a cutout photo if you want one. For open-world, sci-fi and late-night videos.",
   "style": "cyberpunk",
   "tags": [
     "cyberpunk",
@@ -31,11 +31,20 @@
       "maxLength": 28
     },
     {
+      "key": "showPhoto",
+      "label": "Add a cutout photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the thumbnail is built to look finished on its own. Turn it on to drop a transparent PNG of you into the data rain."
+    },
+    {
       "key": "photo",
       "label": "Cutout photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout.png",
-      "group": "media"
+      "default": "",
+      "group": "media",
+      "help": "A transparent PNG of you works best."
     },
     {
       "key": "scene",
@@ -136,9 +145,9 @@
           "mask": "none",
           "radius": 0,
           "filters": {
-            "brightness": 0.55,
+            "brightness": 0.72,
             "contrast": 1,
-            "saturate": 1.2,
+            "saturate": 1.15,
             "grayscale": 0,
             "blur": 0
           },
@@ -160,8 +169,8 @@
           "fill": {
             "type": "radial",
             "cx": 0.5,
-            "cy": 0.5,
-            "r": 0.75,
+            "cy": 0.45,
+            "r": 0.85,
             "stops": [
               {
                 "offset": 0,
@@ -169,7 +178,7 @@
               },
               {
                 "offset": 1,
-                "color": "#05020Ceb"
+                "color": "#05020Cbf"
               }
             ]
           },
@@ -198,12 +207,12 @@
                 "color": "#00000000"
               },
               {
-                "offset": 0.75,
-                "color": "#FF2E8814"
+                "offset": 0.8,
+                "color": "#FF2E880d"
               },
               {
                 "offset": 1,
-                "color": "#FF2E882e"
+                "color": "#FF2E881f"
               }
             ]
           },
@@ -223,8 +232,8 @@
           "locked": true,
           "type": "pattern",
           "pattern": "scanlines",
-          "color": "#00000055",
-          "spacing": 4,
+          "color": "#00000038",
+          "spacing": 6,
           "size": 1.5,
           "seed": 1
         },
@@ -235,7 +244,7 @@
           "width": 1280,
           "height": 720,
           "rotation": 0,
-          "opacity": 0.05,
+          "opacity": 0.035,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -277,6 +286,174 @@
           "chamfer": 0
         },
         {
+          "id": "d06",
+          "name": "Data rain",
+          "x": 770,
+          "y": 36,
+          "width": 17.6,
+          "height": 660,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "AE413C35C59DF847794C1C05789",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 22,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#00000000"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "accent"
+                }
+              }
+            ]
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": false,
+          "skewX": 0
+        },
+        {
+          "id": "d07",
+          "name": "Data rain",
+          "x": 910,
+          "y": 74,
+          "width": 19.200000000000003,
+          "height": 612,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "5F9F4EBD401148EE6064D17",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 24,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#00000000"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": false,
+          "skewX": 0
+        },
+        {
+          "id": "d08",
+          "name": "Data rain",
+          "x": 1058,
+          "y": 30,
+          "width": 17.6,
+          "height": 666,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "7813781E964CA173A28720FF17F",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 22,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#00000000"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "accent"
+                }
+              }
+            ]
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": false,
+          "skewX": 0
+        },
+        {
+          "id": "d09",
+          "name": "Data rain",
+          "x": 1198,
+          "y": 90,
+          "width": 19.200000000000003,
+          "height": 600,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "2EDA988A7190DDB1CD5CFF",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 24,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#00000000"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": false,
+          "skewX": 0
+        },
+        {
           "id": "photo",
           "name": "Cutout photo",
           "x": 690,
@@ -287,6 +464,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showPhoto",
           "locked": false,
           "shadow": {
             "color": {
@@ -309,7 +487,7 @@
           "hideIfEmpty": true
         },
         {
-          "id": "d06",
+          "id": "d10",
           "x": 841.3761316872428,
           "y": 325.33693415637856,
           "width": 278.3197530864197,
@@ -328,7 +506,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d11",
           "x": 699.359670781893,
           "y": 309.9155521262003,
           "width": 316.1764060356653,
@@ -347,7 +525,7 @@
           "chamfer": 0
         },
         {
-          "id": "d08",
+          "id": "d12",
           "x": 835.762962962963,
           "y": 178.62482853223594,
           "width": 287.60507544581617,
@@ -366,7 +544,7 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d13",
           "x": 810.882304526749,
           "y": 433.00797325102883,
           "width": 143.519341563786,
@@ -385,7 +563,7 @@
           "chamfer": 0
         },
         {
-          "id": "d10",
+          "id": "d14",
           "x": 981.4584362139917,
           "y": 222.75634430727024,
           "width": 274.536488340192,
@@ -450,7 +628,7 @@
           "skewX": 0
         },
         {
-          "id": "d11",
+          "id": "d15",
           "x": 60,
           "y": 116,
           "width": 90,
@@ -485,7 +663,7 @@
           "chamfer": 0
         },
         {
-          "id": "d12",
+          "id": "d16",
           "name": "Glitch cyan",
           "x": 47.519999999999996,
           "y": 150,
@@ -517,7 +695,7 @@
           "skewX": 0
         },
         {
-          "id": "d13",
+          "id": "d17",
           "name": "Glitch pink",
           "x": 56.480000000000004,
           "y": 151.792,
@@ -589,7 +767,7 @@
           "skewX": 0
         },
         {
-          "id": "d14",
+          "id": "d18",
           "x": 60,
           "y": 610,
           "width": 290,
@@ -620,7 +798,7 @@
           "chamfer": 0
         },
         {
-          "id": "d15",
+          "id": "d19",
           "x": 60,
           "y": 610,
           "width": 290,
@@ -670,7 +848,7 @@
           "chamfer": 0
         },
         {
-          "id": "d16",
+          "id": "d20",
           "x": 60,
           "y": 610,
           "width": 290,
@@ -699,7 +877,7 @@
           "skewX": 0
         },
         {
-          "id": "d17",
+          "id": "d21",
           "x": 380,
           "y": 622,
           "width": 160,
@@ -739,7 +917,6 @@
     "Orbitron"
   ],
   "assets": [
-    "samples/creator-cutout.png",
     "samples/scene-neon-city.webp"
   ],
   "license": {

@@ -12,4 +12,5 @@ export { hitTest, layerCorners, layerAabb, toLocalPoint } from './geometry';
 export { layoutText } from './text';
 export { formatDuration, widgetText } from './widgets';
 export { animationState } from './animation';
+export { drawEffectFallback } from './effect-layers';
 export { loadImages } from './images';

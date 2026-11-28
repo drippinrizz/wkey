@@ -54,11 +54,20 @@
       "group": "media"
     },
     {
+      "key": "showCutout",
+      "label": "Add a cutout photo",
+      "type": "toggle",
+      "default": false,
+      "group": "content",
+      "help": "Off by default: the photo card reads finished on its own. Turn it on to drop a transparent PNG of you in front of the card."
+    },
+    {
       "key": "cutout",
-      "label": "Cutout (optional)",
+      "label": "Cutout photo",
       "type": "image",
-      "default": "/template-assets/samples/creator-cutout-mono.png",
-      "group": "media"
+      "default": "",
+      "group": "media",
+      "help": "A transparent PNG of you works best."
     },
     {
       "key": "primary",
@@ -281,6 +290,7 @@
           "opacity": 1,
           "blend": "normal",
           "visible": true,
+          "visibleWhen": "showCutout",
           "locked": false,
           "shadow": {
             "color": "#1D2A3A55",
@@ -519,7 +529,6 @@
     "Space Grotesk"
   ],
   "assets": [
-    "samples/creator-cutout-mono.png",
     "samples/scene-studio.webp"
   ],
   "license": {

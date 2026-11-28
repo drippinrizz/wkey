@@ -57,34 +57,51 @@ export function GrantProduct({ userId, products, owned }: { userId: string; prod
   );
 }
 
+const ROLE_CONFIRM: Record<string, string> = {
+  admin: 'Give this user full admin access?',
+  moderator: 'Make this user a moderator? They can work the creator-market queues (listings, applications, reports) but nothing else in admin.',
+  customer: 'Remove their admin/moderator access?',
+};
+
 export function RoleToggle({ userId, role, isSelf, envAdmin }: { userId: string; role: string; isSelf: boolean; envAdmin: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   if (isSelf) return <span className="text-[13px] text-mute">This is your account. You can’t change your own role.</span>;
-  const next = role === 'admin' ? 'customer' : 'admin';
+
+  const set = async (next: 'admin' | 'moderator' | 'customer') => {
+    if (!confirm(ROLE_CONFIRM[next])) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await adminFetch(`/api/admin/customers/${userId}/role`, 'POST', { role: next });
+      router.refresh();
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        disabled={busy}
-        className={buttonClass(role === 'admin' ? 'danger' : 'secondary', 'sm')}
-        onClick={async () => {
-          if (!confirm(next === 'admin' ? 'Give this user full admin access?' : 'Remove admin access?')) return;
-          setBusy(true);
-          setErr(null);
-          try {
-            await adminFetch(`/api/admin/customers/${userId}/role`, 'POST', { role: next });
-            router.refresh();
-          } catch (e) {
-            setErr(errorText(e));
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {role === 'admin' ? 'Remove admin' : 'Make admin'}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {role !== 'admin' && (
+          <button type="button" disabled={busy} className={buttonClass('secondary', 'sm')} onClick={() => void set('admin')}>
+            Make admin
+          </button>
+        )}
+        {role !== 'moderator' && (
+          <button type="button" disabled={busy} className={buttonClass('secondary', 'sm')} onClick={() => void set('moderator')}>
+            Make moderator
+          </button>
+        )}
+        {role !== 'customer' && (
+          <button type="button" disabled={busy} className={buttonClass('danger', 'sm')} onClick={() => void set('customer')}>
+            {role === 'admin' ? 'Remove admin' : 'Remove moderator'}
+          </button>
+        )}
+      </div>
       {envAdmin && role === 'admin' && <span className="text-[13px] text-warn">This email is in <code className="font-mono text-[12px]">ADMIN_EMAILS</code>, so it gets admin again at the next sign-in unless you remove it there.</span>}
       {err && <span className="text-[13px] text-danger">{err}</span>}
     </div>

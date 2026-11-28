@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "id": "thumb-scrap-diary",
+  "version": 1,
+  "kind": "thumbnail",
+  "name": "Dear Diary",
+  "description": "A taped-in photo with photo corners on pastel paper, a lowercase handwritten headline, a checker ribbon and heart and star stickers. For chatty vlogs, art streams and fan content.",
+  "style": "scrapbook",
+  "tags": [
+    "tumblr",
+    "webcore",
+    "y2k",
+    "scrapbook",
+    "pastel"
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "label": "Headline",
+      "type": "text",
+      "default": "my comfort games tier list",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "sticker",
+      "label": "Sticker",
+      "type": "text",
+      "default": "no skips",
+      "group": "content",
+      "maxLength": 12
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "image",
+      "default": "/template-assets/samples/scene-cozy-room.webp",
+      "group": "media"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E9619E",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#7FA8E0",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background color",
+      "type": "color",
+      "default": "#F4E9F2",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#473A54",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Caveat",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "YouTube 16:9",
+      "width": 1280,
+      "height": 720,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.3,
+            "cy": 0.2,
+            "r": 0.95,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF4D"
+              },
+              {
+                "offset": 1,
+                "color": "#00000000"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 0.07,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#8A7596",
+          "spacing": 24,
+          "size": 1.4,
+          "seed": 21
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "dots",
+          "color": "#E9619E24",
+          "spacing": 54,
+          "size": 2,
+          "seed": 1
+        },
+        {
+          "id": "d04",
+          "x": 0,
+          "y": 674,
+          "width": 1280,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFFBF4",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 0,
+          "y": 674,
+          "width": 1280,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "checker",
+          "color": {
+            "ref": "accent"
+          },
+          "spacing": 23,
+          "size": 1,
+          "seed": 1
+        },
+        {
+          "id": "d06",
+          "x": 640,
+          "y": 70,
+          "width": 580,
+          "height": 480,
+          "rotation": 2,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#473A5433",
+            "blur": 26,
+            "x": 0,
+            "y": 10
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFFBF4",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "x": 664,
+          "y": 94,
+          "width": 532,
+          "height": 400,
+          "rotation": 2,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "photo"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d07",
+          "x": 652,
+          "y": 82,
+          "width": 556,
+          "height": 424,
+          "rotation": 2,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0H52L0 52Z M556 0H504L556 52Z M0 424V372L52 424Z M556 424V372L504 424Z",
+          "viewBox": [
+            0,
+            0,
+            556,
+            424
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d08",
+          "x": 610,
+          "y": 48,
+          "width": 150,
+          "height": 42,
+          "rotation": -12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#C9B8E8c7",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 610,
+          "y": 48,
+          "width": 150,
+          "height": 42,
+          "rotation": -12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "dots",
+          "color": "#FFFFFF66",
+          "spacing": 12,
+          "size": 2.4,
+          "seed": 1
+        },
+        {
+          "id": "d10",
+          "x": 664,
+          "y": 496,
+          "width": 532,
+          "height": 48,
+          "rotation": 2,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "click for the full story...",
+          "fontFamily": "Space Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 24,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#473A54b3",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "title",
+          "name": "Headline",
+          "x": 56,
+          "y": 110,
+          "width": 540,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 116,
+          "lineHeight": 0.9,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "bottom",
+          "transform": "lowercase",
+          "autoFit": true,
+          "maxLines": 4,
+          "skewX": 0
+        },
+        {
+          "id": "d11",
+          "x": 56,
+          "y": 510,
+          "width": 280,
+          "height": 76,
+          "rotation": -3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#473A5433",
+            "blur": 26,
+            "x": 0,
+            "y": 10
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 38,
+          "chamfer": 0
+        },
+        {
+          "id": "sticker",
+          "name": "Sticker",
+          "x": 66,
+          "y": 510,
+          "width": 260,
+          "height": 76,
+          "rotation": -3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{sticker}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 46,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFBF4",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "lowercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d12",
+          "x": 540,
+          "y": 480,
+          "width": 120,
+          "height": 120,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.4
+          },
+          "shadow": {
+            "color": "#473A5433",
+            "blur": 26,
+            "x": 0,
+            "y": 10
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFFBF4",
+          "radius": 60,
+          "chamfer": 0
+        },
+        {
+          "id": "d13",
+          "x": 564,
+          "y": 504,
+          "width": 72,
+          "height": 72,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.4
+          },
+          "type": "vector",
+          "path": "M12 21l-1.4-1.3C5.4 15 2 12 2 8.3C2 5.3 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.1C13.3 3.8 15 3 16.7 3C19.7 3 22 5.3 22 8.3c0 3.7-3.4 6.7-8.6 11.4Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d14",
+          "x": 392,
+          "y": 540,
+          "width": 90,
+          "height": 90,
+          "rotation": 12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#473A5433",
+            "blur": 26,
+            "x": 0,
+            "y": 10
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFFBF4",
+          "radius": 45,
+          "chamfer": 0
+        },
+        {
+          "id": "d15",
+          "x": 410,
+          "y": 558,
+          "width": 54,
+          "height": 54,
+          "rotation": 12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M12 2l3 6.6l7 .7l-5.3 4.8l1.6 7L12 17.4L5.7 21.1l1.6-7L2 9.3l7-.7Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d16",
+          "x": 90,
+          "y": 56,
+          "width": 44,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "float",
+            "duration": 5000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.45
+          },
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d17",
+          "x": 580,
+          "y": 70,
+          "width": 26,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3400,
+            "delay": 500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "YouTube timestamp",
+          "x": 1130,
+          "y": 656,
+          "width": 138,
+          "height": 52,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Caveat",
+    "Space Mono"
+  ],
+  "assets": [
+    "samples/scene-cozy-room.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webp"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

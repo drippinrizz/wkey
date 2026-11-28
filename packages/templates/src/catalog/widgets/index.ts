@@ -401,7 +401,71 @@ function minimalSession() {
   });
 }
 
-/* ------------------------------------------------------------------ 12. japanese streetwear clock + date stamp */
+/* ------------------------------------------------------------------ 12. cozy chat questions (free) */
+
+function cozyQuestions() {
+  const kit = kitOf('cozy', '#F6EADB', '#5B3A29', '#F29E4C', '#7E9A6B', 'Fredoka');
+  const W = 1400;
+  const H = 240;
+  const paper: Box = [24, 28, W - 48, H - 52];
+  return wtemplate({
+    id: 'widget-cozy-questions',
+    name: 'Pop Quiz',
+    style: 'cozy',
+    description:
+      'A sheet of lined paper that asks your chat a question. While the source is live, AI writes fresh questions on the topic you pick and a new one appears every few seconds; your own backup list shows when AI is off.',
+    tags: ['chat questions widget', 'ask chat', 'icebreaker', 'question of the day', 'browser source'],
+    w: W,
+    h: H,
+    fields: [
+      F.select(
+        'topic',
+        'Question topic',
+        [
+          { value: 'icebreakers', label: 'Icebreakers' },
+          { value: 'would-you-rather', label: 'Would you rather' },
+          { value: 'gaming', label: 'Gaming' },
+          { value: 'this-or-that', label: 'This or that' },
+          { value: 'hot-takes', label: 'Hot takes' },
+          { value: 'custom', label: 'My own topic' },
+        ],
+        'icebreakers',
+        undefined,
+        { group: 'widget', help: 'AI writes fresh questions on this topic while the source is live in OBS.' },
+      ),
+      F.text('customTopic', 'My topic', '', { group: 'widget', maxLength: 120, help: 'Used with “My own topic”, for example “cooking fails”.' }),
+      F.number('intervalSec', 'Seconds per question', 25, { group: 'widget', min: 5, max: 300 }),
+      F.list('fallbacks', 'Backup questions', ['What game should I try next?', 'Best snack while gaming?', 'What was your first ever game?', 'Controller or keyboard, and why?'], {
+        help: 'One per line. Shown until AI questions arrive, and whenever AI is unavailable.',
+      }),
+      F.text('title', 'Label', 'Chat, answer this', { maxLength: 28 }),
+      brandField.handle(),
+      ...styleFields(kit, ['primary', 'accent', 'ink', 'displayFont']),
+    ],
+    layers: [
+      rect(paper, { fill: '#FFFDF6', radius: 6, shadow: { color: '#5B3A2938', blur: 20, y: 8 }, rotation: -0.6 }),
+      pattern([paper[0] + 8, paper[1] + 58, paper[2] - 16, paper[3] - 70], 'scanlines', { color: '#9DB8D94D', spacing: 44, size: 2 }),
+      rect([128, paper[1] + 8, 3, paper[3] - 16], { fill: alpha('#E06B5C', 0.55) }),
+      rect([Math.round(W / 2) - 70, 10, 140, 34], { fill: alpha('#F29E4C', 0.45), rotation: -2 }),
+      text([152, paper[1] + 14, 520, 40], '{{title}}', { id: 'title', name: 'Label', font: 'JetBrains Mono', weight: 700, size: 24, letterSpacing: 0.14, transform: 'uppercase', fill: ref('accent'), maxLines: 1, valign: 'middle' }),
+      text([W - 320, paper[1] + 14, 260, 40], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 500, size: 24, fill: alpha('#5B3A29', 0.55), align: 'right', maxLines: 1, valign: 'middle' }),
+      widget([152, paper[1] + 64, W - 340, 110], 'prompt', {
+        id: 'question',
+        name: 'Question',
+        font: D,
+        weight: 500,
+        size: 56,
+        fill: ref('ink'),
+        align: 'left',
+        config: { items: ref('fallbacks'), intervalSec: ref('intervalSec'), topic: ref('topic'), customTopic: ref('customTopic'), transition: 'fade' },
+      }),
+      ellipse([W - 150, H - 130, 66, 66], { fill: ref('primary'), animation: anim('float', { duration: 3200, loop: true, intensity: 0.5 }) }),
+      text([W - 150, H - 130, 66, 66], '?', { font: D, weight: 700, size: 44, fill: '#FFFDF6', align: 'center', maxLines: 1, valign: 'middle', locked: true, animation: anim('float', { duration: 3200, loop: true, intensity: 0.5 }) }),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ 13. japanese streetwear clock + date stamp */
 
 function jpClock() {
   const kit = kitOf('japanese-streetwear', '#F1EDE4', '#111111', '#E63B2E', '#2340D9', 'Dela Gothic One');
@@ -448,6 +512,7 @@ export const templates = [
   vaporTicker(),
   fpsBrb(),
   minimalSession(),
+  cozyQuestions(),
   jpClock(),
 ];
 

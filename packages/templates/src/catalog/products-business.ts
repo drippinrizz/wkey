@@ -23,6 +23,7 @@ const WIDGET_NOUN: Record<string, string> = {
   'widget-vapor-ticker': 'ticker',
   'widget-fps-brb': 'BRB timer',
   'widget-minimal-session': 'session timer',
+  'widget-cozy-questions': 'chat questions',
   'widget-jp-clock': 'clock',
 };
 
@@ -380,6 +381,10 @@ export function buildBusinessProducts(templates: Template[]): ProductSeed[] {
     pack('minimalist-session-timer', 'Minimalist session timer', ['widget-minimal-session'], 900, 'A small badge that counts how long you’ve been live.', 2160, [
       'Stream uptime timer widget for OBS',
       'Session timer for OBS that shows how long you’ve been live, in a small off-white badge. Hosted browser source.',
+    ]),
+    pack('cozy-chat-questions-widget', 'Cozy chat questions', ['widget-cozy-questions'], 900, 'A lined-paper note that asks your chat AI-written questions.', 2165, [
+      'Chat questions widget for OBS',
+      'OBS widget that asks your chat a new question every few seconds, written by AI on your topic while you stream. Hosted browser source.',
     ]),
     pack('japanese-streetwear-clock', 'Japanese streetwear clock', ['widget-jp-clock'], 900, 'A clock and date stamp in a poster style.', 2170, [
       'Stream clock and date widget for OBS',

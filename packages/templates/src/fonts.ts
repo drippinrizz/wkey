@@ -53,6 +53,12 @@ export const FONTS: FontFamily[] = [
   { family: 'Bungee', category: 'display', files: [f(400, 'bungee-400.ttf')], license: 'OFL-1.1' },
   { family: 'Monoton', category: 'display', files: [f(400, 'monoton-400.ttf')], license: 'OFL-1.1' },
   { family: 'Syne', category: 'display', files: [f(700, 'syne-700.ttf'), f(800, 'syne-800.ttf')], license: 'OFL-1.1' },
+  { family: 'Caveat', category: 'display', files: [f(400, 'caveat-400.ttf'), f(700, 'caveat-700.ttf')], license: 'OFL-1.1' },
+  { family: 'Patrick Hand', category: 'sans', files: [f(400, 'patrick-hand-400.ttf')], license: 'OFL-1.1' },
+  { family: 'Gochi Hand', category: 'display', files: [f(400, 'gochi-hand-400.ttf')], license: 'OFL-1.1' },
+  { family: 'Bangers', category: 'display', files: [f(400, 'bangers-400.ttf')], license: 'OFL-1.1' },
+  { family: 'Comic Neue', category: 'sans', files: [f(400, 'comic-neue-400.ttf'), f(700, 'comic-neue-700.ttf')], license: 'OFL-1.1' },
+  { family: 'VT323', category: 'pixel', files: [f(400, 'vt323-400.ttf')], license: 'OFL-1.1' },
 ];
 
 export const FONT_FAMILIES = FONTS.map((x) => x.family);
