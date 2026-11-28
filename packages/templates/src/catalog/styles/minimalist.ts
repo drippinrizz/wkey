@@ -3,8 +3,8 @@
  * Paper white, ink black, a single acid dot. Space Grotesk only.
  */
 import {
-  F, GUIDES, CLOSING_SIZES, SAMPLE, anim, artboard, brandField, countdownConfig, enter, image, panelFields, panelIcons,
-  rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, CLOSING_SIZES, SAMPLE, anim, artboard, brandField, countdownConfig, enter, grain, image, panelFields, panelIcons,
+  rect, ref, rotatorConfig, screenFields, sheen, softShadow, styleFields, template, text, vec, vignette, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 
 export const kit: StyleKit = {
@@ -19,6 +19,13 @@ export const kit: StyleKit = {
 const D = ref('displayFont');
 const small = (b: Box, s: string, o: Obj = {}) => text(b, s, { font: D, weight: 500, size: 18, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true, ...o });
 const dot = (x: number, y: number, r: number, o: Obj = {}) => rect([x, y, r * 2, r * 2], { fill: ref('primary'), radius: r, ...o });
+
+/** A whisper of depth for the opaque artboards — grain to kill banding, a faint vignette to centre the eye. */
+const GRAIN = grain({ type: 'grain', intensity: 0.15, scale: 1, opacity: 0.3 });
+const VIG = vignette({ color: '#111111', intensity: 0.12, size: 0.55 });
+const DEPTH = { vignette: VIG, texture: GRAIN };
+/** The single soft shadow allowed — for the key (closing) card plate. */
+const SOFT = softShadow('#11111118', { blur: 28, y: 10 });
 
 /* ------------------------------------------------------------------ thumbnail: PLAIN */
 
@@ -52,7 +59,7 @@ function thumb() {
           text([48, 340, 640, 240], '{{title}}', { id: 'title', name: 'Word', font: D, weight: 700, size: 220, letterSpacing: -0.05, fill: ref('ink'), maxLines: 1, valign: 'bottom' }),
           text([60, 600, 600, 44], '{{caption}}', { id: 'caption', name: 'Caption', font: D, weight: 500, size: 30, fill: ref('accent'), maxLines: 1, valign: 'middle' }),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -101,7 +108,7 @@ function screens() {
           rect([96, 960, 1728, 2], { fill: ref('ink') }),
           widget([96, 978, 900, 40], 'rotator', { id: 'socials', name: 'Socials', font: D, weight: 500, size: 24, fill: ref('ink'), align: 'left', config: rotatorConfig(4000) }),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -165,7 +172,7 @@ function closing() {
     ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
   ];
   const block = (x: number, y: number, w: number, s: number): Obj[] => [
-    rect([x, y, w, 230 * s], { fill: ref('bg'), animation: enter('fade-in', 0, { duration: 900 }) }),
+    rect([x, y, w, 230 * s], { fill: ref('bg'), shadow: SOFT, animation: enter('fade-in', 0, { duration: 900 }) }),
     dot(x + 40 * s, y + 44 * s, 9 * s, { animation: enter('scale-in', 1, { easing: 'spring' }) }),
     text([x + 36 * s, y + 70 * s, w - 72 * s, 80 * s], '{{headline}}', { id: 'headline', name: 'Headline', font: D, weight: 700, size: 60 * s, letterSpacing: -0.03, fill: ref('ink'), maxLines: 1, valign: 'middle', animation: enter('slide-up', 1, { intensity: 0.1 }) }),
     text([x + 40 * s, y + 156 * s, (w - 80 * s) / 2, 44 * s], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 500, size: 28 * s, fill: ref('accent'), maxLines: 1, valign: 'middle', animation: enter('fade-in', 2) }),

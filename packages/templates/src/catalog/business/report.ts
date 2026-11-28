@@ -4,8 +4,8 @@
  * chart bars are goal-bar widgets bound to 0–100 number fields, so they draw exactly what the
  * creator types and nothing until then.
  */
-import { F, SAMPLE, artboard, image, rect, ref, template, text, widget, type Obj } from '../kit';
-import { D, SLIDE, avatar, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, statField, type DocTheme } from './kit';
+import { F, SAMPLE, artboard, image, innerShadow, rect, ref, template, text, widget, type Obj } from '../kit';
+import { D, SLIDE, avatar, boardDepth, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, statField, type DocTheme } from './kit';
 
 const { w: W, h: H } = SLIDE;
 const M = 120;
@@ -37,6 +37,7 @@ export function report(def: { th: DocTheme; id: string; name: string; descriptio
       label: `${String(n).padStart(2, '0')} ${label_}`,
       platforms: ['pdf'],
       background: ref('bg'),
+      ...boardDepth(th),
     });
 
   const s1 = slide(
@@ -72,6 +73,8 @@ export function report(def: { th: DocTheme; id: string; name: string; descriptio
     kicker(th, M, 120, '01 — Results'),
     heading(th, [M - 4, 180, 1400, 120], 'What the campaign delivered', { id: 'resultsTitle', name: 'Results headline', size: 84, maxLines: 1 }),
     label(th, [chartX, 330, chartW, 30], '{{chartTitle}}', { size: 16, fill: ref('ink') }),
+    // recessed plot well: a faint inset so the bars read as sitting in a tray
+    rect([chartX - 24, chartY - 20, chartW + 48, chartH + 40], { fill: th.dark ? '#FFFFFF08' : '#00000008', radius: th.radius ? 16 : 6, innerShadow: innerShadow(th.dark ? '#00000080' : '#1D2A3A24', { blur: 18, y: 4 }) }),
     ...[0, 0.25, 0.5, 0.75, 1].map((f) => hair(th, [chartX, chartY + chartH * (1 - f), chartW, 1])),
     ...Array.from({ length: BARS }, (_, i) => {
       const cx = chartX + slot * i + slot / 2;

@@ -99,6 +99,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#05020C",
+        "intensity": 0.5,
+        "size": 0.38
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.32,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -441,6 +455,14 @@
             "blur": 30,
             "x": 0,
             "y": 0
+          },
+          "bevel": {
+            "intensity": 0.4,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#2A0030",
+            "inset": false
           },
           "type": "shape",
           "shape": "polygon",

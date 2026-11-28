@@ -102,6 +102,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#0B0420",
+        "intensity": 0.26,
+        "size": 0.52
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.35,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -145,6 +159,78 @@
         },
         {
           "id": "d02",
+          "x": -144,
+          "y": -65.60000000000001,
+          "width": 840,
+          "height": 311.59999999999997,
+          "rotation": 0,
+          "opacity": 0.65,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF71CE33"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF71CE12"
+              },
+              {
+                "offset": 1,
+                "color": "#FF71CE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 552,
+          "y": -49.199999999999996,
+          "width": 864,
+          "height": 295.2,
+          "rotation": 0,
+          "opacity": 0.55,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#01CDFE29"
+              },
+              {
+                "offset": 0.55,
+                "color": "#01CDFE0e"
+              },
+              {
+                "offset": 1,
+                "color": "#01CDFE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
           "x": 720,
           "y": -2,
           "width": 380,
@@ -199,7 +285,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d03",
+          "id": "d05",
           "x": 0,
           "y": 328,
           "width": 1200,
@@ -229,7 +315,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d06",
           "x": 0,
           "y": 328,
           "width": 1200,
@@ -255,7 +341,7 @@
           "seed": 1
         },
         {
-          "id": "d05",
+          "id": "d07",
           "x": 0,
           "y": 326,
           "width": 1200,
@@ -280,7 +366,7 @@
           "chamfer": 0
         },
         {
-          "id": "d06",
+          "id": "d08",
           "x": 1010,
           "y": 28,
           "width": 150,
@@ -428,7 +514,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d09",
           "x": 60,
           "y": 352,
           "width": 604.8000000000001,
@@ -498,6 +584,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#0B0420",
+        "intensity": 0.26,
+        "size": 0.52
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.35,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -541,6 +641,78 @@
         },
         {
           "id": "d02",
+          "x": -307.2,
+          "y": -162.512,
+          "width": 1792,
+          "height": 771.9319999999999,
+          "rotation": 0,
+          "opacity": 0.65,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF71CE33"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF71CE12"
+              },
+              {
+                "offset": 1,
+                "color": "#FF71CE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 1177.6000000000001,
+          "y": -121.88399999999999,
+          "width": 1843.1999999999998,
+          "height": 731.304,
+          "rotation": 0,
+          "opacity": 0.55,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#01CDFE29"
+              },
+              {
+                "offset": 0.55,
+                "color": "#01CDFE0e"
+              },
+              {
+                "offset": 1,
+                "color": "#01CDFE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
           "x": 1608.85,
           "y": 463.5849999999999,
           "width": 401.85,
@@ -595,7 +767,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d03",
+          "id": "d05",
           "x": 0,
           "y": 812.56,
           "width": 2560,
@@ -625,7 +797,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d06",
           "x": 0,
           "y": 812.56,
           "width": 2560,
@@ -651,7 +823,7 @@
           "seed": 1
         },
         {
-          "id": "d05",
+          "id": "d07",
           "x": 0,
           "y": 810.56,
           "width": 2560,
@@ -676,7 +848,7 @@
           "chamfer": 0
         },
         {
-          "id": "d06",
+          "id": "d08",
           "x": 1915.525,
           "y": 495.3099999999999,
           "width": 158.62500000000003,
@@ -824,7 +996,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d09",
           "x": 507,
           "y": 837.9399999999999,
           "width": 865.7600000000001,
@@ -911,6 +1083,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#0B0420",
+        "intensity": 0.26,
+        "size": 0.52
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.35,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -954,6 +1140,78 @@
         },
         {
           "id": "d02",
+          "x": -180,
+          "y": -68.48,
+          "width": 1050,
+          "height": 325.28,
+          "rotation": 0,
+          "opacity": 0.65,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF71CE33"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF71CE12"
+              },
+              {
+                "offset": 1,
+                "color": "#FF71CE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 690,
+          "y": -51.35999999999999,
+          "width": 1080,
+          "height": 308.15999999999997,
+          "rotation": 0,
+          "opacity": 0.55,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#01CDFE29"
+              },
+              {
+                "offset": 0.55,
+                "color": "#01CDFE0e"
+              },
+              {
+                "offset": 1,
+                "color": "#01CDFE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
           "x": 1019,
           "y": -4.100000000000023,
           "width": 399,
@@ -1008,7 +1266,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d03",
+          "id": "d05",
           "x": 0,
           "y": 342.4,
           "width": 1500,
@@ -1038,7 +1296,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d06",
           "x": 0,
           "y": 342.4,
           "width": 1500,
@@ -1064,7 +1322,7 @@
           "seed": 1
         },
         {
-          "id": "d05",
+          "id": "d07",
           "x": 0,
           "y": 340.4,
           "width": 1500,
@@ -1089,7 +1347,7 @@
           "chamfer": 0
         },
         {
-          "id": "d06",
+          "id": "d08",
           "x": 1323.5,
           "y": 27.399999999999977,
           "width": 157.5,
@@ -1237,7 +1495,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d09",
           "x": 360,
           "y": 367.59999999999997,
           "width": 616.0000000000001,

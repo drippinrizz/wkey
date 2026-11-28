@@ -256,6 +256,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#4A3C22",
+        "intensity": 0.2,
+        "size": 0.52
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.2,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.35,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -287,6 +301,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#1A140788",
+            "blur": 30,
+            "x": -8,
+            "y": 10
+          },
           "type": "image",
           "src": {
             "ref": "photo"

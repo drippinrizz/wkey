@@ -186,6 +186,15 @@
             "easing": "ease-in-out",
             "intensity": 0.2
           },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M6 0H314V6H320V94H314V100H6V94H0V6H6ZM12 6H308V12H314V88H308V94H12V88H6V12H12Z",
           "viewBox": [

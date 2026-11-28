@@ -121,6 +121,14 @@
             "x": 0,
             "y": 12
           },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "stroke": {
@@ -276,6 +284,23 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.45
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -330,6 +355,14 @@
             "blur": 30,
             "x": 0,
             "y": 12
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -407,6 +440,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.7
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.55
           },
           "type": "shape",
           "shape": "rect",
@@ -521,6 +563,14 @@
             "x": 0,
             "y": 12
           },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -630,6 +680,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 1
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.6
           },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",

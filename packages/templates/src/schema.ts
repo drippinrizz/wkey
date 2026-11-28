@@ -77,6 +77,67 @@ export const BlendMode = z.enum([
   'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion',
 ]);
 
+/* ------------------------------------------------------------------ depth / texture / light effects
+ *
+ * A small, composable set of paint effects that give flat vector art real depth. All optional, all
+ * with sensible defaults, so every existing template stays valid. They render in Canvas2D only (no
+ * browser-only APIs) so the browser editor, hosted OBS sources and @napi-rs/canvas exports match
+ * pixel-for-pixel. See packages/renderer/src/effects.ts.
+ */
+
+/** Soft coloured halo. Outer by default; `inset` paints the glow inward (neon rim-light). */
+export const Glow = z.object({
+  color: DynColor,
+  /** halo softness px */
+  blur: z.number().min(0).max(200).default(16),
+  /** extra halo passes to thicken / intensify the bloom (0..3) */
+  spread: z.number().min(0).max(3).default(0),
+  /** paint the glow inside the silhouette instead of as an outer halo */
+  inset: z.boolean().default(false),
+  opacity: z.number().min(0).max(1).default(1),
+});
+export type Glow = z.infer<typeof Glow>;
+
+/** Edge light + shade that fakes a raised (or, with `inset`, recessed) surface. */
+export const Bevel = z.object({
+  /** overall strength of the light/shade 0..1 */
+  intensity: z.number().min(0).max(1).default(0.4),
+  /** edge thickness px (0 = auto, derived from the box) */
+  size: z.number().min(0).max(400).default(0),
+  /** light direction in degrees (0 = from the left, 90 = from the top). Default top-left. */
+  angle: z.number().default(135),
+  light: DynColor.default('#ffffff'),
+  shadow: DynColor.default('#000000'),
+  /** carve inward (pressed) instead of raised */
+  inset: z.boolean().default(false),
+});
+export type Bevel = z.infer<typeof Bevel>;
+
+/** Seeded, deterministic fine noise — film grain / speckle. preview == export because the seed is fixed. */
+export const Texture = z.object({
+  type: z.enum(['grain', 'noise', 'speckle']).default('grain'),
+  /** 0..1 strength (alpha of the grain) */
+  intensity: z.number().min(0).max(1).default(0.5),
+  /** grain detail size px in artboard space (1 = fine film grain, larger = coarser) */
+  scale: z.number().min(0.25).max(8).default(1),
+  color: DynColor.default('#000000'),
+  blend: BlendMode.default('overlay'),
+  opacity: z.number().min(0).max(1).default(1),
+  /** deterministic seed (same seed → identical grain in preview and export) */
+  seed: z.number().int().default(1),
+});
+export type Texture = z.infer<typeof Texture>;
+
+/** Edge darkening that draws the eye to the centre. Artboard-level; skipped on transparent artboards. */
+export const Vignette = z.object({
+  color: DynColor.default('#000000'),
+  /** 0..1 darkness at the corners */
+  intensity: z.number().min(0).max(1).default(0.4),
+  /** 0..1 — fraction of the radius that stays clear before the darkening begins */
+  size: z.number().min(0).max(1).default(0.5),
+});
+export type Vignette = z.infer<typeof Vignette>;
+
 /* ------------------------------------------------------------------ animation */
 
 export const AnimationPreset = z.enum([
@@ -146,7 +207,16 @@ const LayerBase = z.object({
   /** explicit editability; defaults: unlocked layers → all */
   editable: z.array(Editable).optional(),
   animation: Animation.optional(),
+  /** soft drop shadow (contact shadow under cards, text depth) */
   shadow: Shadow.optional(),
+  /** shadow cast inward — insets / pressed plates / recessed wells */
+  innerShadow: Shadow.optional(),
+  /** coloured halo (neon, light bloom). rendered on shapes, images and vectors */
+  glow: Glow.optional(),
+  /** edge light + shade for a raised or pressed surface. rendered on shapes and images */
+  bevel: Bevel.optional(),
+  /** fine grain clipped to the layer silhouette. rendered on shapes and images */
+  texture: Texture.optional(),
 });
 
 export const TextLayer = LayerBase.extend({
@@ -385,6 +455,10 @@ export const Artboard = z.object({
   background: Fill.optional(),
   /** transparent artboards export with alpha (overlays, webcam frames, alerts) */
   transparent: z.boolean().default(false),
+  /** edge darkening drawn over everything (ignored on transparent artboards) */
+  vignette: Vignette.optional(),
+  /** film grain drawn over everything, last (ignored on transparent artboards) */
+  texture: Texture.optional(),
   layers: z.array(Layer).max(300),
   /** total animation timeline length in ms (for animated exports) */
   durationMs: z.number().int().min(0).max(60000).default(0),

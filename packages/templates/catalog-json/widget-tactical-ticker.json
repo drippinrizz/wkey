@@ -198,6 +198,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.22,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#1A1D16",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -254,6 +262,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "shape",
           "shape": "ellipse",

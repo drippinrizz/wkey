@@ -107,6 +107,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 18,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M14 0H574V14H588V329H574V343H14V329H0V14H14ZM28 14H560V28H574V315H560V329H28V315H14V28H28Z",
           "viewBox": [
@@ -138,6 +147,23 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.8
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
+          "bevel": {
+            "intensity": 0.4,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5A0A2E",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -189,6 +215,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.3,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -240,6 +274,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000066",
+            "blur": 24,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820d9",
@@ -302,6 +342,13 @@
             "easing": "ease-in-out",
             "intensity": 0.8
           },
+          "glow": {
+            "color": "#FF4D8D",
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
           "viewBox": [
@@ -332,6 +379,13 @@
             "easing": "ease-in-out",
             "intensity": 0.8
           },
+          "glow": {
+            "color": "#FF4D8D",
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
           "viewBox": [
@@ -361,6 +415,13 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.8
+          },
+          "glow": {
+            "color": "#FF4D8D",
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
@@ -452,6 +513,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000066",
+            "blur": 24,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820d9",
@@ -476,6 +543,15 @@
             "loop": true,
             "easing": "linear",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",

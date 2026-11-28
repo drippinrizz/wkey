@@ -101,6 +101,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06070A",
+        "intensity": 0.55,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.34,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.45,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -178,6 +192,42 @@
           "height": 720,
           "rotation": 0,
           "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.32,
+            "cy": 0.22,
+            "r": 0.8,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#F2F2EE1a"
+              },
+              {
+                "offset": 0.6,
+                "color": "#F2F2EE08"
+              },
+              {
+                "offset": 1,
+                "color": "#F2F2EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -221,7 +271,7 @@
           "chamfer": 0
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -239,7 +289,7 @@
           "seed": 1
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 0,
           "y": 0,
           "width": 1280,
@@ -271,7 +321,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 180,
           "y": 140,
           "width": 220,
@@ -321,7 +371,7 @@
           "skewX": 0
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 540,
           "y": 230,
           "width": 200,
@@ -339,6 +389,15 @@
             "easing": "ease-in-out",
             "intensity": 0.45
           },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 18,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.6
+          },
           "type": "vector",
           "path": "M0 0L27.6 0L61.33 45L27.6 90L0 90L33.73 45ZM69.33 0L96.93 0L130.67 45L96.93 90L69.33 90L103.07 45ZM138.67 0L166.27 0L200 45L166.27 90L138.67 90L172.4 45Z",
           "viewBox": [
@@ -353,7 +412,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 840,
           "y": 90,
           "width": 300,
@@ -421,7 +480,7 @@
           "skewX": 0
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 20,
           "y": 548,
           "width": 1020,
@@ -431,6 +490,20 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 28,
+            "x": 0,
+            "y": 10
+          },
+          "bevel": {
+            "intensity": 0.28,
+            "size": 0,
+            "angle": 135,
+            "light": "#2A2E33",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {

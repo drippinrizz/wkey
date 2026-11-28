@@ -244,6 +244,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#05020C",
+        "intensity": 0.5,
+        "size": 0.38
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.32,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "scene",
@@ -1108,6 +1122,12 @@
             "blur": 14,
             "x": 0,
             "y": 0
+          },
+          "innerShadow": {
+            "color": "#00000099",
+            "blur": 14,
+            "x": 0,
+            "y": 4
           },
           "type": "shape",
           "shape": "rect",

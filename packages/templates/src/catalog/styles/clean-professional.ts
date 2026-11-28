@@ -3,8 +3,8 @@
  * White and slate surfaces, navy type, cobalt primary, warm coral accent. Inter Tight + Space Grotesk.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields, panelIcons,
-  pattern, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, bevel, brandField, countdownConfig, enter, glowPulse, grain, image, innerShadow, linear, panelFields, panelIcons,
+  pattern, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, vignette, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 
 export const kit: StyleKit = {
@@ -22,8 +22,16 @@ const LABEL = 'Space Grotesk';
 const SLATE = '#F2F4F8';
 const MUTED = '#5B6B80';
 const soft = { color: '#1D2A3A1F', blur: 40, x: 0, y: 14 };
+/** Light crisp edge for raised white cards. */
+const lightBevel = bevel({ intensity: 0.12, light: '#FFFFFF', shadow: '#1D2A3A22' });
+/** Recessed shadow for inset wells (partner slots, inputs). */
+const well = innerShadow('#1D2A3A26', { blur: 14, y: 4 });
+/** Shared crisp depth for the opaque artboards: faint neutral grain + faint vignette. */
+const GRAIN = grain({ type: 'grain', intensity: 0.2, scale: 1, opacity: 0.35 });
+const VIG = vignette({ color: '#1D2A3A', intensity: 0.16, size: 0.52 });
+const DEPTH = { vignette: VIG, texture: GRAIN };
 
-const card = (b: Box, o: Obj = {}) => rect(b, { fill: ref('bg'), radius: 20, shadow: soft, ...o });
+const card = (b: Box, o: Obj = {}) => rect(b, { fill: ref('bg'), radius: 20, shadow: soft, bevel: lightBevel, ...o });
 const pill = (b: Box, s: string, o: Obj = {}): Obj[] => [
   rect(b, { fill: ref('primary'), radius: b[3] / 2 }),
   text([b[0] + 16, b[1], b[2] - 32, b[3]], s, { font: LABEL, weight: 700, size: 20, fill: '#FFFFFF', letterSpacing: 0.08, transform: 'uppercase', align: 'center', valign: 'middle', maxLines: 1, ...o }),
@@ -71,7 +79,7 @@ function thumb() {
           rect([64, 612, 120, 10], { fill: ref('primary'), radius: 5 }),
           rect([194, 612, 30, 10], { fill: ref('accent'), radius: 5 }),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -135,15 +143,15 @@ function screens() {
           widget([1350, 380, 480, 150], 'clock', { id: 'clock', name: 'Clock', font: D, weight: 800, size: 120, fill: '#FFFFFF', align: 'left', config: { format: '12h' }, visibleWhen: '!showCountdown' }),
           // partner
           label([1360, 690, 460, 30], '{{sponsorLabel}}', { fill: '#FFFFFF99', visibleWhen: 'showSponsor' }),
-          rect([1360, 730, 460, 130], { fill: '#FFFFFF14', radius: 16, stroke: { color: '#FFFFFF33', width: 1.5, position: 'center' }, visibleWhen: 'showSponsor' }),
+          rect([1360, 730, 460, 130], { fill: '#FFFFFF14', radius: 16, stroke: { color: '#FFFFFF33', width: 1.5, position: 'center' }, innerShadow: well, visibleWhen: 'showSponsor' }),
           image([1390, 750, 400, 90], ref('sponsorLogo'), { id: 'sponsorLogo', name: 'Partner logo', fit: 'contain', placeholder: 'Partner logo', visibleWhen: 'showSponsor' }),
           // socials
-          rect([96, 940, 620, 64], { fill: '#FFFFFF', radius: 32, shadow: soft }),
+          rect([96, 940, 620, 64], { fill: '#FFFFFF', radius: 32, shadow: soft, bevel: lightBevel }),
           vec([120, 958, 28, 28], ICONS.person, [0, 0, 24, 24], { fill: ref('primary') }),
           widget([164, 944, 530, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 26, fill: ref('ink'), align: 'left', config: rotatorConfig(4000) }),
           label([1360, 968, 460, 30], 'STREAMING WITH WKEYCLUB', { fill: '#FFFFFF55', size: 14 }),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -179,22 +187,22 @@ function overlay() {
         [
           rect([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { radius: 22, stroke: { color: '#FFFFFF', width: 8, position: 'center' }, shadow: soft }),
           sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.2, band: 0.1, intensity: 0.5, duration: 5200, delay: 300 }),
-          rect([cam[0], cam[1] + cam[3] + 16, cam[2], 92], { fill: '#FFFFFF', radius: 16, shadow: soft }),
+          rect([cam[0], cam[1] + cam[3] + 16, cam[2], 92], { fill: '#FFFFFF', radius: 16, shadow: soft, bevel: lightBevel }),
           rect([cam[0] + 20, cam[1] + cam[3] + 36, 8, 52], { fill: ref('primary'), radius: 4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
           text([cam[0] + 44, cam[1] + cam[3] + 26, cam[2] - 64, 44], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 32, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           text([cam[0] + 44, cam[1] + cam[3] + 66, cam[2] - 64, 30], '{{role}}', { id: 'role', name: 'Title line', font: BODY, weight: 500, size: 20, fill: MUTED, maxLines: 1, valign: 'middle' }),
           // follower toast
-          rect([40, 40, 420, 76], { fill: '#FFFFFF', radius: 38, shadow: soft }),
+          rect([40, 40, 420, 76], { fill: '#FFFFFF', radius: 38, shadow: soft, bevel: lightBevel }),
           rect([52, 52, 52, 52], { fill: ref('primary'), radius: 26 }),
           vec([64, 64, 28, 28], ICONS.heart, [0, 0, 24, 24], { fill: '#FFFFFF' }),
           label([120, 46, 320, 28], 'Latest follower'),
           widget([120, 72, 320, 36], 'label', { id: 'follow', name: 'Latest follower', font: BODY, weight: 700, size: 24, fill: ref('ink'), align: 'left', config: { text: '{{latestFollow}}' } }),
           // partner card
-          rect([40, 920, 360, 120], { fill: '#FFFFFF', radius: 16, shadow: soft, visibleWhen: 'showSponsor' }),
+          rect([40, 920, 360, 120], { fill: '#FFFFFF', radius: 16, shadow: soft, bevel: lightBevel, visibleWhen: 'showSponsor' }),
           label([60, 932, 320, 26], 'Presented by', { visibleWhen: 'showSponsor' }),
           image([60, 962, 320, 66], ref('sponsorLogo'), { id: 'sponsorLogo', name: 'Partner logo', fit: 'contain', placeholder: 'Partner logo', visibleWhen: 'showSponsor' }),
           // socials pill
-          rect([1440, 40, 440, 60], { fill: ref('ink'), radius: 30, shadow: soft }),
+          rect([1440, 40, 440, 60], { fill: ref('ink'), radius: 30, shadow: soft, bevel: lightBevel }),
           widget([1460, 42, 400, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 24, fill: '#FFFFFF', align: 'center', config: rotatorConfig(5000) }),
         ],
         {
@@ -224,7 +232,7 @@ function closing() {
     ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
   ];
   const cardBlock = (x: number, y: number, w: number, s: number, i0: number): Obj[] => [
-    rect([x, y, w, 170 * s], { fill: '#FFFFFF', radius: 24 * s, shadow: soft, animation: enter('slide-up', i0) }),
+    rect([x, y, w, 170 * s], { fill: '#FFFFFF', radius: 24 * s, shadow: soft, bevel: lightBevel, animation: enter('slide-up', i0) }),
     image([x + 24 * s, y + 25 * s, 120 * s, 120 * s], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', animation: enter('scale-in', i0 + 1) }),
     text([x + 168 * s, y + 26 * s, w - 400 * s, 56 * s], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 40 * s, fill: ref('ink'), maxLines: 1, valign: 'middle', animation: enter('fade-in', i0 + 1) }),
     text([x + 168 * s, y + 84 * s, w - 400 * s, 34 * s], '@{{handle}} · {{cta2}}', { id: 'sub', name: 'Line under name', font: BODY, weight: 500, size: 22 * s, fill: MUTED, maxLines: 1, valign: 'middle', animation: enter('fade-in', i0 + 2) }),
@@ -299,16 +307,16 @@ function banner() {
         rect([0, 0, w, h], { fill: SLATE }),
         pattern([0, 0, w, h], 'dots', { color: '#1D2A3A12', spacing: 28 * u, size: 1.6 * u }),
         rect([photoX, 0, w - photoX, h], { fill: ref('ink') }),
-        image([photoX + 30 * u, cy + 30 * u, Math.min(cw * 0.38, w - photoX) - 30 * u, ch - 60 * u], ref('photo'), { id: 'photo', name: 'Photo', mask: 'rounded', radius: 20 * u }),
+        image([photoX + 30 * u, cy + 30 * u, Math.min(cw * 0.38, w - photoX) - 30 * u, ch - 60 * u], ref('photo'), { id: 'photo', name: 'Photo', mask: 'rounded', radius: 20 * u, shadow: soft }),
         image([cx, cy + 20 * u, 70 * u, 70 * u], ref('logo'), { id: 'logo', name: 'Logo', fit: 'contain' }),
         text([cx + (84 * u), cy + 20 * u, cw * 0.5, 70 * u], '@{{handle}}', { id: 'handleTop', name: 'Handle', font: LABEL, weight: 700, size: 26 * u, fill: ref('primary'), maxLines: 1, valign: 'middle' }),
         text([cx, cy + 110 * u, cw * 0.58, 120 * u], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 110 * u, letterSpacing: -0.03, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
         text([cx, cy + 236 * u, cw * 0.56, 70 * u], '{{tagline}}', { id: 'tagline', name: 'Tagline', font: BODY, weight: 500, size: 28 * u, lineHeight: 1.25, fill: MUTED, maxLines: 2, valign: 'top' }),
-        rect([cx, cy + 324 * u, cw * 0.5, 52 * u], { fill: '#FFFFFF', radius: 26 * u, shadow: soft }),
+        rect([cx, cy + 324 * u, cw * 0.5, 52 * u], { fill: '#FFFFFF', radius: 26 * u, shadow: soft, bevel: lightBevel }),
         rect([cx + 16 * u, cy + 342 * u, 16 * u, 16 * u], { fill: ref('accent'), radius: 8 * u }),
         text([cx + 44 * u, cy + 324 * u, cw * 0.5 - 60 * u, 52 * u], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: LABEL, weight: 700, size: 22 * u, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
       ],
-      { label: s.label, platforms: s.platforms, background: ref('bg'), guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
+      { label: s.label, platforms: s.platforms, background: ref('bg'), ...DEPTH, guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
     );
   };
   return template({
@@ -342,7 +350,7 @@ function panels() {
         W,
         H,
         [
-          rect([2, 2, W - 4, H - 4], { fill: ref('bg'), radius: 14, stroke: { color: '#1D2A3A1F', width: 2, position: 'center' } }),
+          rect([2, 2, W - 4, H - 4], { fill: ref('bg'), radius: 14, stroke: { color: '#1D2A3A1F', width: 2, position: 'center' }, bevel: lightBevel }),
           rect([18, 22, 56, 56], { fill: ref('primary'), radius: 28 }),
           ...panelIcons([32, 36, 28, 28], '#FFFFFF'),
           text([92, 8, 200, H - 16], '{{title}}', { id: 'title', name: 'Title', font: D, weight: 800, size: 32, letterSpacing: -0.02, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
