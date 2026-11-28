@@ -33,6 +33,9 @@ async function loadProfile(id: string, email: string | null, meta: { name?: stri
 
 /** Current user or null. Memoized per request. */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
+  // Always read request cookies first: this opts every page that checks auth out of static
+  // prerendering, whichever auth mode (or none) is configured at build time.
+  const store = await cookies();
   const env = serverEnv();
   if (env.authMode === 'supabase') {
     const supabase = await supabaseServer();
@@ -42,7 +45,6 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     return loadProfile(data.user.id, data.user.email ?? null, { name: m.full_name ?? m.name, avatar: m.avatar_url });
   }
   if (!devAdaptersAllowed()) return null;
-  const store = await cookies();
   const tok = verifyToken<{ uid: string; email: string }>(store.get(DEV_SESSION_COOKIE)?.value, 'dev-session');
   if (!tok) return null;
   const exists = await sql`select 1 from auth.users where id = ${tok.uid}`;
