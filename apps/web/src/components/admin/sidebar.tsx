@@ -79,11 +79,6 @@ export function AdminSidebar({ email, badges }: { email: string | null; badges: 
 
   return (
     <>
-      {/* KeycapMark shares gradient ids between instances; the first instance in the DOM must not sit
-          inside a display:none subtree (the desktop aside is hidden on mobile and vice versa). */}
-      <span aria-hidden className="pointer-events-none absolute size-px overflow-hidden opacity-0">
-        <KeycapMark size={1} />
-      </span>
       {/* desktop */}
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-line bg-ink lg:flex">
         <Brand />
