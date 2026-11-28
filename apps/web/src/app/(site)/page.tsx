@@ -8,8 +8,9 @@ import { UtmCapture } from '@/components/store/utm-capture';
 import { JsonLdScript } from '@/components/store/bits';
 import { ProductCard, toCardProduct } from '@/components/store/product-card';
 import { ProductImage } from '@/components/store/product-image';
-import { BrandHook } from '@/components/store/brand-hook';
-import { heroTemplates, products, storeCategories } from '@/components/store/queries';
+import { Hero } from '@/components/store/hero';
+import { heroData } from '@/components/store/hero-data';
+import { products, storeCategories } from '@/components/store/queries';
 import { TOOL_BY_SLUG, FEATURED_TOOL_SLUGS } from '@/content/tools';
 import type { Product } from '@/server/types';
 
@@ -38,7 +39,7 @@ function firstImage(list: Product[]) {
 }
 
 export default async function Home() {
-  const [hero, featured, all, categories] = await Promise.all([heroTemplates(), products({ featured: true, limit: 8 }), products({ limit: 500 }), storeCategories()]);
+  const [hero, featured, all, categories] = await Promise.all([heroData(), products({ featured: true, limit: 8 }), products({ limit: 500 }), storeCategories()]);
   const freeCount = all.filter((p) => p.priceCents === 0).length;
   const picks = (featured.length ? featured : all).slice(0, 8).map(toCardProduct);
   const kits = all.filter((p) => p.kind === 'bundle' && p.categorySlug === 'creator-branding');
@@ -48,19 +49,16 @@ export default async function Home() {
       <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
       <UtmCapture />
 
-      <Container className="pb-16 pt-10 sm:pt-14">
-        {hero.length > 0 ? (
-          <BrandHook items={hero.map((h) => ({ id: h.id, name: h.name, kind: h.kind, template: h.template }))} />
-        ) : (
-          <div className="max-w-2xl">
-            <h1 className="display text-[40px] sm:text-[52px]">Stream graphics you can edit in your browser</h1>
-            <p className="mt-5 text-[17px] text-bone-2">Overlays, stream screens, thumbnails, closing cards and OBS widgets for Twitch, YouTube and Kick.</p>
-          </div>
-        )}
-      </Container>
+      {hero.sets.length > 0 ? (
+        <Hero sets={hero.sets} initial={hero.initial} />
+      ) : (
+        <Container className="pb-16 pt-14">
+          <h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">Design your whole stream in one place</h1>
+        </Container>
+      )}
 
       {categories.length > 0 && (
-        <Container className="py-12">
+        <Container className="pb-12 pt-16">
           <h2 className="display text-3xl">Shop by what you need</h2>
           <div className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
             {categories.map((c) => {

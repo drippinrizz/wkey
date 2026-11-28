@@ -150,3 +150,30 @@
   }
   .prose-wk strong { color: var(--color-bone); }
 }
+
+/* outside @layer so it beats utility classes */
+/* homepage header on the acid hero: everything goes ink */
+.header-acid,
+.header-acid a,
+.header-acid button {
+  color: #111110 !important;
+}
+.header-acid a:hover {
+  color: #111110 !important;
+  opacity: 0.65;
+}
+.header-acid .bg-ink-3 {
+  background: #111110 !important;
+  color: var(--color-acid) !important;
+}
+.header-acid .bg-ink-3 * {
+  color: var(--color-acid) !important;
+}
+.header-acid .bg-acid {
+  background: #111110 !important;
+  color: var(--color-acid) !important;
+}
+/* the mobile menu panel stays dark inside the acid header */
+.header-acid .bg-ink a {
+  color: var(--color-bone) !important;
+}

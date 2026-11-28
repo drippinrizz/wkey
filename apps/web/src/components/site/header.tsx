@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Logo } from './logo';
 import { getUser } from '@/server/auth';
-import { CartButton, MobileMenu } from './header-client';
+import { CartButton, MobileMenu, HeaderFrame } from './header-client';
 
 export const NAV = [
   { href: '/shop', label: 'Shop' },
@@ -13,7 +13,7 @@ export const NAV = [
 export async function SiteHeader() {
   const user = await getUser().catch(() => null);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink">
+    <HeaderFrame>
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-10">
           <Logo />
@@ -52,6 +52,6 @@ export async function SiteHeader() {
           <MobileMenu nav={NAV} signedIn={!!user} />
         </div>
       </div>
-    </header>
+    </HeaderFrame>
   );
 }

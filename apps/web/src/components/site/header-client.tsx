@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useCart } from '@/lib/cart';
 
@@ -33,4 +35,10 @@ export function MobileMenu({ nav, signedIn }: { nav: { href: string; label: stri
       )}
     </div>
   );
+}
+
+/** The header sits on the acid hero on the homepage and on ink everywhere else. */
+export function HeaderFrame({ children }: { children: ReactNode }) {
+  const onHome = usePathname() === '/';
+  return <header className={onHome ? 'header-acid sticky top-0 z-40 border-b border-[#111110]/15 bg-acid' : 'sticky top-0 z-40 border-b border-line bg-ink'}>{children}</header>;
 }
