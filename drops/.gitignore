@@ -1,0 +1,2 @@
+# Exported announcement recipient lists hold email addresses — never commit them.
+*.txt
