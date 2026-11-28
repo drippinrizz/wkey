@@ -1,7 +1,8 @@
-"""Builds merch/lookbook/ (index.html + img/) for the Members' Collection.
+"""Builds merch/lookbook/ (index.html + img/) from merch/print/.
 
-Usage: python3 merch/lookbook.py   (after node merch/club/build.mjs and node merch/build.mjs)
+Usage: python3 merch/lookbook.py   (after node merch/build.mjs; needs Pillow)
 """
+import re
 from pathlib import Path
 from PIL import Image
 
@@ -12,20 +13,21 @@ IMG.mkdir(parents=True, exist_ok=True)
 for f in IMG.glob("*"):
     f.unlink()
 
-GREEN, CREAM, PURPLE, BONE = "#1E3A2F", "#EFE7D6", "#5B4BB7", "#E6DECB"
+INK, BONE, ACID = "#111110", "#F3F1EA", "#C6FF3D"
+BLACK = "#161614"
+DARKS = (BLACK, INK)
 
 
-def img(name, width=700):
+def img(name, width=900):
     im = Image.open(PRINT / f"{name}.png")
     im.thumbnail((width, width * 4))
     im.save(IMG / f"{name}.webp", "WEBP", quality=90, method=6)
     return f"img/{name}.webp", im.size
 
 
-def art(name, x, y, w, width=700):
+def art(name, x, y, w, width=900):
     src, (iw, ih) = img(name, width)
-    h = w * ih / iw
-    return f'<image href="{src}" x="{x}" y="{y}" width="{w}" height="{h:.1f}"/>'
+    return f'<image href="{src}" x="{x}" y="{y}" width="{w}" height="{w * ih / iw:.1f}"/>'
 
 
 def shade(fill, dark=False):
@@ -54,7 +56,7 @@ HOODIE = ("M300 80 C360 92 430 100 500 100 C570 100 640 92 700 80 L870 140 C930 
 
 
 def tee(color, *layers, back=False, kit_trim=None):
-    dark = color in (GREEN, PURPLE, "#16141c")
+    dark = color in DARKS
     edge = "#00000033"
     neck = ("M312 52 C400 92 600 92 688 52" if back else "M330 54 C380 150 620 150 670 54")
     inner = "" if back else f'<path d="M330 54 C380 150 620 150 670 54 C620 70 380 70 330 54 Z" fill="#000" opacity=".25"/>'
@@ -78,7 +80,9 @@ def tee(color, *layers, back=False, kit_trim=None):
     )
 
 
-def hoodie(color, *layers):
+def hoodie(color, *layers, back=False):
+    if back:
+        return hoodie_back(color, *layers)
     return (
         f'<svg viewBox="0 0 1000 1120" role="img">{DEFS}<clipPath id="g"><path d="{HOODIE}"/></clipPath>'
         f'<path d="M300 84 C290 -20 710 -20 700 84 C680 150 600 175 500 178 C400 175 320 150 300 84 Z" fill="{color}"/>'
@@ -88,7 +92,7 @@ def hoodie(color, *layers):
         f'<rect x="180" y="990" width="640" height="0" fill="#000"/></g>'
         f'<path d="M318 86 C340 200 430 250 500 262 C570 250 660 200 682 86 C640 150 560 175 500 178 C440 175 360 150 318 86 Z" fill="#000" opacity=".35"/>'
         f'<path d="M318 86 C340 200 430 250 500 262 M682 86 C660 200 570 250 500 262" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="5"/>'
-        f'<path d="M462 240 L452 440 M538 240 L548 440" stroke="{CREAM}" stroke-width="9" stroke-linecap="round"/>'
+        f'<path d="M462 240 L452 440 M538 240 L548 440" stroke="#EDEAE0" stroke-width="9" stroke-linecap="round"/>'
         f'<rect x="444" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/><rect x="540" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/>'
         f'<path d="M300 700 L700 700 L760 950 L240 950 Z" fill="#000" opacity=".12"/>'
         f'<path d="M300 700 L700 700 L760 950 L240 950 Z" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="4"/>'
@@ -137,163 +141,151 @@ def pair(a, b):
     return f'<div class="pair">{a}{b}</div>'
 
 
-tee, hoodie, cap = (lambda f: lambda *a, **k: uniq(f(*a, **k)))(tee), (lambda f: lambda *a, **k: uniq(f(*a, **k)))(hoodie), (lambda f: lambda *a, **k: uniq(f(*a, **k)))(cap)
+def hoodie_back(color, *layers):
+    return (
+        f'<svg viewBox="0 0 1000 1120" role="img">{DEFS}<clipPath id="g"><path d="{HOODIE}"/></clipPath>'
+        f'<path d="{HOODIE}" fill="{color}"/><g clip-path="url(#g)">{shade(color, color in DARKS)}</g>'
+        f'<path d="M318 84 C300 300 700 300 682 84 C600 110 400 110 318 84 Z" fill="{color}"/>'
+        f'<path d="M318 84 C300 300 700 300 682 84 C600 110 400 110 318 84 Z" fill="#000" opacity=".14"/>'
+        f'<path d="M500 96 L500 286" stroke="#000" stroke-opacity=".25" stroke-width="4"/>'
+        f'<path d="M188 990 L812 990 L812 1070 C812 1080 805 1086 795 1086 L205 1086 C195 1086 188 1080 188 1070 Z" fill="{color}"/>'
+        f'<path d="M188 990 L812 990 L812 1070 C812 1080 805 1086 795 1086 L205 1086 C195 1086 188 1080 188 1070 Z" fill="#000" opacity=".18"/>'
+        f'<path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="{color}"/>'
+        f'<path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="#000" opacity=".2"/>'
+        f'{"".join(layers)}<path d="{HOODIE}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/></svg>'
+    )
 
-crest_g = art("crest-green", 586, 222, 128)
-crest_c = art("crest-cream", 586, 222, 128)
-nape_g = art("nape-green", 420, 112, 160)
-kit_front = art("kit-front-cream", 300, 300, 400)
-crest_c_small = art("crest-cream", 604, 205, 96)
-back_looped = art("kit-back-looped-up", 290, 150, 420)
-back_apo = art("kit-back-apotheosis", 290, 150, 420)
-wordmark = art("wordmark-cream", 350, 520, 300)
-cap_mark = art("cap-cream", 420, 270, 160)
 
-keys = []
-for k in ("keycap-cream", "keycap-green"):
-    src, _ = img(k, 700)
-    keys.append(f'<img src="{src}" alt="">')
+def beanie(color, *layers):
+    ribs = "".join(f'<path d="M{x} 640 L{x} 860" stroke="#000" stroke-opacity=".22" stroke-width="5"/>' for x in range(215, 800, 26))
+    return (
+        f'<svg viewBox="0 0 1000 1120" role="img">{DEFS}'
+        f'<path d="M210 660 C200 330 330 190 500 190 C670 190 800 330 790 660 Z" fill="{color}"/>'
+        f'<path d="M210 660 C200 330 330 190 500 190 C670 190 800 330 790 660 Z" fill="#fff" opacity=".04"/>'
+        f'<path d="M190 630 L810 630 C826 630 832 640 832 656 L832 846 C832 862 824 872 806 872 L194 872 C176 872 168 862 168 846 L168 656 C168 640 174 630 190 630 Z" fill="{color}"/>'
+        f'{ribs}<path d="M168 660 L832 660" stroke="#000" stroke-opacity=".3" stroke-width="4"/>'
+        f'<rect x="168" y="630" width="664" height="242" rx="26" fill="#000" opacity=".12"/>'
+        f'{"".join(layers)}</svg>'
+    )
 
-TIERS = [("LIL DUB", "5"), ("WARMING WUP", "25"), ("LOWERCASE LEGEND", "100"), ("WPRESSION SESSION", "250"),
-         ("LOOPED UP", "500"), ("1000 WAILS", "1000"), ("THE WOKE W", "10K"), ("THE WHISPERING W", "25K"),
-         ("WANDERER", "50K"), ("WREFLECTION ETERNAL", "100K"), ("DEVOTEE", "250K"), ("SHRINE OF THE KEY", "500K"),
-         ("APOTHEOSIS", "1M")]
+
+def flat(src_name, bg_name=None):
+    s, _ = img(src_name, 900)
+    return f'<img class="flat" src="{s}" alt="">'
+
+
+tee, hoodie, cap, beanie = (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(tee), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(hoodie), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(cap), (lambda f: (lambda *a, **k: uniq(f(*a, **k))))(beanie)
 
 PRODUCTS = [
-    ("Members Cap", "Unstructured dad hat, club green. The keycap mark is embroidered in bone thread, with nothing else on it.",
-     cap(GREEN, cap_mark), "cap-cream.png · front, 2.25 in embroidery", "stage-bone", "Drop 1"),
-    ("Crest Tee", "Heavyweight bone tee. A small crest on the chest, and “press W to continue” under the back collar.",
-     pair(tee(CREAM, crest_g), tee(CREAM, nape_g, back=True)), "crest-green.png · left chest 3.5 in<br>nape-green.png · back neck 3 in", "stage-sand", "Drop 1"),
-    ("Home Kit", "Football-shirt cut in club green. The sponsor is the in-game power-up. The back carries your tier.",
-     pair(tee(GREEN, crest_c_small, kit_front, kit_trim=CREAM), tee(GREEN, back_looped, back=True, kit_trim=CREAM)),
-     "kit-front-cream.png · center chest 10 in<br>kit-back-*.png · back 11 in (13 tiers)", "stage-bone", "Drop 1"),
-    ("Away Kit", "The same kit in the site's purple. Only for people who reached the top: Apotheosis, 1M.",
-     pair(tee(PURPLE, crest_c_small, kit_front, kit_trim=CREAM), tee(PURPLE, back_apo, back=True, kit_trim=CREAM)),
-     "kit-back-apotheosis.png · back 11 in", "stage-sand", "Drop 2"),
-    ("Club Hoodie", "Heavyweight green hoodie with a small embroidered wordmark. Reads as a club, not a game.",
-     hoodie(GREEN, wordmark), "wordmark-cream.png · chest 4 in embroidery", "stage-bone", "Drop 1"),
-    ("The W Key", "A real, custom W keycap in bone and green. Put the club on your keyboard.",
-     f'<div class="keys">{"".join(keys)}</div>', "keycap-legend-green.png · keycap legend", "stage-sand", "Drop 1"),
+    ("Logo hoodie", "Heavyweight hoodie in neon green with the KEYCLUB wordmark across the chest, black on green like the homepage.",
+     hoodie(ACID, art("wordmark-ink", 310, 500, 380)), [("wordmark-ink.png", "chest, 11 in wide")], "stage-a"),
+    ("Logo tee", "Black heavyweight tee with the same wordmark in bone.",
+     tee(BLACK, art("wordmark-bone", 300, 250, 400)), [("wordmark-bone.png", "chest, 11 in wide")], "stage-b"),
+    ("Be right back hoodie", "The BRB screen as a hoodie. Under the back collar it says what the screen footer says.",
+     pair(hoodie(BLACK, art("brb-front", 300, 505, 400)), hoodie(BLACK, art("brb-back", 410, 300, 180), back=True)),
+     [("brb-front.png", "chest, 11 in wide"), ("brb-back.png", "back neck, 3.5 in")], "stage-a"),
+    ("Starting soon tee", "Bone tee with the Starting Soon screen, countdown card included.",
+     tee(BONE, art("starting-soon", 300, 230, 400)), [("starting-soon.png", "front, 11 in wide")], "stage-b"),
+    ("Offline beanie", "Black rib beanie. Grey status dot and Offline, embroidered on the cuff.",
+     beanie(BLACK, art("offline-beanie", 370, 700, 260)), [("offline-beanie.png", "cuff, 4 in embroidery")], "stage-a"),
+    ("Keycap cap", "Black dad hat with the keycap embroidered flat on the front panel.",
+     cap(BLACK, art("hat-keycap", 430, 280, 140)), [("hat-keycap.png", "front, 2.25 in embroidery")], "stage-b"),
+    ("The W keycap", "The logo as a real keycap, in cream and in green.",
+     f'<div class="keys"><img src="{img("keycap-cream", 800)[0]}" alt="Cream W keycap"><img src="{img("keycap-acid", 800)[0]}" alt="Green W keycap"></div>',
+     [("keycap-cream.png", "product shot"), ("keycap-acid.png", "product shot")], "stage-a"),
+    ("Keycap sticker", "Die-cut vinyl sticker of the 3D keycap.",
+     f'<img class="sticker" src="{img("sticker", 800)[0]}" alt="Keycap sticker">', [("sticker.png", "4 in, white edge is the cut line")], "stage-b"),
 ]
 
 
+def size(name):
+    w, h = Image.open(PRINT / name).size
+    return f"{w} × {h}"
+
+
 def card(p):
-    title, note, stage, files, cls, drop = p
+    title, note, stage, files, cls = p
+    rows = "".join(f'<li><code>{f}</code> <span>{where}, {size(f)} px</span></li>' for f, where in files)
     return f"""<article class="card">
   <div class="stage {cls}">{stage}</div>
-  <div class="info">
-    <div class="row"><h3>{title}</h3><span class="drop">{drop}</span></div>
-    <p>{note}</p>
-    <p class="files">{files}</p>
-  </div>
+  <h3>{title}</h3>
+  <p>{note}</p>
+  <ul class="files">{rows}</ul>
 </article>"""
 
 
-tiers = "".join(f'<li><span class="n">{n}</span><span class="t">{t.title() if not t[0].isdigit() else t}</span></li>' for t, n in TIERS)
-crest_src, _ = img("crest-green", 600)
-crest_dark, _ = img("crest-cream", 600)
-
-html = f"""<title>W Key Club Members</title>
+html = f"""<title>WKeyClub Merch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap">
 <style>
-/* Layout: club-letterhead hero with the crest, product cards in pairs, tier ladder, launch notes. */
+/* Follows the site's docs/DESIGN.md: products lead, one typeface (Archivo), sentence case, dark ink, no decoration. */
 :root {{
-  --bg: #F1EBDD; --fg: #1E3A2F; --muted: #5b6b62; --line: #d8cfbb; --surface: #F8F4EA;
-  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #5B4BB7;
-  --serif: 'Libre Caslon Text', Georgia, serif; --body: 'Inter', system-ui, sans-serif;
-  --ath: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  color-scheme: dark;
+  --ink: #111110; --ink-2: #181816; --ink-3: #20201d; --line: #2f2f2a;
+  --bone: #f3f1ea; --bone-2: #d3d0c6; --mute: #a29f94;
+  --sans: 'Archivo', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
 }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
-  --bg: #15231d; --fg: #EFE7D6; --muted: #a8b3a9; --line: #2c3f36; --surface: #1a2b24;
-  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #a89bff; color-scheme: dark }} }}
-:root[data-theme="dark"] {{
-  --bg: #15231d; --fg: #EFE7D6; --muted: #a8b3a9; --line: #2c3f36; --surface: #1a2b24;
-  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #a89bff; color-scheme: dark }}
-body {{ background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }}
-.wrap {{ max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
-header.wrap {{ padding-block: 56px 40px; display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; border-bottom: 1px solid var(--line); }}
-.crest {{ width: 100%; }}
-.crest.dark {{ display: none; }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) .crest.light {{ display: none; }} :root:not([data-theme="light"]) .crest.dark {{ display: block; }} }}
-:root[data-theme="dark"] .crest.light {{ display: none; }} :root[data-theme="dark"] .crest.dark {{ display: block; }}
-.eyebrow {{ font: 600 12px var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }}
-h1 {{ font: 400 clamp(40px, 6vw, 72px)/1.02 var(--serif); margin: 0 0 16px; letter-spacing: -.01em; text-wrap: balance; }}
-.lede {{ max-width: 60ch; margin: 0; color: var(--muted); font-size: 16px; }}
-main.wrap {{ padding-block: 40px 80px; display: grid; gap: 56px; }}
-h2 {{ font: 600 12px var(--body); letter-spacing: .22em; text-transform: uppercase; margin: 0 0 18px; color: var(--muted); }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 24px; }}
-.card {{ background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }}
-.stage {{ aspect-ratio: 16 / 11; display: grid; place-items: center; padding: 24px; max-width: 100%; }}
-.stage-bone {{ background: var(--bone); }} .stage-sand {{ background: var(--sand); }}
-.stage > svg {{ height: 100%; width: auto; max-width: 100%; }}
-.pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; height: 100%; }}
+body {{ background: var(--ink); color: var(--bone); font: 16px/1.55 var(--sans); }}
+.wrap {{ max-width: 1240px; margin: 0 auto; padding-block: 40px 88px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }}
+.top {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; padding-bottom: 32px; border-bottom: 1px solid var(--line); }}
+.top img {{ width: 100%; max-width: 560px; }}
+h1 {{ font: 800 clamp(34px, 5vw, 56px)/1.02 var(--sans); letter-spacing: -0.035em; margin: 0 0 14px; text-wrap: balance; }}
+.lede {{ margin: 0; color: var(--bone-2); max-width: 56ch; font-size: 17px; }}
+h2 {{ font: 800 28px/1.1 var(--sans); letter-spacing: -0.02em; margin: 56px 0 20px; }}
+.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 40px 20px; }}
+.card {{ min-width: 0; display: grid; gap: 6px; align-content: start; }}
+.stage {{ aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; padding: 20px; max-width: 100%; overflow: hidden; }}
+.stage-a {{ background: #e8e5dc; }} .stage-b {{ background: #d9d5c9; }}
+.stage > svg {{ width: 100%; height: 100%; }}
+.pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; }}
 .pair svg {{ width: 100%; height: 100%; }}
-.keys {{ display: grid; grid-template-columns: 1fr 1fr; width: 100%; align-items: center; }}
-.keys img {{ width: 100%; }}
-.info {{ padding: 18px 22px 22px; display: grid; gap: 8px; }}
-.row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }}
-h3 {{ font: 400 28px/1.1 var(--serif); margin: 0; }}
-.drop {{ font: 600 11px var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }}
-.info p {{ margin: 0; color: var(--muted); max-width: 62ch; }}
-.info .files {{ font: 12px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); opacity: .85; }}
-.tiers {{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }}
-.tiers li {{ background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }}
-.tiers .n {{ font: 900 40px/1 var(--ath); }}
-.tiers .t {{ font: 800 15px var(--ath); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }}
-.tiers li:last-child {{ background: var(--accent); color: #fff; grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px; }} .tiers li:last-child .t {{ color: #fff; opacity: .85; }}
-.note {{ color: var(--muted); margin: 12px 0 0; max-width: 70ch; }}
-.cols {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }}
-.cols section {{ border-top: 2px solid var(--fg); padding-top: 14px; min-width: 0; }}
-.cols h4 {{ font: 400 24px/1.15 var(--serif); margin: 0 0 8px; }}
-.cols p, .cols li {{ color: var(--muted); margin: 0; }}
+.keys {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; align-items: center; }}
+.keys img, .sticker {{ width: 100%; }}
+.sticker {{ max-width: 78%; filter: drop-shadow(0 10px 16px rgba(0,0,0,.18)); }}
+h3 {{ font: 600 18px/1.3 var(--sans); margin: 10px 0 0; }}
+.card p {{ margin: 0; color: var(--bone-2); font-size: 15px; }}
+.files {{ list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13px; color: var(--mute); }}
+.files code {{ font: 12px var(--mono); color: var(--bone-2); }}
+.cols {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px; }}
+.cols h3 {{ margin: 0 0 8px; }}
+.cols p, .cols li {{ color: var(--bone-2); margin: 0; font-size: 15px; }}
 .cols ul {{ margin: 0; padding-left: 18px; display: grid; gap: 6px; }}
-@media (max-width: 640px) {{ header.wrap {{ grid-template-columns: 1fr; }} .crest {{ width: 140px; }} }}
+@media (max-width: 700px) {{ .top {{ grid-template-columns: 1fr; }} }}
 </style>
-<header class="wrap">
-  <div><img class="crest light" src="{crest_src}" alt="W Key Club crest"><img class="crest dark" src="{crest_dark}" alt=""></div>
-  <div>
-    <p class="eyebrow">Members' Collection · Drop 1</p>
-    <h1>W Key Club, est. MMXXV</h1>
-    <p class="lede">The site is called a club, so the merch dresses like one: a crest, club colors and a football kit. The game shows up only as in-jokes for people who play: the power-up as the shirt sponsor, achievement tiers as kit numbers, and “press W to continue” under the collar.</p>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>WKeyClub merch</h1>
+      <p class="lede">Eight pieces for streamers, using the site's logo, colors and type. The keycap is rendered from the same 3D model as the logo on the site. The text pieces are the stream screens people already buy here: Be right back, Starting soon and Offline.</p>
+    </div>
+    <img src="{img('wordmark-bone', 1100)[0]}" alt="KEYCLUB wordmark with the W keycap">
+  </header>
+
+  <h2>Pieces</h2>
+  <div class="grid">{''.join(card(p) for p in PRODUCTS)}</div>
+
+  <h2>Making them</h2>
+  <div class="cols">
+    <section>
+      <h3>Blanks</h3>
+      <ul>
+        <li>Hoodies: Independent IND4000 or Cotton Heritage M2580. The green one is safety green or neon lime. Match it to #C6FF3D on a sample.</li>
+        <li>Tees: Comfort Colors 1717 in black and ivory.</li>
+        <li>Beanie: Yupoong 1501KC cuffed beanie, black.</li>
+        <li>Cap: Yupoong 6245CM dad hat, black.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Where to sell</h3>
+      <p>Fourthwall is the quickest. It's a free hosted shop with print on demand, embroidery and custom keycaps, and it handles payment and shipping. Printful with Stripe or Shopify works if you want the shop inside wkeyclub.com later.</p>
+    </section>
+    <section>
+      <h3>Before launch</h3>
+      <p>Order one of each and check two things: the neon green against the site's green, and the small text under the hoodie collar.</p>
+    </section>
   </div>
-</header>
-<main class="wrap">
-  <section>
-    <h2>The collection</h2>
-    <div class="grid">{''.join(card(p) for p in PRODUCTS)}</div>
-  </section>
-  <section>
-    <h2>Pick your tier</h2>
-    <ul class="tiers">{tiers}</ul>
-    <p class="note">Every achievement in the game is a kit back: name on top, W count as the number. There is one print file per tier. Sell them as variants of the Home Kit, and keep the purple Away Kit for Apotheosis only.</p>
-  </section>
-  <section class="cols">
-    <section>
-      <h4>What we borrowed</h4>
-      <ul>
-        <li>A real fashion genre instead of game art. Devolver did an athletic club, FlyQuest did Von Dutch, and G2 did Umbro football kits.</li>
-        <li>Small marks on good blanks. 100 Thieves aimed for pieces that don't read as gaming merch.</li>
-        <li>In-jokes that only players catch, the way Fangamer works.</li>
-        <li>Limited drops. Drop 1 first, Away Kit later.</li>
-      </ul>
-    </section>
-    <section>
-      <h4>Blanks</h4>
-      <ul>
-        <li>Tee: Comfort Colors 1717 or another heavyweight, in bone.</li>
-        <li>Hoodie: Cotton Heritage or Independent heavyweight, in forest.</li>
-        <li>Kit: a polyester sports tee with a contrast V-neck, or a cut-and-sew all-over-print jersey.</li>
-        <li>Cap: an unstructured dad hat, forest green.</li>
-      </ul>
-    </section>
-    <section>
-      <h4>Getting it live</h4>
-      <p>Fourthwall is the fastest route: a free hosted store with print-on-demand that also makes custom keycaps. Use Printful with Shopify if you want the store on wkeyclub.com. Order a sample of everything before announcing.</p>
-    </section>
-  </section>
-</main>"""
+</div>"""
 
 (OUT / "index.html").write_text(html)
 print("wrote lookbook:", sum(f.stat().st_size for f in IMG.iterdir()) // 1024, "KB images")

@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Archivo;font-weight:400;src:url('/fonts/archivo-400.ttf')}
+@font-face{font-family:Archivo;font-weight:600;src:url('/fonts/archivo-600.ttf')}
+@font-face{font-family:Archivo;font-weight:800;src:url('/fonts/archivo-800.ttf')}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<body><script type="module">
+import { DESIGNS } from '/render/designs.js';
+window.ids = DESIGNS.map((d) => d.id);
+window.renderDesign = async (id, scale = 1) => {
+  await Promise.all([400, 600, 800].map((w) => document.fonts.load(`${w} 40px Archivo`)));
+  const d = DESIGNS.find((x) => x.id === id);
+  const c = document.createElement('canvas');
+  c.width = Math.round(d.w * scale); c.height = Math.round(d.h * scale);
+  const ctx = c.getContext('2d');
+  if (scale !== 1) ctx.scale(scale, scale);
+  await d.draw(ctx, d.w, d.h);
+  document.body.replaceChildren(c);
+  return [c.width, c.height];
+};
+window.ready = true;
+</script>

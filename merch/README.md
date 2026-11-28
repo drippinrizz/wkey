@@ -1,61 +1,51 @@
-# W Key Club: Members' Collection
+# WKeyClub merch
 
-The merch treats W Key Club as a members' club with a football-kit side, not a
-game shirt. The game shows up only as in-jokes for players:
+Merch for the WKeyClub creator-commerce site (`claude/wkeyclub-creator-commerce-jyk28m`),
+built from that site's own brand: the 3D W keycap, the KEYCLUB wordmark, Archivo,
+ink `#111110`, bone `#F3F1EA` and acid green `#C6FF3D`. The keycap uses the same 3D
+model as the site's logo (`apps/web/src/components/brand/keycap-model.ts`), so renders
+match what visitors see.
 
-- the Auto Click power-up is the kit's shirt sponsor
-- every achievement tier is a kit back (name plus W count as the number)
-- "press W to continue" is printed under the back collar
-- the product is a real custom W keycap
-
-Club colors: green `#1E3A2F`, bone `#EFE7D6`, and the site's purple `#5B4BB7` for
-the away kit. Type: Libre Caslon (club), Big Shoulders Display (kit). All artwork is
-one color, so the same files work for embroidery, screen print and DTG.
+The text pieces use the stream screens the site sells: Be right back, Starting soon and
+Offline. They follow `docs/DESIGN.md`: sentence case, no puns, no em dashes.
 
 Open `lookbook/index.html` for the mockups.
 
-## Lineup
+## Pieces
 
-| Piece | Blank | Files |
-| --- | --- | --- |
-| Members Cap | Unstructured dad hat, forest green | `cap-cream.png`: front, 2.25 in embroidery |
-| Crest Tee | Heavyweight tee (e.g. Comfort Colors 1717), bone | `crest-green.png`: left chest 3.5 in; `nape-green.png`: back neck 3 in |
-| Home Kit | Sports tee with contrast V-neck, or an AOP jersey, green | `kit-front-cream.png`: center chest 10 in; `kit-back-<tier>.png`: back 11 in |
-| Away Kit (drop 2) | Same, in purple | `kit-front-cream.png` + `kit-back-apotheosis.png` |
-| Club Hoodie | Heavyweight hoodie, forest green | `wordmark-cream.png`: chest 4 in embroidery |
-| The W Key | Custom keycap (Fourthwall offers these) | `keycap-legend-green.png`; product shots `keycap-cream.png`, `keycap-green.png` |
+| Piece | Blank | File | Placement |
+| --- | --- | --- | --- |
+| Logo hoodie | Neon green hoodie (match to #C6FF3D) | `wordmark-ink.png` | chest, 11 in |
+| Logo tee | Black heavyweight tee | `wordmark-bone.png` | chest, 11 in |
+| Be right back hoodie | Black hoodie | `brb-front.png`, `brb-back.png` | chest 11 in; back neck 3.5 in |
+| Starting soon tee | Ivory/bone tee | `starting-soon.png` | front, 11 in |
+| Offline beanie | Black cuffed beanie | `offline-beanie.png` | cuff, 4 in embroidery |
+| Keycap cap | Black dad hat | `hat-keycap.png` | front, 2.25 in embroidery |
+| The W keycap | Custom keycap | `keycap-cream.png`, `keycap-acid.png` | product shots |
+| Keycap sticker | Die-cut vinyl | `sticker.png` | 4 in; white edge is the cut line |
 
-There are 13 kit backs, one per achievement, from `kit-back-lil-dub.png` (5) to
-`kit-back-apotheosis.png` (1M). Sell them as variants of the Home Kit. Cream
-versions of the crest and nape files are included for dark garments.
+All files in `print/` are transparent PNGs at 300 DPI.
 
-## Files
-
-| Path | What it is |
-| --- | --- |
-| `print/` | Upload these. Transparent PNGs at 300 DPI. |
-| `svg/` | Vector sources (needs the fonts in `fonts/`). |
-| `club/designs.mjs` | All club artwork as code: crest, marks, kit type, tiers. |
-| `club/build.mjs` | Renders `club/designs.mjs` to `print/` and `svg/`. |
-| `build.mjs`, `scene/` | Renders the 3D keycap product shots. |
-| `lookbook.py` | Builds `lookbook/` (needs Pillow). |
-| `fonts/` | Libre Caslon Text, Big Shoulders Display and others. All SIL Open Font License. |
-
-Rebuild everything:
+## Rebuilding
 
 ```sh
 cd merch && npm install
-node club/build.mjs && node build.mjs && python3 lookbook.py
+node build.mjs          # renders render/designs.js to print/
+python3 lookbook.py     # builds lookbook/ (needs Pillow)
 ```
 
-## Fulfillment
+`render/keycap.js` is the site's keycap model and lighting, ported to plain JS.
+`render/designs.js` holds every layout. Fonts are Archivo from the site (SIL OFL, see
+`fonts/OFL-archivo.txt`).
 
-Fourthwall is the fastest route: a free hosted store with print-on-demand, and it
-makes custom keycaps. Use Printful with Shopify if you want the store on your own
-domain. Order a sample of everything before announcing.
+## Selling
+
+Fourthwall is the quickest: a free hosted shop with print on demand, embroidery and
+custom keycaps. Printful with Stripe or Shopify works if the shop should live inside
+wkeyclub.com later. Order one of each before launch, and check the neon green against
+the site's green.
 
 ## Heads-up on deploys
 
-`.github/workflows/deploy.yml` uploads the whole repo to `public_html/` when `main`
-changes. Add `**/merch/**` to its `exclude:` list before merging, or this folder goes
-live at `wkeyclub.com/merch/`.
+`main`'s `.github/workflows/deploy.yml` uploads the whole repo to `public_html/`. Add
+`**/merch/**` to its `exclude:` list before merging, or this folder goes live.
