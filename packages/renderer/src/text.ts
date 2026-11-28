@@ -3,6 +3,8 @@ import type { Ctx2D } from './types';
 
 export interface TextLayout {
   fontSize: number;
+  /** a single word had to be split across lines (autoFit avoids this when it can) */
+  brokeWord?: boolean;
   lines: string[];
   lineHeightPx: number;
   /** measured width per line (px, includes letter spacing) */
@@ -36,8 +38,9 @@ export function measure(ctx: Ctx2D, text: string, spacingPx: number): number {
 }
 
 /** Greedy word wrap; long words are broken by character. Explicit \n respected. */
-function wrap(ctx: Ctx2D, text: string, maxWidth: number, spacingPx: number): string[] {
+function wrap(ctx: Ctx2D, text: string, maxWidth: number, spacingPx: number): { lines: string[]; brokeWord: boolean } {
   const out: string[] = [];
+  let brokeWord = false;
   for (const para of text.split('\n')) {
     // CJK has no spaces — allow breaking between any characters
     const tokens = /[　-鿿＀-￯]/.test(para) ? [...para] : para.split(/(\s+)/);
@@ -47,6 +50,7 @@ function wrap(ctx: Ctx2D, text: string, maxWidth: number, spacingPx: number): st
       if (measure(ctx, candidate.trimEnd(), spacingPx) <= maxWidth || !line.trim()) {
         if (!line.trim() && measure(ctx, tok, spacingPx) > maxWidth && tok.trim()) {
           // break a single overlong word
+          brokeWord = true;
           let chunk = '';
           for (const ch of [...tok]) {
             if (measure(ctx, chunk + ch, spacingPx) > maxWidth && chunk) {
@@ -63,7 +67,7 @@ function wrap(ctx: Ctx2D, text: string, maxWidth: number, spacingPx: number): st
     }
     out.push(line.trimEnd());
   }
-  return out;
+  return { lines: out, brokeWord };
 }
 
 /**
@@ -81,15 +85,16 @@ export function layoutText(ctx: Ctx2D, layer: TextLayer): TextLayout {
     ctx.font = font;
     const spacingPx = (layer.letterSpacing ?? 0) * size;
     setSpacing(ctx, spacingPx);
-    const lines = wrap(ctx, text, maxWidth, spacingPx);
+    const { lines, brokeWord } = wrap(ctx, text, maxWidth, spacingPx);
     const lineHeightPx = size * (layer.lineHeight ?? 1.1);
     const widths = lines.map((l) => measure(ctx, l, spacingPx));
-    return { fontSize: size, lines, lineHeightPx, widths, blockHeight: lines.length * lineHeightPx, font };
+    return { fontSize: size, lines, lineHeightPx, widths, blockHeight: lines.length * lineHeightPx, font, brokeWord };
   };
 
   let best = attempt(layer.fontSize);
   if (layer.autoFit === false) return best;
-  const fits = (l: TextLayout) => l.lines.length <= maxLines && l.blockHeight <= layer.height * 1.02 + 1 && Math.max(0, ...l.widths) <= maxWidth + 1;
+  const fits = (l: TextLayout) =>
+    !l.brokeWord && l.lines.length <= maxLines && l.blockHeight <= layer.height * 1.02 + 1 && Math.max(0, ...l.widths) <= maxWidth + 1;
   if (fits(best)) return best;
 
   let lo = 4;

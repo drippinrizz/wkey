@@ -19,7 +19,8 @@ export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
   website: 'Web',
 };
 
-const hex = z.string().regex(/^#([0-9a-fA-F]{6})$/, 'use #rrggbb');
+/** '' = not set by the creator → templates keep their own designed palette. */
+const hex = z.string().regex(/^(#[0-9a-fA-F]{6})?$/, 'use #rrggbb');
 
 export const BrandProfileSchema = z.object({
   name: z.string().trim().max(60).default(''),
@@ -36,16 +37,16 @@ export const BrandProfileSchema = z.object({
   avatarUrl: z.string().max(500).default(''),
   colors: z
     .object({
-      primary: hex.default('#C6FF3D'),
-      secondary: hex.default('#F2F2EE'),
-      accent: hex.default('#FF4D2E'),
-      background: hex.default('#0B0B0C'),
-      text: hex.default('#F2F2EE'),
+      primary: hex.default(''),
+      secondary: hex.default(''),
+      accent: hex.default(''),
+      background: hex.default(''),
+      text: hex.default(''),
     })
-    .default({ primary: '#C6FF3D', secondary: '#F2F2EE', accent: '#FF4D2E', background: '#0B0B0C', text: '#F2F2EE' }),
+    .default({ primary: '', secondary: '', accent: '', background: '', text: '' }),
   fonts: z
-    .object({ display: z.string().max(60).default('Anton'), body: z.string().max(60).default('Inter Tight') })
-    .default({ display: 'Anton', body: 'Inter Tight' }),
+    .object({ display: z.string().max(60).default(''), body: z.string().max(60).default('') })
+    .default({ display: '', body: '' }),
   socials: z
     .object(Object.fromEntries(SOCIAL_PLATFORMS.map((p) => [p, z.string().trim().max(120).default('')])) as Record<SocialPlatform, z.ZodDefault<z.ZodString>>)
     .default(Object.fromEntries(SOCIAL_PLATFORMS.map((p) => [p, ''])) as Record<SocialPlatform, string>),

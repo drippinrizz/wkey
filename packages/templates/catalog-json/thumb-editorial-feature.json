@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "id": "thumb-editorial-feature",
+  "version": 1,
+  "kind": "thumbnail",
+  "name": "Feature — Dark Editorial Ranking Thumbnail",
+  "description": "A giant serif numeral beside an italic headline and a framed black-and-white plate with a caption. Built for rankings, top-10s and countdowns.",
+  "style": "dark-editorial",
+  "tags": [
+    "ranking",
+    "top 10",
+    "tier list",
+    "editorial"
+  ],
+  "fields": [
+    {
+      "key": "number",
+      "label": "Numeral",
+      "type": "text",
+      "default": "#1",
+      "group": "content",
+      "maxLength": 3
+    },
+    {
+      "key": "title",
+      "label": "Headline",
+      "type": "text",
+      "default": "The best level ever designed",
+      "group": "content",
+      "maxLength": 44
+    },
+    {
+      "key": "caption",
+      "label": "Caption",
+      "type": "text",
+      "default": "Fig. 1 — the final ascent",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "image",
+      "default": "/template-assets/samples/scene-low-poly.webp",
+      "group": "media"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#D9C9A3",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0B0B0C",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#EDE7DA",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fraunces",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "YouTube 16:9",
+      "width": 1280,
+      "height": 720,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 48,
+          "y": 48,
+          "width": 1184,
+          "height": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 48,
+          "y": 671,
+          "width": 1184,
+          "height": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 640,
+          "y": 48,
+          "width": 1,
+          "height": 624,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#EDE7DA40",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 48,
+          "y": 54,
+          "width": 400,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "Ranked — Vol. III",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.14,
+          "fill": "#EDE7DA8C",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "number",
+          "name": "Numeral",
+          "x": 30,
+          "y": 80,
+          "width": 600,
+          "height": 400,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{number}}",
+          "fontFamily": "DM Serif Display",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 400,
+          "lineHeight": 0.9,
+          "letterSpacing": -0.04,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "title",
+          "name": "Headline",
+          "x": 56,
+          "y": 460,
+          "width": 560,
+          "height": 200,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": true,
+          "fontSize": 62,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "bottom",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 3,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 680,
+          "y": 96,
+          "width": 520,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": "#EDE7DA40",
+            "width": 1,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "x": 696,
+          "y": 112,
+          "width": 488,
+          "height": 448,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "photo"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "filters": {
+            "brightness": 1,
+            "contrast": 1.25,
+            "saturate": 1,
+            "grayscale": 1,
+            "blur": 0
+          },
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d06",
+          "x": 696,
+          "y": 112,
+          "width": 10,
+          "height": 448,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "caption",
+          "name": "Caption",
+          "x": 680,
+          "y": 590,
+          "width": 520,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{caption}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": true,
+          "fontSize": 24,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#EDE7DA8C",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d07",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 0.05,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 23
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "YouTube timestamp",
+          "x": 1130,
+          "y": 656,
+          "width": 138,
+          "height": 52,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "DM Serif Display",
+    "Fraunces",
+    "JetBrains Mono"
+  ],
+  "assets": [
+    "samples/scene-low-poly.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webp"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

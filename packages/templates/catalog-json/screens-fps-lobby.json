@@ -1,0 +1,1048 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-fps-lobby",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Lobby — Competitive FPS Stream Screens",
+  "description": "Tournament-broadcast style screens: slanted headline, match-start countdown, kill-feed style socials and a live clock. All six screens in one set.",
+  "style": "competitive-fps",
+  "tags": [
+    "starting soon",
+    "brb",
+    "offline",
+    "esports",
+    "fps"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "starting",
+      "group": "content",
+      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting Soon"
+        },
+        {
+          "value": "brb",
+          "label": "Be Right Back"
+        },
+        {
+          "value": "intermission",
+          "label": "Intermission"
+        },
+        {
+          "value": "just-chatting",
+          "label": "Just Chatting"
+        },
+        {
+          "value": "ending",
+          "label": "Stream Ending"
+        },
+        {
+          "value": "offline",
+          "label": "Offline"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "headline": "STARTING SOON",
+          "subline": "Warming up. Queue pops in a minute.",
+          "showCountdown": true,
+          "showSchedule": false,
+          "status": "MATCH STARTS IN",
+          "plateText": ""
+        },
+        "brb": {
+          "headline": "BE RIGHT BACK",
+          "subline": "Tactical pause. Do not leave the lobby.",
+          "showCountdown": false,
+          "showSchedule": false,
+          "status": "TACTICAL PAUSE",
+          "plateText": "BACK IN 5"
+        },
+        "intermission": {
+          "headline": "INTERMISSION",
+          "subline": "Halftime. Switching sides shortly.",
+          "showCountdown": false,
+          "showSchedule": false,
+          "status": "HALFTIME",
+          "plateText": "SIDES SWAP SOON"
+        },
+        "just-chatting": {
+          "headline": "JUST CHATTING",
+          "subline": "VOD review, questions and settings talk.",
+          "showCountdown": false,
+          "showSchedule": false,
+          "status": "POST-GAME",
+          "plateText": "ASK IN CHAT"
+        },
+        "ending": {
+          "headline": "GG — ENDING",
+          "subline": "That is the match. Thanks for watching.",
+          "showCountdown": false,
+          "showSchedule": false,
+          "status": "MATCH OVER",
+          "plateText": "THANKS FOR WATCHING"
+        },
+        "offline": {
+          "headline": "OFFLINE",
+          "subline": "Next scrim on the schedule below.",
+          "showCountdown": false,
+          "showSchedule": true,
+          "status": "NEXT MATCH",
+          "plateText": ""
+        }
+      }
+    },
+    {
+      "key": "headline",
+      "label": "Headline",
+      "type": "text",
+      "default": "STARTING SOON",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "subline",
+      "label": "Subline",
+      "type": "text",
+      "default": "Warming up. Queue pops in a minute.",
+      "group": "content",
+      "maxLength": 90
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "status",
+      "label": "Status label",
+      "type": "text",
+      "default": "MATCH STARTS IN",
+      "group": "content",
+      "maxLength": 24
+    },
+    {
+      "key": "plateText",
+      "label": "Plate text",
+      "type": "text",
+      "default": "",
+      "group": "content",
+      "help": "Shown in the lower plate on screens without a countdown or schedule.",
+      "maxLength": 24
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "schedule",
+      "label": "Schedule",
+      "type": "text",
+      "default": "MON · WED · FRI — 8PM",
+      "bind": "brand.schedule",
+      "group": "brand",
+      "maxLength": 200
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF3B3B",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FFB020",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0D0F12",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#F2F2EE",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Russo One",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.7,
+            "cy": 0.2,
+            "r": 1,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF3B3B1A"
+              },
+              {
+                "offset": 0.6,
+                "color": "#00000000"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#FFFFFF08",
+          "spacing": 14,
+          "size": 1,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 0.05,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 9
+        },
+        {
+          "id": "d04",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#FF3B3B14",
+          "radius": 0,
+          "points": [
+            [
+              0.62,
+              0
+            ],
+            [
+              0.86,
+              0
+            ],
+            [
+              0.62,
+              1
+            ],
+            [
+              0.38,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 0.85,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "shimmer",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.9,
+              0
+            ],
+            [
+              0.94,
+              0
+            ],
+            [
+              0.7,
+              1
+            ],
+            [
+              0.66,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "name": "Ghost handle",
+          "x": 980,
+          "y": 140,
+          "width": 1000,
+          "height": 900,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 200,
+          "lineHeight": 0.95,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF06",
+          "align": "right",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 4,
+          "skewX": 10
+        },
+        {
+          "id": "d07",
+          "x": 80,
+          "y": 70,
+          "width": 330,
+          "height": 54,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.04909090909090909,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9509090909090909,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "topHandle",
+          "name": "Handle",
+          "x": 104,
+          "y": 70,
+          "width": 290,
+          "height": 54,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "@{{handle}}",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 26,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.06,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d08",
+          "x": 430,
+          "y": 70,
+          "width": 600,
+          "height": 54,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "LIVE BROADCAST  ·  BEST OF 3",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 20,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.2,
+          "fill": "#F2F2EE99",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "clock",
+          "name": "Clock",
+          "x": 1560,
+          "y": 74,
+          "width": 280,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "clock",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 34,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "right",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "format": "12h"
+          }
+        },
+        {
+          "id": "subline",
+          "name": "Subline",
+          "x": 96,
+          "y": 330,
+          "width": 700,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{subline}}",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 26,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.06,
+          "fill": "#F2F2EE99",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "headline",
+          "name": "Headline",
+          "x": 80,
+          "y": 380,
+          "width": 1500,
+          "height": 260,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#000000",
+            "blur": 0,
+            "x": 10,
+            "y": 10
+          },
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 230,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 10
+        },
+        {
+          "id": "d09",
+          "x": 96,
+          "y": 664,
+          "width": 220,
+          "height": 10,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d10",
+          "x": 326,
+          "y": 664,
+          "width": 60,
+          "height": 10,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d11",
+          "x": 80,
+          "y": 740,
+          "width": 760,
+          "height": 170,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12eb",
+          "radius": 0,
+          "points": [
+            [
+              0.06710526315789474,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9328947368421052,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d12",
+          "x": 80,
+          "y": 740,
+          "width": 60,
+          "height": 170,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.85,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.15000000000000002,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "status",
+          "name": "Status label",
+          "x": 170,
+          "y": 752,
+          "width": 600,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{status}}",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 26,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.2,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 160,
+          "y": 792,
+          "width": 620,
+          "height": 110,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 104,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "LIVE"
+          }
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 170,
+          "y": 800,
+          "width": 640,
+          "height": 96,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 58,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 10
+        },
+        {
+          "id": "plateText",
+          "name": "Plate text",
+          "x": 170,
+          "y": 800,
+          "width": 640,
+          "height": 96,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{plateText}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 58,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 10
+        },
+        {
+          "id": "d13",
+          "x": 1240,
+          "y": 920,
+          "width": 600,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12eb",
+          "radius": 0,
+          "points": [
+            [
+              0.023333333333333334,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9766666666666667,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d14",
+          "x": 1834,
+          "y": 920,
+          "width": 6,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d15",
+          "x": 1268,
+          "y": 936,
+          "width": 28,
+          "height": 28,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M8 5v14l11-7Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 1310,
+          "y": 922,
+          "width": 500,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "fontSize": 28,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0.06,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4000,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d16",
+          "x": 80,
+          "y": 990,
+          "width": 900,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "SERVER NA-EAST   ·   TICK 128   ·   PING 12MS",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.2,
+          "fill": "#F2F2EE55",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d17",
+          "x": 1240,
+          "y": 1000,
+          "width": 600,
+          "height": 6,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h19.25v6h-19.25ZM25.25 0h19.25v6h-19.25ZM50.5 0h19.25v6h-19.25ZM75.75 0h19.25v6h-19.25ZM101 0h19.25v6h-19.25ZM126.25 0h19.25v6h-19.25ZM151.5 0h19.25v6h-19.25ZM176.75 0h19.25v6h-19.25ZM202 0h19.25v6h-19.25ZM227.25 0h19.25v6h-19.25ZM252.5 0h19.25v6h-19.25ZM277.75 0h19.25v6h-19.25ZM303 0h19.25v6h-19.25ZM328.25 0h19.25v6h-19.25ZM353.5 0h19.25v6h-19.25ZM378.75 0h19.25v6h-19.25ZM404 0h19.25v6h-19.25ZM429.25 0h19.25v6h-19.25ZM454.5 0h19.25v6h-19.25ZM479.75 0h19.25v6h-19.25ZM505 0h19.25v6h-19.25ZM530.25 0h19.25v6h-19.25ZM555.5 0h19.25v6h-19.25ZM580.75 0h19.25v6h-19.25Z",
+          "viewBox": [
+            0,
+            0,
+            600,
+            6
+          ],
+          "fill": "#F2F2EE22",
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Chakra Petch",
+    "Russo One"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

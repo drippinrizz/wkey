@@ -1,0 +1,1219 @@
+{
+  "schemaVersion": 1,
+  "id": "closing-cozy-goodnight",
+  "version": 1,
+  "kind": "closing-card",
+  "name": "Goodnight — Cozy Closing Card",
+  "description": "A transparent, springy outro card with your avatar, a soft subscribe button and leaves. Lay it over your last shot in any editor.",
+  "style": "cozy",
+  "tags": [
+    "end screen",
+    "outro",
+    "transparent",
+    "cozy"
+  ],
+  "fields": [
+    {
+      "key": "headline",
+      "label": "Headline",
+      "type": "text",
+      "default": "thanks for hanging out",
+      "group": "content",
+      "maxLength": 32
+    },
+    {
+      "key": "cta",
+      "label": "Button",
+      "type": "text",
+      "default": "Subscribe",
+      "group": "content",
+      "maxLength": 16
+    },
+    {
+      "key": "cta2",
+      "label": "Small line",
+      "type": "text",
+      "default": "new cozy videos every Sunday",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "avatar",
+      "label": "Avatar",
+      "type": "image",
+      "default": "/template-assets/samples/avatar-placeholder.png",
+      "bind": "brand.avatar",
+      "group": "brand"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#F29E4C",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#7E9A6B",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F6EADB",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#5B3A29",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fredoka",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "landscape",
+      "label": "Landscape 16:9",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube",
+        "twitch-clips"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 991,
+          "y": 326,
+          "width": 738,
+          "height": 468,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 150,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "shadow": {
+            "color": "#2A1A1255",
+            "blur": 50,
+            "x": 0,
+            "y": 18
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 43.2,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 946,
+          "y": 281,
+          "width": 135,
+          "height": 135,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d03",
+          "x": 946,
+          "y": 281,
+          "width": 135,
+          "height": 135,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d04",
+          "x": 1639,
+          "y": 713,
+          "width": 135,
+          "height": 135,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d05",
+          "x": 1639,
+          "y": 713,
+          "width": 135,
+          "height": 135,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "avatar",
+          "name": "Avatar",
+          "x": 1279,
+          "y": 362,
+          "width": 162,
+          "height": 162,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 290,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "image",
+          "src": {
+            "ref": "avatar"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "circle",
+          "radius": 0,
+          "stroke": {
+            "color": {
+              "ref": "primary"
+            },
+            "width": 5.4,
+            "position": "outside"
+          },
+          "hideIfEmpty": true
+        },
+        {
+          "id": "headline",
+          "name": "Headline",
+          "x": 1036,
+          "y": 538.4,
+          "width": 648,
+          "height": 108,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "slide-up",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 57.6,
+          "lineHeight": 0.95,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 1225,
+          "y": 659,
+          "width": 270,
+          "height": 70.2,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 35.1,
+          "chamfer": 0
+        },
+        {
+          "id": "cta",
+          "name": "Button",
+          "x": 1225,
+          "y": 659,
+          "width": 270,
+          "height": 70.2,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{cta}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 32.4,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFF8EE",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Small line",
+          "x": 1027,
+          "y": 736.4000000000001,
+          "width": 666,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 710,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "@{{handle}} · {{cta2}}",
+          "fontFamily": "Nunito",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 19.8,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#5B3A29bf",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 6000,
+      "guides": [
+        {
+          "label": "End-screen video",
+          "x": 96,
+          "y": 200,
+          "width": 800,
+          "height": 450,
+          "kind": "note"
+        },
+        {
+          "label": "Keep your video visible here",
+          "x": 0,
+          "y": 0,
+          "width": 920,
+          "height": 1080,
+          "kind": "note"
+        }
+      ]
+    },
+    {
+      "id": "vertical",
+      "label": "Vertical 9:16",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "platforms": [
+        "tiktok",
+        "reels",
+        "shorts"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 68.50000000000006,
+          "y": 601,
+          "width": 942.9999999999999,
+          "height": 598,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 150,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "shadow": {
+            "color": "#2A1A1255",
+            "blur": 50,
+            "x": 0,
+            "y": 18
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 55.199999999999996,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 11.000000000000064,
+          "y": 543.5,
+          "width": 172.5,
+          "height": 172.5,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d03",
+          "x": 11.000000000000064,
+          "y": 543.5,
+          "width": 172.5,
+          "height": 172.5,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d04",
+          "x": 896.5,
+          "y": 1095.5,
+          "width": 172.5,
+          "height": 172.5,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d05",
+          "x": 896.5,
+          "y": 1095.5,
+          "width": 172.5,
+          "height": 172.5,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "avatar",
+          "name": "Avatar",
+          "x": 436.5,
+          "y": 647,
+          "width": 206.99999999999997,
+          "height": 206.99999999999997,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 290,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "image",
+          "src": {
+            "ref": "avatar"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "circle",
+          "radius": 0,
+          "stroke": {
+            "color": {
+              "ref": "primary"
+            },
+            "width": 6.8999999999999995,
+            "position": "outside"
+          },
+          "hideIfEmpty": true
+        },
+        {
+          "id": "headline",
+          "name": "Headline",
+          "x": 126.00000000000006,
+          "y": 872.4,
+          "width": 827.9999999999999,
+          "height": 138,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "slide-up",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 73.6,
+          "lineHeight": 0.95,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 367.5,
+          "y": 1026.5,
+          "width": 345,
+          "height": 89.69999999999999,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 44.849999999999994,
+          "chamfer": 0
+        },
+        {
+          "id": "cta",
+          "name": "Button",
+          "x": 367.5,
+          "y": 1026.5,
+          "width": 345,
+          "height": 89.69999999999999,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{cta}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 41.4,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFF8EE",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Small line",
+          "x": 114.50000000000006,
+          "y": 1125.4,
+          "width": 850.9999999999999,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 710,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "@{{handle}} · {{cta2}}",
+          "fontFamily": "Nunito",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 25.299999999999997,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#5B3A29bf",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 6000,
+      "guides": [
+        {
+          "label": "App buttons",
+          "x": 930,
+          "y": 806.4,
+          "width": 150,
+          "height": 768,
+          "kind": "obscured"
+        },
+        {
+          "label": "Caption + handle",
+          "x": 0,
+          "y": 1500,
+          "width": 1080,
+          "height": 420,
+          "kind": "obscured"
+        },
+        {
+          "label": "Top bar",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 200,
+          "kind": "obscured"
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "label": "Square 1:1",
+      "width": 1080,
+      "height": 1080,
+      "aspect": "1:1",
+      "platforms": [
+        "reels",
+        "x"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 88.99999999999994,
+          "y": 274,
+          "width": 902.0000000000001,
+          "height": 572,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 150,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "shadow": {
+            "color": "#2A1A1255",
+            "blur": 50,
+            "x": 0,
+            "y": 18
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 52.800000000000004,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 33.999999999999936,
+          "y": 219,
+          "width": 165,
+          "height": 165,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d03",
+          "x": 33.999999999999936,
+          "y": 219,
+          "width": 165,
+          "height": 165,
+          "rotation": -40,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d04",
+          "x": 881,
+          "y": 747,
+          "width": 165,
+          "height": 165,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d05",
+          "x": 881,
+          "y": 747,
+          "width": 165,
+          "height": 165,
+          "rotation": 140,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "avatar",
+          "name": "Avatar",
+          "x": 441,
+          "y": 318,
+          "width": 198.00000000000003,
+          "height": 198.00000000000003,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 290,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "image",
+          "src": {
+            "ref": "avatar"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "circle",
+          "radius": 0,
+          "stroke": {
+            "color": {
+              "ref": "primary"
+            },
+            "width": 6.6000000000000005,
+            "position": "outside"
+          },
+          "hideIfEmpty": true
+        },
+        {
+          "id": "headline",
+          "name": "Headline",
+          "x": 143.99999999999994,
+          "y": 533.6,
+          "width": 792.0000000000001,
+          "height": 132,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "slide-up",
+            "duration": 700,
+            "delay": 430,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 70.4,
+          "lineHeight": 0.95,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 375,
+          "y": 681,
+          "width": 330,
+          "height": 85.80000000000001,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 42.900000000000006,
+          "chamfer": 0
+        },
+        {
+          "id": "cta",
+          "name": "Button",
+          "x": 375,
+          "y": 681,
+          "width": 330,
+          "height": 85.80000000000001,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "scale-in",
+            "duration": 700,
+            "delay": 570,
+            "loop": false,
+            "easing": "spring",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "{{cta}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 39.6,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFF8EE",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Small line",
+          "x": 132.99999999999994,
+          "y": 775.6,
+          "width": 814.0000000000001,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "fade-in",
+            "duration": 700,
+            "delay": 710,
+            "loop": false,
+            "easing": "ease-out",
+            "intensity": 0.3
+          },
+          "type": "text",
+          "text": "@{{handle}} · {{cta2}}",
+          "fontFamily": "Nunito",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 24.200000000000003,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#5B3A29bf",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 6000,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Fredoka",
+    "Nunito"
+  ],
+  "assets": [
+    "samples/avatar-placeholder.png"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

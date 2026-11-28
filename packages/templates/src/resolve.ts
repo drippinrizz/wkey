@@ -153,8 +153,18 @@ function truthy(v: unknown) {
   return !!v && v !== 'false' && v !== '0';
 }
 
-function visibleByCondition(cond: string | undefined, values: FieldValues): boolean {
+/** Field key referenced by a visibleWhen condition (`key`, `!key`, `key=value`, `key!=value`). */
+export function visibleWhenKey(cond: string): string {
+  return cond.replace(/^!/, '').split(/!?=/)[0].trim();
+}
+
+export function visibleByCondition(cond: string | undefined, values: FieldValues): boolean {
   if (!cond) return true;
+  const eq = /^([a-zA-Z][a-zA-Z0-9_]*)\s*(!?=)\s*(.*)$/.exec(cond);
+  if (eq) {
+    const same = stringifyValue(values[eq[1]]) === eq[3].trim();
+    return eq[2] === '=' ? same : !same;
+  }
   const neg = cond.startsWith('!');
   const key = neg ? cond.slice(1) : cond;
   const t = truthy(values[key]);
