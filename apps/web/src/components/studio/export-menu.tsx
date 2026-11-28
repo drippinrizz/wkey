@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getArtboard, type BrandProfile, type ProjectDocument, type Template } from '@wkey/templates';
 import { ApiError, api, errorMessage } from '@/lib/studio/client';
-import { pickWebmMime, recordWebm, serverExport, triggerDownload, type RasterFormat } from '@/lib/studio/exporting';
+import { exportPdf, pickWebmMime, recordWebm, serverExport, triggerDownload, type RasterFormat } from '@/lib/studio/exporting';
 import type { ToolMode } from '@/lib/studio/tools';
 import { Btn, Icon, MicroLabel, Segmented, Spinner } from './ui';
 import { cn } from '@/lib/cn';
@@ -67,6 +67,26 @@ export function ExportMenu({ template, doc, brand, toolMode, signedIn, ensureSav
     setBusy(null);
   };
 
+  const pdf = template.exportFormats.includes('pdf');
+  const runPdf = async () => {
+    if (!signedIn) return needSignIn('Sign in to export a PDF. Free templates export without a watermark.');
+    setError('');
+    const id = await ensureSaved();
+    if (!id) return;
+    setBusy('PDF');
+    try {
+      const r = await exportPdf(id, (s) => setBusy(`PDF · ${s}`));
+      setDone((d) => [...d, { label: `PDF · ${template.artboards.length} page${template.artboards.length > 1 ? 's' : ''}`, url: r.downloadUrl! }]);
+      triggerDownload(r.downloadUrl!);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 402) {
+        setOpen(false);
+        onPaywall();
+      } else setError(errorMessage(e));
+    }
+    setBusy(null);
+  };
+
   const runWebm = async () => {
     if (!signedIn) return needSignIn('Sign in to export video.');
     setError('');
@@ -126,6 +146,14 @@ export function ExportMenu({ template, doc, brand, toolMode, signedIn, ensureSav
           <Btn variant="primary" className="h-8" onClick={run} disabled={!!busy || webmProgress !== null} data-testid="export-run">
             {busy ? <Spinner /> : <Icon name="download" size={12} />} {busy ? `Rendering ${busy}` : signedIn ? `Export ${format.toUpperCase()}${targets.length > 1 ? ` × ${targets.length}` : ''}` : 'Sign in to export'}
           </Btn>
+          {pdf && (
+            <div className="flex flex-col gap-1.5 border-t border-line pt-3">
+              <Btn variant="primary" className="h-8" onClick={runPdf} disabled={!!busy || webmProgress !== null} data-testid="export-pdf">
+                {busy?.startsWith('PDF') ? <Spinner /> : <Icon name="pages" size={12} />} {`Export PDF (all ${template.artboards.length} pages)`}
+              </Btn>
+              <span className="text-[11px] leading-snug text-bone-2">One file, every page, at print resolution.</span>
+            </div>
+          )}
           {webm && (
             <div className="flex flex-col gap-1.5 border-t border-line pt-3">
               <MicroLabel>Video</MicroLabel>

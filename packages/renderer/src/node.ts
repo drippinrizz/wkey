@@ -5,8 +5,9 @@
 import { createCanvas, GlobalFonts, Path2D, loadImage } from '@napi-rs/canvas';
 import path from 'node:path';
 import fs from 'node:fs';
-import { FONTS, collectImageSources, type ResolvedArtboard } from '@wkey/templates';
+import { FONTS, collectImageSources, getFont, type ResolvedArtboard } from '@wkey/templates';
 import { renderArtboard } from './render';
+import { setFontFaceResolver } from './text';
 import { loadImages } from './images';
 import type { RenderOptions } from './types';
 
@@ -16,13 +17,33 @@ export function registerNodeFonts(fontsDir: string): void {
   if (fontsRegistered) return;
   const g = globalThis as { Path2D?: unknown };
   if (!g.Path2D) g.Path2D = Path2D;
+  const registered = new Set<string>();
   for (const font of FONTS) {
     for (const file of font.files) {
       const p = path.join(fontsDir, file.file);
-      if (fs.existsSync(p)) GlobalFonts.registerFromPath(p, font.family);
+      if (!fs.existsSync(p)) continue;
+      GlobalFonts.registerFromPath(p, font.family);
+      // one family name per file: Skia here does not pick weight/style inside a family
+      GlobalFonts.registerFromPath(p, nodeFaceName(font.family, file.weight, file.style === 'italic'));
+      registered.add(nodeFaceName(font.family, file.weight, file.style === 'italic'));
     }
   }
+  setFontFaceResolver((family, weight, italic) => {
+    const font = getFont(family);
+    if (!font) return null;
+    const styled = font.files.filter((f) => (f.style === 'italic') === italic);
+    const pool = styled.length ? styled : font.files;
+    let best = pool[0];
+    for (const f of pool) if (Math.abs(f.weight - weight) < Math.abs(best.weight - weight)) best = f;
+    const face = nodeFaceName(font.family, best.weight, best.style === 'italic');
+    return registered.has(face) ? { face, italic: best.style === 'italic' } : null;
+  });
   fontsRegistered = true;
+}
+
+/** Unique family name a single font file is registered under in Node. */
+export function nodeFaceName(family: string, weight: number, italic: boolean): string {
+  return `WK ${family} ${weight}${italic ? ' Italic' : ''}`;
 }
 
 export type RasterFormat = 'png' | 'jpg' | 'webp';

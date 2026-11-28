@@ -114,7 +114,7 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
 
 /* ------------------------------------------------------------------ OBS URL */
 
-export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn }: { kind: 'overlay' | 'screen'; ensureSaved: () => Promise<string | null>; projectName: string; signedIn: boolean; onNeedSignIn: () => void }) {
+export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn, size, guide }: { kind: 'overlay' | 'screen'; ensureSaved: () => Promise<string | null>; projectName: string; signedIn: boolean; onNeedSignIn: () => void; size?: { w: number; h: number }; guide?: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [url, setUrl] = useState('');
   const [sourceId, setSourceId] = useState('');
@@ -151,7 +151,7 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
               {copied ? 'Copied' : 'Copy'}
             </Btn>
           </div>
-          <p className="text-[10.5px] leading-snug text-mute">OBS → Sources → + → Browser. Paste the URL, set {kind === 'overlay' ? '1920×1080' : 'the canvas size'}. Edits here update live.</p>
+          <p className="text-[10.5px] leading-snug text-mute">OBS → Sources → + → Browser. Paste the URL, set {size ? `${size.w}×${size.h}` : kind === 'overlay' ? '1920×1080' : 'the canvas size'}. Edits here update live.</p>
           {sourceId && (
             <Link href={`/studio/widgets/${sourceId}`} className="font-mono text-[10px] uppercase tracking-[0.1em] text-acid hover:underline">
               Manage source →
@@ -164,7 +164,7 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
         </Btn>
       )}
       {state === 'error' && <p className="text-[11px] text-danger">{msg}</p>}
-      <Link href={kind === 'overlay' ? '/guides/obs-overlay' : '/guides/obs-stream-screens'} className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:text-acid">
+      <Link href={guide ? `/guides/${guide}` : kind === 'overlay' ? '/guides/obs-overlay' : '/guides/obs-stream-screens'} className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:text-acid">
         How to add it to OBS →
       </Link>
     </div>

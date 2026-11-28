@@ -1,7 +1,7 @@
 /** Template kind ↔ studio tool mapping (client + server safe). */
 import type { TemplateKind, ToolKey } from '@wkey/templates';
 
-export type ToolMode = 'thumbnail' | 'stream-screen' | 'closing-card' | 'overlay' | 'social' | 'generic';
+export type ToolMode = 'thumbnail' | 'stream-screen' | 'closing-card' | 'overlay' | 'widget' | 'social' | 'document' | 'generic';
 
 export const TOOL_KINDS: Record<ToolKey, TemplateKind[]> = {
   thumbnail: ['thumbnail'],
@@ -10,6 +10,8 @@ export const TOOL_KINDS: Record<ToolKey, TemplateKind[]> = {
   overlay: ['overlay', 'webcam-frame', 'alert'],
   social: ['social-banner', 'social-post', 'panel'],
   widgets: ['widget'],
+  // listed before 'media-kit' so projects from rate-card / media-kit templates are tagged 'business'
+  business: ['pitch-deck', 'rate-card', 'media-kit', 'resume', 'content-calendar', 'report'],
   'media-kit': ['media-kit', 'rate-card'],
 };
 
@@ -40,6 +42,15 @@ export function toolModeForKind(kind: string): ToolMode {
     case 'social-post':
     case 'panel':
       return 'social';
+    case 'widget':
+      return 'widget';
+    case 'pitch-deck':
+    case 'rate-card':
+    case 'media-kit':
+    case 'resume':
+    case 'content-calendar':
+    case 'report':
+      return 'document';
     default:
       return 'generic';
   }
@@ -50,6 +61,8 @@ export const TOOL_MODE_LABEL: Record<ToolMode, string> = {
   'stream-screen': 'Stream Screen Generator',
   'closing-card': 'Closing Card Maker',
   overlay: 'Overlay Builder',
+  widget: 'Widget Studio',
   social: 'Social Graphics',
+  document: 'Document Studio',
   generic: 'Studio',
 };

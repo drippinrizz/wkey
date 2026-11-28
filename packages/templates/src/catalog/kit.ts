@@ -510,6 +510,13 @@ const DEFAULT_EXPORTS: Partial<Record<TemplateKind, TemplateInput['exportFormats
   'webcam-frame': ['png', 'webm', 'browser-source'],
   'social-banner': ['png', 'jpg'],
   panel: ['png'],
+  widget: ['png', 'browser-source'],
+  'pitch-deck': ['png', 'jpg', 'pdf'],
+  'rate-card': ['png', 'jpg', 'pdf'],
+  'media-kit': ['png', 'jpg', 'pdf'],
+  resume: ['png', 'jpg', 'pdf'],
+  'content-calendar': ['png', 'jpg', 'pdf'],
+  report: ['png', 'jpg', 'pdf'],
 };
 
 const DEFAULT_SCALE: Partial<Record<TemplateKind, number>> = {
@@ -520,6 +527,7 @@ const DEFAULT_SCALE: Partial<Record<TemplateKind, number>> = {
   'webcam-frame': 2,
   'social-banner': 1,
   panel: 4,
+  widget: 2,
 };
 
 function walk(v: unknown, fn: (o: Obj) => void) {

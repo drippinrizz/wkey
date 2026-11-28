@@ -48,6 +48,7 @@ const P: Record<string, ReactNode> = {
   more: <><circle cx="5" cy="10" r="1" fill="currentColor" /><circle cx="10" cy="10" r="1" fill="currentColor" /><circle cx="15" cy="10" r="1" fill="currentColor" /></>,
   film: <><rect x="3" y="4" width="14" height="12" rx="1" /><path d="M6 4v12M14 4v12M3 8h3M3 12h3M14 8h3M14 12h3" /></>,
   rotate: <path d="M15 5a7 7 0 1 0 2 5M15 2v3h-3" />,
+  pages: <><rect x="6" y="3" width="10" height="13" rx="1" /><path d="M4 6v11a1 1 0 0 0 1 1h8" /></>,
 };
 
 export type IconName = keyof typeof P;

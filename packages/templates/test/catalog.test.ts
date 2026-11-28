@@ -8,6 +8,7 @@ import {
   isKnownFont,
   STREAM_SCREEN_TYPES,
   CATEGORIES,
+  DOCUMENT_KINDS,
   TemplateKind,
   type BrandProfile,
   type Template,
@@ -42,8 +43,8 @@ const SAMPLE_BRAND = {
 
 describe('catalog templates', () => {
   it('has a healthy catalog', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(50);
-    expect(templates.length).toBeLessThanOrEqual(70);
+    expect(templates.length).toBeGreaterThanOrEqual(80);
+    expect(templates.length).toBeLessThanOrEqual(110);
   });
 
   it('every template parses and nothing is silently stripped', () => {
@@ -181,7 +182,47 @@ describe('catalog templates', () => {
           expect((label.options ?? []).map((o) => o.value)).toEqual(['ABOUT', 'SCHEDULE', 'RULES', 'DONATE', 'SETUP', 'DISCORD', 'SPONSORS']);
           break;
         }
+        case 'pitch-deck': {
+          // slide decks are 1920×1080; proposals are US Letter pages
+          const slides = ab.every((a) => a.width === 1920 && a.height === 1080);
+          const letter = ab.every((a) => a.width === 1275 && a.height === 1650);
+          expect(slides || letter, `${t.id} sizes`).toBe(true);
+          if (slides) expect(ab.length, `${t.id} slide count`).toBeGreaterThanOrEqual(6);
+          else expect(ab.length, `${t.id} page count`).toBeGreaterThanOrEqual(2);
+          expect(ab.length).toBeLessThanOrEqual(8);
+          break;
+        }
+        case 'rate-card':
+          expect(ab.map((a) => [a.id, a.width, a.height])).toEqual([
+            ['social', 1080, 1350],
+            ['letter', 1275, 1650],
+          ]);
+          break;
+        case 'media-kit':
+        case 'resume':
+          expect(ab.map((a) => [a.width, a.height])).toEqual([[1275, 1650]]);
+          break;
+        case 'content-calendar':
+          expect(ab.map((a) => [a.id, a.width, a.height])).toEqual([
+            ['month', 1920, 1080],
+            ['week', 1080, 1920],
+          ]);
+          break;
+        case 'report':
+          expect(ab.every((a) => a.width === 1920 && a.height === 1080), t.id).toBe(true);
+          expect(ab.length).toBeGreaterThanOrEqual(3);
+          expect(ab.length).toBeLessThanOrEqual(4);
+          break;
+        case 'widget': {
+          expect(ab.length, t.id).toBe(1);
+          expect(ab[0].transparent, t.id).toBe(true);
+          expect(ab[0].width * ab[0].height, `${t.id} source size`).toBeLessThanOrEqual(1920 * 200);
+          expect(ab[0].layers.some((l) => l.type === 'widget'), `${t.id} has a live widget`).toBe(true);
+          expect(t.exportFormats).toContain('browser-source');
+          break;
+        }
       }
+      if (DOCUMENT_KINDS.includes(t.kind)) expect(t.exportFormats, `${t.id} pdf`).toContain('pdf');
     }
   });
 
@@ -205,13 +246,43 @@ describe('catalog templates', () => {
     }
   });
 
+  it('never ships invented numbers in business documents', () => {
+    // stats, prices and KPI values are fields whose defaults are obvious placeholders (no digit 1–9),
+    // number fields (bar charts, audience shares) start at zero, and no literal copy reads as a figure
+    const claim = /(\$\s?[1-9])|([1-9][\d.,]*\s?(K|M|%)(?![a-z]))/;
+    for (const t of templates.filter((x) => DOCUMENT_KINDS.includes(x.kind))) {
+      for (const f of t.fields) {
+        const numeric = /^stat\d+Value$/.test(f.key) || /price/i.test(f.key);
+        if (numeric) expect(String(f.default), `${t.id}: ${f.key} default`).not.toMatch(/[1-9]/);
+        if (f.type === 'number') expect(f.default, `${t.id}: ${f.key} default`).toBe(0);
+        if (typeof f.default === 'string') expect(f.default, `${t.id}: ${f.key}`).not.toMatch(claim);
+      }
+      walk(t.artboards, (o) => {
+        if (o.type === 'text' && typeof o.text === 'string') expect(o.text, `${t.id}: ${String(o.id)}`).not.toMatch(claim);
+      });
+      // every stat block carries a source line
+      if (t.fields.some((f) => /^stat\d+Value$/.test(f.key))) {
+        const text = JSON.stringify(t.artboards);
+        expect(text.includes('{{statsSource}}') || text.includes('statsSource'), `${t.id} source line`).toBe(true);
+      }
+    }
+  });
+
   it('has at least one free template per kind', () => {
     const kinds = new Set(templates.map((t) => t.kind));
-    for (const k of kinds) expect(templates.some((t) => t.kind === k && t.license.tier === 'free'), k).toBe(true);
+    // business documents share two free entry points (see below) instead of one per kind
+    for (const k of kinds) if (!DOCUMENT_KINDS.includes(k)) expect(templates.some((t) => t.kind === k && t.license.tier === 'free'), k).toBe(true);
     const free = templates.filter((t) => t.license.tier === 'free');
     expect(free.length).toBeGreaterThanOrEqual(8);
-    expect(free.length).toBeLessThanOrEqual(12);
-    expect(TemplateKind.options.filter((k) => kinds.has(k)).length).toBeGreaterThanOrEqual(7);
+    expect(free.length).toBeLessThanOrEqual(16);
+    // business + widgets: a couple of free entry points each, the rest premium
+    const biz = templates.filter((t) => DOCUMENT_KINDS.includes(t.kind));
+    expect(biz.filter((t) => t.license.tier === 'free').length).toBe(2);
+    expect(biz.length).toBeGreaterThanOrEqual(12);
+    const widgets = templates.filter((t) => t.kind === 'widget');
+    expect(widgets.filter((t) => t.license.tier === 'free').length).toBe(2);
+    expect(widgets.length).toBeGreaterThanOrEqual(10);
+    expect(TemplateKind.options.filter((k) => kinds.has(k)).length).toBeGreaterThanOrEqual(13);
   });
 });
 
@@ -249,9 +320,10 @@ describe('catalog products', () => {
       const sum = parts.reduce((n, x) => n + x.priceCents, 0);
       expect(p.compareAtCents, p.slug).toBe(sum);
       expect(p.priceCents, p.slug).toBeLessThan(sum);
-      expect(p.priceCents).toBeGreaterThanOrEqual(3900);
-      expect(p.priceCents).toBeLessThanOrEqual(7900);
-      expect(p.category).toBe('creator-branding');
+      expect(p.priceCents, p.slug).toBeGreaterThanOrEqual(p.category === 'widgets' ? 1900 : 3900);
+      expect(p.priceCents, p.slug).toBeLessThanOrEqual(7900);
+      expect(['creator-branding', 'business', 'widgets'], p.slug).toContain(p.category);
+      for (const part of parts) expect(part.category, `${p.slug}: ${part.slug}`).toBe(p.category === 'creator-branding' ? part.category : p.category);
       // a bundle unlocks exactly what its parts unlock
       expect(new Set(p.templateIds)).toEqual(new Set(parts.flatMap((x) => x.templateIds)));
     }
@@ -263,6 +335,28 @@ describe('catalog products', () => {
       expect(copy, p.slug).not.toMatch(/\b(epic|insane|ultimate|amazing|awesome)\b/i);
       expect(copy, p.slug).not.toMatch(/\p{Extended_Pictographic}/u);
     }
+  });
+
+  it('fills the business and widget departments', () => {
+    const biz = products.filter((p) => p.category === 'business');
+    const wid = products.filter((p) => p.category === 'widgets');
+    expect(biz.length).toBeGreaterThanOrEqual(10);
+    expect(wid.length).toBeGreaterThanOrEqual(8);
+    expect(biz.filter((p) => p.priceCents === 0).length).toBeGreaterThanOrEqual(2);
+    expect(wid.filter((p) => p.priceCents === 0).length).toBeGreaterThanOrEqual(2);
+    for (const p of biz) {
+      expect(p.tool, p.slug).toBe('business');
+      for (const id of p.templateIds) expect(DOCUMENT_KINDS, `${p.slug}: ${id}`).toContain(templates.find((t) => t.id === id)!.kind);
+    }
+    for (const p of wid) {
+      expect(p.tool, p.slug).toBe('overlay');
+      expect(['obs-widgets', 'obs-browser-source'], p.slug).toContain(p.installGuide);
+      for (const id of p.templateIds) expect(templates.find((t) => t.id === id)!.kind, `${p.slug}: ${id}`).toBe('widget');
+    }
+    const decks = biz.filter((p) => p.templateIds.some((id) => templates.find((t) => t.id === id)!.kind === 'pitch-deck') && p.kind !== 'bundle');
+    for (const d of decks) expect(d.priceCents, d.slug).toBeGreaterThanOrEqual(0);
+    expect(biz.some((p) => p.slug === 'sponsorship-starter-bundle' && p.kind === 'bundle')).toBe(true);
+    expect(wid.some((p) => p.slug === 'all-widgets-bundle' && p.kind === 'bundle')).toBe(true);
   });
 
   it('features a handful of products', () => {
@@ -302,4 +396,35 @@ describe('catalog rendering', () => {
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   }, 240_000);
+
+  it('renders widget templates live at several clock and animation times without warnings', async () => {
+    const warn = vi.spyOn(console, 'warn');
+    const base = Date.parse('2026-11-28T20:00:00Z');
+    for (const t of templates.filter((x) => x.kind === 'widget')) {
+      const doc = { schemaVersion: 1 as const, templateId: t.id, templateVersion: t.version, artboardId: t.artboards[0].id, brandSync: true, fields: {}, artboards: {} };
+      const r = resolveArtboard(t, doc, SAMPLE_BRAND);
+      for (const [time, now] of [
+        [0, base],
+        [1234, base + 61_000],
+        [5000, base + 3_600_000],
+        [17_500, base + 86_400_000],
+      ]) {
+        const out = await renderToBuffer(r, { scale: 0.5, format: 'png', now, time, data: { loadedAt: base, sessionStart: base, goalCurrent: 7 }, loadImageBytes });
+        expect(out.buffer.length, `${t.id} @${time}`).toBeGreaterThan(100);
+      }
+    }
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  }, 120_000);
+
+  it('report bars draw from their number fields', async () => {
+    const t = templates.find((x) => x.id === 'report-clean-recap')!;
+    const at = async (fields: Record<string, unknown>) => {
+      const doc = { schemaVersion: 1 as const, templateId: t.id, templateVersion: t.version, artboardId: 'results', brandSync: true, fields, artboards: {} };
+      return (await renderToBuffer(resolveArtboard(t, doc, null, { artboardId: 'results' }), { scale: 0.25, format: 'png', loadImageBytes })).buffer;
+    };
+    const empty = await at({});
+    const full = await at({ bar1: 80, bar2: 40 });
+    expect(Buffer.compare(empty, full)).not.toBe(0);
+  });
 });

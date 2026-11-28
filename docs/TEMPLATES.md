@@ -62,6 +62,18 @@ Required sizes per kind (enforced by `packages/templates/test/catalog.test.ts` f
 | `overlay`, `webcam-frame` | `main` 1920×1080, `transparent: true`, a `webcam` guide (and `chat` guide if there is a chat area) |
 | `social-banner` | `twitch` 1200×480, `youtube` 2560×1440 (safe-area guide 1546×423 centred at 507,508), `x` 1500×500 |
 | `panel` | `main` 320×100 with a `label` select (section 5) |
+| `pitch-deck` | 6–8 slides at 1920×1080, or 2–3 US Letter pages (1275×1650) for proposals |
+| `rate-card` | `social` 1080×1350 + `letter` 1275×1650 |
+| `media-kit`, `resume` | one `letter` page, 1275×1650 |
+| `content-calendar` | `month` 1920×1080 + `week` 1080×1920 |
+| `report` | 3–4 slides at 1920×1080 |
+| `widget` | one transparent artboard sized for its OBS browser source (≤ 1920×200), at least one live widget layer |
+
+**Business documents** (`DOCUMENT_KINDS`) open in the studio's document mode (page strip + "Export PDF (all pages)").
+Artboards are authored at 150 dpi, so a 1275×1650 artboard is an 8.5×11 in PDF page. They are built with
+`catalog/business/kit.ts` (DocTheme). Numbers are never invented: audience stats use `stat<N>Value` fields and prices use
+keys containing `price`, both defaulting to obvious placeholders (`00K`, `$0,000`, `—`) with a `statsSource` line; number
+fields (chart bars, audience shares) default to 0. The catalog test rejects defaults or literal copy that read as figures.
 
 **Guides** are editor-only overlays, never rendered into exports: `safe-area`, `obscured` (platform UI covers it),
 `webcam` (where the camera goes in OBS), `chat`, `note`. Remember overlays sit **above** the camera in OBS — never fill
@@ -163,7 +175,7 @@ Twitch panels use the same mechanism with a `label` select (`ABOUT`, `SCHEDULE`,
 | Widget | `config` |
 |---|---|
 | `countdown` | `target` (ISO datetime or `{ref}`), `minutes` (fallback: counts down from when the scene loads), `format` (`mm:ss`, `hh:mm:ss`, `auto`), `endText` |
-| `clock` | `format` (`12h` / `24h`), `timezone` |
+| `clock` | `format` (`12h` / `24h` / `date` → "SAT 28 NOV" / `weekday`), `timezone` |
 | `session-timer` | `startedAt`, `format`, `prefix` |
 | `rotator` | `items` (`{ "ref": "socials" }`), `intervalMs`, `transition` |
 | `ticker` | `items`, `speed` (px/s), `separator` |

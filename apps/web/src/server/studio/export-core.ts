@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import type postgres from 'postgres';
+import { PDFDocument } from 'pdf-lib';
 import {
   BrandProfileSchema,
   ProjectDocument,
@@ -21,7 +22,7 @@ import {
   type BrandProfile,
   type Template,
 } from '@wkey/templates';
-import { registerNodeFonts, renderToBuffer, type RasterFormat } from '@wkey/renderer/node';
+import { DEFAULT_MAX_PIXELS, registerNodeFonts, renderToBuffer, type RasterFormat } from '@wkey/renderer/node';
 import { toolKeyForKind } from '../../lib/studio/tools';
 
 export interface ExportStorage {
@@ -48,6 +49,8 @@ export interface ExportJobInput {
   scale?: number;
   /** render time (ms) for animated templates; omitted = settled final frame */
   time?: number;
+  /** PDF jobs: the artboards (pages) to include, in order */
+  artboardIds?: string[];
 }
 
 export interface ExportJobRow {
@@ -66,11 +69,24 @@ export interface ExportJobRow {
 }
 
 export const RENDER_TIMEOUT_MS = 25_000;
+/** Whole-document budget for multi-page PDF jobs. */
+export const PDF_TIMEOUT_MS = 90_000;
+/** PDF pages are rendered so their long edge is at least this many pixels (print quality). */
+export const PDF_MIN_LONG_EDGE = 2400;
+/** Artboards are authored at 150 dpi (Letter 1275×1650 px = 8.5×11 in); PDF points are 1/72 in. */
+export const PDF_POINTS_PER_PX = 72 / 150;
 const MIME: Record<RasterFormat, string> = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 
 export function resolvePublicDir(cwd = process.cwd()): string {
   const candidates = [path.join(cwd, 'public'), path.join(cwd, 'apps/web/public')];
   return candidates.find((p) => fs.existsSync(path.join(p, 'fonts'))) ?? candidates[0];
+}
+
+/** Print scale for one PDF page: long edge ≥ PDF_MIN_LONG_EDGE, never above the global pixel cap. */
+export function pdfPageScale(width: number, height: number, maxPixels = DEFAULT_MAX_PIXELS): number {
+  const want = Math.max(1, PDF_MIN_LONG_EDGE / Math.max(width, height));
+  const cap = Math.sqrt(maxPixels / (width * height));
+  return Math.min(want, cap);
 }
 
 /* ------------------------------------------------------------------ image source policy */
@@ -183,6 +199,59 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** Render every requested artboard and assemble one PDF (one page per artboard, page size = artboard aspect). */
+export async function renderPdf(
+  template: Template,
+  doc: ProjectDocument,
+  brand: BrandProfile | null,
+  artboardIds: string[],
+  opts: { forceFields?: Record<string, unknown>; loadImageBytes?: (src: string) => Promise<Buffer | Uint8Array | null>; title?: string } = {},
+): Promise<{ buffer: Buffer; pages: number; pixels: number; firstWidth: number; firstHeight: number }> {
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(opts.title ?? template.name);
+  pdf.setCreator('WKeyClub');
+  pdf.setProducer('WKeyClub');
+  let pixels = 0;
+  let first = { w: 0, h: 0 };
+  for (const artboardId of artboardIds) {
+    const resolved = resolveArtboard(template, doc, brand, { artboardId, forceFields: opts.forceFields });
+    if (resolved.artboardId !== artboardId) throw new Error(`unknown artboard ${artboardId}`);
+    const scale = pdfPageScale(resolved.width, resolved.height);
+    // opaque pages embed as JPEG (small files); transparent ones keep alpha as PNG
+    const opaque = !resolved.transparent && resolved.background !== undefined;
+    const out = await withTimeout(
+      renderToBuffer(resolved, { format: opaque ? 'jpg' : 'png', quality: 90, scale, watermark: false, showPlaceholders: false, loadImageBytes: opts.loadImageBytes }),
+      RENDER_TIMEOUT_MS,
+    );
+    const img = opaque ? await pdf.embedJpg(out.buffer) : await pdf.embedPng(out.buffer);
+    const pw = resolved.width * PDF_POINTS_PER_PX;
+    const ph = resolved.height * PDF_POINTS_PER_PX;
+    const page = pdf.addPage([pw, ph]);
+    page.drawImage(img, { x: 0, y: 0, width: pw, height: ph });
+    pixels += out.width * out.height;
+    if (!first.w) first = { w: out.width, h: out.height };
+  }
+  const bytes = await pdf.save();
+  return { buffer: Buffer.from(bytes), pages: artboardIds.length, pixels, firstWidth: first.w, firstHeight: first.h };
+}
+
+async function processPdfJob(deps: ExportDeps, job: ExportJobRow, template: Template, doc: ProjectDocument, brand: BrandProfile | null): Promise<{ assetId: string; pixels: number; pages: number }> {
+  const { sql } = deps;
+  const input = job.input;
+  const ids = input.artboardIds?.length ? input.artboardIds : template.artboards.map((a) => a.id);
+  const out = await withTimeout(renderPdf(template, doc, brand, ids, { forceFields: input.forceFields, loadImageBytes: makeImageLoader(deps, job.user_id) }), PDF_TIMEOUT_MS);
+  const key = `users/${job.user_id}/exports/${job.id}.pdf`;
+  await deps.storage.put(key, out.buffer, 'application/pdf');
+  const filename = `${template.id}-${out.pages}-page${out.pages > 1 ? 's' : ''}.pdf`.replace(/[^\w.-]+/g, '-');
+  const [asset] = await sql<{ id: string }[]>`
+    insert into user_assets (user_id, kind, status, storage_key, filename, mime, bytes, width, height, meta)
+    values (${job.user_id}, 'export', 'ready', ${key}, ${filename}, 'application/pdf', ${out.buffer.length}, ${out.firstWidth}, ${out.firstHeight},
+      ${sql.json({ jobId: job.id, templateId: template.id, pages: out.pages, artboardIds: ids } as never)})
+    on conflict (storage_key) do update set bytes = excluded.bytes, width = excluded.width, height = excluded.height, status = 'ready'
+    returning id`;
+  return { assetId: asset.id, pixels: out.pixels, pages: out.pages };
+}
+
 /** Render + store an already-claimed (status=running) job. Marks it succeeded or failed. */
 export async function processClaimedJob(deps: ExportDeps, job: ExportJobRow): Promise<ExportJobRow> {
   const { sql } = deps;
@@ -194,6 +263,16 @@ export async function processClaimedJob(deps: ExportDeps, job: ExportJobRow): Pr
     const template = await loadTemplateVersion(sql, job.template_id, input.templateVersion);
     if (!template) throw new Error('template not found');
     const brand = input.brand ? BrandProfileSchema.parse(input.brand) : null;
+    if (job.format === 'pdf') {
+      const pdf = await processPdfJob(deps, job, template, doc, brand);
+      const renderMs = Date.now() - started;
+      const [row] = await sql<ExportJobRow[]>`
+        update export_jobs set status = 'succeeded', output_asset_id = ${pdf.assetId}, error = null, render_ms = ${renderMs},
+          output_pixels = ${pdf.pixels}, finished_at = now()
+        where id = ${job.id} returning *`;
+      await recordEvent(sql, 'export_succeeded', { format: 'pdf', templateId: template.id, renderMs, pixels: pdf.pixels, pages: pdf.pages }, job.user_id);
+      return row;
+    }
     const resolved = resolveArtboard(template, doc, brand, { artboardId: job.artboard_id, forceFields: input.forceFields });
     const format = (['png', 'jpg', 'webp'].includes(job.format) ? job.format : 'png') as RasterFormat;
     const scale = Math.max(0.1, Math.min(Number(input.scale ?? job.scale) || 1, template.maxExportScale));
@@ -260,9 +339,11 @@ export async function requeueStale(sql: postgres.Sql, olderThanMinutes = 10): Pr
   return requeued.length + failed.length;
 }
 
-/** Resolved image sources of a job input (for up-front validation). */
+/** Resolved image sources of a job input (for up-front validation). PDF jobs check every page. */
 export function jobImageSources(template: Template, input: ExportJobInput, artboardId: string): string[] {
   const doc = ProjectDocument.parse(input.document);
-  const resolved = resolveArtboard(template, doc, input.brand, { artboardId, forceFields: input.forceFields });
-  return collectImageSources(resolved);
+  const ids = input.artboardIds?.length ? input.artboardIds : [artboardId];
+  const out = new Set<string>();
+  for (const id of ids) for (const src of collectImageSources(resolveArtboard(template, doc, input.brand, { artboardId: id, forceFields: input.forceFields }))) out.add(src);
+  return [...out];
 }

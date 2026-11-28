@@ -227,7 +227,11 @@ export function kindToTool(kind: string): ToolKey | 'other' {
       return 'widgets';
     case 'media-kit':
     case 'rate-card':
-      return 'media-kit';
+    case 'pitch-deck':
+    case 'resume':
+    case 'content-calendar':
+    case 'report':
+      return 'business';
     default:
       return 'other';
   }

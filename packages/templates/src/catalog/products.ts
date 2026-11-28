@@ -213,7 +213,9 @@ const FEATURED = new Set([
 
 const GROUP_ORDER: Group[] = ['screens', 'overlay', 'thumbnails', 'closing', 'banners', 'panels'];
 
-export function buildProducts(templates: Template[]): ProductSeed[] {
+export function buildProducts(all: Template[]): ProductSeed[] {
+  // style kits cover the stream / content kinds; business documents and widgets have their own products
+  const templates = all.filter((t) => GROUP_OF[t.kind]);
   const out: ProductSeed[] = [];
   const styles = [...new Set(templates.map((t) => t.style))];
   styles.forEach((style, si) => {

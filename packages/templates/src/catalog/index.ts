@@ -14,16 +14,19 @@ import * as cleanPro from './styles/clean-professional';
 import * as cozy from './styles/cozy';
 import * as darkEditorial from './styles/dark-editorial';
 import * as minimalist from './styles/minimalist';
+import * as business from './business/index';
+import * as widgets from './widgets/index';
 import { buildProducts } from './products';
+import { buildBusinessProducts } from './products-business';
 export * from './types';
 
 const STYLE_MODULES = [tactical, competitiveFps, cyberpunk, retroArcade, japanese, vaporwave, cleanPro, cozy, darkEditorial, minimalist];
 
 /** Template JSON as authored (before schema defaults are applied). */
-export const TEMPLATE_SOURCES = STYLE_MODULES.flatMap((m) => m.templates);
+export const TEMPLATE_SOURCES = [...STYLE_MODULES.flatMap((m) => m.templates), ...business.templates, ...widgets.templates];
 
 export const TEMPLATES: Template[] = TEMPLATE_SOURCES.map((t) => parseTemplate(t));
 
-export const PRODUCTS = buildProducts(TEMPLATES);
+export const PRODUCTS = [...buildProducts(TEMPLATES), ...buildBusinessProducts(TEMPLATES)];
 
 export const CATALOG: Catalog = { templates: TEMPLATES, products: PRODUCTS };

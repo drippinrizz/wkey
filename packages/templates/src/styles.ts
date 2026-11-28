@@ -36,7 +36,14 @@ export const KIND_LABELS: Record<TemplateKind, string> = {
   widget: 'Stream Widget',
   'media-kit': 'Media Kit',
   'rate-card': 'Rate Card',
+  'pitch-deck': 'Sponsorship Deck',
+  resume: 'Creator Résumé',
+  'content-calendar': 'Content Calendar',
+  report: 'Analytics Report',
 };
+
+/** Multi-page business documents: open in the studio's document mode and export as one PDF. */
+export const DOCUMENT_KINDS: TemplateKind[] = ['pitch-deck', 'rate-card', 'media-kit', 'resume', 'content-calendar', 'report'];
 
 /** Stream screen types the Stream Screen Generator produces as a matching set. */
 export const STREAM_SCREEN_TYPES = [

@@ -41,7 +41,7 @@ export const CATEGORIES = [
 export type CategorySlug = (typeof CATEGORIES)[number]['slug'];
 
 /** Which studio tool opens a product's templates. */
-export type ToolKey = 'thumbnail' | 'stream-screens' | 'closing-cards' | 'overlay' | 'social' | 'widgets' | 'media-kit';
+export type ToolKey = 'thumbnail' | 'stream-screens' | 'closing-cards' | 'overlay' | 'social' | 'widgets' | 'business' | 'media-kit';
 
 export const TOOL_ROUTES: Record<ToolKey, { landing: string; label: string }> = {
   thumbnail: { landing: '/tools/thumbnail-maker', label: 'Thumbnail Maker' },
@@ -50,6 +50,7 @@ export const TOOL_ROUTES: Record<ToolKey, { landing: string; label: string }> = 
   overlay: { landing: '/tools/overlay-builder', label: 'OBS Overlay Builder' },
   social: { landing: '/tools/social-graphics', label: 'Social Graphics' },
   widgets: { landing: '/tools/widgets', label: 'OBS Widget Builder' },
+  business: { landing: '/tools/sponsorship-deck', label: 'Sponsorship Deck & Rate Card Maker' },
   'media-kit': { landing: '/tools/media-kit', label: 'Media Kit Builder' },
 };
 

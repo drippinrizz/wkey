@@ -756,13 +756,15 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
           drawImage(ctx, layer, opts);
           break;
         case 'shape':
-          drawShape(ctx, layer, scale);
-          break;
         case 'vector':
-          drawVector(ctx, layer, scale);
-          break;
         case 'pattern':
-          drawPattern(ctx, layer, opts);
+          // marquee on decoration (scanline / stripe drift): draw a second copy one box-width over so it tiles seamlessly
+          for (let copy = 0; copy < (anim.marquee ? 2 : 1); copy++) {
+            if (copy) ctx.translate(layer.width, 0);
+            if (layer.type === 'shape') drawShape(ctx, layer, scale);
+            else if (layer.type === 'vector') drawVector(ctx, layer, scale);
+            else drawPattern(ctx, layer, opts);
+          }
           break;
         case 'widget':
           drawWidget(ctx, layer, opts);
