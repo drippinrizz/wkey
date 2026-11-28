@@ -115,7 +115,7 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
 /* ------------------------------------------------------------------ OBS URL */
 
 export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn }: { kind: 'overlay' | 'screen'; ensureSaved: () => Promise<string | null>; projectName: string; signedIn: boolean; onNeedSignIn: () => void }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'soon' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [url, setUrl] = useState('');
   const [sourceId, setSourceId] = useState('');
   const [msg, setMsg] = useState('');
@@ -131,11 +131,8 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
       setSourceId(r.id);
       setState('done');
     } catch (e) {
-      if (e instanceof ApiError && (e.status === 404 || e.status === 405)) setState('soon');
-      else {
-        setState('error');
-        setMsg(errorMessage(e));
-      }
+      setState('error');
+      setMsg(errorMessage(e));
     }
   };
   return (
@@ -166,7 +163,6 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
           {state === 'busy' ? <Spinner /> : <Icon name="link" size={12} />} Get OBS URL
         </Btn>
       )}
-      {state === 'soon' && <p className="text-[11px] leading-snug text-warn">Hosted OBS sources are rolling out — export a PNG for now and check back soon.</p>}
       {state === 'error' && <p className="text-[11px] text-danger">{msg}</p>}
       <Link href={kind === 'overlay' ? '/guides/obs-overlay' : '/guides/obs-stream-screens'} className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:text-acid">
         How to add it to OBS →
