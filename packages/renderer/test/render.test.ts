@@ -82,3 +82,19 @@ describe('resolve + render', () => {
     expect(hitTest(layers, { x: 5, y: 10 })).toBeNull();
   });
 });
+
+describe('render cost bounds (security review #1)', () => {
+  it('rejects absurd layer geometry in the schema', () => {
+    const bad = { schemaVersion: 1, id: 'bound-test', version: 1, kind: 'thumbnail', name: 'b', style: 'tactical', license: { tier: 'free' },
+      artboards: [{ id: 'm', label: 'm', width: 100, height: 100, aspect: '1:1', layers: [{ id: 'p', type: 'pattern', pattern: 'dots', color: '#fff', x: 0, y: 0, width: 1e308, height: 10 }] }] };
+    expect(() => parseTemplate(bad)).toThrow();
+  });
+  it('caps pattern primitives so a 1px-spaced pattern on a huge box renders fast', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const t = parseTemplate({ schemaVersion: 1, id: 'bound-test2', version: 1, kind: 'thumbnail', name: 'b', style: 'tactical', license: { tier: 'free' },
+      artboards: [{ id: 'm', label: 'm', width: 1280, height: 720, aspect: '16:9', layers: [{ id: 'p', type: 'pattern', pattern: 'dots', color: '#fff', spacing: 1, size: 0.25, x: 0, y: 0, width: 32768, height: 32768 }] }] });
+    const started = Date.now();
+    await renderToBuffer(resolveArtboard(t, null, EMPTY_BRAND), { scale: 1 });
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+});

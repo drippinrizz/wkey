@@ -116,14 +116,17 @@ export type Animation = z.infer<typeof Animation>;
 export const Editable = z.enum(['transform', 'content', 'style', 'visibility', 'delete']);
 export type Editable = z.infer<typeof Editable>;
 
+/** Largest coordinate / layer size accepted (well above any 8K artboard). */
+export const MAX_COORD = 32768;
+
 const LayerBase = z.object({
   id: z.string().min(1).max(64),
   name: z.string().max(80).optional(),
-  /** px in artboard space, top-left of the layer box (before rotation) */
-  x: z.number(),
-  y: z.number(),
-  width: z.number().min(0),
-  height: z.number().min(0),
+  /** px in artboard space, top-left of the layer box (before rotation). Bounded: renders cost grows with size. */
+  x: z.number().min(-MAX_COORD).max(MAX_COORD),
+  y: z.number().min(-MAX_COORD).max(MAX_COORD),
+  width: z.number().min(0).max(MAX_COORD),
+  height: z.number().min(0).max(MAX_COORD),
   /** degrees, around layer center */
   rotation: z.number().default(0),
   opacity: z.number().min(0).max(1).default(1),

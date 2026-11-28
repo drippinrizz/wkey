@@ -423,11 +423,17 @@ function seeded(seed: number) {
   };
 }
 
+const MAX_PATTERN_CELLS = 150_000;
+
 function drawPattern(ctx: Ctx2D, layer: PatternLayer, opts: RenderOptions) {
   const w = layer.width;
   const h = layer.height;
   const color = typeof layer.color === 'string' ? layer.color : '#FFFFFF';
-  const sp = Math.max(1, layer.spacing ?? 24);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return;
+  // Cost control: never draw more than MAX_PATTERN_CELLS primitives, however small the spacing or large the box.
+  let sp = Math.max(1, layer.spacing ?? 24);
+  const cells = (w / sp) * (h / sp);
+  if (cells > MAX_PATTERN_CELLS) sp *= Math.sqrt(cells / MAX_PATTERN_CELLS);
   const size = layer.size ?? 1;
   ctx.save();
   ctx.beginPath();
@@ -720,6 +726,7 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
   for (const layer of artboard.layers) {
     if (layer.visible === false) continue;
     if (opts.hideLayerIds?.has(layer.id)) continue;
+    if (!Number.isFinite(layer.width) || !Number.isFinite(layer.height) || layer.width > 65536 || layer.height > 65536) continue;
     const anim = animationState(layer.animation, opts.time, layer);
     if (anim.alpha <= 0.001) continue;
     ctx.save();
