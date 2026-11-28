@@ -829,7 +829,7 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
 
   // artboard-level light + texture, over everything (skipped on transparent exports so alpha stays clean)
   const artboardEffects = !opts.transparentBackground && !artboard.transparent;
-  if (artboardEffects && artboard.vignette) drawVignette(ctx, artboard.width, artboard.height, artboard.vignette as Vignette);
+  if (artboardEffects && artboard.vignette) drawVignette(ctx, artboard.width, artboard.height, artboard.vignette as Vignette, scale);
   if (artboardEffects && artboard.texture) drawArtboardTexture(ctx, artboard.width, artboard.height, artboard.texture as Texture, opts);
 
   if (opts.watermark) drawWatermark(ctx, artboard.width, artboard.height);
