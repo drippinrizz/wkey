@@ -168,7 +168,64 @@ function brackets(ctx, x, y, w, h, len, lw, color) {
   ctx.restore();
 }
 
+// ---------- Patch / Arch / Tonal drop ----------
+function slashes(ctx, x, y, h, color, n = 3) {
+  ctx.save(); ctx.fillStyle = color;
+  for (let i = 0; i < n; i++) { const ox = x + i * h * 0.55; ctx.beginPath(); ctx.moveTo(ox + h * 0.32, y); ctx.lineTo(ox + h * 0.52, y); ctx.lineTo(ox + h * 0.2, y + h); ctx.lineTo(ox, y + h); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+// Nape mark: italic W inside corner brackets, three slashes under it.
+function napeMark(ctx, x, y, s, color) {
+  brackets(ctx, x, y, s, s * 0.9, s * 0.16, s * 0.035, color);
+  ctx.save(); ctx.font = `800 ${s * 0.46}px Archivo`; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.translate(x + s / 2, y + s * 0.56); ctx.transform(1, 0, -0.2, 1, 0, 0); ctx.fillText('W', 0, 0); ctx.restore();
+  slashes(ctx, x + s * 0.36, y + s * 0.66, s * 0.13, color);
+}
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+
 export const DESIGNS = [
+  { id: 'nape-w-bracket', w: 600, h: 560, note: 'Green bracketed W, under the back collar, 2 in.',
+    draw: (ctx, w) => napeMark(ctx, w * 0.04, w * 0.04, w * 0.92, C.acid) },
+  { id: 'back-arch-tee', w: 3600, h: 2400, note: 'Tee back, 12 in wide: nape mark plus arched WKEYCLUB.',
+    draw: async (ctx, w) => {
+      const s = w * 0.12; napeMark(ctx, (w - s) / 2, 0, s, C.acid);
+      const arch = await loadImg('/print/arch-wordmark.png');
+      const aw = w * 0.98, ah = arch.height * (aw / arch.width);
+      ctx.drawImage(arch, (w - aw) / 2, s * 0.9 + w * 0.09, aw, ah);
+    } },
+  { id: 'crew-tonal-key', w: 3600, h: 3800, note: 'Crewneck front, 12 in: tonal keycap with line sweeps.',
+    draw: (ctx, w, h) => {
+      const grey = 'rgba(150,150,144,0.55)', thin = w * 0.0018;
+      // label
+      slashes(ctx, w * 0.02, h * 0.03, w * 0.032, C.acid);
+      ctx.font = `700 ${w * 0.036}px Archivo`; ctx.letterSpacing = `${w * 0.002}px`; ctx.fillStyle = '#8f8e88'; ctx.textBaseline = 'top';
+      ctx.fillText('WKEYCLUB', w * 0.12, h * 0.028);
+      // frame lines
+      ctx.strokeStyle = grey; ctx.lineWidth = thin;
+      ctx.beginPath(); ctx.moveTo(w * 0.02, h * 0.13); ctx.lineTo(w * 0.17, h * 0.13); ctx.moveTo(w * 0.02, h * 0.13); ctx.lineTo(w * 0.02, h * 0.22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.97, h * 0.0); ctx.lineTo(w * 0.97, h * 0.86); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.955, h * 0.02); ctx.lineTo(w * 0.985, h * 0.02); ctx.stroke();
+      // sweeping lines behind and below the key
+      for (let i = 0; i < 9; i++) {
+        const o = i * h * 0.022;
+        ctx.beginPath(); ctx.moveTo(w * 0.45, h * 0.12 + o * 0.6);
+        ctx.bezierCurveTo(w * 0.62, h * 0.02 + o * 0.6, w * 0.85, h * 0.06 + o, w * 0.97, h * 0.12 + o); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.04, h * 0.62 + o);
+        ctx.bezierCurveTo(w * 0.3, h * 0.5 + o, w * 0.45, h * 0.78 + o * 1.2, w * 0.92, h * 0.74 + o * 1.4); ctx.stroke();
+      }
+      // the key, tonal: rendered then darkened to near-black grey
+      const key = renderKeycap(2600, { face: '#4a4a46', ink: '#121211', yaw: -0.5, tilt: 0.55 });
+      ctx.save(); ctx.filter = 'grayscale(1) brightness(0.95) contrast(1.05)';
+      const kw = w * 0.64, kh = key.height * (kw / key.width);
+      ctx.drawImage(key, w * 0.2, h * 0.19, kw, kh); ctx.restore();
+      // bottom marks
+      ctx.fillStyle = C.acid; ctx.fillRect(w * 0.02, h * 0.885, w * 0.05, h * 0.006);
+      ctx.save(); ctx.strokeStyle = 'rgba(150,150,144,0.7)'; ctx.lineWidth = thin * 2;
+      for (let i = 0; i < 22; i++) { const x = w * 0.03 + i * w * 0.0105; ctx.beginPath(); ctx.moveTo(x, h * 0.93); ctx.lineTo(x + w * 0.012, h * 0.905); ctx.stroke(); }
+      ctx.strokeStyle = C.acid; ctx.lineWidth = thin * 2.5; const px = w * 0.955, py = h * 0.885;
+      ctx.beginPath(); ctx.moveTo(px - w * 0.012, py); ctx.lineTo(px + w * 0.012, py); ctx.moveTo(px, py - w * 0.012); ctx.lineTo(px, py + w * 0.012); ctx.stroke(); ctx.restore();
+    } },
+
   { id: 'chest-hold-w', w: 1050, h: 900, note: 'Hold W hoodie, left chest 3.5 in: the 3D keycap.',
     draw: (ctx, w, h) => fitDraw(ctx, keyShot(1600), 0, 0, w, h) },
   { id: 'chest-forward-only', w: 1200, h: 300, note: 'Forward Only hoodie, left chest 4 in: WKEYCLUB with the acid bar.',
