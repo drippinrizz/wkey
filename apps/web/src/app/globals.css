@@ -181,15 +181,15 @@
 /* Homepage hero (apps/web/src/components/store/hero.tsx). Decorative, behind content, all freezes under
    prefers-reduced-motion. */
 
-/* Topographic liquid drips oozing straight down. The contour field tiles every 520px (see HERO_TILE_H),
-   so shifting the background by one tile is a seamless loop. */
-@keyframes wkey-hero-ooze {
-  from { background-position: 0 0; }
-  to { background-position: 0 520px; }
+/* Topographic contour lines flowing straight down inside the masked drip. The lines are stacked every
+   40px, so translating by 520px (a multiple of 40) is a seamless loop. */
+@keyframes wkey-hero-flow {
+  from { transform: translateY(0); }
+  to { transform: translateY(520px); }
 }
-.wkey-hero-ooze {
-  animation: wkey-hero-ooze 30s linear infinite;
-  will-change: background-position;
+.wkey-hero-flow {
+  animation: wkey-hero-flow 30s linear infinite;
+  will-change: transform;
 }
 
 /* The live preview stage drifts slowly left and eases back — a looping cinematic parallax. */
@@ -222,13 +222,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wkey-hero-ooze,
+  .wkey-hero-flow,
   .wkey-hero-drift,
   .wkey-hero-set-enter,
   .wkey-hero-set-exit {
     animation: none !important;
   }
-  .wkey-hero-ooze { background-position: 0 0 !important; }
+  .wkey-hero-flow { transform: none !important; }
   .wkey-hero-drift { transform: none !important; }
   .wkey-hero-set-enter,
   .wkey-hero-set-exit { opacity: 1 !important; transform: none !important; }
