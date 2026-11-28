@@ -5,6 +5,7 @@ import { serverEnv } from '@/lib/env';
 import { HttpError } from '@/server/http';
 import { fulfillOrder, markOrderUnpaid, refundOrder } from './fulfill';
 import type { OrderRow } from './orders';
+import { merchSessionPaid, merchSessionClosed, merchRefunded } from '@/server/merch-orders';
 
 /**
  * Stripe webhook processing. The route verifies the signature (verifyStripeEvent) and hands the verified
@@ -73,6 +74,7 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded': {
       const session = event.data.object;
+      if (session.metadata?.kind === 'merch') return merchSessionPaid(session);
       const order = await orderForSession(session);
       if (!order) return { status: 'flagged', reason: `no matching order for session ${session.id}` };
       const pi = idOf(session.payment_intent);
@@ -100,6 +102,7 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
     case 'checkout.session.async_payment_failed':
     case 'checkout.session.expired': {
       const session = event.data.object;
+      if (session.metadata?.kind === 'merch') return merchSessionClosed(session, event.type === 'checkout.session.expired' ? 'expired' : 'failed');
       const order = await orderForSession(session);
       if (!order) return { status: 'ignored', reason: `no matching order for session ${session.id}` };
       const status = event.type === 'checkout.session.expired' ? 'expired' : 'failed';
@@ -111,7 +114,7 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
       const pi = idOf(charge.payment_intent);
       if (!pi) return { status: 'ignored', reason: 'charge has no payment_intent' };
       const [order] = await sql<OrderRow[]>`select * from orders where stripe_payment_intent_id = ${pi}`;
-      if (!order) return { status: 'ignored', reason: `no order for payment_intent ${pi}` };
+      if (!order) return (await merchRefunded(pi)) ?? { status: 'ignored', reason: `no order for payment_intent ${pi}` };
       if (!charge.refunded) {
         // partial refund: keep access, leave a trace for the admin
         return { status: 'flagged', reason: `partial refund ${charge.amount_refunded}/${charge.amount} on order ${order.id}. Access kept`, orderId: order.id };
