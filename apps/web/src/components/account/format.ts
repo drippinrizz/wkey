@@ -5,7 +5,7 @@ export function formatDate(d: Date | string, withTime = false) {
 }
 
 export function formatBytes(n: number) {
-  if (!n) return '—';
+  if (!n) return 'Size unknown';
   const units = ['B', 'KB', 'MB', 'GB'];
   let i = 0;
   let v = n;

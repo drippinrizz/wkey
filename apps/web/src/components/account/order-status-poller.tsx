@@ -41,7 +41,7 @@ export function OrderStatusPoller({ orderId, status }: { orderId: string; status
           }
         }
       } catch {
-        // network blip — keep polling
+        // network blip, keep polling
       }
       delay = Math.min(delay * 1.3, 5000);
       timer = setTimeout(tick, delay);
@@ -55,19 +55,18 @@ export function OrderStatusPoller({ orderId, status }: { orderId: string; status
 
   if (SETTLED.has(status)) return null;
   return (
-    <div className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2" role="status" aria-live="polite">
-      <span className="inline-block size-2 animate-blink bg-acid" aria-hidden />
+    <p className="text-[14px] text-bone-2" role="status" aria-live="polite">
       {timedOut ? (
-        <span>
-          Still confirming. Your payment is safe — refresh in a minute or check your{' '}
-          <a className="text-acid underline underline-offset-4" href="/account">
-            orders
+        <>
+          This is taking longer than usual. Your payment is safe. Refresh this page in a minute, or check{' '}
+          <a className="text-bone underline underline-offset-4" href="/account">
+            your orders
           </a>
           .
-        </span>
+        </>
       ) : (
-        <span>Confirming payment with the processor…</span>
+        'Checking the payment status. This page updates by itself.'
       )}
-    </div>
+    </p>
   );
 }

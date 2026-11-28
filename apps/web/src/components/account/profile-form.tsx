@@ -60,17 +60,17 @@ export function ProfileForm({ email, displayName, marketingOptIn }: { email: str
             setOptIn(e.target.checked);
             if (state !== 'saving') setState('idle');
           }}
-          className="mt-0.5 size-4 shrink-0 accent-[#c6ff3d]"
+          className="mt-1 size-4 shrink-0 accent-[#f3f1ea]"
         />
-        <span className="text-sm text-bone-2">
-          Email me new drops, free templates and creator tips. <span className="text-mute">Max twice a month. Unsubscribe anytime.</span>
+        <span className="text-[14px] text-bone-2">
+          Email me when new templates and free downloads come out. <span className="text-mute">At most twice a month. Every email has an unsubscribe link.</span>
         </span>
       </label>
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={!dirty || state === 'saving'}>
           {state === 'saving' ? 'Saving…' : 'Save changes'}
         </Button>
-        {state === 'saved' && !dirty && <span className="label text-acid">Saved</span>}
+        {state === 'saved' && !dirty && <span className="text-[14px] text-bone-2">Saved</span>}
       </div>
     </form>
   );

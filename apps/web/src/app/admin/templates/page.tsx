@@ -4,7 +4,7 @@ import { requireAdminPage } from '@/server/auth';
 import { listAdminTemplates } from '@/server/admin/templates';
 import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, Tag, FilterBar, FilterSelect, FilterInput } from '@/components/admin/ui';
 import { buttonClass } from '@/components/ui/button';
-import { ago, num } from '@/components/admin/format';
+import { ago, humanize, num } from '@/components/admin/format';
 import { Thumb } from '@/components/admin/thumb';
 
 export const metadata = { title: 'Templates' };
@@ -21,7 +21,6 @@ export default async function TemplatesPage({ searchParams }: { searchParams: SP
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="[ 06 ] Catalog"
         title="Templates"
         actions={
           <Link href="/admin/templates/new" className={buttonClass('primary', 'sm')}>
@@ -29,26 +28,28 @@ export default async function TemplatesPage({ searchParams }: { searchParams: SP
           </Link>
         }
       >
-        Ship new templates as JSON — validated, previewed with the production renderer, versioned.
+        Templates are JSON definitions. Each save is validated and versioned, and the preview uses the production renderer.
       </PageHeader>
       <FilterBar action="/admin/templates" reset={filtered}>
-        <FilterInput name="q" label="Search" value={sp.q} placeholder="id or name" />
-        <FilterSelect name="status" label="Status" value={status} options={['published', 'draft', 'archived'].map((s) => ({ value: s, label: s }))} />
-        <FilterSelect name="kind" label="Kind" value={kind} options={TemplateKind.options.map((k) => ({ value: k, label: k }))} />
+        <FilterInput name="q" label="Search" value={sp.q} placeholder="Id or name" />
+        <FilterSelect name="status" label="Status" value={status} options={['published', 'draft', 'archived'].map((s) => ({ value: s, label: humanize(s) }))} />
+        <FilterSelect name="kind" label="Kind" value={kind} options={TemplateKind.options.map((k) => ({ value: k, label: humanize(k) }))} />
       </FilterBar>
-      <Section title="All templates" meta={`${rows.length} shown`} bodyClass="p-0">
+      <Section meta={`${rows.length} shown`} bodyClass="p-0 pt-1">
         <Table>
           <thead>
             <tr>
-              <Th className="w-16"> </Th>
+              <Th className="w-16">
+                <span className="sr-only">Preview</span>
+              </Th>
               <Th>Template</Th>
-              <Th>Kind · style</Th>
+              <Th>Kind and style</Th>
               <Th>Tier</Th>
               <Th>Status</Th>
               <Th align="right">Version</Th>
               <Th align="right">Used by</Th>
               <Th align="right">Projects</Th>
-              <Th align="right">Exports 30d</Th>
+              <Th align="right">Exports, 30 days</Th>
               <Th align="right">Updated</Th>
             </tr>
           </thead>
@@ -59,41 +60,41 @@ export default async function TemplatesPage({ searchParams }: { searchParams: SP
                   <Thumb src={t.previewUrl} />
                 </Td>
                 <Td className="max-w-[320px]">
-                  <Link href={`/admin/templates/${t.id}`} className="block truncate font-medium text-bone hover:text-acid">
+                  <Link href={`/admin/templates/${t.id}`} className="block truncate font-medium text-bone hover:underline hover:underline-offset-2">
                     {t.name}
                   </Link>
-                  <div className="truncate font-mono text-[11px] text-mute">{t.id}</div>
+                  <div className="truncate font-mono text-[12px] text-mute">{t.id}</div>
                 </Td>
                 <Td>
                   <div className="flex flex-wrap gap-1">
                     <Tag>{t.kind}</Tag>
-                    <Tag className="bg-transparent text-mute">{t.style}</Tag>
+                    <span className="text-[12px] text-mute">{humanize(t.style)}</span>
                   </div>
                 </Td>
                 <Td>
-                  <span className={t.tier === 'free' ? 'font-mono text-[11px] uppercase text-acid' : 'font-mono text-[11px] uppercase text-bone-2'}>{t.tier}</span>
+                  <span className="text-bone-2">{t.tier === 'free' ? 'Free' : 'Premium'}</span>
                 </Td>
                 <Td>
                   <Pill status={t.status} />
                 </Td>
-                <Td align="right" mono>
+                <Td align="right" num>
                   v{t.version}
-                  {t.pendingVersion && <div className="text-[10px] text-warn">draft v{t.pendingVersion}</div>}
+                  {t.pendingVersion && <div className="text-[12px] text-mute">Draft v{t.pendingVersion}</div>}
                 </Td>
-                <Td align="right" mono className={t.usedBy ? '' : 'text-signal'} title={t.usedBy ? undefined : 'No product unlocks this template'}>
-                  {t.tier === 'premium' && !t.usedBy ? '0 !' : num(t.usedBy)}
+                <Td align="right" num className={t.tier === 'premium' && !t.usedBy ? 'font-semibold text-warn' : ''} title={t.tier === 'premium' && !t.usedBy ? 'No product unlocks this premium template' : undefined}>
+                  {num(t.usedBy)}
                 </Td>
-                <Td align="right" mono>{num(t.projects)}</Td>
-                <Td align="right" mono>{num(t.exports30d)}</Td>
-                <Td align="right" mono className="text-mute">{ago(t.updatedAt)}</Td>
+                <Td align="right" num>{num(t.projects)}</Td>
+                <Td align="right" num>{num(t.exports30d)}</Td>
+                <Td align="right" num className="whitespace-nowrap text-mute">{ago(t.updatedAt)}</Td>
               </Tr>
             ))}
-            {!rows.length && <EmptyRow cols={10}>{filtered ? 'No templates match' : 'No templates yet — create one from JSON'}</EmptyRow>}
+            {!rows.length && <EmptyRow cols={10}>{filtered ? 'No templates match' : 'No templates yet. Create one from JSON.'}</EmptyRow>}
           </tbody>
         </Table>
       </Section>
-      <p className="font-mono text-[11px] text-mute">
-        <span className="text-signal">0 !</span> = premium template that no product unlocks (customers can only use it watermarked).
+      <p className="text-[13px] text-mute">
+        A highlighted <span className="font-semibold text-warn">0</span> under Used by means no product unlocks that premium template, so customers can only export it with a watermark.
       </p>
     </div>
   );

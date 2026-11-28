@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUserPage } from '@/server/auth';
 import { getLibrary } from '@/server/commerce/library';
-import { Container, EmptyState, Eyebrow } from '@/components/ui/primitives';
+import { Container, EmptyState } from '@/components/ui/primitives';
 import { ButtonLink, buttonClass } from '@/components/ui/button';
 import { ExportTile, OwnedProductCard, TemplateTile } from '@/components/account/library-blocks';
 
@@ -10,66 +10,68 @@ export const metadata: Metadata = { title: 'Library', robots: { index: false } }
 export const dynamic = 'force-dynamic';
 
 const SHORTCUTS = [
-  { href: '/projects', label: 'Saved projects', hint: 'Pick up where you left off' },
-  { href: '/studio/widgets', label: 'OBS widgets', hint: 'Countdowns, goals, tickers' },
-  { href: '/brand', label: 'Brand Vault', hint: 'Colors, fonts, socials' },
-  { href: '/account', label: 'Orders', hint: 'Receipts & history' },
+  { href: '/projects', label: 'Saved projects' },
+  { href: '/studio/widgets', label: 'OBS widgets' },
+  { href: '/brand', label: 'Brand vault' },
+  { href: '/account', label: 'Order history' },
 ];
 
-function SectionTitle({ index, title, count, action }: { index: string; title: string; count?: number; action?: React.ReactNode }) {
+function SectionTitle({ id, title, meta, action }: { id: string; title: string; meta?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
-        <Eyebrow index={index}>{title}</Eyebrow>
-        <h2 className="display mt-3 text-4xl sm:text-5xl">
+        <h2 id={id} className="display text-2xl">
           {title}
-          {count != null && <span className="ml-3 align-top font-mono text-sm tracking-normal text-mute">{String(count).padStart(2, '0')}</span>}
         </h2>
+        {meta && <p className="mt-1.5 text-[14px] text-mute">{meta}</p>}
       </div>
       {action}
     </div>
   );
 }
 
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 export default async function LibraryPage() {
   const user = await requireUserPage('/library');
   const lib = await getLibrary(user.id);
   const empty = lib.items.length === 0;
+  const freeLine =
+    lib.freeTemplates > 0 ? `${plural(lib.freeTemplates, 'free template')} ${lib.freeTemplates === 1 ? 'is' : 'are'} also open to everyone in the editor.` : undefined;
 
   return (
-    <Container className="py-12 sm:py-16">
-      <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Eyebrow index="LIB">{user.displayName || user.email}</Eyebrow>
-          <h1 className="display mt-5 text-6xl sm:text-8xl">
-            Your <span className="text-acid">library.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-bone-2">Everything you own lives here: open any template in the studio, grab your files and re-download exports. Purchases never expire.</p>
+    <Container className="py-10 sm:py-14">
+      <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="display text-[32px] sm:text-[40px]">Your library</h1>
+          <p className="mt-3 text-[16px] text-bone-2">
+            Everything you&apos;ve claimed or bought. Open a template to customize it, or download the files. Purchases don&apos;t expire.
+          </p>
         </div>
-        <nav aria-label="Library shortcuts" className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-4 lg:w-[620px]">
+        <nav aria-label="Library shortcuts" className="flex flex-wrap gap-x-6 gap-y-2">
           {SHORTCUTS.map((s) => (
-            <Link key={s.href} href={s.href} className="group bg-ink-2 p-4 transition-colors hover:bg-ink-3">
-              <div className="font-mono text-[12px] uppercase tracking-[0.14em] text-bone group-hover:text-acid">{s.label} →</div>
-              <div className="mt-2 text-xs text-mute">{s.hint}</div>
+            <Link key={s.href} href={s.href} className="text-[14px] font-medium text-bone-2 hover:text-bone hover:underline hover:underline-offset-4">
+              {s.label}
             </Link>
           ))}
         </nav>
       </header>
 
       {empty ? (
-        <div className="mt-14">
+        <div className="mt-10">
           <EmptyState
-            title="Nothing in here yet."
+            title="You don't own anything yet"
             body={
               <>
-                Start free: every tool works without buying anything, and{lib.freeTemplates > 1 ? ` ${lib.freeTemplates} free templates are` : lib.freeTemplates === 1 ? ' a free template is' : ' free templates are'} yours to customize and export. Anything you claim or buy shows up here.
+                Templates you claim or buy show up here. The tools work without buying anything
+                {lib.freeTemplates > 0 ? `, and ${plural(lib.freeTemplates, 'template')} ${lib.freeTemplates === 1 ? 'is' : 'are'} free to keep` : ''}.
               </>
             }
             action={
-              <div className="flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/tools">Open the free tools</ButtonLink>
-                <ButtonLink href="/shop?price=free" variant="secondary">
-                  Claim free templates
+              <div className="mt-2 flex flex-wrap gap-3">
+                <ButtonLink href="/shop?price=free">Browse free templates</ButtonLink>
+                <ButtonLink href="/tools" variant="secondary">
+                  Open the tools
                 </ButtonLink>
               </div>
             }
@@ -77,55 +79,71 @@ export default async function LibraryPage() {
         </div>
       ) : (
         <>
-          <section className="mt-16" aria-labelledby="owned">
-            <SectionTitle index="01" title="Owned" count={lib.items.length} action={<ButtonLink href="/shop" variant="ghost" size="sm">Shop more →</ButtonLink>} />
-            <div id="owned" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <section className="mt-12" aria-labelledby="owned">
+            <SectionTitle
+              id="owned"
+              title="Products you own"
+              meta={plural(lib.items.length, 'product')}
+              action={
+                <Link href="/shop" className="text-[14px] font-medium text-bone-2 hover:text-bone">
+                  Shop for more
+                </Link>
+              }
+            />
+            <div className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {lib.items.map((it) => (
                 <OwnedProductCard key={it.product.id} item={it} />
               ))}
             </div>
           </section>
 
-          <section className="mt-20" aria-labelledby="templates">
+          <section className="mt-16" aria-labelledby="templates">
             <SectionTitle
-              index="02"
-              title="Unlocked templates"
-              count={lib.templates.length}
+              id="templates"
+              title="Templates you can customize"
+              meta={lib.templates.length ? `${plural(lib.templates.length, 'template')} from your products. ${freeLine ?? ''}` : freeLine}
               action={
                 lib.freeTemplates > 0 ? (
-                  <Link href="/shop?price=free" className="font-mono text-[12px] uppercase tracking-[0.14em] text-mute hover:text-acid">
-                    + {lib.freeTemplates} free for everyone →
+                  <Link href="/shop?price=free" className="text-[14px] font-medium text-bone-2 hover:text-bone">
+                    See free templates
                   </Link>
                 ) : undefined
               }
             />
             {lib.templates.length ? (
-              <div id="templates" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+              <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-5">
                 {lib.templates.map((t) => (
                   <TemplateTile key={t.id} t={t} />
                 ))}
               </div>
             ) : (
-              <p id="templates" className="mt-6 text-sm text-mute">
-                Your products don&apos;t include premium templates — they&apos;re files and widgets. Free templates are always available in the studio.
-              </p>
+              <p className="mt-4 max-w-xl text-[14px] text-bone-2">Your products don&apos;t include editable templates. They come as downloadable files and widgets.</p>
             )}
           </section>
         </>
       )}
 
-      <section className="mt-20" aria-labelledby="exports">
-        <SectionTitle index={empty ? '01' : '03'} title="Recent exports" count={lib.exports.length} action={<ButtonLink href="/projects" variant="ghost" size="sm">All projects →</ButtonLink>} />
+      <section className="mt-16" aria-labelledby="exports">
+        <SectionTitle
+          id="exports"
+          title="Recent exports"
+          meta={lib.exports.length ? 'Download links are private and are made fresh each time you open this page.' : undefined}
+          action={
+            <Link href="/projects" className="text-[14px] font-medium text-bone-2 hover:text-bone">
+              All saved projects
+            </Link>
+          }
+        />
         {lib.exports.length ? (
-          <div id="exports" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {lib.exports.map((e) => (
               <ExportTile key={e.id} e={e} />
             ))}
           </div>
         ) : (
-          <div id="exports" className="mt-6 flex flex-col items-start gap-4 rounded-sm border border-dashed border-line-2 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-mute">Exports from the studio land here for quick re-download. Links are private and refresh every visit.</p>
-            <Link href="/tools/thumbnail-maker" className={buttonClass('secondary', 'sm')}>
+          <div className="mt-5 flex flex-col items-start gap-4 rounded-[8px] bg-ink-2 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[14px] text-bone-2">Images you export from the editor show up here, so you can download them again later.</p>
+            <Link href="/tools/thumbnail-maker" className={buttonClass('secondary', 'sm', 'shrink-0')}>
               Make a thumbnail
             </Link>
           </div>

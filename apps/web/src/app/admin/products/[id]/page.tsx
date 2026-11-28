@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { requireAdminPage } from '@/server/auth';
@@ -23,23 +22,19 @@ export default async function EditProductPage({ params, searchParams }: { params
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="[ 05 ] Catalog / Products"
+        back={{ href: '/admin/products', label: 'All products' }}
         title={
-          <span className="flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-normal">
             {p.name} <Pill status={p.status} />
           </span>
         }
       >
-        <Link href="/admin/products" className="hover:text-acid">
-          ← All products
-        </Link>
-        <span className="mx-2 text-mute-2">·</span>
-        <span className="font-mono text-[12px]">
-          {num(detail.stats.units)} sold · {money(detail.stats.revenueCents)} lifetime · {num(detail.stats.entitlements)} active owners
+        <span className="tabular-nums">
+          {num(detail.stats.units)} sold, {money(detail.stats.revenueCents)} lifetime revenue, {num(detail.stats.entitlements)} active owners.
         </span>
       </PageHeader>
-      {sp.created && <Notice tone="ok">Product created as {p.status}. Attach downloadable files below, then publish.</Notice>}
-      {sp.duplicated && <Notice tone="ok">Duplicated as a draft (templates and bundle items copied, files not). Change the slug and name before publishing.</Notice>}
+      {sp.created && <Notice tone="ok">Product created as a {p.status}. Attach downloadable files below, then publish.</Notice>}
+      {sp.duplicated && <Notice tone="ok">Duplicated as a draft. Templates and bundle items were copied, files were not. Change the name and slug before publishing.</Notice>}
       <ProductForm
         initial={{
           id: p.id,

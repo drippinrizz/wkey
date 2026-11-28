@@ -17,17 +17,17 @@ export default async function PromosPage() {
   const orders = promos.reduce((a, p) => a + p.orders, 0);
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="[ 08 ] Catalog" title="Promo codes">
-        Codes are validated at checkout by commerce; attribution below counts paid orders that used each code.
+      <PageHeader title="Promo codes">
+        Codes are checked at checkout. The figures below count paid orders that used each code.
       </PageHeader>
       <StatGrid cols={4}>
         <Stat label="Live codes" value={num(live)} hint={`${promos.length} total`} />
         <Stat label="Orders with a code" value={num(orders)} />
-        <Stat label="Revenue attributed" value={money(revenue)} tone="acid" />
+        <Stat label="Revenue from these orders" value={money(revenue)} />
         <Stat label="Discount given" value={money(discount)} />
       </StatGrid>
       <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
-        <Section title="All codes" bodyClass="p-0">
+        <Section title="All codes" bodyClass="p-0 pt-1">
           <Table>
             <thead>
               <tr>
@@ -43,33 +43,32 @@ export default async function PromosPage() {
               {promos.map((p) => (
                 <Tr key={p.id}>
                   <Td>
-                    <Link href={`/admin/promos/${p.id}`} className="font-mono text-[13px] font-bold tracking-[0.06em] text-bone hover:text-acid">
+                    <Link href={`/admin/promos/${p.id}`} className="font-mono text-[13px] font-semibold text-bone hover:underline hover:underline-offset-2">
                       {p.code}
                     </Link>
-                    {p.description && <div className="max-w-[220px] truncate text-[11px] text-mute">{p.description}</div>}
+                    {p.description && <div className="max-w-[220px] truncate text-[12px] text-mute">{p.description}</div>}
                     {(p.startsAt || p.endsAt) && (
-                      <div className="font-mono text-[10px] text-mute">
-                        {p.startsAt ? ymd(p.startsAt) : 'now'} → {p.endsAt ? ymd(p.endsAt) : '∞'}
+                      <div className="text-[12px] tabular-nums text-mute">
+                        {p.startsAt ? `From ${ymd(p.startsAt)}` : 'From now'}, {p.endsAt ? `until ${ymd(p.endsAt)}` : 'no end date'}
                       </div>
                     )}
                   </Td>
                   <Td>
                     <Pill status={p.state} />
                   </Td>
-                  <Td align="right" mono>
-                    {p.kind === 'percent' ? `${p.amount}%` : money(p.amount)}
-                    <div className="text-[10px] text-mute">
-                      {p.minSubtotalCents ? `min ${money(p.minSubtotalCents)}` : ''}
-                      {p.productIds?.length ? ` · ${p.productIds.length} product${p.productIds.length > 1 ? 's' : ''}` : ''}
+                  <Td align="right" num>
+                    {p.kind === 'percent' ? `${p.amount}% off` : `${money(p.amount)} off`}
+                    <div className="text-[12px] text-mute">
+                      {[p.minSubtotalCents ? `Minimum ${money(p.minSubtotalCents)}` : '', p.productIds?.length ? `${p.productIds.length} product${p.productIds.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ')}
                     </div>
                   </Td>
-                  <Td align="right" mono>
+                  <Td align="right" num>
                     {num(p.redemptions)}
-                    <span className="text-mute"> / {p.maxRedemptions ?? '∞'}</span>
+                    <span className="text-mute">{p.maxRedemptions ? ` of ${num(p.maxRedemptions)}` : ''}</span>
                   </Td>
-                  <Td align="right" mono>
+                  <Td align="right" num>
                     {money(p.revenueCents)}
-                    <div className="text-[10px] text-mute">{num(p.orders)} orders</div>
+                    <div className="text-[12px] text-mute">{num(p.orders)} orders</div>
                   </Td>
                   <Td align="center">
                     <PromoActiveToggle id={p.id} active={p.active} />

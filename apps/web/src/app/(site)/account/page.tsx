@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { requireUserPage } from '@/server/auth';
 import { getProfile } from '@/server/commerce/account';
 import { listOrdersForUser, type OrderView } from '@/server/commerce/orders';
-import { Container, EmptyState, Eyebrow, Panel } from '@/components/ui/primitives';
-import { Button, ButtonLink } from '@/components/ui/button';
+import { Container, EmptyState } from '@/components/ui/primitives';
+import { Button, ButtonLink, buttonClass } from '@/components/ui/button';
 import { ProfileForm } from '@/components/account/profile-form';
 import { OrderStatusBadge } from '@/components/account/status-badge';
 import { formatDate, money, shortId } from '@/components/account/format';
@@ -12,55 +12,65 @@ import { formatDate, money, shortId } from '@/components/account/format';
 export const metadata: Metadata = { title: 'Account', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
+function paymentLabel(o: OrderView) {
+  if (o.totalCents === 0 && o.subtotalCents === 0) return 'Free claim';
+  return o.provider === 'dev' ? 'Test payment' : 'Card';
+}
+
 function OrderCard({ o }: { o: OrderView }) {
   const free = o.totalCents === 0 && o.subtotalCents === 0;
   return (
-    <li className="rounded-sm border border-line bg-ink-2">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="font-mono text-[12px] tracking-[0.1em] text-bone">#{shortId(o.id)}</span>
-          <span className="label">{formatDate(o.createdAt, true)}</span>
-          <span className="label text-mute-2">{free ? 'Free claim' : o.provider === 'dev' ? 'Test payment' : 'Card'}</span>
+    <li className="rounded-[8px] bg-ink-2 px-4 sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 py-4">
+        <div>
+          <div className="text-[15px] font-semibold">
+            Order <span className="font-mono text-[14px] font-medium">{shortId(o.id)}</span>
+          </div>
+          <div className="mt-0.5 text-[13px] text-mute">
+            {formatDate(o.createdAt, true)}, {paymentLabel(o).toLowerCase()}
+          </div>
         </div>
         <OrderStatusBadge status={o.status} />
       </div>
-      <ul className="divide-y divide-line px-4">
+      <ul className="divide-y divide-line border-y border-line">
         {o.items.map((i) => (
-          <li key={i.productId} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
-            <Link href={`/products/${i.slug}`} className="min-w-0 truncate text-bone-2 hover:text-acid">
+          <li key={i.productId} className="flex items-baseline justify-between gap-4 py-2.5 text-[14px]">
+            <Link href={`/products/${i.slug}`} className="min-w-0 truncate text-bone-2 hover:text-bone hover:underline hover:underline-offset-4">
               {i.name}
             </Link>
-            <span className="shrink-0 font-mono text-[13px] text-bone-2">
+            <span className="shrink-0 tabular-nums text-bone-2">
               {i.discountCents > 0 && <s className="mr-2 text-mute-2">{money(i.unitPriceCents, o.currency)}</s>}
               {i.totalCents === 0 ? 'Free' : money(i.totalCents, o.currency)}
             </span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-        <div className="label">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div className="text-[13px] text-mute">
           {o.discountCents > 0 ? (
             <>
-              {o.promoCode ? <span className="text-acid">{o.promoCode}</span> : 'Discount'} −{money(o.discountCents, o.currency)}
+              {o.promoCode ? <span className="font-mono text-[12px] text-bone-2">{o.promoCode}</span> : 'Discount'}: −{money(o.discountCents, o.currency)}
             </>
           ) : o.status === 'refunded' && o.refundedAt ? (
-            <>Refunded {formatDate(o.refundedAt)} — access removed</>
+            <>Refunded {formatDate(o.refundedAt)}. These items were removed from your library.</>
           ) : (
-            <span className="text-mute-2">{o.items.length} item{o.items.length === 1 ? '' : 's'}</span>
+            <>
+              {o.items.length} item{o.items.length === 1 ? '' : 's'}
+            </>
           )}
         </div>
         <div className="flex items-center gap-4">
           {o.status === 'pending' && o.provider === 'dev' && (
-            <Link href={`/checkout/dev?order=${o.id}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-warn hover:text-acid">
-              Finish payment →
+            <Link href={`/checkout/dev?order=${o.id}`} className={buttonClass('secondary', 'sm')}>
+              Finish payment
             </Link>
           )}
           {o.status === 'fulfilled' && (
-            <Link href={`/checkout/success?order=${o.id}`} className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute hover:text-acid">
-              Receipt →
+            <Link href={`/checkout/success?order=${o.id}`} className="text-[14px] font-medium text-bone-2 hover:text-bone hover:underline hover:underline-offset-4">
+              View receipt
             </Link>
           )}
-          <span className="font-mono text-base font-bold text-bone">{free ? 'Free' : money(o.totalCents, o.currency)}</span>
+          <span className="text-[15px] font-semibold tabular-nums">{free ? 'Free' : money(o.totalCents, o.currency)}</span>
         </div>
       </div>
     </li>
@@ -70,77 +80,76 @@ function OrderCard({ o }: { o: OrderView }) {
 export default async function AccountPage() {
   const user = await requireUserPage('/account');
   const [profile, orders] = await Promise.all([getProfile(user.id), listOrdersForUser(user.id)]);
-  const spent = orders.filter((o) => o.status === 'fulfilled').reduce((a, o) => a + o.totalCents, 0);
+  const completed = orders.filter((o) => o.status === 'fulfilled');
+  const spent = completed.reduce((a, o) => a + o.totalCents, 0);
+  const email = profile?.email ?? user.email;
 
   return (
-    <Container className="py-12 sm:py-16">
-      <header className="flex flex-col gap-6 border-b border-line pb-10 md:flex-row md:items-end md:justify-between">
+    <Container className="py-10 sm:py-14">
+      <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <Eyebrow index="ACC">Member since {formatDate(profile?.createdAt ?? new Date())}</Eyebrow>
-          <h1 className="display mt-5 text-6xl sm:text-8xl">Account</h1>
+          <h1 className="display text-[32px] sm:text-[40px]">Account</h1>
+          <p className="mt-3 text-[16px] text-bone-2">
+            {email ? <>Signed in as {email}. </> : null}
+            Member since {formatDate(profile?.createdAt ?? new Date())}.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/library" variant="bone">
-            Go to library
+          <ButtonLink href="/library" variant="secondary">
+            Go to your library
           </ButtonLink>
           <form action="/auth/signout" method="post">
-            <Button type="submit" variant="secondary">
+            <Button type="submit" variant="ghost">
               Sign out
             </Button>
           </form>
         </div>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[380px_1fr] lg:gap-14">
-        <aside className="flex flex-col gap-6">
-          <Panel className="p-5 sm:p-6">
-            <div className="label mb-5">[ 01 ] Profile</div>
-            <ProfileForm email={profile?.email ?? user.email} displayName={profile?.displayName ?? null} marketingOptIn={profile?.marketingOptIn ?? false} />
-          </Panel>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line">
-            <div className="bg-ink-2 p-4">
-              <dt className="label">Orders</dt>
-              <dd className="display mt-3 text-4xl">{String(orders.filter((o) => o.status === 'fulfilled').length).padStart(2, '0')}</dd>
-            </div>
-            <div className="bg-ink-2 p-4">
-              <dt className="label">Spent</dt>
-              <dd className="display mt-3 text-4xl">{money(spent)}</dd>
-            </div>
-          </dl>
-          <p className="text-xs leading-relaxed text-mute">
-            Purchases are licensed to this account and never expire. Usage rights for each product are on the{' '}
-            <Link href="/licensing" className="text-bone-2 underline underline-offset-4 hover:text-acid">
-              licensing page
+      <div className="mt-12 grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
+        <section aria-labelledby="profile-title">
+          <h2 id="profile-title" className="display text-2xl">
+            Profile
+          </h2>
+          <div className="mt-5">
+            <ProfileForm email={email} displayName={profile?.displayName ?? null} marketingOptIn={profile?.marketingOptIn ?? false} />
+          </div>
+          <p className="mt-8 text-[14px] text-mute">
+            Purchases are licensed to this account and don&apos;t expire. What you can do with each product is on the{' '}
+            <Link href="/licensing" className="text-bone-2 underline underline-offset-4 hover:text-bone">
+              license page
             </Link>
             .
           </p>
-        </aside>
+        </section>
 
         <section aria-labelledby="orders-title">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <div className="label">[ 02 ] History</div>
-              <h2 id="orders-title" className="display mt-3 text-4xl sm:text-5xl">
-                Orders
-              </h2>
-            </div>
-          </div>
+          <h2 id="orders-title" className="display text-2xl">
+            Orders
+          </h2>
+          {completed.length > 0 && (
+            <p className="mt-1.5 text-[14px] text-mute">
+              {completed.length} completed order{completed.length === 1 ? '' : 's'}, {money(spent)} in total.
+            </p>
+          )}
           {orders.length ? (
-            <ul className="mt-6 flex flex-col gap-4">
+            <ul className="mt-5 flex flex-col gap-4">
               {orders.map((o) => (
                 <OrderCard key={o.id} o={o} />
               ))}
             </ul>
           ) : (
-            <div className="mt-6">
+            <div className="mt-5">
               <EmptyState
-                title="No orders yet."
-                body="Claims and purchases show up here with receipts. The free tools need no order at all."
+                title="No orders yet"
+                body="Free claims and purchases show up here with a receipt. You don't need an order to use the tools."
                 action={
-                  <div className="flex flex-wrap justify-center gap-3">
-                    <ButtonLink href="/shop">Browse the shop</ButtonLink>
-                    <ButtonLink href="/tools" variant="secondary">
-                      Free tools
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    <ButtonLink href="/shop" variant="secondary">
+                      Browse the shop
+                    </ButtonLink>
+                    <ButtonLink href="/tools" variant="ghost">
+                      Open the tools
                     </ButtonLink>
                   </div>
                 }

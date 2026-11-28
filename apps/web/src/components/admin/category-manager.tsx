@@ -59,7 +59,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
   }
 
   async function remove(c: CategoryRow) {
-    if (!confirm(`Delete category "${c.name}"? ${c.products} product(s) will become uncategorized.`)) return;
+    if (!confirm(`Delete the category "${c.name}"? ${c.products} product${c.products === 1 ? '' : 's'} will have no category.`)) return;
     try {
       await adminFetch(`/api/admin/categories/${c.id}`, 'DELETE');
       setMsg({ tone: 'ok', text: `Deleted "${c.name}"` });
@@ -72,19 +72,21 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
-      <section className="min-w-0 rounded-sm border border-line bg-ink-2">
-        <header className="flex min-h-10 items-center justify-between border-b border-line px-4 py-2">
-          <h2 className="label text-bone-2">Categories · {categories.length}</h2>
+      <section className="min-w-0 rounded-[8px] bg-ink-2">
+        <header className="flex items-center justify-between gap-3 px-4 pt-3.5">
+          <h2 className="text-[15px] font-semibold text-bone">
+            Categories <span className="ml-1.5 text-[13px] font-normal text-mute">{categories.length}</span>
+          </h2>
           <button type="button" onClick={() => open(null)} className={buttonClass('primary', 'sm')}>
             New category
           </button>
         </header>
-        <div className="overflow-x-auto">
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-[13px] tabular-nums">
             <thead>
               <tr>
                 {['Sort', 'Category', 'Products', 'SEO', ''].map((h, i) => (
-                  <th key={i} className={cn('label border-b border-line px-3 py-2.5 font-normal first:pl-4 last:pr-4', i === 2 && 'text-right')}>
+                  <th key={i} className={cn('border-b border-line px-3 py-2.5 text-[13px] font-medium text-mute first:pl-4 last:pr-4', i === 2 && 'text-right')}>
                     {h}
                   </th>
                 ))}
@@ -93,26 +95,26 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
             <tbody>
               {categories.map((c) => (
                 <tr key={c.id} className={cn('hover:bg-ink-3/60', editing?.id === c.id && 'bg-ink-3')}>
-                  <td className="border-b border-line/70 px-3 py-2 pl-4 font-mono text-[12px] text-mute">{c.sort}</td>
+                  <td className="border-b border-line/70 px-3 py-2 pl-4 text-mute">{c.sort}</td>
                   <td className="border-b border-line/70 px-3 py-2">
-                    <button type="button" onClick={() => open(c)} className="text-left font-medium text-bone hover:text-acid">
+                    <button type="button" onClick={() => open(c)} className="text-left font-medium text-bone hover:underline hover:underline-offset-4">
                       {c.name}
                     </button>
-                    <div className="font-mono text-[11px] text-mute">/shop/{c.slug}</div>
-                    {c.parentId && <div className="font-mono text-[10px] text-mute-2">↳ {categories.find((p) => p.id === c.parentId)?.name}</div>}
+                    <div className="font-mono text-[12px] text-mute">/shop/{c.slug}</div>
+                    {c.parentId && <div className="text-[12px] text-mute">Inside {categories.find((p) => p.id === c.parentId)?.name}</div>}
                   </td>
-                  <td className="border-b border-line/70 px-3 py-2 text-right font-mono text-[12px]">
+                  <td className="border-b border-line/70 px-3 py-2 text-right">
                     {c.published}
                     <span className="text-mute"> / {c.products}</span>
                   </td>
-                  <td className="border-b border-line/70 px-3 py-2 font-mono text-[11px]">
-                    {c.seoTitle && c.seoDescription ? <span className="text-acid">ok</span> : <span className="text-warn">{!c.seoTitle && !c.seoDescription ? 'missing' : 'partial'}</span>}
+                  <td className="border-b border-line/70 px-3 py-2">
+                    {c.seoTitle && c.seoDescription ? <span className="text-bone-2">Complete</span> : <span className="text-warn">{!c.seoTitle && !c.seoDescription ? 'Missing' : 'Partial'}</span>}
                   </td>
                   <td className="border-b border-line/70 px-3 py-2 pr-4 text-right">
-                    <button type="button" onClick={() => open(c)} className="label mr-3 hover:text-acid">
+                    <button type="button" onClick={() => open(c)} className="mr-3 text-[13px] font-medium text-bone-2 hover:text-bone">
                       Edit
                     </button>
-                    <button type="button" onClick={() => remove(c)} className="label hover:text-signal">
+                    <button type="button" onClick={() => remove(c)} className="text-[13px] font-medium text-mute hover:text-danger">
                       Delete
                     </button>
                   </td>
@@ -120,7 +122,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               ))}
               {!categories.length && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center font-mono text-xs text-mute">
+                  <td colSpan={5} className="px-4 py-10 text-center text-[14px] text-mute">
                     No categories yet
                   </td>
                 </tr>
@@ -139,15 +141,15 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
 
       {editing && (
         <form
-          className="flex min-w-0 flex-col gap-4 self-start rounded-sm border border-line bg-ink-2 p-4"
+          className="flex min-w-0 flex-col gap-4 self-start rounded-[8px] bg-ink-2 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
         >
           <div className="flex items-center justify-between">
-            <h2 className="label text-bone-2">{editing.id ? 'Edit category' : 'New category'}</h2>
-            <button type="button" onClick={() => setEditing(null)} className="label hover:text-bone">
+            <h2 className="text-[15px] font-semibold text-bone">{editing.id ? 'Edit category' : 'New category'}</h2>
+            <button type="button" onClick={() => setEditing(null)} className="text-[13px] font-medium text-mute hover:text-bone">
               Close
             </button>
           </div>
@@ -156,10 +158,10 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
               <input id="c-name" value={editing.name} onChange={(e) => setEditing((d) => d && { ...d, name: e.target.value, slug: slugTouched ? d.slug : slugify(e.target.value) })} className={cn(inputCls, 'h-9')} />
             </FormField>
             <FormField label="Sort" htmlFor="c-sort" error={errors.sort}>
-              <input id="c-sort" type="number" value={editing.sort} onChange={(e) => set('sort', parseInt(e.target.value || '0', 10) || 0)} className={cn(inputCls, 'h-9 text-right font-mono')} />
+              <input id="c-sort" type="number" value={editing.sort} onChange={(e) => set('sort', parseInt(e.target.value || '0', 10) || 0)} className={cn(inputCls, 'h-9 text-right tabular-nums')} />
             </FormField>
           </div>
-          <FormField label="Slug" htmlFor="c-slug" error={errors.slug ?? (editing.slug && !SLUG_RE.test(editing.slug) ? 'lowercase letters, numbers, dashes' : undefined)} hint={`/shop/${editing.slug || '…'}`}>
+          <FormField label="Slug" htmlFor="c-slug" error={errors.slug ?? (editing.slug && !SLUG_RE.test(editing.slug) ? 'Use lowercase letters, numbers and dashes' : undefined)} hint={`/shop/${editing.slug || '…'}`}>
             <input
               id="c-slug"
               value={editing.slug}
@@ -172,7 +174,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
           </FormField>
           <FormField label="Parent" htmlFor="c-parent">
             <select id="c-parent" value={editing.parentId ?? ''} onChange={(e) => set('parentId', e.target.value || null)} className={cn(inputCls, 'h-9')}>
-              <option value="">— top level —</option>
+              <option value="">None (top level)</option>
               {categories
                 .filter((c) => c.id !== editing.id)
                 .map((c) => (
@@ -185,7 +187,7 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
           <FormField label="Tagline" htmlFor="c-tag" error={errors.tagline}>
             <input id="c-tag" value={editing.tagline} onChange={(e) => set('tagline', e.target.value)} className={cn(inputCls, 'h-9')} />
           </FormField>
-          <FormField label="Description" htmlFor="c-desc" error={errors.description} hint="Shown on the category landing page (light markdown)">
+          <FormField label="Description" htmlFor="c-desc" error={errors.description} hint="Shown on the category page. Light markdown works.">
             <textarea id="c-desc" value={editing.description} onChange={(e) => set('description', e.target.value)} className={cn(inputCls, 'min-h-24 py-2')} />
           </FormField>
           <FormField label="SEO title" htmlFor="c-seot" error={errors.seoTitle} right={<CharCount value={editing.seoTitle ?? ''} ideal={SEO_HINTS.title.ideal} max={SEO_HINTS.title.max} />}>

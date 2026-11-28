@@ -23,9 +23,9 @@ export function RequeueButton({ id }: { id: string }) {
           setState('error');
         }
       }}
-      className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-2 hover:text-acid disabled:text-mute"
+      className="text-[13px] font-medium text-bone-2 hover:text-bone hover:underline hover:underline-offset-4 disabled:text-mute disabled:no-underline"
     >
-      {state === 'busy' ? '…' : state === 'done' ? 'Queued' : state === 'error' ? <span className="text-signal">Failed</span> : 'Requeue'}
+      {state === 'busy' ? 'Queuing…' : state === 'done' ? 'Queued' : state === 'error' ? <span className="text-danger">Couldn’t requeue</span> : 'Requeue'}
     </button>
   );
 }

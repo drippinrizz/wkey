@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { requireAdminPage } from '@/server/auth';
 import { listAdminCategories } from '@/server/admin/categories';
 import { productOptions } from '@/server/admin/products';
@@ -13,11 +12,8 @@ export default async function NewProductPage() {
   const [cats, templates, products] = await Promise.all([listAdminCategories(), templateOptions(), productOptions()]);
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="[ 05 ] Catalog / Products" title="New product">
-        <Link href="/admin/products" className="hover:text-acid">
-          ← All products
-        </Link>
-        <span className="mx-2 text-mute-2">·</span>Starts as a draft; files can be attached after the first save.
+      <PageHeader back={{ href: '/admin/products', label: 'All products' }} title="New product">
+        New products start as drafts. You can attach files after the first save.
       </PageHeader>
       <ProductForm initial={null} categories={cats.map((c) => ({ id: c.id, name: c.name }))} templates={templates} products={products} />
     </div>
