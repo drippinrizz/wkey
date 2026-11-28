@@ -1,0 +1,1311 @@
+{
+  "schemaVersion": 1,
+  "id": "banner-tactical-perimeter",
+  "version": 1,
+  "kind": "social-banner",
+  "name": "Perimeter — Tactical Channel Banners",
+  "description": "Matching Twitch, YouTube and X banners with your name, tagline and schedule. YouTube art keeps everything inside the all-devices safe area.",
+  "style": "tactical",
+  "tags": [
+    "twitch banner",
+    "youtube banner",
+    "x header",
+    "tactical"
+  ],
+  "fields": [
+    {
+      "key": "name",
+      "label": "Display name",
+      "type": "text",
+      "default": "NIGHT OPS",
+      "bind": "brand.name",
+      "group": "brand",
+      "maxLength": 60
+    },
+    {
+      "key": "tagline",
+      "label": "Tagline",
+      "type": "text",
+      "default": "Tactical shooters. Calm comms. Clean wins.",
+      "bind": "brand.tagline",
+      "group": "brand",
+      "maxLength": 120
+    },
+    {
+      "key": "schedule",
+      "label": "Schedule",
+      "type": "text",
+      "default": "MON · WED · FRI — 8PM",
+      "bind": "brand.schedule",
+      "group": "brand",
+      "maxLength": 200
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "logo",
+      "label": "Logo",
+      "type": "image",
+      "default": "",
+      "bind": "brand.logo",
+      "group": "brand"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FF8A1F",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#1A1D16",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#E8E4D8",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Bebas Neue",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "twitch",
+      "label": "Twitch banner",
+      "width": 1200,
+      "height": 480,
+      "aspect": "5:2",
+      "platforms": [
+        "twitch"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1200,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.3,
+            "cy": 0.35,
+            "r": 0.9,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF0D"
+              },
+              {
+                "offset": 1,
+                "color": "#00000040"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1200,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "grid",
+          "color": "#E8E4D80D",
+          "spacing": 48,
+          "size": 1,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 1200,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 0.06,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 4
+        },
+        {
+          "id": "d04",
+          "name": "Ghost name",
+          "x": 0,
+          "y": -264,
+          "width": 1200,
+          "height": 1007.9999999999999,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 936,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D808",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 742,
+          "y": -12,
+          "width": 503.99999999999994,
+          "height": 503.99999999999994,
+          "rotation": 0,
+          "opacity": 0.16,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M2 500a498 498 0 1 0 996 0a498 498 0 1 0 -996 0Z M5 500a495 495 0 1 1 990 0a495 495 0 1 1 -990 0ZM140 500a360 360 0 1 0 720 0a360 360 0 1 0 -720 0Z M142 500a358 358 0 1 1 716 0a358 358 0 1 1 -716 0ZM300 500a200 200 0 1 0 400 0a200 200 0 1 0 -400 0Z M302 500a198 198 0 1 1 396 0a198 198 0 1 1 -396 0ZM476 500a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z M482 500a18 18 0 1 1 36 0a18 18 0 1 1 -36 0ZM497 40h6v380h-6ZM497 580h6v380h-6ZM40 497h380v6h-380ZM580 497h380v6h-380ZM970 502L930 502L930 498L970 498ZM968.12 541.96L950.19 540.39L950.37 538.4L968.3 539.97ZM962.69 582.6L944.96 579.47L945.31 577.5L963.03 580.63ZM953.73 622.61L936.34 617.95L936.86 616.02L954.24 620.68ZM941.31 661.69L924.4 655.53L925.08 653.65L942 659.81ZM925.54 699.54L909.23 691.93L910.07 690.12L926.39 697.72ZM906.03 736.73L871.39 716.73L873.39 713.27L908.03 733.27ZM884.43 770.4L869.68 760.08L870.83 758.44L885.58 768.76ZM859.4 802.88L845.61 791.31L846.89 789.77L860.68 801.34ZM831.63 833.05L818.91 820.32L820.32 818.91L833.05 831.63ZM801.34 860.68L789.77 846.89L791.31 845.61L802.88 859.4ZM768.76 885.58L758.44 870.83L760.08 869.68L770.4 884.43ZM733.27 908.03L713.27 873.39L716.73 871.39L736.73 906.03ZM697.72 926.39L690.12 910.07L691.93 909.23L699.54 925.54ZM659.81 942L653.65 925.08L655.53 924.4L661.69 941.31ZM620.68 954.24L616.02 936.86L617.95 936.34L622.61 953.73ZM580.63 963.03L577.5 945.31L579.47 944.96L582.6 962.69ZM539.97 968.3L538.4 950.37L540.39 950.19L541.96 968.12ZM498 970L498 930L502 930L502 970ZM458.04 968.12L459.61 950.19L461.6 950.37L460.03 968.3ZM417.4 962.69L420.53 944.96L422.5 945.31L419.37 963.03ZM377.39 953.73L382.05 936.34L383.98 936.86L379.32 954.24ZM338.31 941.31L344.47 924.4L346.35 925.08L340.19 942ZM300.46 925.54L308.07 909.23L309.88 910.07L302.28 926.39ZM263.27 906.03L283.27 871.39L286.73 873.39L266.73 908.03ZM229.6 884.43L239.92 869.68L241.56 870.83L231.24 885.58ZM197.12 859.4L208.69 845.61L210.23 846.89L198.66 860.68ZM166.95 831.63L179.68 818.91L181.09 820.32L168.37 833.05ZM139.32 801.34L153.11 789.77L154.39 791.31L140.6 802.88ZM114.42 768.76L129.17 758.44L130.32 760.08L115.57 770.4ZM91.97 733.27L126.61 713.27L128.61 716.73L93.97 736.73ZM73.61 697.72L89.93 690.12L90.77 691.93L74.46 699.54ZM58 659.81L74.92 653.65L75.6 655.53L58.69 661.69ZM45.76 620.68L63.14 616.02L63.66 617.95L46.27 622.61ZM36.97 580.63L54.69 577.5L55.04 579.47L37.31 582.6ZM31.7 539.97L49.63 538.4L49.81 540.39L31.88 541.96ZM30 498L70 498L70 502L30 502ZM31.88 458.04L49.81 459.61L49.63 461.6L31.7 460.03ZM37.31 417.4L55.04 420.53L54.69 422.5L36.97 419.37ZM46.27 377.39L63.66 382.05L63.14 383.98L45.76 379.32ZM58.69 338.31L75.6 344.47L74.92 346.35L58 340.19ZM74.46 300.46L90.77 308.07L89.93 309.88L73.61 302.28ZM93.97 263.27L128.61 283.27L126.61 286.73L91.97 266.73ZM115.57 229.6L130.32 239.92L129.17 241.56L114.42 231.24ZM140.6 197.12L154.39 208.69L153.11 210.23L139.32 198.66ZM168.37 166.95L181.09 179.68L179.68 181.09L166.95 168.37ZM198.66 139.32L210.23 153.11L208.69 154.39L197.12 140.6ZM231.24 114.42L241.56 129.17L239.92 130.32L229.6 115.57ZM266.73 91.97L286.73 126.61L283.27 128.61L263.27 93.97ZM302.28 73.61L309.88 89.93L308.07 90.77L300.46 74.46ZM340.19 58L346.35 74.92L344.47 75.6L338.31 58.69ZM379.32 45.76L383.98 63.14L382.05 63.66L377.39 46.27ZM419.37 36.97L422.5 54.69L420.53 55.04L417.4 37.31ZM460.03 31.7L461.6 49.63L459.61 49.81L458.04 31.88ZM502 30L502 70L498 70L498 30ZM541.96 31.88L540.39 49.81L538.4 49.63L539.97 31.7ZM582.6 37.31L579.47 55.04L577.5 54.69L580.63 36.97ZM622.61 46.27L617.95 63.66L616.02 63.14L620.68 45.76ZM661.69 58.69L655.53 75.6L653.65 74.92L659.81 58ZM699.54 74.46L691.93 90.77L690.12 89.93L697.72 73.61ZM736.73 93.97L716.73 128.61L713.27 126.61L733.27 91.97ZM770.4 115.57L760.08 130.32L758.44 129.17L768.76 114.42ZM802.88 140.6L791.31 154.39L789.77 153.11L801.34 139.32ZM833.05 168.37L820.32 181.09L818.91 179.68L831.63 166.95ZM860.68 198.66L846.89 210.23L845.61 208.69L859.4 197.12ZM885.58 231.24L870.83 241.56L869.68 239.92L884.43 229.6ZM908.03 266.73L873.39 286.73L871.39 283.27L906.03 263.27ZM926.39 302.28L910.07 309.88L909.23 308.07L925.54 300.46ZM942 340.19L925.08 346.35L924.4 344.47L941.31 338.31ZM954.24 379.32L936.86 383.98L936.34 382.05L953.73 377.39ZM963.03 419.37L945.31 422.5L944.96 420.53L962.69 417.4ZM968.3 460.03L950.37 461.6L950.19 459.61L968.12 458.04Z",
+          "viewBox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d06",
+          "x": 80,
+          "y": 60,
+          "width": 1040,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h50v4h-50ZM0 0h4v50h-4ZM990 0h50v4h-50ZM1036 0h4v50h-4ZM0 356h50v4h-50ZM0 310h4v50h-4ZM990 356h50v4h-50ZM1036 310h4v50h-4Z",
+          "viewBox": [
+            0,
+            0,
+            1040,
+            360
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 110,
+          "y": 86,
+          "width": 624,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "SIG // @{{handle}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 20,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "name",
+          "name": "Name",
+          "x": 106,
+          "y": 120,
+          "width": 686.4,
+          "height": 170,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 170,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "tagline",
+          "name": "Tagline",
+          "x": 110,
+          "y": 296,
+          "width": 644.8,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{tagline}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 24,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D899",
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 122,
+          "y": 350,
+          "width": 603.1999999999999,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 40,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0,
+          "background": {
+            "fill": {
+              "ref": "primary"
+            },
+            "paddingX": 12,
+            "paddingY": 0,
+            "radius": 0
+          }
+        },
+        {
+          "id": "logo",
+          "name": "Logo",
+          "x": 904,
+          "y": 150,
+          "width": 180,
+          "height": 180,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "logo"
+          },
+          "fit": "contain",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d08",
+          "x": 0,
+          "y": 462,
+          "width": 360,
+          "height": 18,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 0,
+          "y": 462,
+          "width": 360,
+          "height": 18,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 22,
+          "size": 7.92,
+          "seed": 1
+        },
+        {
+          "id": "d10",
+          "x": 384,
+          "y": 458,
+          "width": 480,
+          "height": 14,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h2v14h-2ZM7.97 7h2v7h-2ZM15.93 7h2v7h-2ZM23.9 7h2v7h-2ZM31.87 7h2v7h-2ZM39.83 7h2v7h-2ZM47.8 7h2v7h-2ZM55.77 7h2v7h-2ZM63.73 7h2v7h-2ZM71.7 7h2v7h-2ZM79.67 0h2v14h-2ZM87.63 7h2v7h-2ZM95.6 7h2v7h-2ZM103.57 7h2v7h-2ZM111.53 7h2v7h-2ZM119.5 7h2v7h-2ZM127.47 7h2v7h-2ZM135.43 7h2v7h-2ZM143.4 7h2v7h-2ZM151.37 7h2v7h-2ZM159.33 0h2v14h-2ZM167.3 7h2v7h-2ZM175.27 7h2v7h-2ZM183.23 7h2v7h-2ZM191.2 7h2v7h-2ZM199.17 7h2v7h-2ZM207.13 7h2v7h-2ZM215.1 7h2v7h-2ZM223.07 7h2v7h-2ZM231.03 7h2v7h-2ZM239 0h2v14h-2ZM246.97 7h2v7h-2ZM254.93 7h2v7h-2ZM262.9 7h2v7h-2ZM270.87 7h2v7h-2ZM278.83 7h2v7h-2ZM286.8 7h2v7h-2ZM294.77 7h2v7h-2ZM302.73 7h2v7h-2ZM310.7 7h2v7h-2ZM318.67 0h2v14h-2ZM326.63 7h2v7h-2ZM334.6 7h2v7h-2ZM342.57 7h2v7h-2ZM350.53 7h2v7h-2ZM358.5 7h2v7h-2ZM366.47 7h2v7h-2ZM374.43 7h2v7h-2ZM382.4 7h2v7h-2ZM390.37 7h2v7h-2ZM398.33 0h2v14h-2ZM406.3 7h2v7h-2ZM414.27 7h2v7h-2ZM422.23 7h2v7h-2ZM430.2 7h2v7h-2ZM438.17 7h2v7h-2ZM446.13 7h2v7h-2ZM454.1 7h2v7h-2ZM462.07 7h2v7h-2ZM470.03 7h2v7h-2ZM478 0h2v14h-2Z",
+          "viewBox": [
+            0,
+            0,
+            480,
+            14
+          ],
+          "fill": "#E8E4D822",
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube channel art",
+      "width": 2560,
+      "height": 1440,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 2560,
+          "height": 1440,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.3,
+            "cy": 0.35,
+            "r": 0.9,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF0D"
+              },
+              {
+                "offset": 1,
+                "color": "#00000040"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 2560,
+          "height": 1440,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "grid",
+          "color": "#E8E4D80D",
+          "spacing": 56,
+          "size": 1,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 2560,
+          "height": 1440,
+          "rotation": 0,
+          "opacity": 0.06,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 4
+        },
+        {
+          "id": "d04",
+          "name": "Ghost name",
+          "x": 0,
+          "y": 127.30000000000001,
+          "width": 2560,
+          "height": 1184.3999999999999,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 1099.8,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D808",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 1608.85,
+          "y": 423.4,
+          "width": 592.1999999999999,
+          "height": 592.1999999999999,
+          "rotation": 0,
+          "opacity": 0.16,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M2 500a498 498 0 1 0 996 0a498 498 0 1 0 -996 0Z M5 500a495 495 0 1 1 990 0a495 495 0 1 1 -990 0ZM140 500a360 360 0 1 0 720 0a360 360 0 1 0 -720 0Z M142 500a358 358 0 1 1 716 0a358 358 0 1 1 -716 0ZM300 500a200 200 0 1 0 400 0a200 200 0 1 0 -400 0Z M302 500a198 198 0 1 1 396 0a198 198 0 1 1 -396 0ZM476 500a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z M482 500a18 18 0 1 1 36 0a18 18 0 1 1 -36 0ZM497 40h6v380h-6ZM497 580h6v380h-6ZM40 497h380v6h-380ZM580 497h380v6h-380ZM970 502L930 502L930 498L970 498ZM968.12 541.96L950.19 540.39L950.37 538.4L968.3 539.97ZM962.69 582.6L944.96 579.47L945.31 577.5L963.03 580.63ZM953.73 622.61L936.34 617.95L936.86 616.02L954.24 620.68ZM941.31 661.69L924.4 655.53L925.08 653.65L942 659.81ZM925.54 699.54L909.23 691.93L910.07 690.12L926.39 697.72ZM906.03 736.73L871.39 716.73L873.39 713.27L908.03 733.27ZM884.43 770.4L869.68 760.08L870.83 758.44L885.58 768.76ZM859.4 802.88L845.61 791.31L846.89 789.77L860.68 801.34ZM831.63 833.05L818.91 820.32L820.32 818.91L833.05 831.63ZM801.34 860.68L789.77 846.89L791.31 845.61L802.88 859.4ZM768.76 885.58L758.44 870.83L760.08 869.68L770.4 884.43ZM733.27 908.03L713.27 873.39L716.73 871.39L736.73 906.03ZM697.72 926.39L690.12 910.07L691.93 909.23L699.54 925.54ZM659.81 942L653.65 925.08L655.53 924.4L661.69 941.31ZM620.68 954.24L616.02 936.86L617.95 936.34L622.61 953.73ZM580.63 963.03L577.5 945.31L579.47 944.96L582.6 962.69ZM539.97 968.3L538.4 950.37L540.39 950.19L541.96 968.12ZM498 970L498 930L502 930L502 970ZM458.04 968.12L459.61 950.19L461.6 950.37L460.03 968.3ZM417.4 962.69L420.53 944.96L422.5 945.31L419.37 963.03ZM377.39 953.73L382.05 936.34L383.98 936.86L379.32 954.24ZM338.31 941.31L344.47 924.4L346.35 925.08L340.19 942ZM300.46 925.54L308.07 909.23L309.88 910.07L302.28 926.39ZM263.27 906.03L283.27 871.39L286.73 873.39L266.73 908.03ZM229.6 884.43L239.92 869.68L241.56 870.83L231.24 885.58ZM197.12 859.4L208.69 845.61L210.23 846.89L198.66 860.68ZM166.95 831.63L179.68 818.91L181.09 820.32L168.37 833.05ZM139.32 801.34L153.11 789.77L154.39 791.31L140.6 802.88ZM114.42 768.76L129.17 758.44L130.32 760.08L115.57 770.4ZM91.97 733.27L126.61 713.27L128.61 716.73L93.97 736.73ZM73.61 697.72L89.93 690.12L90.77 691.93L74.46 699.54ZM58 659.81L74.92 653.65L75.6 655.53L58.69 661.69ZM45.76 620.68L63.14 616.02L63.66 617.95L46.27 622.61ZM36.97 580.63L54.69 577.5L55.04 579.47L37.31 582.6ZM31.7 539.97L49.63 538.4L49.81 540.39L31.88 541.96ZM30 498L70 498L70 502L30 502ZM31.88 458.04L49.81 459.61L49.63 461.6L31.7 460.03ZM37.31 417.4L55.04 420.53L54.69 422.5L36.97 419.37ZM46.27 377.39L63.66 382.05L63.14 383.98L45.76 379.32ZM58.69 338.31L75.6 344.47L74.92 346.35L58 340.19ZM74.46 300.46L90.77 308.07L89.93 309.88L73.61 302.28ZM93.97 263.27L128.61 283.27L126.61 286.73L91.97 266.73ZM115.57 229.6L130.32 239.92L129.17 241.56L114.42 231.24ZM140.6 197.12L154.39 208.69L153.11 210.23L139.32 198.66ZM168.37 166.95L181.09 179.68L179.68 181.09L166.95 168.37ZM198.66 139.32L210.23 153.11L208.69 154.39L197.12 140.6ZM231.24 114.42L241.56 129.17L239.92 130.32L229.6 115.57ZM266.73 91.97L286.73 126.61L283.27 128.61L263.27 93.97ZM302.28 73.61L309.88 89.93L308.07 90.77L300.46 74.46ZM340.19 58L346.35 74.92L344.47 75.6L338.31 58.69ZM379.32 45.76L383.98 63.14L382.05 63.66L377.39 46.27ZM419.37 36.97L422.5 54.69L420.53 55.04L417.4 37.31ZM460.03 31.7L461.6 49.63L459.61 49.81L458.04 31.88ZM502 30L502 70L498 70L498 30ZM541.96 31.88L540.39 49.81L538.4 49.63L539.97 31.7ZM582.6 37.31L579.47 55.04L577.5 54.69L580.63 36.97ZM622.61 46.27L617.95 63.66L616.02 63.14L620.68 45.76ZM661.69 58.69L655.53 75.6L653.65 74.92L659.81 58ZM699.54 74.46L691.93 90.77L690.12 89.93L697.72 73.61ZM736.73 93.97L716.73 128.61L713.27 126.61L733.27 91.97ZM770.4 115.57L760.08 130.32L758.44 129.17L768.76 114.42ZM802.88 140.6L791.31 154.39L789.77 153.11L801.34 139.32ZM833.05 168.37L820.32 181.09L818.91 179.68L831.63 166.95ZM860.68 198.66L846.89 210.23L845.61 208.69L859.4 197.12ZM885.58 231.24L870.83 241.56L869.68 239.92L884.43 229.6ZM908.03 266.73L873.39 286.73L871.39 283.27L906.03 263.27ZM926.39 302.28L910.07 309.88L909.23 308.07L925.54 300.46ZM942 340.19L925.08 346.35L924.4 344.47L941.31 338.31ZM954.24 379.32L936.86 383.98L936.34 382.05L953.73 377.39ZM963.03 419.37L945.31 422.5L944.96 420.53L962.69 417.4ZM968.3 460.03L950.37 461.6L950.19 459.61L968.12 458.04Z",
+          "viewBox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d06",
+          "x": 507,
+          "y": 508,
+          "width": 1546,
+          "height": 423,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h58.75v4.7h-58.75ZM0 0h4.7v58.75h-4.7ZM1487.25 0h58.75v4.7h-58.75ZM1541.3 0h4.7v58.75h-4.7ZM0 418.3h58.75v4.7h-58.75ZM0 364.25h4.7v58.75h-4.7ZM1487.25 418.3h58.75v4.7h-58.75ZM1541.3 364.25h4.7v58.75h-4.7Z",
+          "viewBox": [
+            0,
+            0,
+            1546,
+            423
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 542.25,
+          "y": 538.55,
+          "width": 927.5999999999999,
+          "height": 28.200000000000003,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "SIG // @{{handle}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 23.5,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "name",
+          "name": "Name",
+          "x": 537.55,
+          "y": 578.5,
+          "width": 1020.36,
+          "height": 199.75,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 199.75,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "tagline",
+          "name": "Tagline",
+          "x": 542.25,
+          "y": 785.3,
+          "width": 958.52,
+          "height": 47,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{tagline}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 28.200000000000003,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D899",
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 556.35,
+          "y": 848.75,
+          "width": 896.68,
+          "height": 51.7,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 47,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0,
+          "background": {
+            "fill": {
+              "ref": "primary"
+            },
+            "paddingX": 14.100000000000001,
+            "paddingY": 0,
+            "radius": 0
+          }
+        },
+        {
+          "id": "logo",
+          "name": "Logo",
+          "x": 1799.2,
+          "y": 613.75,
+          "width": 211.5,
+          "height": 211.5,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "logo"
+          },
+          "fit": "contain",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d08",
+          "x": 0,
+          "y": 1418.85,
+          "width": 768,
+          "height": 21.150000000000002,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 0,
+          "y": 1418.85,
+          "width": 768,
+          "height": 21.150000000000002,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 25.85,
+          "size": 9.306000000000001,
+          "seed": 1
+        },
+        {
+          "id": "d10",
+          "x": 819.2,
+          "y": 1414.15,
+          "width": 1024,
+          "height": 16.45,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h2v16.45h-2ZM17.03 8.23h2v8.23h-2ZM34.07 8.23h2v8.23h-2ZM51.1 8.23h2v8.23h-2ZM68.13 8.23h2v8.23h-2ZM85.17 8.23h2v8.23h-2ZM102.2 8.23h2v8.23h-2ZM119.23 8.23h2v8.23h-2ZM136.27 8.23h2v8.23h-2ZM153.3 8.23h2v8.23h-2ZM170.33 0h2v16.45h-2ZM187.37 8.23h2v8.23h-2ZM204.4 8.23h2v8.23h-2ZM221.43 8.23h2v8.23h-2ZM238.47 8.23h2v8.23h-2ZM255.5 8.23h2v8.23h-2ZM272.53 8.23h2v8.23h-2ZM289.57 8.23h2v8.23h-2ZM306.6 8.23h2v8.23h-2ZM323.63 8.23h2v8.23h-2ZM340.67 0h2v16.45h-2ZM357.7 8.23h2v8.23h-2ZM374.73 8.23h2v8.23h-2ZM391.77 8.23h2v8.23h-2ZM408.8 8.23h2v8.23h-2ZM425.83 8.23h2v8.23h-2ZM442.87 8.23h2v8.23h-2ZM459.9 8.23h2v8.23h-2ZM476.93 8.23h2v8.23h-2ZM493.97 8.23h2v8.23h-2ZM511 0h2v16.45h-2ZM528.03 8.23h2v8.23h-2ZM545.07 8.23h2v8.23h-2ZM562.1 8.23h2v8.23h-2ZM579.13 8.23h2v8.23h-2ZM596.17 8.23h2v8.23h-2ZM613.2 8.23h2v8.23h-2ZM630.23 8.23h2v8.23h-2ZM647.27 8.23h2v8.23h-2ZM664.3 8.23h2v8.23h-2ZM681.33 0h2v16.45h-2ZM698.37 8.23h2v8.23h-2ZM715.4 8.23h2v8.23h-2ZM732.43 8.23h2v8.23h-2ZM749.47 8.23h2v8.23h-2ZM766.5 8.23h2v8.23h-2ZM783.53 8.23h2v8.23h-2ZM800.57 8.23h2v8.23h-2ZM817.6 8.23h2v8.23h-2ZM834.63 8.23h2v8.23h-2ZM851.67 0h2v16.45h-2ZM868.7 8.23h2v8.23h-2ZM885.73 8.23h2v8.23h-2ZM902.77 8.23h2v8.23h-2ZM919.8 8.23h2v8.23h-2ZM936.83 8.23h2v8.23h-2ZM953.87 8.23h2v8.23h-2ZM970.9 8.23h2v8.23h-2ZM987.93 8.23h2v8.23h-2ZM1004.97 8.23h2v8.23h-2ZM1022 0h2v16.45h-2Z",
+          "viewBox": [
+            0,
+            0,
+            1024,
+            16.45
+          ],
+          "fill": "#E8E4D822",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d11",
+          "x": 1792,
+          "y": 0,
+          "width": 768,
+          "height": 21.150000000000002,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d12",
+          "x": 1792,
+          "y": 0,
+          "width": 768,
+          "height": 21.150000000000002,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 25.85,
+          "size": 9.306000000000001,
+          "seed": 1
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Safe area (all devices)",
+          "x": 507,
+          "y": 508,
+          "width": 1546,
+          "height": 423,
+          "kind": "safe-area"
+        },
+        {
+          "label": "Desktop max width",
+          "x": 0,
+          "y": 508,
+          "width": 2560,
+          "height": 423,
+          "kind": "note"
+        }
+      ]
+    },
+    {
+      "id": "x",
+      "label": "X header",
+      "width": 1500,
+      "height": 500,
+      "aspect": "3:1",
+      "platforms": [
+        "x"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1500,
+          "height": 500,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.3,
+            "cy": 0.35,
+            "r": 0.9,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF0D"
+              },
+              {
+                "offset": 1,
+                "color": "#00000040"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1500,
+          "height": 500,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "grid",
+          "color": "#E8E4D80D",
+          "spacing": 51,
+          "size": 1,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 1500,
+          "height": 500,
+          "rotation": 0,
+          "opacity": 0.06,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 4
+        },
+        {
+          "id": "d04",
+          "name": "Ghost name",
+          "x": 0,
+          "y": -282,
+          "width": 1500,
+          "height": 1064,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 988,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D808",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 1041,
+          "y": -16,
+          "width": 532,
+          "height": 532,
+          "rotation": 0,
+          "opacity": 0.16,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M2 500a498 498 0 1 0 996 0a498 498 0 1 0 -996 0Z M5 500a495 495 0 1 1 990 0a495 495 0 1 1 -990 0ZM140 500a360 360 0 1 0 720 0a360 360 0 1 0 -720 0Z M142 500a358 358 0 1 1 716 0a358 358 0 1 1 -716 0ZM300 500a200 200 0 1 0 400 0a200 200 0 1 0 -400 0Z M302 500a198 198 0 1 1 396 0a198 198 0 1 1 -396 0ZM476 500a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z M482 500a18 18 0 1 1 36 0a18 18 0 1 1 -36 0ZM497 40h6v380h-6ZM497 580h6v380h-6ZM40 497h380v6h-380ZM580 497h380v6h-380ZM970 502L930 502L930 498L970 498ZM968.12 541.96L950.19 540.39L950.37 538.4L968.3 539.97ZM962.69 582.6L944.96 579.47L945.31 577.5L963.03 580.63ZM953.73 622.61L936.34 617.95L936.86 616.02L954.24 620.68ZM941.31 661.69L924.4 655.53L925.08 653.65L942 659.81ZM925.54 699.54L909.23 691.93L910.07 690.12L926.39 697.72ZM906.03 736.73L871.39 716.73L873.39 713.27L908.03 733.27ZM884.43 770.4L869.68 760.08L870.83 758.44L885.58 768.76ZM859.4 802.88L845.61 791.31L846.89 789.77L860.68 801.34ZM831.63 833.05L818.91 820.32L820.32 818.91L833.05 831.63ZM801.34 860.68L789.77 846.89L791.31 845.61L802.88 859.4ZM768.76 885.58L758.44 870.83L760.08 869.68L770.4 884.43ZM733.27 908.03L713.27 873.39L716.73 871.39L736.73 906.03ZM697.72 926.39L690.12 910.07L691.93 909.23L699.54 925.54ZM659.81 942L653.65 925.08L655.53 924.4L661.69 941.31ZM620.68 954.24L616.02 936.86L617.95 936.34L622.61 953.73ZM580.63 963.03L577.5 945.31L579.47 944.96L582.6 962.69ZM539.97 968.3L538.4 950.37L540.39 950.19L541.96 968.12ZM498 970L498 930L502 930L502 970ZM458.04 968.12L459.61 950.19L461.6 950.37L460.03 968.3ZM417.4 962.69L420.53 944.96L422.5 945.31L419.37 963.03ZM377.39 953.73L382.05 936.34L383.98 936.86L379.32 954.24ZM338.31 941.31L344.47 924.4L346.35 925.08L340.19 942ZM300.46 925.54L308.07 909.23L309.88 910.07L302.28 926.39ZM263.27 906.03L283.27 871.39L286.73 873.39L266.73 908.03ZM229.6 884.43L239.92 869.68L241.56 870.83L231.24 885.58ZM197.12 859.4L208.69 845.61L210.23 846.89L198.66 860.68ZM166.95 831.63L179.68 818.91L181.09 820.32L168.37 833.05ZM139.32 801.34L153.11 789.77L154.39 791.31L140.6 802.88ZM114.42 768.76L129.17 758.44L130.32 760.08L115.57 770.4ZM91.97 733.27L126.61 713.27L128.61 716.73L93.97 736.73ZM73.61 697.72L89.93 690.12L90.77 691.93L74.46 699.54ZM58 659.81L74.92 653.65L75.6 655.53L58.69 661.69ZM45.76 620.68L63.14 616.02L63.66 617.95L46.27 622.61ZM36.97 580.63L54.69 577.5L55.04 579.47L37.31 582.6ZM31.7 539.97L49.63 538.4L49.81 540.39L31.88 541.96ZM30 498L70 498L70 502L30 502ZM31.88 458.04L49.81 459.61L49.63 461.6L31.7 460.03ZM37.31 417.4L55.04 420.53L54.69 422.5L36.97 419.37ZM46.27 377.39L63.66 382.05L63.14 383.98L45.76 379.32ZM58.69 338.31L75.6 344.47L74.92 346.35L58 340.19ZM74.46 300.46L90.77 308.07L89.93 309.88L73.61 302.28ZM93.97 263.27L128.61 283.27L126.61 286.73L91.97 266.73ZM115.57 229.6L130.32 239.92L129.17 241.56L114.42 231.24ZM140.6 197.12L154.39 208.69L153.11 210.23L139.32 198.66ZM168.37 166.95L181.09 179.68L179.68 181.09L166.95 168.37ZM198.66 139.32L210.23 153.11L208.69 154.39L197.12 140.6ZM231.24 114.42L241.56 129.17L239.92 130.32L229.6 115.57ZM266.73 91.97L286.73 126.61L283.27 128.61L263.27 93.97ZM302.28 73.61L309.88 89.93L308.07 90.77L300.46 74.46ZM340.19 58L346.35 74.92L344.47 75.6L338.31 58.69ZM379.32 45.76L383.98 63.14L382.05 63.66L377.39 46.27ZM419.37 36.97L422.5 54.69L420.53 55.04L417.4 37.31ZM460.03 31.7L461.6 49.63L459.61 49.81L458.04 31.88ZM502 30L502 70L498 70L498 30ZM541.96 31.88L540.39 49.81L538.4 49.63L539.97 31.7ZM582.6 37.31L579.47 55.04L577.5 54.69L580.63 36.97ZM622.61 46.27L617.95 63.66L616.02 63.14L620.68 45.76ZM661.69 58.69L655.53 75.6L653.65 74.92L659.81 58ZM699.54 74.46L691.93 90.77L690.12 89.93L697.72 73.61ZM736.73 93.97L716.73 128.61L713.27 126.61L733.27 91.97ZM770.4 115.57L760.08 130.32L758.44 129.17L768.76 114.42ZM802.88 140.6L791.31 154.39L789.77 153.11L801.34 139.32ZM833.05 168.37L820.32 181.09L818.91 179.68L831.63 166.95ZM860.68 198.66L846.89 210.23L845.61 208.69L859.4 197.12ZM885.58 231.24L870.83 241.56L869.68 239.92L884.43 229.6ZM908.03 266.73L873.39 286.73L871.39 283.27L906.03 263.27ZM926.39 302.28L910.07 309.88L909.23 308.07L925.54 300.46ZM942 340.19L925.08 346.35L924.4 344.47L941.31 338.31ZM954.24 379.32L936.86 383.98L936.34 382.05L953.73 377.39ZM963.03 419.37L945.31 422.5L944.96 420.53L962.69 417.4ZM968.3 460.03L950.37 461.6L950.19 459.61L968.12 458.04Z",
+          "viewBox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d06",
+          "x": 380,
+          "y": 60,
+          "width": 1060,
+          "height": 380,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h52.78v4.22h-52.78ZM0 0h4.22v52.78h-4.22ZM1007.22 0h52.78v4.22h-52.78ZM1055.78 0h4.22v52.78h-4.22ZM0 375.78h52.78v4.22h-52.78ZM0 327.22h4.22v52.78h-4.22ZM1007.22 375.78h52.78v4.22h-52.78ZM1055.78 327.22h4.22v52.78h-4.22Z",
+          "viewBox": [
+            0,
+            0,
+            1060,
+            380
+          ],
+          "fill": {
+            "ref": "ink"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 411.6666666666667,
+          "y": 87.44444444444444,
+          "width": 636,
+          "height": 25.333333333333336,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "SIG // @{{handle}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 21.11111111111111,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "name",
+          "name": "Name",
+          "x": 407.44444444444446,
+          "y": 123.33333333333334,
+          "width": 699.6,
+          "height": 179.44444444444446,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 179.44444444444446,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "tagline",
+          "name": "Tagline",
+          "x": 411.6666666666667,
+          "y": 309.1111111111111,
+          "width": 657.2,
+          "height": 42.22222222222222,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{tagline}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 25.333333333333336,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E8E4D899",
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 424.3333333333333,
+          "y": 366.11111111111114,
+          "width": 614.8,
+          "height": 46.44444444444444,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 42.22222222222222,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0,
+          "background": {
+            "fill": {
+              "ref": "primary"
+            },
+            "paddingX": 12.666666666666668,
+            "paddingY": 0,
+            "radius": 0
+          }
+        },
+        {
+          "id": "logo",
+          "name": "Logo",
+          "x": 1212,
+          "y": 155,
+          "width": 190,
+          "height": 190,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "logo"
+          },
+          "fit": "contain",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d08",
+          "x": 0,
+          "y": 481,
+          "width": 450,
+          "height": 19,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 0,
+          "y": 481,
+          "width": 450,
+          "height": 19,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 23.22222222222222,
+          "size": 8.36,
+          "seed": 1
+        },
+        {
+          "id": "d10",
+          "x": 480,
+          "y": 476.77777777777777,
+          "width": 600,
+          "height": 14.777777777777779,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h2v14.78h-2ZM9.97 7.39h2v7.39h-2ZM19.93 7.39h2v7.39h-2ZM29.9 7.39h2v7.39h-2ZM39.87 7.39h2v7.39h-2ZM49.83 7.39h2v7.39h-2ZM59.8 7.39h2v7.39h-2ZM69.77 7.39h2v7.39h-2ZM79.73 7.39h2v7.39h-2ZM89.7 7.39h2v7.39h-2ZM99.67 0h2v14.78h-2ZM109.63 7.39h2v7.39h-2ZM119.6 7.39h2v7.39h-2ZM129.57 7.39h2v7.39h-2ZM139.53 7.39h2v7.39h-2ZM149.5 7.39h2v7.39h-2ZM159.47 7.39h2v7.39h-2ZM169.43 7.39h2v7.39h-2ZM179.4 7.39h2v7.39h-2ZM189.37 7.39h2v7.39h-2ZM199.33 0h2v14.78h-2ZM209.3 7.39h2v7.39h-2ZM219.27 7.39h2v7.39h-2ZM229.23 7.39h2v7.39h-2ZM239.2 7.39h2v7.39h-2ZM249.17 7.39h2v7.39h-2ZM259.13 7.39h2v7.39h-2ZM269.1 7.39h2v7.39h-2ZM279.07 7.39h2v7.39h-2ZM289.03 7.39h2v7.39h-2ZM299 0h2v14.78h-2ZM308.97 7.39h2v7.39h-2ZM318.93 7.39h2v7.39h-2ZM328.9 7.39h2v7.39h-2ZM338.87 7.39h2v7.39h-2ZM348.83 7.39h2v7.39h-2ZM358.8 7.39h2v7.39h-2ZM368.77 7.39h2v7.39h-2ZM378.73 7.39h2v7.39h-2ZM388.7 7.39h2v7.39h-2ZM398.67 0h2v14.78h-2ZM408.63 7.39h2v7.39h-2ZM418.6 7.39h2v7.39h-2ZM428.57 7.39h2v7.39h-2ZM438.53 7.39h2v7.39h-2ZM448.5 7.39h2v7.39h-2ZM458.47 7.39h2v7.39h-2ZM468.43 7.39h2v7.39h-2ZM478.4 7.39h2v7.39h-2ZM488.37 7.39h2v7.39h-2ZM498.33 0h2v14.78h-2ZM508.3 7.39h2v7.39h-2ZM518.27 7.39h2v7.39h-2ZM528.23 7.39h2v7.39h-2ZM538.2 7.39h2v7.39h-2ZM548.17 7.39h2v7.39h-2ZM558.13 7.39h2v7.39h-2ZM568.1 7.39h2v7.39h-2ZM578.07 7.39h2v7.39h-2ZM588.03 7.39h2v7.39h-2ZM598 0h2v14.78h-2Z",
+          "viewBox": [
+            0,
+            0,
+            600,
+            14.777777777777779
+          ],
+          "fill": "#E8E4D822",
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Profile photo overlaps here",
+          "x": 40,
+          "y": 330,
+          "width": 300,
+          "height": 170,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Bebas Neue",
+    "JetBrains Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg"
+  ],
+  "maxExportScale": 1,
+  "brandAware": true
+}

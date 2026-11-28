@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "id": "webcam-tactical-scope",
+  "version": 1,
+  "kind": "webcam-frame",
+  "name": "Scope — Tactical Webcam Frame",
+  "description": "A bracketed camera frame with corner telemetry, a stencil handle plate and hazard trim. Drop it over your camera in OBS.",
+  "style": "tactical",
+  "tags": [
+    "webcam frame",
+    "facecam",
+    "tactical"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "tag",
+      "label": "Tag",
+      "type": "text",
+      "default": "ON COMMS",
+      "group": "content",
+      "maxLength": 14
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FF8A1F",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#1A1D16",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#E8E4D8",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Bebas Neue",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 1236,
+          "y": 596,
+          "width": 628,
+          "height": 357,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": "#E8E4D840",
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 1222,
+          "y": 582,
+          "width": 656,
+          "height": 385,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h60v6h-60ZM0 0h6v60h-6ZM596 0h60v6h-60ZM650 0h6v60h-6ZM0 379h60v6h-60ZM0 325h6v60h-6ZM596 379h60v6h-60ZM650 325h6v60h-6Z",
+          "viewBox": [
+            0,
+            0,
+            656,
+            385
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d03",
+          "x": 1256,
+          "y": 612,
+          "width": 160,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "CAM ● 1080",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 14,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d04",
+          "x": 1684,
+          "y": 612,
+          "width": 160,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "ISO 800",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 14,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": "#E8E4D899",
+          "align": "right",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 1280,
+          "y": 923,
+          "width": 540,
+          "height": 12,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h2v12h-2ZM10.76 6h2v6h-2ZM21.52 6h2v6h-2ZM32.28 6h2v6h-2ZM43.04 6h2v6h-2ZM53.8 6h2v6h-2ZM64.56 6h2v6h-2ZM75.32 6h2v6h-2ZM86.08 6h2v6h-2ZM96.84 6h2v6h-2ZM107.6 0h2v12h-2ZM118.36 6h2v6h-2ZM129.12 6h2v6h-2ZM139.88 6h2v6h-2ZM150.64 6h2v6h-2ZM161.4 6h2v6h-2ZM172.16 6h2v6h-2ZM182.92 6h2v6h-2ZM193.68 6h2v6h-2ZM204.44 6h2v6h-2ZM215.2 0h2v12h-2ZM225.96 6h2v6h-2ZM236.72 6h2v6h-2ZM247.48 6h2v6h-2ZM258.24 6h2v6h-2ZM269 6h2v6h-2ZM279.76 6h2v6h-2ZM290.52 6h2v6h-2ZM301.28 6h2v6h-2ZM312.04 6h2v6h-2ZM322.8 0h2v12h-2ZM333.56 6h2v6h-2ZM344.32 6h2v6h-2ZM355.08 6h2v6h-2ZM365.84 6h2v6h-2ZM376.6 6h2v6h-2ZM387.36 6h2v6h-2ZM398.12 6h2v6h-2ZM408.88 6h2v6h-2ZM419.64 6h2v6h-2ZM430.4 0h2v12h-2ZM441.16 6h2v6h-2ZM451.92 6h2v6h-2ZM462.68 6h2v6h-2ZM473.44 6h2v6h-2ZM484.2 6h2v6h-2ZM494.96 6h2v6h-2ZM505.72 6h2v6h-2ZM516.48 6h2v6h-2ZM527.24 6h2v6h-2ZM538 0h2v12h-2Z",
+          "viewBox": [
+            0,
+            0,
+            540,
+            12
+          ],
+          "fill": "#E8E4D855",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d06",
+          "x": 1222,
+          "y": 975,
+          "width": 430,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.9627906976744186,
+              0
+            ],
+            [
+              1,
+              0.26666666666666666
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
+          "x": 1222,
+          "y": 975,
+          "width": 8,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 1246,
+          "y": 977,
+          "width": 270,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 50,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "tag",
+          "name": "Tag",
+          "x": 1524,
+          "y": 987,
+          "width": 120,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{tag}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0,
+          "background": {
+            "fill": {
+              "ref": "accent"
+            },
+            "paddingX": 8,
+            "paddingY": 6,
+            "radius": 0
+          }
+        },
+        {
+          "id": "d08",
+          "x": 1670,
+          "y": 995,
+          "width": 208,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 1670,
+          "y": 995,
+          "width": 208,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 22,
+          "size": 7.92,
+          "seed": 1
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam",
+          "x": 1240,
+          "y": 600,
+          "width": 620,
+          "height": 349,
+          "kind": "webcam"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Bebas Neue",
+    "JetBrains Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

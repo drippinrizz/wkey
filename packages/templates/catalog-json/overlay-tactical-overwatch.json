@@ -1,0 +1,815 @@
+{
+  "schemaVersion": 1,
+  "id": "overlay-tactical-overwatch",
+  "version": 1,
+  "kind": "overlay",
+  "name": "Overwatch — Tactical Gameplay Overlay",
+  "description": "Full gameplay layout: bracketed webcam with a stencil name plate, latest-follower and latest-sub event labels, rotating socials and an optional chat frame. Transparent for OBS.",
+  "style": "tactical",
+  "tags": [
+    "gameplay overlay",
+    "webcam",
+    "obs",
+    "tactical"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "role",
+      "label": "Role tag",
+      "type": "text",
+      "default": "POINT",
+      "group": "content",
+      "maxLength": 12
+    },
+    {
+      "key": "latestFollow",
+      "label": "Latest follower",
+      "type": "text",
+      "default": "username",
+      "group": "widget",
+      "help": "Updated live by the hosted browser source."
+    },
+    {
+      "key": "latestSub",
+      "label": "Latest subscriber",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "showChat",
+      "label": "Show chat frame",
+      "type": "toggle",
+      "default": false,
+      "group": "content"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#C6FF3D",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FF8A1F",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#1A1D16",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#E8E4D8",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Bebas Neue",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 34,
+          "y": 670,
+          "width": 612,
+          "height": 350,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#00000000",
+          "stroke": {
+            "color": "#E8E4D840",
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 24,
+          "y": 660,
+          "width": 632,
+          "height": 370,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h46v5h-46ZM0 0h5v46h-5ZM586 0h46v5h-46ZM627 0h5v46h-5ZM0 365h46v5h-46ZM0 324h5v46h-5ZM586 365h46v5h-46ZM627 324h5v46h-5Z",
+          "viewBox": [
+            0,
+            0,
+            632,
+            370
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d03",
+          "x": 54,
+          "y": 686,
+          "width": 200,
+          "height": 22,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "CAM 01 ●",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d04",
+          "x": 24,
+          "y": 584,
+          "width": 420,
+          "height": 58,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0.9619047619047619,
+              0
+            ],
+            [
+              1,
+              0.27586206896551724
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 24,
+          "y": 584,
+          "width": 8,
+          "height": 58,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 48,
+          "y": 586,
+          "width": 300,
+          "height": 54,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 48,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "role",
+          "name": "Role tag",
+          "x": 340,
+          "y": 594,
+          "width": 92,
+          "height": 38,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{role}}",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0,
+          "background": {
+            "fill": {
+              "ref": "accent"
+            },
+            "paddingX": 8,
+            "paddingY": 4,
+            "radius": 0
+          }
+        },
+        {
+          "id": "d06",
+          "x": 454,
+          "y": 628,
+          "width": 202,
+          "height": 14,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
+          "x": 454,
+          "y": 628,
+          "width": 202,
+          "height": 14,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#1A1D16",
+          "spacing": 18,
+          "size": 6.4799999999999995,
+          "seed": 1
+        },
+        {
+          "id": "d08",
+          "x": 40,
+          "y": 40,
+          "width": 520,
+          "height": 64,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#1A1D16e0",
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0.75
+            ],
+            [
+              0.9692307692307692,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 40,
+          "y": 40,
+          "width": 6,
+          "height": 64,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d10",
+          "x": 62,
+          "y": 46,
+          "width": 220,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "LATEST FOLLOW",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 14,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "follow",
+          "name": "Latest follower",
+          "x": 62,
+          "y": 66,
+          "width": 220,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 32,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestFollow}}"
+          }
+        },
+        {
+          "id": "d11",
+          "x": 300,
+          "y": 46,
+          "width": 220,
+          "height": 20,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "LATEST SUB",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 14,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Latest subscriber",
+          "x": 300,
+          "y": 66,
+          "width": 240,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 32,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestSub}}"
+          }
+        },
+        {
+          "id": "d12",
+          "x": 1400,
+          "y": 1000,
+          "width": 480,
+          "height": 48,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#1A1D16e0",
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0.2916666666666667
+            ],
+            [
+              0.029166666666666667,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d13",
+          "x": 1420,
+          "y": 1012,
+          "width": 40,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0L8.64 0L19.2 12L8.64 24L0 24L10.56 12ZM20.8 0L29.44 0L40 12L29.44 24L20.8 24L31.36 12Z",
+          "viewBox": [
+            0,
+            0,
+            40,
+            24
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 1472,
+          "y": 1004,
+          "width": 390,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontSize": 22,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0.06,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 5000,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d14",
+          "x": 1480,
+          "y": 140,
+          "width": 400,
+          "height": 640,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showChat",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#1A1D16b8",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d15",
+          "x": 1480,
+          "y": 140,
+          "width": 400,
+          "height": 640,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showChat",
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h36v4h-36ZM0 0h4v36h-4ZM364 0h36v4h-36ZM396 0h4v36h-4ZM0 636h36v4h-36ZM0 604h4v36h-4ZM364 636h36v4h-36ZM396 604h4v36h-4Z",
+          "viewBox": [
+            0,
+            0,
+            400,
+            640
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d16",
+          "x": 1500,
+          "y": 152,
+          "width": 360,
+          "height": 22,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showChat",
+          "locked": true,
+          "type": "text",
+          "text": "COMMS // CHAT",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d17",
+          "x": 1860,
+          "y": 300,
+          "width": 20,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M0 0h20v2h-20ZM0 9.96h10v2h-10ZM0 19.92h10v2h-10ZM0 29.88h10v2h-10ZM0 39.83h10v2h-10ZM0 49.79h10v2h-10ZM0 59.75h10v2h-10ZM0 69.71h10v2h-10ZM0 79.67h20v2h-20ZM0 89.63h10v2h-10ZM0 99.58h10v2h-10ZM0 109.54h10v2h-10ZM0 119.5h10v2h-10ZM0 129.46h10v2h-10ZM0 139.42h10v2h-10ZM0 149.38h10v2h-10ZM0 159.33h20v2h-20ZM0 169.29h10v2h-10ZM0 179.25h10v2h-10ZM0 189.21h10v2h-10ZM0 199.17h10v2h-10ZM0 209.13h10v2h-10ZM0 219.08h10v2h-10ZM0 229.04h10v2h-10ZM0 239h20v2h-20ZM0 248.96h10v2h-10ZM0 258.92h10v2h-10ZM0 268.88h10v2h-10ZM0 278.83h10v2h-10ZM0 288.79h10v2h-10ZM0 298.75h10v2h-10ZM0 308.71h10v2h-10ZM0 318.67h20v2h-20ZM0 328.63h10v2h-10ZM0 338.58h10v2h-10ZM0 348.54h10v2h-10ZM0 358.5h10v2h-10ZM0 368.46h10v2h-10ZM0 378.42h10v2h-10ZM0 388.38h10v2h-10ZM0 398.33h20v2h-20ZM0 408.29h10v2h-10ZM0 418.25h10v2h-10ZM0 428.21h10v2h-10ZM0 438.17h10v2h-10ZM0 448.13h10v2h-10ZM0 458.08h10v2h-10ZM0 468.04h10v2h-10ZM0 478h20v2h-20Z",
+          "viewBox": [
+            0,
+            0,
+            20,
+            480
+          ],
+          "fill": "#E8E4D822",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d18",
+          "x": 1600,
+          "y": 52,
+          "width": 280,
+          "height": 22,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "text",
+          "text": "REC  ●  LIVE",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.18,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "right",
+          "verticalAlign": "top",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam",
+          "x": 40,
+          "y": 676,
+          "width": 600,
+          "height": 338,
+          "kind": "webcam"
+        },
+        {
+          "label": "Chat (optional)",
+          "x": 1480,
+          "y": 180,
+          "width": 400,
+          "height": 600,
+          "kind": "chat"
+        },
+        {
+          "label": "Event labels",
+          "x": 40,
+          "y": 40,
+          "width": 520,
+          "height": 64,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Bebas Neue",
+    "JetBrains Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

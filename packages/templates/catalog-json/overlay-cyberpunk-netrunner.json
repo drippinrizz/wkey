@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "id": "overlay-cyberpunk-netrunner",
+  "version": 1,
+  "kind": "overlay",
+  "name": "Netrunner — Cyberpunk Gameplay Overlay",
+  "description": "Neon-framed webcam, terminal-style follower and sub lines, a glowing name pill and rotating socials. Transparent for OBS.",
+  "style": "cyberpunk",
+  "tags": [
+    "neon overlay",
+    "webcam",
+    "obs",
+    "cyberpunk"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "latestFollow",
+      "label": "Latest follower",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "latestSub",
+      "label": "Latest subscriber",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF2E88",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#2EF2FF",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0A0614",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#EAF6FF",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Orbitron",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 1368,
+          "y": 32,
+          "width": 520,
+          "height": 300,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 18,
+            "x": 0,
+            "y": 0
+          },
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": {
+              "ref": "primary"
+            },
+            "width": 3,
+            "position": "center"
+          },
+          "radius": 6,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 1368,
+          "y": 344,
+          "width": 90,
+          "height": 4,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 10,
+            "x": 0,
+            "y": 0
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 1676,
+          "y": 338,
+          "width": 230,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#0A0614d9",
+          "stroke": {
+            "color": {
+              "ref": "accent"
+            },
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 23,
+          "chamfer": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 1676,
+          "y": 338,
+          "width": 230,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 12,
+            "x": 0,
+            "y": 0
+          },
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 800,
+          "italic": false,
+          "fontSize": 22,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d04",
+          "x": 40,
+          "y": 940,
+          "width": 520,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#0A0614d1",
+          "stroke": {
+            "color": "#2EF2FF80",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 8,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 60,
+          "y": 950,
+          "width": 200,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "> new_follower:",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.12,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "follow",
+          "name": "Latest follower",
+          "x": 270,
+          "y": 950,
+          "width": 270,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontSize": 20,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestFollow}}"
+          }
+        },
+        {
+          "id": "d06",
+          "x": 60,
+          "y": 980,
+          "width": 200,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "> new_sub:",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.12,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Latest subscriber",
+          "x": 270,
+          "y": 980,
+          "width": 270,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontSize": 20,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestSub}}"
+          }
+        },
+        {
+          "id": "d07",
+          "x": 60,
+          "y": 1010,
+          "width": 480,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "> socials:",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.12,
+          "fill": "#EAF6FF66",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 270,
+          "y": 1010,
+          "width": 270,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "fontSize": 18,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4500,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d08",
+          "x": 1880,
+          "y": 1040,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M41 0h18v100h-18ZM0 41h100v18h-100Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d09",
+          "x": 24,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M41 0h18v100h-18ZM0 41h100v18h-100Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d10",
+          "x": 50,
+          "y": 20,
+          "width": 400,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "text",
+          "text": "REC ●  LIVE FEED",
+          "fontFamily": "JetBrains Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.12,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam",
+          "x": 1376,
+          "y": 40,
+          "width": 504,
+          "height": 284,
+          "kind": "webcam"
+        },
+        {
+          "label": "Event lines",
+          "x": 40,
+          "y": 940,
+          "width": 520,
+          "height": 100,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "JetBrains Mono",
+    "Orbitron"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

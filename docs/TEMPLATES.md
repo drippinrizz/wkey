@@ -1,0 +1,230 @@
+# Template authoring guide
+
+Templates are declarative JSON documents validated by `@wkey/templates` (`packages/templates/src/schema.ts` is the contract)
+and drawn by `@wkey/renderer`. The same document powers the studio editor, hosted OBS browser sources and server exports,
+so what an admin publishes is exactly what creators see and download.
+
+This guide is for admins publishing templates through the dashboard and for developers extending the built-in catalog.
+
+- Built-in catalog source: `packages/templates/src/catalog/` (`kit.ts`, `deco.ts`, `styles/<style>.ts`, `products.ts`)
+- Pretty JSON of every built-in template (copy these as starting points): `packages/templates/catalog-json/<id>.json`
+- Previews: `apps/web/public/previews/` (regenerate with `npx tsx scripts/render-previews.ts`)
+- Sample imagery: `apps/web/public/template-assets/samples/` (regenerate with `npx tsx scripts/generate-samples.ts`)
+
+---
+
+## 1. Document structure
+
+```jsonc
+{
+  "schemaVersion": 1,                 // schema contract version (do not change)
+  "id": "screens-tactical-sitrep",    // stable slug: [a-z0-9-], never reused
+  "version": 1,                       // content revision, bump on every published change
+  "kind": "stream-screen",            // thumbnail | stream-screen | closing-card | overlay | webcam-frame | panel | social-banner | ...
+  "style": "tactical",                // one of the 10 StyleKeys
+  "name": "Sitrep — Tactical Stream Screens",
+  "description": "…",
+  "tags": ["starting soon", "brb"],
+  "fields": [ … ],                    // the knobs creators edit (section 3)
+  "artboards": [ … ],                 // one per size / aspect ratio (section 2)
+  "fonts": ["Bebas Neue", "JetBrains Mono"],          // every family used (registry only)
+  "assets": ["samples/scene-arena.webp"],             // static files under /template-assets the template uses
+  "license": { "tier": "premium", "type": "standard", "commercialUse": true, "attributionRequired": false },
+  "exportFormats": ["png", "jpg", "webm", "browser-source"],
+  "maxExportScale": 2,
+  "brandAware": true
+}
+```
+
+Naming convention for ids: `<kind-prefix>-<style-short>-<name>` — `thumb-`, `screens-`, `overlay-`, `webcam-`, `closing-`, `banner-`, `panels-`.
+
+## 2. Artboards and layers
+
+```jsonc
+{
+  "id": "landscape", "label": "Landscape 16:9", "width": 1920, "height": 1080, "aspect": "16:9",
+  "platforms": ["youtube", "twitch-clips"],
+  "background": { "ref": "bg" },          // any Fill; omit for none
+  "transparent": false,                   // true = exports keep alpha (overlays, webcam frames, transparent outros)
+  "durationMs": 7000,                     // animated timeline length (closing cards 5000–8000)
+  "guides": [ { "label": "End-screen video", "x": 96, "y": 400, "width": 800, "height": 450, "kind": "note" } ],
+  "layers": [ … ]                         // bottom → top
+}
+```
+
+Required sizes per kind (enforced by `packages/templates/test/catalog.test.ts` for the built-in catalog):
+
+| Kind | Artboards |
+|---|---|
+| `thumbnail` | `main` 1280×720, `obscured` guide over the YouTube timestamp (bottom-right) |
+| `stream-screen` | `main` 1920×1080, one template covers all six screens (section 5) |
+| `closing-card` | `landscape` 1920×1080, `vertical` 1080×1920, `square` 1080×1080, `durationMs` 5000–8000 |
+| `overlay`, `webcam-frame` | `main` 1920×1080, `transparent: true`, a `webcam` guide (and `chat` guide if there is a chat area) |
+| `social-banner` | `twitch` 1200×480, `youtube` 2560×1440 (safe-area guide 1546×423 centred at 507,508), `x` 1500×500 |
+| `panel` | `main` 320×100 with a `label` select (section 5) |
+
+**Guides** are editor-only overlays, never rendered into exports: `safe-area`, `obscured` (platform UI covers it),
+`webcam` (where the camera goes in OBS), `chat`, `note`. Remember overlays sit **above** the camera in OBS — never fill
+the webcam area; draw frames around it (see `overlay-jp-street` for an offset shadow that stays outside the camera).
+
+### Layer types
+
+Every layer has `id`, `x`, `y`, `width`, `height` and optional `rotation`, `opacity`, `blend`, `visible`, `visibleWhen`,
+`locked`, `editable`, `animation`, `shadow`.
+
+| Type | Key props |
+|---|---|
+| `text` | `text` (supports `{{key}}`), `fontFamily`, `fontWeight`, `fontSize`, `lineHeight`, `letterSpacing` (em), `fill`, `stroke` (outside by default), `align`, `verticalAlign`, `transform`, `autoFit` (shrinks to fit, never grows, never splits a word), `maxLines`, `skewX`, `background` (plate: `fill`, `paddingX/Y`, `radius`) |
+| `image` | `src` (literal or `{ref}`), `fit`, `focusX/Y`, `zoom`, `mask` (`rounded`, `circle`, `hexagon`, `slant`), `radius`, `stroke`, `filters` (`brightness`, `contrast`, `saturate`, `grayscale`, `blur`), `placeholder` |
+| `shape` | `shape` (`rect`, `ellipse`, `polygon`, `line`), `fill`, `stroke` (`dash` allowed), `radius`, `chamfer`, `points` (0–1 normalized) |
+| `vector` | `path` (SVG path data), `viewBox`, `fill`, `stroke`, `fillRule` |
+| `pattern` | `pattern` (`grid`, `dots`, `scanlines`, `diagonal`, `noise`, `checker`, `halftone`, `perspective-grid`), `color`, `spacing`, `size`, `seed`; `shadow` adds glow |
+| `widget` | `widget` (`countdown`, `clock`, `session-timer`, `rotator`, `ticker`, `goal-bar`, `label`), text styling, `config` |
+
+Fills are a color (`#rgb`, `#rrggbb`, `#rrggbbaa`, `rgba()`), a `{ref}`, or a gradient:
+`{ "type": "linear", "angle": 90, "stops": [{ "offset": 0, "color": "#000" }, …] }` / `{ "type": "radial", "cx", "cy", "r", "stops" }`.
+Neon glow = `shadow` with `blur` and no offset; a hard drop shadow = `blur: 0` with an `x`/`y` offset.
+
+Unknown properties are silently dropped by the schema — the catalog test fails if that happens, and the admin JSON editor
+should show the parsed result so typos (`font` instead of `fontFamily`) are caught.
+
+## 3. Fields, refs and `{{}}`
+
+Fields are what the creator edits. Any dynamic property can reference one with `{ "ref": "fieldKey" }`; text and widget
+string config can interpolate with `{{fieldKey}}` (lists join with ` · `).
+
+```jsonc
+{ "key": "headline", "label": "Headline", "type": "text", "default": "STARTING SOON", "maxLength": 40, "group": "content" }
+{ "key": "primary", "label": "Primary color", "type": "color", "default": "#C6FF3D", "bind": "brand.colors.primary", "group": "style" }
+```
+
+Types: `text`, `longtext`, `color`, `image`, `font`, `number`, `toggle`, `select`, `datetime`, `list`. Groups (`content`,
+`brand`, `style`, `media`, `widget`) only organize the editor sidebar.
+
+**Resolution order** for every field: what the creator typed → the chosen select option's preset → Brand Vault (if brand
+sync is on and the field has `bind`) → `default`.
+
+### Standard field keys used by the catalog
+
+Keep these names so the studio, widgets and Brand Vault behave consistently across templates.
+
+| Key | Type | Bind | Notes |
+|---|---|---|---|
+| `primary`, `accent` | color | `brand.colors.primary` / `.accent` | every template binds `primary` |
+| `bg`, `ink` | color | `brand.colors.background` / `.text` **only in dark-neutral styles** (tactical, competitive-fps, cyberpunk, dark-editorial) | light / strongly coloured styles keep their own surface so the look survives any brand |
+| `displayFont` | font | `brand.fonts.display` where the style allows (tactical, competitive-fps, clean-professional, minimalist) | pixel, Japanese, serif and neon styles keep their face; still user-editable |
+| `handle`, `name`, `tagline` | text | `brand.handle` / `.name` / `.tagline` | |
+| `logo`, `avatar` | image | `brand.logo` / `.avatar` | |
+| `socials` | list | `brand.socials.list` | feeds rotator widgets |
+| `schedule` | text | `brand.schedule` | |
+| `latestFollow`, `latestSub` | text | – | event labels; updated live by hosted sources |
+
+Contrast rule of thumb: put text on `primary` plates in `bg` (dark styles) or a fixed light color, and never set body text
+in `primary` on light surfaces.
+
+## 4. Editability and locking
+
+- `locked: true` — part of the design. Not selectable, never altered by project overrides (enforced server-side in `applyEdits`).
+- Unlocked layers default to every grant; narrow with `editable: ["content", "style", "transform", "visibility", "delete"]`.
+- Catalog convention: shapes, vectors and patterns are always locked; text the creator would change and every image
+  layer are unlocked and carry a stable `id` + `name` (ids are how saved projects keep their edits across template
+  versions — never rename an editable layer's id). Purely decorative text (micro labels, ghost numerals) is locked.
+- Keep layers under 60 per artboard.
+
+## 5. Selects and `optionPresets`
+
+A select can set other fields per option. Stream screens use it to make one template cover six screens:
+
+```jsonc
+{
+  "key": "screen", "type": "select", "default": "starting",
+  "options": [ { "value": "starting", "label": "Starting Soon" }, { "value": "brb", … }, "intermission", "just-chatting", "ending", "offline" ],
+  "optionPresets": {
+    "starting": { "headline": "STARTING SOON", "subline": "…", "showCountdown": true,  "showSchedule": false },
+    "offline":  { "headline": "OFFLINE",       "subline": "…", "showCountdown": false, "showSchedule": true }
+  }
+}
+```
+
+The six values are exactly `STREAM_SCREEN_TYPES` in `styles.ts`. Presets may set any field (style-specific extras such as a
+Japanese line, a status code or a stamp). Values the creator typed win over presets, so the studio should clear
+preset-controlled fields when the creator switches screens.
+
+Twitch panels use the same mechanism with a `label` select (`ABOUT`, `SCHEDULE`, `RULES`, `DONATE`, `SETUP`, `DISCORD`,
+`SPONSORS`) whose presets set `title`.
+
+### `visibleWhen`
+
+- `"showCountdown"` — visible when the toggle (or any value) is truthy; `"!showCountdown"` for falsy.
+- `"label=DONATE"` / `"screen!=offline"` — compare a field's value with a literal. Used for per-panel icons.
+
+## 6. Widgets
+
+| Widget | `config` |
+|---|---|
+| `countdown` | `target` (ISO datetime or `{ref}`), `minutes` (fallback: counts down from when the scene loads), `format` (`mm:ss`, `hh:mm:ss`, `auto`), `endText` |
+| `clock` | `format` (`12h` / `24h`), `timezone` |
+| `session-timer` | `startedAt`, `format`, `prefix` |
+| `rotator` | `items` (`{ "ref": "socials" }`), `intervalMs`, `transition` |
+| `ticker` | `items`, `speed` (px/s), `separator` |
+| `goal-bar` | `label`, `current`, `target`, `showNumbers` (+ `accent`, `track` colors) |
+| `label` | `text` — swapped at runtime by `data["<layerId>.text"]` (follower / sub labels) |
+
+Catalog convention for stream screens: the countdown uses `target: {ref: countdownTarget}`, `minutes: {ref: countdownMinutes}`
+and `visibleWhen: "showCountdown"`; socials rotate from `{ref: socials}`.
+
+## 7. Animation presets
+
+`animation: { "preset", "duration", "delay", "loop", "easing", "intensity" }`
+
+- Entrances (play once, settle): `fade-in`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `scale-in` — closing
+  cards stagger these (~140 ms apart) across a 5–8 s timeline.
+- Loops (set `loop: true`, keep them subtle on stream screens): `pulse`, `float`, `blink`, `spin`, `marquee`, `shimmer`, `glitch`.
+- Static exports and previews render the settled frame (`time` undefined); WebM / hosted sources render the timeline.
+- Easings: `linear`, `ease-in`, `ease-out`, `ease-in-out`, `spring`.
+
+## 8. Versioning
+
+- `id` never changes. Bump `version` for every published content change; the server snapshots each version in
+  `template_versions` and projects stay pinned to the version they were created with (the editor offers upgrades).
+- Safe changes: colors, positions, new decorative layers, new optional fields with defaults.
+- Breaking for saved projects (avoid; if unavoidable, ship as a new template id): removing or renaming a field key,
+  changing a field's type, changing the id of an editable layer, removing an artboard.
+- `schemaVersion` only changes with a schema migration (lead-owned).
+
+## 9. Publishing from the admin dashboard
+
+1. Start from a file in `packages/templates/catalog-json/` (or export an existing template from the dashboard).
+2. Paste it into the template JSON editor, change `id`, `name`, `version: 1`, and edit.
+3. The editor validates with `parseTemplate` and shows a live browser preview with the renderer — check every artboard
+   and every select option (screens, panel labels), with brand sync on and off.
+4. Save as draft, review, then publish. Attach the template to a product (or create one) so it appears in the store; free
+   templates need `license.tier: "free"` and a $0 product.
+5. Regenerate static previews if the template should have storefront images (`npx tsx scripts/render-previews.ts <id>`),
+   or upload preview media on the product.
+
+For built-in templates: edit `styles/<style>.ts`, run `npm test` (validates the whole catalog and renders every artboard ×
+option), then `npx tsx scripts/render-previews.ts` and commit previews + `catalog-json`.
+
+## 10. Licensing rules for assets and fonts
+
+- **Fonts**: only families in `packages/templates/src/fonts.ts` (all SIL OFL 1.1, vendored with licenses in
+  `apps/web/public/fonts/licenses`). Never reference system or web fonts — server exports would not match.
+- **Images**: original work only. The catalog's defaults are procedurally generated (`scripts/generate-samples.ts`).
+  No stock photos without a redistribution license, no game screenshots, key art, characters or UI.
+- **Marks**: no third-party logos (Twitch, YouTube, Kick, Discord, X…). Platform *names* as text are fine; use the generic
+  glyphs in `kit.ts` `ICONS` (chat bubbles, play, bell…) instead of brand icons.
+- **Language**: verify non-English copy with its meaning documented in the style file (see `japanese-streetwear.ts`).
+- **Static asset paths**: images must live under `/template-assets/…` (or be user uploads `asset://…`). The server renderer
+  never fetches arbitrary URLs.
+- **License field**: `standard` covers personal and monetized creator use; `extended` is required for client work or
+  reselling designs made with the template.
+
+## 11. Built-in catalog at a glance
+
+62 templates across 10 styles (`npx tsx scripts/render-previews.ts` lists them). Free tier (the acquisition funnel):
+`thumb-tactical-breach`, `thumb-jp-drop`, `screens-retro-insertcoin`, `screens-minimal-air`, `overlay-fps-killcam`,
+`webcam-cozy-polaroid`, `closing-clean-outro`, `closing-editorial-colophon`, `banner-vapor-horizon`, `panels-minimal-line`.
+
+Products are generated in `catalog/products.ts`: per style a pack per template group, a $0 product per free template and a
+Complete Kit bundle whose compare-at price is the sum of its parts.
