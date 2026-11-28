@@ -61,6 +61,44 @@ function Wordmark() {
   );
 }
 
+/** One drip column: a bar hanging from the top with a rounded bead, and an optional detached droplet. */
+function dripPath(x: number, w: number, len: number) {
+  const r = w / 2;
+  return `M${x} 0 h${w} v${len} a${r} ${r} 0 0 1 ${-w} 0 z`;
+}
+
+/**
+ * Background art for the acid hero: slightly darker green striped "drips" hanging from the top.
+ * Purely decorative, behind the content, and does not scale with the type so it stays a calm texture.
+ */
+function HeroDrips() {
+  // x, width, length per drip within a 160-wide tile; mixed lengths read as hand-made drips
+  const drips: [number, number, number, boolean][] = [
+    [14, 26, 300, true],
+    [60, 18, 150, false],
+    [96, 30, 420, true],
+    [138, 14, 230, false],
+  ];
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+      <defs>
+        {/* tall tile so the drips hang only from the top and never repeat down the page */}
+        <pattern id="wkey-hero-drips" width="160" height="1600" patternUnits="userSpaceOnUse">
+          <g fill="#9bd41a" fillOpacity={0.4}>
+            {drips.map(([x, w, len, drop], i) => (
+              <g key={i}>
+                <path d={dripPath(x, w, len)} />
+                {drop && <circle cx={x + w / 2} cy={len + w / 2 + 16} r={w * 0.34} />}
+              </g>
+            ))}
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#wkey-hero-drips)" />
+    </svg>
+  );
+}
+
 /**
  * Homepage hero: the brand as a full-bleed acid field, the wordmark edge to edge with the W as a real
  * keycap, and a live set (stream screen, thumbnail, Shorts end card) underneath that re-renders as you
@@ -70,6 +108,9 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
   for (const t of initial) cache.set(t.id, t);
   const [handle, setHandle] = useState('');
   const [active, setActive] = useState(0);
+  // the preview auto-cycles through the styles until the viewer takes over (picks a style or types)
+  const [paused, setPaused] = useState(false);
+  const hoverRef = useRef(false);
   const [shown, setShown] = useState<{ set: HeroSet; screen: Template; thumb: Template; card: Template } | null>(() => {
     const s = sets[0];
     const get = (id?: string) => initial.find((t) => t.id === id);
@@ -94,11 +135,22 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
     };
   }, [active, sets, shown?.set.style]);
 
+  // Carousel: rotate through the styles on a timer until the viewer takes over or prefers reduced motion.
+  useEffect(() => {
+    if (paused || sets.length <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => {
+      if (!hoverRef.current && document.visibilityState === 'visible') setActive((a) => (a + 1) % sets.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [paused, sets.length]);
+
   const cardArtboard = shown?.card.artboards.find((a) => a.id === 'vertical')?.id ?? shown?.card.artboards.find((a) => a.height > a.width)?.id;
 
   return (
-    <section className="bg-acid text-[#111110] selection:bg-[#111110] selection:text-acid">
-      <div className="mx-auto w-full max-w-[1400px] px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-10">
+    <section className="relative overflow-hidden bg-acid text-[#111110] selection:bg-[#111110] selection:text-acid">
+      <HeroDrips />
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-10">
         <h1 className="sr-only">WKeyClub: stream overlays, screens and thumbnails you edit in your browser</h1>
         <Wordmark />
 
@@ -115,6 +167,7 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
                 <input
                   value={handle}
                   onChange={(e) => setHandle(sanitizeHandle(e.target.value))}
+                  onFocus={() => setPaused(true)}
                   placeholder="yourname"
                   spellCheck={false}
                   autoComplete="off"
@@ -138,7 +191,10 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
                       aria-checked={i === active}
                       aria-label={s.name}
                       title={s.name}
-                      onClick={() => setActive(i)}
+                      onClick={() => {
+                        setActive(i);
+                        setPaused(true);
+                      }}
                       className={cn('grid size-9 place-items-center rounded-full transition-shadow', i === active ? 'ring-2 ring-[#111110]' : 'hover:ring-1 hover:ring-[#111110]/50')}
                     >
                       <span className="size-6 rounded-full ring-1 ring-black/15" style={{ background: `linear-gradient(135deg, ${s.base} 0 50%, ${s.accent} 50% 100%)` }} />
@@ -151,7 +207,11 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
         </div>
 
         {shown && (
-          <div className="mt-10 grid grid-cols-12 items-end gap-4 sm:gap-6 lg:mt-12">
+          <div
+            className="mt-10 grid grid-cols-12 items-end gap-4 sm:gap-6 lg:mt-12"
+            onMouseEnter={() => (hoverRef.current = true)}
+            onMouseLeave={() => (hoverRef.current = false)}
+          >
             <figure className="col-span-12 sm:col-span-6">
               <LiveArtboard template={shown.screen} brand={brand} label={`${shown.screen.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
               <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
