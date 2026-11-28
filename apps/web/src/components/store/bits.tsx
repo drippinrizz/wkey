@@ -38,16 +38,20 @@ export function SwatchDots({ style, className }: { style?: string | null; classN
 
 export function Breadcrumbs({ items, inherit }: { items: BreadcrumbItem[]; /** use the surrounding text color (on light backgrounds) */ inherit?: boolean }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn('label flex flex-wrap items-center gap-2', inherit && '!text-current [&_*]:!text-current [&_a]:opacity-70 [&_a:hover]:opacity-100')}>
+    <nav aria-label="Breadcrumb" className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-mute', inherit && '!text-current [&_*]:!text-current [&_a]:opacity-70 [&_a:hover]:opacity-100')}>
       {items.map((it, i) => (
         <span key={it.path} className="flex items-center gap-2">
-          {i > 0 && <span className="text-mute-2">/</span>}
+          {i > 0 && (
+            <span className="text-mute-2" aria-hidden>
+              /
+            </span>
+          )}
           {i === items.length - 1 ? (
             <span className="text-bone-2" aria-current="page">
               {it.name}
             </span>
           ) : (
-            <Link href={it.path} className="hover:text-acid">
+            <Link href={it.path} className="hover:text-bone">
               {it.name}
             </Link>
           )}
@@ -65,19 +69,23 @@ export function Faq({ items, className, withJsonLd = true }: { items: FaqItem[];
       {withJsonLd && <JsonLdScript data={faqJsonLd(items)} />}
       {items.map((it, i) => (
         <details key={i} className="group border-b border-line">
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-left [&::-webkit-details-marker]:hidden">
-            <span className="flex gap-4">
-              <span className="label mt-1.5 shrink-0 text-mute-2">{String(i + 1).padStart(2, '0')}</span>
-              <span className="text-lg font-semibold leading-snug text-bone group-hover:text-acid">{it.q}</span>
-            </span>
-            <span className="mt-1 font-mono text-lg leading-none text-acid transition-transform group-open:rotate-45" aria-hidden>
-              +
-            </span>
+          <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-4 text-left [&::-webkit-details-marker]:hidden">
+            <span className="text-[17px] font-semibold leading-snug text-bone">{it.q}</span>
+            <Chevron className="mt-1.5 shrink-0 text-mute transition-transform group-open:rotate-180" />
           </summary>
-          <p className="max-w-3xl pb-6 pl-10 text-bone-2">{it.a}</p>
+          <p className="max-w-3xl pb-5 text-bone-2">{it.a}</p>
         </details>
       ))}
     </div>
+  );
+}
+
+/** Disclosure chevron (open/closed state), used on FAQ items and collapsible filters. */
+export function Chevron({ className }: { className?: string }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className={className} aria-hidden>
+      <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -85,17 +93,8 @@ export function Faq({ items, className, withJsonLd = true }: { items: FaqItem[];
 export function Section({ label, children, className, id }: { index?: string; label: string; children: ReactNode; className?: string; id?: string }) {
   return (
     <section id={id} className={cn('pt-2', className)}>
-      <h2 className="mb-6 text-2xl font-extrabold tracking-[-0.02em]">{label}</h2>
+      <h2 className="display mb-6 text-2xl">{label}</h2>
       {children}
     </section>
   );
-}
-
-/** Arrow glyphs in buttons/links were removed (docs/DESIGN.md). Kept as no-ops for existing markup. */
-export function ArrowRight(_props: { className?: string }) {
-  return null;
-}
-
-export function ArrowUpRight(_props: { className?: string }) {
-  return null;
 }

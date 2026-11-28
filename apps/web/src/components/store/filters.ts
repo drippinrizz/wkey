@@ -7,8 +7,8 @@ import { STYLES, type ProductKind } from '@wkey/templates';
 export const SORTS = [
   { value: 'featured', label: 'Featured' },
   { value: 'newest', label: 'Newest' },
-  { value: 'price-asc', label: 'Price ↑' },
-  { value: 'price-desc', label: 'Price ↓' },
+  { value: 'price-asc', label: 'Price, low to high' },
+  { value: 'price-desc', label: 'Price, high to low' },
 ] as const;
 export type SortKey = (typeof SORTS)[number]['value'];
 
@@ -109,4 +109,51 @@ export function shopHref(basePath: string, current: ShopFilters, patch: Partial<
 
 export function kindLabel(kind: string): string {
   return KINDS.find((k) => k.value === kind)?.label ?? kind.replace(/_/g, ' ');
+}
+
+/**
+ * Plain-language names for the shop categories, matching the homepage and footer.
+ * The DB names ("Stream Essentials") stay in admin and JSON-LD; the storefront shows these.
+ */
+export const CATEGORY_NAMES: Record<string, string> = {
+  'stream-essentials': 'Overlays and stream screens',
+  'content-creation': 'Thumbnails and end cards',
+  'creator-branding': 'Brand kits',
+  business: 'Sponsorship and media kits',
+  widgets: 'OBS widgets',
+};
+
+/** One plain line per category: what is in it. */
+export const CATEGORY_LINES: Record<string, string> = {
+  'stream-essentials': 'Webcam frames, full overlays, Starting Soon and BRB screens, and Twitch panels.',
+  'content-creation': 'YouTube thumbnails, closing cards in 16:9, 9:16 and 1:1, and channel banners.',
+  'creator-branding': 'Every template in one style, sold together for less than buying each pack.',
+  business: 'Media kits, rate cards, sponsorship decks and campaign reports you export as PDF.',
+  widgets: 'Countdowns, goal bars, tickers and timers you add to OBS as a browser source.',
+};
+
+/** Lower-case a sentence-case name for use mid-sentence, keeping acronyms ("OBS widgets"). */
+export function inSentence(name: string): string {
+  if (!name || /^[A-Z0-9]{2}/.test(name)) return name;
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}
+
+export function categoryLabel(slug: string | null | undefined, fallback = ''): string {
+  return (slug && CATEGORY_NAMES[slug]) || fallback;
+}
+
+const PLATFORM_NAMES: Record<string, string> = {
+  obs: 'OBS Studio',
+  twitch: 'Twitch',
+  kick: 'Kick',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  reels: 'Instagram Reels',
+  shorts: 'YouTube Shorts',
+  x: 'X',
+  'twitch-clips': 'Twitch clips',
+};
+
+export function platformLabel(key: string): string {
+  return PLATFORM_NAMES[key] ?? key;
 }

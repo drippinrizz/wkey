@@ -34,7 +34,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'obs-browser-source',
     title: 'Add a WKeyClub URL as an OBS Browser source',
-    metaTitle: 'How to Add a Browser Source in OBS (Widgets, Overlays, Countdowns)',
+    metaTitle: 'How to add a browser source in OBS for widgets, overlays and countdowns',
     description: 'Paste a hosted WKeyClub overlay, stream screen or widget into OBS Studio as a Browser source, with the right size, frame rate and refresh settings.',
     app: 'OBS Studio',
     minutes: 3,
@@ -47,7 +47,7 @@ export const GUIDES: Guide[] = [
       { name: 'Copy your source URL', text: 'In WKeyClub, open the overlay, screen or widget and click “Get OBS URL”. Note the width and height shown next to it.' },
       {
         name: 'Add a Browser source',
-        text: 'In OBS, select the scene, then in the Sources dock click “+” and choose “Browser”. Pick “Create new”, give it a clear name like “WKC — Countdown” and click OK.',
+        text: 'In OBS, select the scene, then in the Sources dock click “+” and choose “Browser”. Pick “Create new”, give it a clear name like “WKC Countdown” and click OK.',
       },
       {
         name: 'Fill in the properties',
@@ -56,7 +56,7 @@ export const GUIDES: Guide[] = [
           { label: 'URL', value: 'your WKeyClub source URL' },
           { label: 'Width / Height', value: '1920 × 1080 for overlays and screens; the size shown in WKeyClub for widgets' },
           { label: 'Use custom frame rate', value: 'On, 30 FPS' },
-          { label: 'Custom CSS', value: 'Leave OBS’s default or clear it — WKeyClub sources set their own transparent background' },
+          { label: 'Custom CSS', value: 'Leave the OBS default or clear it. WKeyClub sources set their own transparent background' },
           { label: 'Shutdown source when not visible', value: 'On (saves CPU when the scene is hidden)' },
           { label: 'Refresh browser when scene becomes active', value: 'On for stream screens, so entrance animations replay' },
         ],
@@ -73,7 +73,7 @@ export const GUIDES: Guide[] = [
     tips: [
       {
         title: 'Rotate a leaked URL',
-        body: 'Anyone with the URL can view the source (never edit it). If it leaks, click “Rotate URL” in WKeyClub — the old link stops working instantly — then paste the new URL into the same Browser source.',
+        body: 'Anyone with the URL can view the source but can’t edit it. If it leaks, click “Rotate URL” in WKeyClub. The old link stops working straight away. Then paste the new URL into the same Browser source.',
       },
       {
         title: 'Blurry text?',
@@ -87,7 +87,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'obs-overlay',
     title: 'Add a transparent overlay and webcam frame in OBS',
-    metaTitle: 'How to Add a Stream Overlay in OBS (Transparent PNG + Webcam Frame)',
+    metaTitle: 'How to add a stream overlay in OBS with a transparent PNG and webcam frame',
     description: 'Add a transparent PNG overlay as an OBS Image source, layer your webcam under the frame and line everything up in a couple of minutes.',
     app: 'OBS Studio',
     minutes: 4,
@@ -111,7 +111,7 @@ export const GUIDES: Guide[] = [
     ],
     tips: [
       { title: 'Webcam frame only?', body: 'Webcam frames export at the frame’s own size. Add it as an Image source, place it over the camera, then right-click both → Group so they move together.' },
-      { title: 'Want live parts?', body: 'If your overlay has a clock or rotating socials, use the hosted URL as a Browser source instead — see the browser source guide.' },
+      { title: 'Want live parts?', body: 'If your overlay has a clock or rotating socials, use the hosted URL as a Browser source instead. The browser source guide shows how.' },
     ],
     related: ['obs-browser-source', 'obs-stream-screens', 'kick-setup'],
     toolSlugs: ['overlay-builder'],
@@ -119,13 +119,13 @@ export const GUIDES: Guide[] = [
   {
     slug: 'obs-stream-screens',
     title: 'Set up Starting Soon, BRB and Ending scenes in OBS',
-    metaTitle: 'How to Set Up Starting Soon, BRB & Ending Screens in OBS (Scenes + Transitions)',
+    metaTitle: 'How to set up Starting Soon, BRB and ending screens in OBS with scenes and transitions',
     description: 'Create one OBS scene per stream screen, add your WKeyClub screens, and switch between them cleanly with transitions, stingers and hotkeys.',
     app: 'OBS Studio',
     minutes: 6,
     updated: UPDATED,
     tools: ['OBS Studio', 'Stream screens from WKeyClub (PNG or browser-source URL)'],
-    intro: 'Stream screens work best as their own scenes. Switching scene swaps everything at once — no hunting for the eye icon on a single source while chat watches.',
+    intro: 'Stream screens work best as their own scenes. Switching scenes changes everything at once, so you aren’t hunting for the eye icon on a single source while chat watches.',
     needs: ['Your screens exported as PNGs, or their hosted URLs for live countdowns'],
     steps: [
       { name: 'Create a scene per screen', text: 'In the Scenes dock click “+” and add “Starting Soon”, “BRB”, “Ending” and any others you use (Intermission, Just Chatting, Offline).' },
@@ -142,7 +142,7 @@ export const GUIDES: Guide[] = [
       { name: 'Set hotkeys', text: 'Go to Settings → Hotkeys and assign “Switch to scene” keys for each screen, so you can go to BRB without alt-tabbing.' },
     ],
     tips: [
-      { title: 'Use Studio Mode', body: 'Turn on Studio Mode to preview the next scene before you send it live — handy when a countdown needs checking.' },
+      { title: 'Use Studio Mode', body: 'Turn on Studio Mode to preview the next scene before you send it live. It’s useful when you want to check a countdown first.' },
       {
         title: 'Countdowns that survive',
         body: 'Set your Starting Soon countdown to a target time, not a duration. A target time always shows the right remaining time, even after OBS reloads the source.',
@@ -155,17 +155,17 @@ export const GUIDES: Guide[] = [
   {
     slug: 'obs-widgets',
     title: 'Add countdowns, goal bars and tickers to OBS',
-    metaTitle: 'How to Add a Countdown Timer, Goal Bar or Ticker Widget to OBS',
+    metaTitle: 'How to add a countdown timer, goal bar or ticker widget to OBS',
     description: 'Add WKeyClub widgets to OBS as Browser sources: countdown timers, stream goal bars, tickers, social rotators, session timers and clocks.',
     app: 'OBS Studio',
     minutes: 3,
     updated: UPDATED,
     tools: ['OBS Studio', 'A WKeyClub widget URL'],
-    intro: 'Every WKeyClub widget is a small transparent web page. Add it once as a Browser source, then change its settings in WKeyClub — the widget on stream updates by itself.',
+    intro: 'Every WKeyClub widget is a small transparent web page. Add it once as a Browser source, then change its settings in WKeyClub and the widget on stream updates by itself.',
     needs: ['A widget created in WKeyClub (Studio → Widgets)'],
     steps: [
       { name: 'Create the widget', text: 'In WKeyClub open Studio → Widgets, pick a type (countdown, goal bar, ticker, rotator, session timer or clock), style it and save.' },
-      { name: 'Copy the URL and size', text: 'Click “Get OBS URL”. Note the width and height shown — for example 800 × 200 for a countdown.' },
+      { name: 'Copy the URL and size', text: 'Click “Get OBS URL”. Note the width and height shown next to it, for example 800 × 200 for a countdown.' },
       {
         name: 'Add it to OBS',
         text: 'In OBS, Sources → “+” → “Browser” → Create new. Paste the URL and use the widget’s size.',
@@ -176,11 +176,11 @@ export const GUIDES: Guide[] = [
         ],
       },
       { name: 'Place it', text: 'Drag the widget where you want it. Scale it with the corner handles; it stays sharp because it is drawn live.' },
-      { name: 'Update it live', text: 'Change the goal value, countdown target or ticker messages in WKeyClub. The widget picks up the change within a few seconds — no refresh needed.' },
+      { name: 'Update it live', text: 'Change the goal value, countdown target or ticker messages in WKeyClub. The widget picks up the change within a few seconds without a refresh.' },
     ],
     tips: [
       { title: 'Same widget, many scenes', body: 'Add the widget to one scene, then right-click → Copy and in other scenes Paste (Reference). All copies stay in sync.' },
-      { title: 'Goal updates from your phone', body: 'Open the widget in WKeyClub on your phone during the stream and change the current value — no need to touch OBS.' },
+      { title: 'Goal updates from your phone', body: 'Open the widget in WKeyClub on your phone during the stream and change the current value. You don’t need to touch OBS.' },
     ],
     related: ['obs-browser-source', 'streamlabs', 'obs-stream-screens'],
     toolSlugs: ['widgets'],
@@ -188,13 +188,13 @@ export const GUIDES: Guide[] = [
   {
     slug: 'streamlabs',
     title: 'Use WKeyClub overlays, screens and widgets in Streamlabs Desktop',
-    metaTitle: 'How to Add Overlays & Browser Source Widgets in Streamlabs Desktop',
+    metaTitle: 'How to add overlays and browser source widgets in Streamlabs Desktop',
     description: 'The Streamlabs Desktop equivalents for WKeyClub overlays (Image source), live widgets and screens (Browser Source), scenes and stinger transitions.',
     app: 'Streamlabs Desktop',
     minutes: 4,
     updated: UPDATED,
     tools: ['Streamlabs Desktop', 'WKeyClub exports or source URLs'],
-    intro: 'Streamlabs Desktop is built on OBS, so everything works the same way — only the menus are named differently.',
+    intro: 'Streamlabs Desktop is built on OBS, so everything works the same way. Only the menu names are different.',
     needs: ['Streamlabs Desktop installed', 'Your WKeyClub PNGs or source URLs'],
     steps: [
       { name: 'Add a static overlay', text: 'In the Editor, click “+” above Sources, choose “Image”, add a new source, and browse to your transparent PNG.' },
@@ -221,7 +221,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'twitch-panels',
     title: 'Upload panels to your Twitch channel',
-    metaTitle: 'How to Add Panels to Your Twitch Channel (About Section)',
+    metaTitle: 'How to add panels to the About section of your Twitch channel',
     description: 'Add WKeyClub Twitch panels to the About section of your channel: upload images, add links and order them.',
     app: 'Twitch',
     minutes: 4,
@@ -238,8 +238,8 @@ export const GUIDES: Guide[] = [
       { name: 'Turn editing off', text: 'Switch “Edit Panels” off to see your channel as viewers do.' },
     ],
     tips: [
-      { title: 'Keep titles in the image', body: 'Leave the panel title field empty when the PNG already shows the title — otherwise Twitch prints it twice.' },
-      { title: 'Match your overlay', body: 'Make panels from the same Brand Vault as your overlay so colors and fonts carry from the stream to the page below it.' },
+      { title: 'Keep titles in the image', body: 'Leave the panel title field empty when the PNG already shows the title. Otherwise Twitch shows it twice.' },
+      { title: 'Match your overlay', body: 'Make panels from the same brand vault as your overlay so colors and fonts carry from the stream to the page below it.' },
     ],
     related: ['obs-overlay', 'kick-setup'],
     toolSlugs: ['social-graphics'],
@@ -247,13 +247,13 @@ export const GUIDES: Guide[] = [
   {
     slug: 'kick-setup',
     title: 'Stream to Kick from OBS with your WKeyClub overlay',
-    metaTitle: 'Kick Stream Setup in OBS — Overlays, Screens & Widgets for Kick',
+    metaTitle: 'Kick stream setup in OBS with overlays, stream screens and widgets',
     description: 'Point OBS at Kick with your stream URL and key. Your WKeyClub overlays, stream screens and widgets work on Kick exactly as they do on Twitch.',
     app: 'OBS Studio + Kick',
     minutes: 5,
     updated: UPDATED,
     tools: ['OBS Studio', 'A Kick account', 'WKeyClub overlay, screens or widgets'],
-    intro: 'Kick takes a standard RTMP stream from OBS. That means your overlay is part of your OBS scenes — set the stream destination once and everything you built shows up on Kick unchanged.',
+    intro: 'Kick takes a standard RTMP stream from OBS, so your overlay is already part of your OBS scenes. Set the stream destination once and everything you built shows up on Kick unchanged.',
     needs: ['A Kick account with streaming enabled', 'Your scenes set up in OBS (see the overlay and stream screens guides)'],
     steps: [
       {

@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { Container } from '@/components/ui/primitives';
 import { ButtonLink } from '@/components/ui/button';
 import { pageMetadata, breadcrumbJsonLd, howToJsonLd } from '@/lib/seo';
-import { JsonLdScript, Breadcrumbs, ArrowRight } from '@/components/store/bits';
+import { JsonLdScript, Breadcrumbs } from '@/components/store/bits';
+import { inSentence } from '@/components/store/filters';
 import { GUIDES, GUIDE_BY_SLUG } from '@/content/guides';
 import { TOOL_BY_SLUG } from '@/content/tools';
 
@@ -23,6 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function fmtDate(iso: string) {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+function joinOr(names: string[]) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -52,89 +57,75 @@ export default async function GuidePage({ params }: Props) {
           breadcrumbJsonLd(crumbs),
         ]}
       />
-      <Container className="pt-10 sm:pt-14">
+      <Container className="pt-8 sm:pt-10">
         <Breadcrumbs items={crumbs} />
-        <header className="mt-10 max-w-5xl">
-          <div className="label flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-acid">[ Guide ]</span>
-            <span>{g.app}</span>
-            <span className="text-mute-2">·</span>
-            <span>{g.minutes} min</span>
-            <span className="text-mute-2">·</span>
-            <span>{g.steps.length} steps</span>
-            <span className="text-mute-2">·</span>
-            <time dateTime={g.updated}>Updated {fmtDate(g.updated)}</time>
-          </div>
-          <h1 className="display mt-5 text-5xl sm:text-7xl lg:text-8xl">{g.title}</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-bone-2">{g.intro}</p>
-        </header>
 
-        <div className="mt-16 grid gap-12 lg:grid-cols-12">
-          <aside className="lg:col-span-3">
-            <div className="lg:sticky lg:top-24">
-              <div className="rounded-xs border border-line bg-ink-2 p-5">
-                <div className="label text-bone">Before you start</div>
-                <ul className="mt-4 space-y-2.5 text-sm text-bone-2">
-                  {g.needs.map((n) => (
-                    <li key={n} className="flex gap-2.5">
-                      <span className="mt-1.5 size-1.5 shrink-0 bg-acid" aria-hidden />
-                      {n}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <nav aria-label="Steps" className="mt-6 hidden lg:block">
-                <div className="label mb-3">Steps</div>
-                <ol className="space-y-2 text-sm">
-                  {g.steps.map((s, i) => (
-                    <li key={s.name}>
-                      <a href={`#step-${i + 1}`} className="flex gap-3 text-mute hover:text-acid">
-                        <span className="font-mono text-[11px] text-mute-2">{String(i + 1).padStart(2, '0')}</span>
-                        {s.name}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            </div>
-          </aside>
+        <div className="mt-6 grid gap-12 lg:grid-cols-12">
+          <article className="min-w-0 lg:col-span-8">
+            <header className="max-w-[68ch]">
+              <h1 className="display text-[32px] sm:text-[44px]">{g.title}</h1>
+              <p className="mt-3 text-[14px] text-mute">
+                {g.app} · {g.minutes} min · {g.steps.length} steps · Updated <time dateTime={g.updated}>{fmtDate(g.updated)}</time>
+              </p>
+              <p className="mt-5 text-[17px] leading-relaxed text-bone-2">{g.intro}</p>
+            </header>
 
-          <div className="lg:col-span-9">
-            <ol className="border-t border-line">
+            <section className="mt-8 max-w-[68ch] rounded-[8px] bg-ink-2 p-5" aria-labelledby="needs-title">
+              <h2 id="needs-title" className="text-[15px] font-semibold">
+                Before you start
+              </h2>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-bone-2 marker:text-mute-2">
+                {g.needs.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </section>
+
+            <ol className="mt-10 max-w-[68ch] space-y-10">
               {g.steps.map((s, i) => (
-                <li key={s.name} id={`step-${i + 1}`} className="grid scroll-mt-24 gap-4 border-b border-line py-8 sm:grid-cols-[88px_1fr] sm:gap-6">
-                  <div className="display text-5xl text-acid sm:text-6xl">{String(i + 1).padStart(2, '0')}</div>
-                  <div>
-                    <h2 className="text-xl font-bold sm:text-2xl">{s.name}</h2>
-                    <p className="mt-3 max-w-2xl leading-relaxed text-bone-2">{s.text}</p>
-                    {s.settings && (
-                      <dl className="mt-5 max-w-2xl divide-y divide-line rounded-xs border border-line bg-ink-2">
+                <li key={s.name} id={`step-${i + 1}`} className="scroll-mt-24">
+                  <h2 className="text-xl font-bold">
+                    {i + 1}. {s.name}
+                  </h2>
+                  <p className="mt-2 leading-relaxed text-bone-2">{s.text}</p>
+                  {s.settings && (
+                    <table className="mt-4 w-full border-collapse text-left text-[14px]">
+                      <thead>
+                        <tr className="border-b border-line text-[13px] text-mute">
+                          <th scope="col" className="py-2 pr-4 font-medium">
+                            Setting
+                          </th>
+                          <th scope="col" className="py-2 font-medium">
+                            Value
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
                         {s.settings.map((x) => (
-                          <div key={x.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-6">
-                            <dt className="font-mono text-[12px] uppercase tracking-[0.08em] text-bone">{x.label}</dt>
-                            <dd className="text-sm text-bone-2">{x.value}</dd>
-                          </div>
+                          <tr key={x.label} className="border-b border-line align-top">
+                            <th scope="row" className="w-[42%] py-2.5 pr-4 font-medium text-bone">
+                              {x.label}
+                            </th>
+                            <td className="py-2.5 text-bone-2">{x.value}</td>
+                          </tr>
                         ))}
-                      </dl>
-                    )}
-                  </div>
+                      </tbody>
+                    </table>
+                  )}
                 </li>
               ))}
             </ol>
 
             {g.tips.length > 0 && (
-              <section className="mt-16" aria-labelledby="tips-title">
-                <div className="label flex items-center gap-3">
-                  <span className="text-acid">[ + ]</span> Tips & fixes
-                </div>
-                <h2 id="tips-title" className="sr-only">
+              <section className="mt-14 max-w-[68ch]" aria-labelledby="tips-title">
+                <h2 id="tips-title" className="display text-3xl">
                   Tips and fixes
                 </h2>
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="mt-5 space-y-5">
                   {g.tips.map((t) => (
-                    <div key={t.title} className="rounded-xs border border-line p-5">
+                    <div key={t.title}>
                       <h3 className="font-semibold">{t.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-mute">{t.body}</p>
+                      <p className="mt-1 leading-relaxed text-bone-2">{t.body}</p>
                     </div>
                   ))}
                 </div>
@@ -142,48 +133,51 @@ export default async function GuidePage({ params }: Props) {
             )}
 
             {tools.length > 0 && (
-              <div className="mt-16 flex flex-col gap-6 rounded-xs border border-acid/40 bg-acid/5 p-6 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="label text-acid">Need something to add?</div>
-                  <p className="mt-2 text-bone">
-                    Make it free with the{' '}
-                    {tools
-                      .map((t) => t.name)
-                      .join(', ')
-                      .replace(/, ([^,]*)$/, ' or $1')}
-                    .
-                  </p>
-                </div>
-                <ButtonLink href={`/tools/${tools[0].slug}`}>
-                  Open {tools[0].name} <ArrowRight />
+              <section className="mt-14 max-w-[68ch] rounded-[8px] bg-ink-2 p-6" aria-labelledby="make-title">
+                <h2 id="make-title" className="text-[17px] font-semibold">
+                  Need something to add?
+                </h2>
+                <p className="mt-1 text-bone-2">Make it for free with the {joinOr(tools.map((t) => inSentence(t.name)))}.</p>
+                <ButtonLink href={`/tools/${tools[0].slug}`} variant="secondary" className="mt-4">
+                  Open the {inSentence(tools[0].name)}
                 </ButtonLink>
-              </div>
+              </section>
             )}
-          </div>
+          </article>
+
+          <aside className="hidden lg:col-span-4 lg:block">
+            <nav aria-label="Steps" className="sticky top-24">
+              <h2 className="text-[14px] font-semibold text-bone-2">Steps</h2>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[14px] text-mute marker:text-mute-2">
+                {g.steps.map((s, i) => (
+                  <li key={s.name}>
+                    <a href={`#step-${i + 1}`} className="hover:text-bone">
+                      {s.name}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
         </div>
 
         {related.length > 0 && (
-          <section className="mt-28 border-t border-line pt-6" aria-labelledby="more-title">
-            <div className="label flex items-center gap-3">
-              <span className="text-acid">[ → ]</span> Keep going
-            </div>
-            <h2 id="more-title" className="display mt-4 text-5xl">
+          <section className="mt-20 max-w-4xl" aria-labelledby="more-title">
+            <h2 id="more-title" className="display text-3xl">
               Related guides
             </h2>
-            <div className="mt-8 grid gap-3 md:grid-cols-3">
+            <ul className="mt-5 border-t border-line">
               {related.map((r) => (
-                <Link
-                  key={r.slug}
-                  href={`/guides/${r.slug}`}
-                  className="group flex flex-col justify-between gap-8 rounded-xs border border-line p-5 transition-colors hover:border-line-2 hover:bg-ink-2"
-                >
-                  <span className="label flex items-center justify-between">
-                    {r.app} · {r.minutes} min <ArrowRight className="text-mute group-hover:text-acid" />
-                  </span>
-                  <span className="font-semibold leading-snug group-hover:text-acid">{r.title}</span>
-                </Link>
+                <li key={r.slug} className="border-b border-line">
+                  <Link href={`/guides/${r.slug}`} className="group flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <span className="font-medium text-bone group-hover:underline group-hover:underline-offset-4">{r.title}</span>
+                    <span className="shrink-0 text-[13px] text-mute">
+                      {r.app}, {r.minutes} min
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
       </Container>
