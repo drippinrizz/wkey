@@ -3,8 +3,8 @@
   "id": "ratecard-editorial-tariff",
   "version": 1,
   "kind": "rate-card",
-  "name": "Tariff · Dark Editorial Rate Card",
-  "description": "A rate card set like a magazine price list: serif masthead, hairline table, black-and-white portrait. Social 4:5 and US Letter sizes.",
+  "name": "Tariff",
+  "description": "Rate card laid out like a magazine price list, with a serif masthead, a hairline table and a black-and-white portrait. 4:5 social and US Letter sizes.",
   "style": "dark-editorial",
   "tags": [
     "rate card",
@@ -67,7 +67,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -93,7 +93,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -110,7 +110,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -127,7 +127,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -140,7 +140,7 @@
     },
     {
       "key": "statsSource",
-      "label": "Numbers source",
+      "label": "Source line",
       "type": "text",
       "default": "Source: platform dashboards",
       "group": "content",
@@ -148,7 +148,7 @@
     },
     {
       "key": "statsDate",
-      "label": "Numbers as of",
+      "label": "Date of the numbers",
       "type": "text",
       "default": "Updated: month / year",
       "group": "content",
@@ -176,7 +176,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -201,7 +201,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -226,7 +226,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -251,7 +251,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -276,7 +276,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -301,7 +301,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -330,7 +330,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

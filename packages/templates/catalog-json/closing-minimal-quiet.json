@@ -3,8 +3,8 @@
   "id": "closing-minimal-quiet",
   "version": 1,
   "kind": "closing-card",
-  "name": "Quiet — Minimalist Closing Card",
-  "description": "A transparent, understated end card: one plate, one dot, your sign-off and handle. Fades in over your final shot.",
+  "name": "Quiet",
+  "description": "Transparent end card with your sign-off and handle on a single plate with a dot. It fades in over your final shot.",
   "style": "minimalist",
   "tags": [
     "end screen",
@@ -56,7 +56,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

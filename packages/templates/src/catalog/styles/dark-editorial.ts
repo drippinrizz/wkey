@@ -34,16 +34,16 @@ function thumbCover() {
   const H = 720;
   return template({
     id: 'thumb-editorial-cover',
-    name: 'Cover — Dark Editorial Thumbnail',
+    name: 'Cover',
     kind: 'thumbnail',
     style: 'dark-editorial',
-    description: 'A magazine-cover thumbnail: black-and-white photo, oversized serif masthead, an issue numeral and quiet cover lines. For essays, retrospectives and deep dives.',
+    description: 'Laid out like a magazine cover: a black-and-white photo, a large serif masthead, an issue number and short cover lines. For video essays, retrospectives and deep dives.',
     tags: ['video essay', 'retrospective', 'documentary', 'editorial', 'review'],
     fields: [
       F.text('masthead', 'Masthead', 'THE LONG GAME', { maxLength: 20 }),
       F.text('title', 'Cover line', 'Why we never stopped playing', { maxLength: 48 }),
       F.text('issue', 'Issue number', '07', { maxLength: 3 }),
-      F.text('kicker', 'Kicker', 'A video essay', { maxLength: 28 }),
+      F.text('kicker', 'Top line', 'A video essay', { maxLength: 28 }),
       F.image('photo', 'Photo', SAMPLE.cutoutMono),
       F.image('scene', 'Background image', SAMPLE.lowpoly),
       brandField.handle(),
@@ -80,10 +80,10 @@ function thumbFeature() {
   const H = 720;
   return template({
     id: 'thumb-editorial-feature',
-    name: 'Feature — Dark Editorial Ranking Thumbnail',
+    name: 'Feature',
     kind: 'thumbnail',
     style: 'dark-editorial',
-    description: 'A giant serif numeral beside an italic headline and a framed black-and-white plate with a caption. Built for rankings, top-10s and countdowns.',
+    description: 'A large serif numeral beside an italic headline, with a framed black-and-white photo and a caption. For rankings, top 10s and countdown videos.',
     tags: ['ranking', 'top 10', 'tier list', 'editorial'],
     fields: [
       F.text('number', 'Numeral', '#1', { maxLength: 3 }),
@@ -123,11 +123,11 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-editorial-issue',
-    name: 'Issue — Dark Editorial Stream Screens',
+    name: 'Issue',
     kind: 'stream-screen',
     style: 'dark-editorial',
-    description: 'Six magazine-spread screens: italic serif headline, a giant numeral countdown, folio lines, hairline grid and a quiet socials line.',
-    tags: ['starting soon', 'brb', 'editorial', 'minimal', 'luxury'],
+    description: 'Six screens laid out like a magazine spread: italic serif headline, a countdown in large numerals, page-header lines, a hairline grid and your socials rotating on one line.',
+    tags: ['starting soon', 'brb', 'editorial', 'minimal', 'serif'],
     fields: [
       ...screenFields({
         starting: { headline: 'Starting soon', subline: 'Tonight’s issue goes to print in a few minutes.', extra: { section: 'Prologue' } },
@@ -186,10 +186,10 @@ function overlay() {
   const cam: Box = [1400, 640, 480, 320];
   return template({
     id: 'overlay-editorial-byline',
-    name: 'Byline — Dark Editorial Overlay',
+    name: 'Byline',
     kind: 'overlay',
     style: 'dark-editorial',
-    description: 'A hairline-framed 3:2 camera with a “Fig. 1” caption, an italic serif byline, a quiet follower note and rotating socials. Transparent for OBS.',
+    description: 'A 3:2 camera in a hairline frame with a “Fig. 1” caption, an italic serif byline, a one-line follower note and rotating socials. Transparent background for OBS.',
     tags: ['overlay', 'editorial', 'minimal', 'webcam', 'podcast'],
     fields: [
       brandField.name(),
@@ -300,10 +300,10 @@ function closing() {
   };
   return template({
     id: 'closing-editorial-colophon',
-    name: 'Colophon — Dark Editorial Closing Card',
+    name: 'Colophon',
     kind: 'closing-card',
     style: 'dark-editorial',
-    description: 'A free, quiet outro: italic serif sign-off, hairline end-screen frames, a grayscale avatar and a single acid-green call to action. Three ratios.',
+    description: 'Outro with an italic serif sign-off, hairline end-screen frames, a grayscale avatar and one call to action in acid green. In 16:9, 9:16 and 1:1.',
     tags: ['free end screen', 'outro', 'editorial', 'minimal', 'free'],
     tier: 'free',
     fields,
@@ -339,10 +339,10 @@ function banner() {
   };
   return template({
     id: 'banner-editorial-masthead',
-    name: 'Masthead — Dark Editorial Channel Banners',
+    name: 'Masthead',
     kind: 'social-banner',
     style: 'dark-editorial',
-    description: 'Magazine-masthead banners for Twitch, YouTube and X: your name set huge in Fraunces between hairlines, with an italic tagline and schedule folio.',
+    description: 'Twitch, YouTube and X banners that set your name large in Fraunces between hairlines, like a magazine masthead, with an italic tagline and your schedule.',
     tags: ['twitch banner', 'youtube banner', 'editorial', 'minimal'],
     fields,
     artboards: [build('twitch'), build('youtube'), build('x')],

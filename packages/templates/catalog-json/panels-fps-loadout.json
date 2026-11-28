@@ -3,8 +3,8 @@
   "id": "panels-fps-loadout",
   "version": 1,
   "kind": "panel",
-  "name": "Loadout — Competitive FPS Twitch Panels",
-  "description": "Slanted Twitch About panels with red slash accents and matching icons. Seven labels included.",
+  "name": "Loadout",
+  "description": "Slanted Twitch panels with red slash marks and matching icons. All seven labels included.",
   "style": "competitive-fps",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

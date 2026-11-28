@@ -3,15 +3,15 @@
   "id": "screens-editorial-issue",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Issue — Dark Editorial Stream Screens",
-  "description": "Six magazine-spread screens: italic serif headline, a giant numeral countdown, folio lines, hairline grid and a quiet socials line.",
+  "name": "Issue",
+  "description": "Six screens laid out like a magazine spread: italic serif headline, a countdown in large numerals, page-header lines, a hairline grid and your socials rotating on one line.",
   "style": "dark-editorial",
   "tags": [
     "starting soon",
     "brb",
     "editorial",
     "minimal",
-    "luxury"
+    "serif"
   ],
   "fields": [
     {
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -102,7 +102,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Tonight’s issue goes to print in a few minutes.",
       "group": "content",
@@ -131,7 +131,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -177,7 +177,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -206,7 +206,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

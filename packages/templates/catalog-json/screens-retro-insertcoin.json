@@ -3,8 +3,8 @@
   "id": "screens-retro-insertcoin",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Insert Coin — Retro Arcade Stream Screens",
-  "description": "An arcade attract-mode set: pixel headline, blinking prompt, countdown in a pixel frame, a high-score header and a neon checker floor. Six screens included.",
+  "name": "Insert Coin",
+  "description": "Six screens styled like an arcade attract mode: pixel headline, a blinking prompt, a countdown in a pixel frame, a high-score header and a neon checker floor.",
   "style": "retro-arcade",
   "tags": [
     "starting soon",
@@ -21,7 +21,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -103,7 +103,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "INSERT COIN TO CONTINUE",
       "group": "content",
@@ -132,7 +132,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -170,7 +170,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -199,7 +199,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#100820",
       "group": "style"

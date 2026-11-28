@@ -3,8 +3,8 @@
   "id": "panels-cyberpunk-neon",
   "version": 1,
   "kind": "panel",
-  "name": "Neon Sign — Cyberpunk Twitch Panels",
-  "description": "Glowing neon-sign Twitch panels with matching icons for About, Schedule, Rules, Donate, Setup, Discord and Sponsors.",
+  "name": "Neon Sign",
+  "description": "Twitch panels that glow like neon signs, with matching icons for About, Schedule, Rules, Donate, Setup, Discord and Sponsors.",
   "style": "cyberpunk",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "widget-clean-countdown",
   "version": 1,
   "kind": "widget",
-  "name": "Card · Clean Professional Countdown Widget",
-  "description": "A free countdown timer for OBS: a white rounded card with a label, your handle and a large timer, plus a slow light sweep along the accent bar.",
+  "name": "Card",
+  "description": "Countdown timer on a white rounded card with a label, your handle and large digits. A light sweep runs along the accent bar.",
   "style": "clean-professional",
   "tags": [
     "free obs countdown timer",
@@ -28,14 +28,15 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Exact start time. Leave empty to count down the minutes below from when OBS loads the source."
+      "help": "Optional. Set the exact time, or leave it empty to count down the minutes below from when OBS loads the source."
     },
     {
       "key": "countdownMinutes",
-      "label": "Minutes (no exact time)",
+      "label": "Minutes",
       "type": "number",
       "default": 10,
       "group": "widget",
+      "help": "Used when no start time is set.",
       "min": 1,
       "max": 240
     },

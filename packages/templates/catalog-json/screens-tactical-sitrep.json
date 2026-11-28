@@ -3,8 +3,8 @@
   "id": "screens-tactical-sitrep",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Sitrep — Tactical Stream Screens",
-  "description": "All six stream screens in one HUD layout: Starting Soon with live countdown, BRB, Intermission, Just Chatting, Ending and Offline with your schedule. Rotating socials and a live clock.",
+  "name": "Sitrep",
+  "description": "Six screens on one HUD layout: Starting Soon with a live countdown, Be Right Back, Intermission, Just Chatting, Stream Ending and Offline with your schedule. Your socials rotate and a clock runs on every screen.",
   "style": "tactical",
   "tags": [
     "starting soon",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -102,7 +102,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Gear check in progress. Grab a drink and get comfortable.",
       "group": "content",
@@ -131,7 +131,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -169,7 +169,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -198,7 +198,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

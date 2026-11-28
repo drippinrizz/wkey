@@ -3,8 +3,8 @@
   "id": "thumb-retro-highscore",
   "version": 1,
   "kind": "thumbnail",
-  "name": "High Score — Retro Arcade Thumbnail",
-  "description": "Pixel-type headline with a hard drop shadow, a player-select photo card, score readout and a neon checker floor. For speedruns, retro games and challenge runs.",
+  "name": "High Score",
+  "description": "Pixel headline with a hard drop shadow, your photo in a player-select card, a score line and a neon checker floor. For speedruns, retro games and challenge runs.",
   "style": "retro-arcade",
   "tags": [
     "retro",
@@ -63,7 +63,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#100820",
       "group": "style"

@@ -3,8 +3,8 @@
   "id": "banner-cyberpunk-skyline",
   "version": 1,
   "kind": "social-banner",
-  "name": "Skyline — Cyberpunk Channel Banners",
-  "description": "Neon skyline banners for Twitch, YouTube and X with a glitching name, tagline and schedule.",
+  "name": "Skyline",
+  "description": "Neon skyline banners for Twitch, YouTube and X with a glitching name, your tagline and your schedule.",
   "style": "cyberpunk",
   "tags": [
     "twitch banner",
@@ -74,7 +74,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "overlay-minimal-frame",
   "version": 1,
   "kind": "overlay",
-  "name": "Frame — Minimalist Overlay",
-  "description": "A hairline camera frame, a small handle label with a live dot, a one-line follower note and rotating socials. As little as possible, nothing missing.",
+  "name": "Frame",
+  "description": "A hairline camera frame, a small handle label with a live dot, a one-line follower note and rotating socials. Transparent background for OBS.",
   "style": "minimalist",
   "tags": [
     "minimal overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -68,7 +68,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

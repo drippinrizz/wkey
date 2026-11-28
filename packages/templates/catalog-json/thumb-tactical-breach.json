@@ -3,8 +3,8 @@
   "id": "thumb-tactical-breach",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Breach — Tactical Thumbnail",
-  "description": "Two-line stencil headline, acid callout plate and a bracketed cutout. Built for tactical shooters, extraction games and ranked grinds.",
+  "name": "Breach",
+  "description": "Two-line stencil headline, a callout plate in your primary color and a cutout photo inside corner brackets. Made for shooter and extraction videos.",
   "style": "tactical",
   "tags": [
     "fps",
@@ -32,7 +32,7 @@
     },
     {
       "key": "kicker",
-      "label": "Kicker",
+      "label": "Top line",
       "type": "text",
       "default": "OPERATION NIGHTFALL // EP 07",
       "group": "content",
@@ -87,7 +87,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

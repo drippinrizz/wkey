@@ -3,8 +3,8 @@
   "id": "overlay-clean-desk",
   "version": 1,
   "kind": "overlay",
-  "name": "Desk — Clean Professional Overlay",
-  "description": "A rounded 4:3 camera card with name and title, a follower toast, a partner card and a socials pill. Works for gameplay, talk shows and sponsored segments.",
+  "name": "Desk",
+  "description": "A rounded 4:3 camera card with your name and title, a follower notification, a partner card and a socials pill. Works for gameplay, talk shows and sponsored segments.",
   "style": "clean-professional",
   "tags": [
     "overlay",
@@ -43,7 +43,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -84,7 +84,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

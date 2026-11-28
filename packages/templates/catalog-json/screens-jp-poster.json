@@ -3,8 +3,8 @@
   "id": "screens-jp-poster",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Poster — Japanese Streetwear Stream Screens",
-  "description": "Six poster-layout screens with bilingual headlines (配信開始, 休憩中, 幕間, 雑談, 配信終了, オフライン), a hanko stamp, countdown and rotating socials.",
+  "name": "Poster",
+  "description": "Six poster-layout screens with headlines in English and Japanese (配信開始, 休憩中, 幕間, 雑談, 配信終了, オフライン), a hanko stamp, a countdown and rotating socials.",
   "style": "japanese-streetwear",
   "tags": [
     "starting soon",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -108,7 +108,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Grab a seat. We go live in a moment.",
       "group": "content",
@@ -137,7 +137,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -190,7 +190,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -219,7 +219,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

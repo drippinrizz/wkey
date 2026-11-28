@@ -3,8 +3,8 @@
   "id": "closing-retro-gameover",
   "version": 1,
   "kind": "closing-card",
-  "name": "Game Over — Retro Arcade Closing Card",
-  "description": "A pixel “Game Over / Subscribe to continue” outro with framed end-screen slots, a blinking prompt and vertical + square cuts.",
+  "name": "Game Over",
+  "description": "Pixel outro with a “Game Over / Subscribe to continue” message, framed end-screen slots and a blinking prompt. Includes 9:16 and 1:1 versions.",
   "style": "retro-arcade",
   "tags": [
     "end screen",
@@ -64,7 +64,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#100820",
       "group": "style"

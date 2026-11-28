@@ -3,8 +3,8 @@
   "id": "thumb-vapor-sunsetdrive",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Sunset Drive — Vaporwave Thumbnail",
-  "description": "Chrome headline over a slit sun and neon grid, with your screenshot in a retro desktop window. For chill runs, synthwave sets and nostalgia streams.",
+  "name": "Sunset Drive",
+  "description": "Chrome headline over a striped sun and a neon grid, with your screenshot in a retro desktop window. For chill runs, synthwave sets and nostalgia videos.",
   "style": "vaporwave",
   "tags": [
     "vaporwave",
@@ -24,7 +24,7 @@
     },
     {
       "key": "kicker",
-      "label": "Kicker",
+      "label": "Top line",
       "type": "text",
       "default": "LO-FI RACING SESSION",
       "group": "content",
@@ -32,11 +32,11 @@
     },
     {
       "key": "jp",
-      "label": "Japanese accent",
+      "label": "Japanese line",
       "type": "text",
       "default": "ストリーム",
       "group": "content",
-      "help": "e.g. ストリーム = stream",
+      "help": "For example ストリーム (stream).",
       "maxLength": 8
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1B0B3A",
       "group": "style"

@@ -3,8 +3,8 @@
   "id": "widget-retro-countdown",
   "version": 1,
   "kind": "widget",
-  "name": "Insert Coin · Retro Arcade Countdown Widget",
-  "description": "A pixel-framed arcade countdown: Press Start 2P timer, blinking INSERT COIN label and a spinning-coin sprite, on a dark CRT plate.",
+  "name": "Insert Coin",
+  "description": "Arcade countdown in a pixel frame: Press Start 2P digits, a blinking INSERT COIN label and a spinning coin on a dark CRT plate.",
   "style": "retro-arcade",
   "tags": [
     "obs countdown timer",
@@ -27,14 +27,15 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Exact start time. Leave empty to count down the minutes below from when OBS loads the source."
+      "help": "Optional. Set the exact time, or leave it empty to count down the minutes below from when OBS loads the source."
     },
     {
       "key": "countdownMinutes",
-      "label": "Minutes (no exact time)",
+      "label": "Minutes",
       "type": "number",
       "default": 5,
       "group": "widget",
+      "help": "Used when no start time is set.",
       "min": 1,
       "max": 240
     },

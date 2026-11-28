@@ -3,8 +3,8 @@
   "id": "thumb-editorial-feature",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Feature — Dark Editorial Ranking Thumbnail",
-  "description": "A giant serif numeral beside an italic headline and a framed black-and-white plate with a caption. Built for rankings, top-10s and countdowns.",
+  "name": "Feature",
+  "description": "A large serif numeral beside an italic headline, with a framed black-and-white photo and a caption. For rankings, top 10s and countdown videos.",
   "style": "dark-editorial",
   "tags": [
     "ranking",
@@ -62,7 +62,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "widget-editorial-socials",
   "version": 1,
   "kind": "widget",
-  "name": "Byline · Dark Editorial Socials Rotator",
-  "description": "A quiet black plate that rotates through your socials in an italic serif, with a mono “Follow” folio and an acid rule. Pulls handles from your Brand Vault.",
+  "name": "Byline",
+  "description": "Black plate that cycles through your socials in an italic serif, with a small “Follow” label and an acid-green rule. Handles come from your brand vault.",
   "style": "dark-editorial",
   "tags": [
     "social rotator",
@@ -25,7 +25,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "handle",
@@ -54,7 +54,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

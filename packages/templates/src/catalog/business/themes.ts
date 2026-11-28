@@ -11,7 +11,7 @@ import { SAMPLE, type DocTheme, type PageRole } from './kit';
 export const CLEAN: DocTheme = {
   key: 'clean-professional',
   short: 'clean',
-  name: 'Clean Professional',
+  name: 'Clean professional',
   kit: { key: 'clean-professional', palette: { bg: '#FFFFFF', ink: '#1D2A3A', primary: '#3D7BFF', accent: '#FF6B3D' }, display: 'Inter Tight', body: 'Inter Tight', bindDisplay: true, bindSurface: false },
   dark: false,
   muted: '#5B6B80',
@@ -49,7 +49,7 @@ export const CLEAN: DocTheme = {
 export const EDITORIAL: DocTheme = {
   key: 'dark-editorial',
   short: 'editorial',
-  name: 'Dark Editorial',
+  name: 'Dark editorial',
   kit: { key: 'dark-editorial', palette: { bg: '#0B0B0C', ink: '#EDE7DA', primary: '#C6FF3D', accent: '#D9C9A3' }, display: 'Fraunces', body: 'Inter Tight', bindDisplay: false, bindSurface: true },
   dark: true,
   muted: '#EDE7DA99',
@@ -212,7 +212,7 @@ export const cozyLeaf = (x: number, y: number, s: number, rot: number, fill: unk
 export const COZY: DocTheme = {
   key: 'cozy',
   short: 'cozy',
-  name: 'Cozy Streaming',
+  name: 'Cozy',
   kit: { key: 'cozy', palette: { bg: '#F6EADB', ink: '#5B3A29', primary: '#F29E4C', accent: '#7E9A6B' }, display: 'Fredoka', body: 'Nunito', bindDisplay: false, bindSurface: false },
   dark: false,
   muted: '#8A6A55',

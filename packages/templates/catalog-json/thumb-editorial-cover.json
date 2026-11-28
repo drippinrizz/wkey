@@ -3,8 +3,8 @@
   "id": "thumb-editorial-cover",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Cover — Dark Editorial Thumbnail",
-  "description": "A magazine-cover thumbnail: black-and-white photo, oversized serif masthead, an issue numeral and quiet cover lines. For essays, retrospectives and deep dives.",
+  "name": "Cover",
+  "description": "Laid out like a magazine cover: a black-and-white photo, a large serif masthead, an issue number and short cover lines. For video essays, retrospectives and deep dives.",
   "style": "dark-editorial",
   "tags": [
     "video essay",
@@ -40,7 +40,7 @@
     },
     {
       "key": "kicker",
-      "label": "Kicker",
+      "label": "Top line",
       "type": "text",
       "default": "A video essay",
       "group": "content",
@@ -87,7 +87,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

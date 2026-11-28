@@ -67,10 +67,10 @@ function thumbClutch() {
   const H = 720;
   return template({
     id: 'thumb-fps-clutch',
-    name: 'Clutch — Competitive FPS Thumbnail',
+    name: 'Clutch',
     kind: 'thumbnail',
     style: 'competitive-fps',
-    description: 'Slanted impact headline on a red plate, kill-feed callouts and a lit cutout. For clutches, aces and highlight reels.',
+    description: 'Slanted headline on a red plate, two kill-feed style lines and a lit cutout photo. For clutch rounds, aces and highlight videos.',
     tags: ['fps', 'clutch', 'ace', 'highlights', 'valorant-style', 'cs-style'],
     fields: [
       F.text('title', 'Headline', '1V5', { maxLength: 12 }),
@@ -114,10 +114,10 @@ function thumbRank() {
   const H = 720;
   return template({
     id: 'thumb-fps-rankup',
-    name: 'Rank Up — Competitive FPS Thumbnail',
+    name: 'Rank Up',
     kind: 'thumbnail',
     style: 'competitive-fps',
-    description: 'From-to rank progression with two original emblems, a diagonal split and a slanted headline. Made for ranked series and coaching videos.',
+    description: 'Shows a rank change: two emblems on a diagonal split, from and to labels and a slanted headline. For ranked series and coaching videos.',
     tags: ['ranked', 'rank up', 'coaching', 'series', 'fps'],
     fields: [
       F.text('title', 'Headline', 'UNRANKED TO ELITE', { maxLength: 30 }),
@@ -158,10 +158,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-fps-lobby',
-    name: 'Lobby — Competitive FPS Stream Screens',
+    name: 'Lobby',
     kind: 'stream-screen',
     style: 'competitive-fps',
-    description: 'Tournament-broadcast style screens: slanted headline, match-start countdown, kill-feed style socials and a live clock. All six screens in one set.',
+    description: 'Six screens laid out like a tournament broadcast: a slanted headline, a match-start countdown, socials styled as a kill feed and a clock.',
     tags: ['starting soon', 'brb', 'offline', 'esports', 'fps'],
     fields: [
       ...screenFields({
@@ -228,10 +228,10 @@ function overlay() {
   const cam: Box = [36, 700, 540, 304];
   return template({
     id: 'overlay-fps-killcam',
-    name: 'Killcam — Competitive FPS Overlay',
+    name: 'Killcam',
     kind: 'overlay',
     style: 'competitive-fps',
-    description: 'Gameplay overlay with a chamfered webcam, slanted name plate, kill-feed style follower and sub alerts and a socials ticker. Transparent PNG or hosted OBS browser source.',
+    description: 'Gameplay overlay with a cut-corner webcam, a slanted name plate, follower and subscriber alerts styled as a kill feed, and a socials ticker. Export a transparent PNG or use the hosted OBS browser source.',
     tags: ['free twitch overlay', 'fps overlay', 'webcam', 'kick overlay'],
     tier: 'free',
     fields: [
@@ -239,7 +239,7 @@ function overlay() {
       brandField.socials(),
       F.text('latestFollow', 'Latest follower', 'username', { group: 'widget' }),
       F.text('latestSub', 'Latest subscriber', 'username', { group: 'widget' }),
-      F.text('record', 'Record', 'W 12 · L 3', { maxLength: 16 }),
+      F.text('record', 'Win-loss record', 'W 12 · L 3', { maxLength: 16 }),
       ...styleFields(kit),
     ],
     artboards: [
@@ -296,10 +296,10 @@ function webcam() {
   const cam: Box = [1320, 640, 560, 315];
   return template({
     id: 'webcam-fps-frag',
-    name: 'Frag — Competitive FPS Webcam Frame',
+    name: 'Frag',
     kind: 'webcam-frame',
     style: 'competitive-fps',
-    description: 'Chamfered camera frame with red slash accents, a slanted handle plate and a live session timer.',
+    description: 'Cut-corner camera frame with red slash marks, a slanted handle plate and a session timer that counts while you’re live.',
     tags: ['webcam frame', 'facecam', 'fps'],
     fields: [brandField.handle(), F.toggle('showTimer', 'Show session timer', true), ...styleFields(kit)],
     artboards: [
@@ -393,10 +393,10 @@ function closing() {
   };
   return template({
     id: 'closing-fps-gg',
-    name: 'GG — Competitive FPS Closing Card',
+    name: 'GG',
     kind: 'closing-card',
     style: 'competitive-fps',
-    description: 'Animated “GG WP” outro with chamfered end-screen slots, a slanted subscribe plate and vertical + square cuts for Shorts, TikTok and Reels.',
+    description: 'Animated “GG WP” outro with cut-corner end-screen slots and a slanted subscribe plate, plus 9:16 and 1:1 versions for Shorts, TikTok and Reels.',
     tags: ['end screen', 'outro', 'gg', 'fps'],
     fields,
     artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
@@ -410,10 +410,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-fps-loadout',
-    name: 'Loadout — Competitive FPS Twitch Panels',
+    name: 'Loadout',
     kind: 'panel',
     style: 'competitive-fps',
-    description: 'Slanted Twitch About panels with red slash accents and matching icons. Seven labels included.',
+    description: 'Slanted Twitch panels with red slash marks and matching icons. All seven labels included.',
     tags: ['twitch panels', 'fps', 'esports'],
     fields: [...panelFields(), ...styleFields(kit)],
     artboards: [

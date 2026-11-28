@@ -3,14 +3,14 @@
   "id": "webcam-cozy-polaroid",
   "version": 1,
   "kind": "webcam-frame",
-  "name": "Polaroid — Cozy Webcam Frame",
-  "description": "A free instant-photo webcam frame with a handwritten-style caption strip, washi tape and a sprig of leaves.",
+  "name": "Snapshot",
+  "description": "Instant-photo webcam frame with a caption strip in handwritten-style type, washi tape and a sprig of leaves.",
   "style": "cozy",
   "tags": [
     "free webcam frame",
     "cozy",
     "facecam",
-    "polaroid",
+    "instant photo",
     "free"
   ],
   "fields": [
@@ -49,7 +49,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

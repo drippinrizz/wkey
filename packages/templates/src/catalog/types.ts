@@ -3,38 +3,38 @@ import type { StyleKey, Template } from '../schema';
 export const CATEGORIES = [
   {
     slug: 'stream-essentials',
-    name: 'Stream Essentials',
-    tagline: 'Overlays, screens, alerts and frames for a stream that looks paid-for.',
-    seoTitle: 'Twitch & Kick Stream Overlays, Starting Soon Screens and Webcam Frames',
-    seoDescription: 'Original OBS stream overlays, webcam frames, Starting Soon / BRB / Ending screens and alerts for Twitch, Kick and YouTube. Customize in your browser.',
+    name: 'Overlays and stream screens',
+    tagline: 'Webcam frames, full overlays, Starting Soon and BRB screens, and Twitch panels.',
+    seoTitle: 'Stream overlays and Starting Soon screens for OBS',
+    seoDescription: 'Transparent stream overlays, webcam frames, Starting Soon, BRB and Offline screens and Twitch panels for OBS. Customize them in your browser.',
   },
   {
     slug: 'content-creation',
-    name: 'Content Creation',
-    tagline: 'Thumbnails, end screens and social graphics that earn the click.',
-    seoTitle: 'YouTube Gaming Thumbnail Templates, End Screens & Closing Cards',
-    seoDescription: 'Gaming thumbnail templates, YouTube end screens, Shorts and TikTok closing cards and social banners. Edit online and export in HD.',
+    name: 'Thumbnails and end cards',
+    tagline: 'YouTube thumbnails, closing cards in 16:9, 9:16 and 1:1, and channel banners.',
+    seoTitle: 'YouTube gaming thumbnail and end screen templates',
+    seoDescription: 'YouTube thumbnail templates at 1280 × 720, animated end screens for YouTube, Shorts, TikTok and Reels, and Twitch, YouTube and X banners.',
   },
   {
     slug: 'creator-branding',
-    name: 'Creator Branding',
-    tagline: 'Complete identity kits: logo lockups, palettes, type systems, platform packs.',
-    seoTitle: 'Streamer Branding Kits — Twitch, Kick, YouTube & Discord Brand Packages',
-    seoDescription: 'Complete gaming stream branding kits with matching overlays, screens, panels, banners and closing cards, all driven by your Brand Vault.',
+    name: 'Brand kits',
+    tagline: 'Every template in one style, sold together for less than buying each pack.',
+    seoTitle: 'Streamer branding kits for Twitch, Kick and YouTube',
+    seoDescription: 'Every template in one style: overlay, stream screens, thumbnails, end screens, banners and Twitch panels. Set your colors and handle once.',
   },
   {
     slug: 'business',
-    name: 'Business & Sponsorships',
-    tagline: 'Media kits, rate cards and pitch decks that get replies.',
-    seoTitle: 'Streamer Media Kit Templates, Sponsorship Decks & Rate Cards',
-    seoDescription: 'Professional streamer media kit templates, Twitch sponsorship decks, rate cards and outreach templates. Build with your real stats and export to PDF.',
+    name: 'Sponsorship and media kits',
+    tagline: 'Media kits, rate cards, sponsorship decks and campaign reports you export as PDF.',
+    seoTitle: 'Streamer media kit, rate card and sponsorship deck templates',
+    seoDescription: 'Media kit, rate card and sponsorship deck templates for streamers. Fill in your own stats and prices, then export a PDF to send to brands.',
   },
   {
     slug: 'widgets',
-    name: 'Widgets & Utilities',
-    tagline: 'Hosted OBS browser sources: countdowns, goals, tickers, timers.',
-    seoTitle: 'OBS Countdown Timer, Stream Goal & Ticker Widgets (Browser Source)',
-    seoDescription: 'Hosted OBS browser-source widgets: countdown timers, follower goal bars, social rotators, event tickers and session timers. Paste one URL into OBS.',
+    name: 'OBS widgets',
+    tagline: 'Countdowns, goal bars, tickers and timers you add to OBS as a browser source.',
+    seoTitle: 'OBS countdown timer, goal bar and ticker widgets',
+    seoDescription: 'Countdown timers, follower goal bars, tickers, a socials rotator, a session timer and a clock for OBS. Add each one as a browser source.',
   },
 ] as const;
 
@@ -44,14 +44,14 @@ export type CategorySlug = (typeof CATEGORIES)[number]['slug'];
 export type ToolKey = 'thumbnail' | 'stream-screens' | 'closing-cards' | 'overlay' | 'social' | 'widgets' | 'business' | 'media-kit';
 
 export const TOOL_ROUTES: Record<ToolKey, { landing: string; label: string }> = {
-  thumbnail: { landing: '/tools/thumbnail-maker', label: 'Thumbnail Maker' },
-  'stream-screens': { landing: '/tools/stream-screens', label: 'Stream Screen Generator' },
-  'closing-cards': { landing: '/tools/closing-cards', label: 'Closing Card Maker' },
-  overlay: { landing: '/tools/overlay-builder', label: 'OBS Overlay Builder' },
-  social: { landing: '/tools/social-graphics', label: 'Social Graphics' },
-  widgets: { landing: '/tools/widgets', label: 'OBS Widget Builder' },
-  business: { landing: '/tools/sponsorship-deck', label: 'Sponsorship Deck & Rate Card Maker' },
-  'media-kit': { landing: '/tools/media-kit', label: 'Media Kit Builder' },
+  thumbnail: { landing: '/tools/thumbnail-maker', label: 'Thumbnail maker' },
+  'stream-screens': { landing: '/tools/stream-screens', label: 'Stream screen generator' },
+  'closing-cards': { landing: '/tools/closing-cards', label: 'Closing card maker' },
+  overlay: { landing: '/tools/overlay-builder', label: 'OBS overlay builder' },
+  social: { landing: '/tools/social-graphics', label: 'Social graphics' },
+  widgets: { landing: '/tools/widgets', label: 'OBS widgets' },
+  business: { landing: '/tools/sponsorship-deck', label: 'Sponsorship deck maker' },
+  'media-kit': { landing: '/tools/media-kit', label: 'Media kit builder' },
 };
 
 export type ProductKind = 'template' | 'template_pack' | 'asset_pack' | 'widget' | 'document' | 'bundle';

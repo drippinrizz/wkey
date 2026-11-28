@@ -3,8 +3,8 @@
   "id": "closing-vapor-afterglow",
   "version": 1,
   "kind": "closing-card",
-  "name": "Afterglow — Vaporwave Closing Card",
-  "description": "A rising slit sun, chrome “Thanks for watching”, retro-window end-screen slots and a glowing subscribe pill. Three aspect ratios.",
+  "name": "Afterglow",
+  "description": "A striped sun rises behind a chrome “Thanks for watching”, with end-screen slots drawn as retro windows and a glowing subscribe pill. In 16:9, 9:16 and 1:1.",
   "style": "vaporwave",
   "tags": [
     "end screen",
@@ -31,11 +31,11 @@
     },
     {
       "key": "jp",
-      "label": "Japanese accent",
+      "label": "Japanese line",
       "type": "text",
       "default": "ありがとう",
       "group": "content",
-      "help": "ありがとう = thank you",
+      "help": "For example ありがとう (thank you).",
       "maxLength": 8
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1B0B3A",
       "group": "style"

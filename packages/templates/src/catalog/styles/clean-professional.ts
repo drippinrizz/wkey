@@ -37,10 +37,10 @@ function thumb() {
   const H = 720;
   return template({
     id: 'thumb-clean-briefing',
-    name: 'Briefing — Clean Professional Thumbnail',
+    name: 'Briefing',
     kind: 'thumbnail',
     style: 'clean-professional',
-    description: 'A calm, high-contrast thumbnail for guides, reviews and sponsored videos: rounded photo card, number badge, category pill and an underlined headline.',
+    description: 'High-contrast thumbnail for guides, reviews and sponsored videos, with a rounded photo card, a number badge, a category pill and an underlined headline.',
     tags: ['tutorial', 'guide', 'review', 'sponsored', 'clean'],
     fields: [
       F.text('title', 'Headline', 'The settings pros actually use', { maxLength: 48 }),
@@ -83,10 +83,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-clean-studio',
-    name: 'Studio — Clean Professional Stream Screens',
+    name: 'Studio',
     kind: 'stream-screen',
     style: 'clean-professional',
-    description: 'Bright, sponsor-ready screens: a big headline, a countdown card, rotating socials and an optional partner slot for your sponsor’s logo. Six screens.',
+    description: 'Six light screens with a large headline, a countdown card, rotating socials and an optional partner slot for a sponsor’s logo.',
     tags: ['starting soon', 'brb', 'sponsor', 'clean', 'professional'],
     fields: [
       ...screenFields({
@@ -99,7 +99,7 @@ function screens() {
       }),
       F.toggle('showSponsor', 'Show partner slot', true),
       F.text('sponsorLabel', 'Partner label', 'Today’s partner', { maxLength: 24 }),
-      F.image('sponsorLogo', 'Partner logo', SAMPLE.partnerLight, { help: 'Transparent PNG works best (light logo on the dark panel).' }),
+      F.image('sponsorLogo', 'Partner logo', SAMPLE.partnerLight, { help: 'Use a transparent PNG of a light logo. It sits on a dark panel.' }),
       brandField.name(),
       brandField.handle(),
       brandField.logo(),
@@ -155,10 +155,10 @@ function overlay() {
   const cam: Box = [1440, 600, 440, 330];
   return template({
     id: 'overlay-clean-desk',
-    name: 'Desk — Clean Professional Overlay',
+    name: 'Desk',
     kind: 'overlay',
     style: 'clean-professional',
-    description: 'A rounded 4:3 camera card with name and title, a follower toast, a partner card and a socials pill. Works for gameplay, talk shows and sponsored segments.',
+    description: 'A rounded 4:3 camera card with your name and title, a follower notification, a partner card and a socials pill. Works for gameplay, talk shows and sponsored segments.',
     tags: ['overlay', 'sponsor', 'professional', 'webcam', 'podcast'],
     fields: [
       brandField.name(),
@@ -264,10 +264,10 @@ function closing() {
   };
   return template({
     id: 'closing-clean-outro',
-    name: 'Outro Card — Clean Professional Closing Card',
+    name: 'Outro',
     kind: 'closing-card',
     style: 'clean-professional',
-    description: 'A free transparent outro you lay over the last seconds of any video: animated name card with avatar and subscribe button, plus end-screen slot guides.',
+    description: 'Transparent outro to lay over the last seconds of a video: an animated name card with your avatar and a subscribe button, plus guides for YouTube end-screen slots.',
     tags: ['free end screen', 'outro', 'transparent', 'lower third', 'clean', 'free'],
     tier: 'free',
     fields,
@@ -308,11 +308,11 @@ function banner() {
   };
   return template({
     id: 'banner-clean-profile',
-    name: 'Profile — Clean Professional Channel Banners',
+    name: 'Profile',
     kind: 'social-banner',
     style: 'clean-professional',
-    description: 'Brand-forward Twitch, YouTube and X banners with logo, name, tagline, schedule chip and a rounded photo panel.',
-    tags: ['twitch banner', 'youtube banner', 'linkedin-ready', 'professional'],
+    description: 'Twitch, YouTube and X banners with your logo, name, tagline, a schedule chip and a rounded photo panel.',
+    tags: ['twitch banner', 'youtube banner', 'professional'],
     fields,
     artboards: [build('twitch'), build('youtube'), build('x')],
   });
@@ -325,10 +325,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-clean-cards',
-    name: 'Cards — Clean Professional Twitch Panels',
+    name: 'Cards',
     kind: 'panel',
     style: 'clean-professional',
-    description: 'Crisp white Twitch panels with a cobalt icon disc and clear type. Seven labels included; sponsor-friendly.',
+    description: 'White Twitch panels with a cobalt icon circle and clear type. All seven labels included.',
     tags: ['twitch panels', 'clean', 'professional'],
     fields: [...panelFields({ ABOUT: 'About', SCHEDULE: 'Schedule', RULES: 'Chat rules', DONATE: 'Support', SETUP: 'My setup', DISCORD: 'Community', SPONSORS: 'Partners' }), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     artboards: [

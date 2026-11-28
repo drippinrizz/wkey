@@ -58,10 +58,10 @@ function thumb() {
   const H = 720;
   return template({
     id: 'thumb-retro-highscore',
-    name: 'High Score — Retro Arcade Thumbnail',
+    name: 'High Score',
     kind: 'thumbnail',
     style: 'retro-arcade',
-    description: 'Pixel-type headline with a hard drop shadow, a player-select photo card, score readout and a neon checker floor. For speedruns, retro games and challenge runs.',
+    description: 'Pixel headline with a hard drop shadow, your photo in a player-select card, a score line and a neon checker floor. For speedruns, retro games and challenge runs.',
     tags: ['retro', 'pixel', 'speedrun', 'arcade', 'indie'],
     fields: [
       F.text('title', 'Headline', 'NO DEATH RUN', { maxLength: 24 }),
@@ -106,10 +106,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-retro-insertcoin',
-    name: 'Insert Coin — Retro Arcade Stream Screens',
+    name: 'Insert Coin',
     kind: 'stream-screen',
     style: 'retro-arcade',
-    description: 'An arcade attract-mode set: pixel headline, blinking prompt, countdown in a pixel frame, a high-score header and a neon checker floor. Six screens included.',
+    description: 'Six screens styled like an arcade attract mode: pixel headline, a blinking prompt, a countdown in a pixel frame, a high-score header and a neon checker floor.',
     tags: ['starting soon', 'brb', 'offline', 'pixel', 'retro', 'free'],
     tier: 'free',
     fields: [
@@ -168,10 +168,10 @@ function overlay() {
   const cam: Box = [48, 680, 560, 315];
   return template({
     id: 'overlay-retro-playerone',
-    name: 'Player One — Retro Arcade Overlay',
+    name: 'Player One',
     kind: 'overlay',
     style: 'retro-arcade',
-    description: 'Pixel-framed webcam with a P1 tag, a 1UP header with lives, a “new challenger” follower label and rotating socials. Transparent for OBS.',
+    description: 'Pixel-framed webcam with a P1 tag, a 1UP header with lives, a “new challenger” label for followers and rotating socials. Transparent background for OBS.',
     tags: ['pixel overlay', 'retro', 'webcam', 'obs'],
     fields: [
       brandField.handle(),
@@ -281,10 +281,10 @@ function closing() {
   };
   return template({
     id: 'closing-retro-gameover',
-    name: 'Game Over — Retro Arcade Closing Card',
+    name: 'Game Over',
     kind: 'closing-card',
     style: 'retro-arcade',
-    description: 'A pixel “Game Over / Subscribe to continue” outro with framed end-screen slots, a blinking prompt and vertical + square cuts.',
+    description: 'Pixel outro with a “Game Over / Subscribe to continue” message, framed end-screen slots and a blinking prompt. Includes 9:16 and 1:1 versions.',
     tags: ['end screen', 'outro', 'pixel', 'retro'],
     fields,
     artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
@@ -298,10 +298,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-retro-cartridge',
-    name: 'Cartridge — Retro Arcade Twitch Panels',
+    name: 'Cartridge',
     kind: 'panel',
     style: 'retro-arcade',
-    description: 'Pixel-bordered Twitch panels in coin yellow with chunky pixel type and icons. Seven labels included.',
+    description: 'Twitch panels with pixel borders in coin yellow, chunky pixel type and pixel icons. All seven labels included.',
     tags: ['twitch panels', 'pixel', 'retro'],
     fields: [...panelFields(), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     artboards: [

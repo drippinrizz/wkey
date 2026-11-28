@@ -3,8 +3,8 @@
   "id": "banner-vapor-horizon",
   "version": 1,
   "kind": "social-banner",
-  "name": "Horizon — Vaporwave Channel Banners",
-  "description": "Free sunset-grid banners for Twitch, YouTube and X with a chrome name, tagline and schedule pill.",
+  "name": "Horizon",
+  "description": "Sunset-grid banners for Twitch, YouTube and X with your name in chrome type, a tagline and a schedule pill.",
   "style": "vaporwave",
   "tags": [
     "free twitch banner",
@@ -68,7 +68,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1B0B3A",
       "group": "style"

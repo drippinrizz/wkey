@@ -3,8 +3,8 @@
   "id": "overlay-retro-playerone",
   "version": 1,
   "kind": "overlay",
-  "name": "Player One — Retro Arcade Overlay",
-  "description": "Pixel-framed webcam with a P1 tag, a 1UP header with lives, a “new challenger” follower label and rotating socials. Transparent for OBS.",
+  "name": "Player One",
+  "description": "Pixel-framed webcam with a P1 tag, a 1UP header with lives, a “new challenger” label for followers and rotating socials. Transparent background for OBS.",
   "style": "retro-arcade",
   "tags": [
     "pixel overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -61,7 +61,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#100820",
       "group": "style"

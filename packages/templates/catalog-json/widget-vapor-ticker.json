@@ -3,8 +3,8 @@
   "id": "widget-vapor-ticker",
   "version": 1,
   "kind": "widget",
-  "name": "Night Drive · Vaporwave Ticker",
-  "description": "A sunset-gradient lower-third ticker with a chrome “Now” tab and a slow neon grid drifting underneath your scrolling messages.",
+  "name": "Night Drive",
+  "description": "Lower-third ticker on a sunset gradient, with a chrome “Now” tab and a neon grid drifting under your messages.",
   "style": "vaporwave",
   "tags": [
     "stream ticker",

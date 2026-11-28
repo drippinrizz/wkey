@@ -43,16 +43,16 @@ function thumbBreach() {
   const H = 720;
   return template({
     id: 'thumb-tactical-breach',
-    name: 'Breach — Tactical Thumbnail',
+    name: 'Breach',
     kind: 'thumbnail',
     style: 'tactical',
-    description: 'Two-line stencil headline, acid callout plate and a bracketed cutout. Built for tactical shooters, extraction games and ranked grinds.',
+    description: 'Two-line stencil headline, a callout plate in your primary color and a cutout photo inside corner brackets. Made for shooter and extraction videos.',
     tags: ['fps', 'tactical', 'shooter', 'ranked', 'extraction'],
     tier: 'free',
     fields: [
       F.text('title', 'Headline', 'SOLO VS SQUADS', { maxLength: 40 }),
       F.text('callout', 'Callout', '24 KILL GAME', { maxLength: 24 }),
-      F.text('kicker', 'Kicker', 'OPERATION NIGHTFALL // EP 07', { maxLength: 40 }),
+      F.text('kicker', 'Top line', 'OPERATION NIGHTFALL // EP 07', { maxLength: 40 }),
       F.image('photo', 'Cutout photo', SAMPLE.cutoutMono, { help: 'A transparent PNG of you works best.' }),
       F.image('scene', 'Background image', SAMPLE.arena),
       F.toggle('showHandle', 'Show handle', true),
@@ -117,10 +117,10 @@ function thumbDebrief() {
   const H = 720;
   return template({
     id: 'thumb-tactical-debrief',
-    name: 'Debrief — Tactical Versus Thumbnail',
+    name: 'Debrief',
     kind: 'thumbnail',
     style: 'tactical',
-    description: 'A two-panel “before / after” or “loadout A vs B” layout with stencil labels and a center hazard seam. Made for comparisons and tier lists.',
+    description: 'Two images side by side with a hazard-stripe seam down the middle and a VS badge. Use it for loadout comparisons, before and after shots or tier lists.',
     tags: ['versus', 'comparison', 'loadout', 'tier list', 'tactical'],
     fields: [
       F.text('title', 'Headline', 'WHICH LOADOUT WINS?', { maxLength: 40 }),
@@ -166,10 +166,10 @@ function streamScreens() {
   const H = 1080;
   return template({
     id: 'screens-tactical-sitrep',
-    name: 'Sitrep — Tactical Stream Screens',
+    name: 'Sitrep',
     kind: 'stream-screen',
     style: 'tactical',
-    description: 'All six stream screens in one HUD layout: Starting Soon with live countdown, BRB, Intermission, Just Chatting, Ending and Offline with your schedule. Rotating socials and a live clock.',
+    description: 'Six screens on one HUD layout: Starting Soon with a live countdown, Be Right Back, Intermission, Just Chatting, Stream Ending and Offline with your schedule. Your socials rotate and a clock runs on every screen.',
     tags: ['starting soon', 'brb', 'offline', 'hud', 'tactical'],
     fields: [
       ...screenFields({
@@ -240,10 +240,10 @@ function overlay() {
   const cam: Box = [40, 676, 600, 338];
   return template({
     id: 'overlay-tactical-overwatch',
-    name: 'Overwatch — Tactical Gameplay Overlay',
+    name: 'Overwatch',
     kind: 'overlay',
     style: 'tactical',
-    description: 'Full gameplay layout: bracketed webcam with a stencil name plate, latest-follower and latest-sub event labels, rotating socials and an optional chat frame. Transparent for OBS.',
+    description: 'Gameplay overlay with a bracketed webcam, a stencil name plate, latest follower and subscriber labels, rotating socials and an optional chat frame. Transparent background for OBS.',
     tags: ['gameplay overlay', 'webcam', 'obs', 'tactical'],
     fields: [
       brandField.handle(),
@@ -313,10 +313,10 @@ function webcam() {
   const cam: Box = [1240, 600, 620, 349];
   return template({
     id: 'webcam-tactical-scope',
-    name: 'Scope — Tactical Webcam Frame',
+    name: 'Scope',
     kind: 'webcam-frame',
     style: 'tactical',
-    description: 'A bracketed camera frame with corner telemetry, a stencil handle plate and hazard trim. Drop it over your camera in OBS.',
+    description: 'Camera frame with corner brackets, small telemetry labels, a handle plate and hazard-stripe trim. Place it over your camera source in OBS.',
     tags: ['webcam frame', 'facecam', 'tactical'],
     fields: [brandField.handle(), F.text('tag', 'Tag', 'ON COMMS', { maxLength: 14 }), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     artboards: [
@@ -432,10 +432,10 @@ function closing() {
 
   return template({
     id: 'closing-tactical-exfil',
-    name: 'Exfil — Tactical Closing Card',
+    name: 'Exfil',
     kind: 'closing-card',
     style: 'tactical',
-    description: 'Animated outro in three ratios. Landscape version frames two YouTube end-screen slots and a subscribe element; vertical keeps clear of TikTok, Reels and Shorts buttons.',
+    description: 'Animated outro in 16:9, 9:16 and 1:1. The 16:9 version marks two YouTube end-screen video slots and a subscribe button. The 9:16 version keeps text clear of the TikTok, Reels and Shorts buttons.',
     tags: ['end screen', 'outro', 'closing card', 'tactical'],
     fields,
     artboards: [landscape, vertical, square],
@@ -481,10 +481,10 @@ function banner() {
   };
   return template({
     id: 'banner-tactical-perimeter',
-    name: 'Perimeter — Tactical Channel Banners',
+    name: 'Perimeter',
     kind: 'social-banner',
     style: 'tactical',
-    description: 'Matching Twitch, YouTube and X banners with your name, tagline and schedule. YouTube art keeps everything inside the all-devices safe area.',
+    description: 'Twitch, YouTube and X banners with your name, tagline and schedule. The YouTube version keeps all text inside the area that shows on every device.',
     tags: ['twitch banner', 'youtube banner', 'x header', 'tactical'],
     fields,
     artboards: [build('twitch'), build('youtube'), build('x')],
@@ -498,10 +498,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-tactical-fieldkit',
-    name: 'Field Kit — Tactical Twitch Panels',
+    name: 'Field Kit',
     kind: 'panel',
     style: 'tactical',
-    description: 'Seven Twitch About panels (About, Schedule, Rules, Donate, Setup, Discord, Sponsors) with stencil type and matching icons.',
+    description: 'Seven Twitch panels (About, Schedule, Rules, Donate, Setup, Discord, Sponsors) in stencil type with matching icons.',
     tags: ['twitch panels', 'about panels', 'tactical'],
     fields: [...panelFields(), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     artboards: [

@@ -3,8 +3,8 @@
   "id": "mediakit-clean-onepager",
   "version": 1,
   "kind": "media-kit",
-  "name": "One-Pager · Clean Professional Media Kit",
-  "description": "A designed one-page media kit on US Letter: hero portrait, headline numbers, audience bars that fill from your real shares, packages with prices, partner logos and contact strip.",
+  "name": "One-Pager",
+  "description": "One US Letter page: a portrait, four headline numbers, audience bars that fill from the shares you enter, three packages with prices, partner logos and a contact strip.",
   "style": "clean-professional",
   "tags": [
     "media kit template",
@@ -68,7 +68,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -110,7 +110,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -127,7 +127,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -144,7 +144,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -161,7 +161,7 @@
       "type": "text",
       "default": "0.0%",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -186,7 +186,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Your real share from platform analytics (0–100). The bar fills to match.",
+      "help": "Your real share from platform analytics, from 0 to 100. The bar fills to match.",
       "min": 0,
       "max": 100
     },
@@ -204,7 +204,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Your real share from platform analytics (0–100). The bar fills to match.",
+      "help": "Your real share from platform analytics, from 0 to 100. The bar fills to match.",
       "min": 0,
       "max": 100
     },
@@ -222,7 +222,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Your real share from platform analytics (0–100). The bar fills to match.",
+      "help": "Your real share from platform analytics, from 0 to 100. The bar fills to match.",
       "min": 0,
       "max": 100
     },
@@ -240,13 +240,13 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Your real share from platform analytics (0–100). The bar fills to match.",
+      "help": "Your real share from platform analytics, from 0 to 100. The bar fills to match.",
       "min": 0,
       "max": 100
     },
     {
       "key": "statsSource",
-      "label": "Numbers source",
+      "label": "Source line",
       "type": "text",
       "default": "Source: platform dashboards",
       "group": "content",
@@ -254,7 +254,7 @@
     },
     {
       "key": "statsDate",
-      "label": "Numbers as of",
+      "label": "Date of the numbers",
       "type": "text",
       "default": "Updated: month / year",
       "group": "content",
@@ -306,7 +306,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -323,7 +323,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -340,7 +340,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -361,7 +361,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

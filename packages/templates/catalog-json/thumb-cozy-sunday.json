@@ -3,8 +3,8 @@
   "id": "thumb-cozy-sunday",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Sunday — Cozy Thumbnail",
-  "description": "A taped-in photo on warm paper with a soft rounded headline, a sticker badge and little leaves. For cozy games, farming sims and chill vlogs.",
+  "name": "Sunday",
+  "description": "A taped-in photo on warm paper with a rounded headline, a sticker badge and small leaves. For cozy games, farming sims and relaxed vlogs.",
   "style": "cozy",
   "tags": [
     "cozy",
@@ -63,7 +63,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

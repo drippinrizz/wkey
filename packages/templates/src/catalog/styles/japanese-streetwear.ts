@@ -59,18 +59,18 @@ function thumb() {
   const H = 720;
   return template({
     id: 'thumb-jp-drop',
-    name: 'Drop — Japanese Streetwear Thumbnail',
+    name: 'Drop',
     kind: 'thumbnail',
     style: 'japanese-streetwear',
-    description: 'Poster-grid thumbnail with a duotone photo, vertical Japanese type, a red hanko stamp and a heavy two-line headline. Free to use.',
+    description: 'Poster-style thumbnail with a duotone photo, a vertical line of Japanese, a red hanko stamp and a heavy two-line headline.',
     tags: ['japanese', 'streetwear', 'poster', 'anime-style', 'first playthrough', 'free'],
     tier: 'free',
     fields: [
       F.text('title', 'Headline', 'FIRST LOOK', { maxLength: 22 }),
       F.text('title2', 'Second line', 'NEW SEASON', { maxLength: 22 }),
-      F.text('jp', 'Vertical Japanese', '新シーズン', { maxLength: 8, help: 'Short Japanese phrase shown vertically (e.g. 新シーズン = new season).' }),
-      F.text('stamp', 'Stamp kanji', '初見', { maxLength: 4, help: '1–4 characters, e.g. 初見 (first playthrough), 限定 (limited).' }),
-      F.text('code', 'Drop code', 'DROP 07 — 2026', { maxLength: 24 }),
+      F.text('jp', 'Vertical Japanese', '新シーズン', { maxLength: 8, help: 'A short Japanese phrase, shown vertically. For example 新シーズン (new season).' }),
+      F.text('stamp', 'Stamp kanji', '初見', { maxLength: 4, help: '1 to 4 characters, for example 初見 (first playthrough) or 限定 (limited).' }),
+      F.text('code', 'Edition line', 'DROP 07 — 2026', { maxLength: 24 }),
       F.image('photo', 'Photo', SAMPLE.lowpoly),
       ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
     ],
@@ -112,10 +112,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-jp-poster',
-    name: 'Poster — Japanese Streetwear Stream Screens',
+    name: 'Poster',
     kind: 'stream-screen',
     style: 'japanese-streetwear',
-    description: 'Six poster-layout screens with bilingual headlines (配信開始, 休憩中, 幕間, 雑談, 配信終了, オフライン), a hanko stamp, countdown and rotating socials.',
+    description: 'Six poster-layout screens with headlines in English and Japanese (配信開始, 休憩中, 幕間, 雑談, 配信終了, オフライン), a hanko stamp, a countdown and rotating socials.',
     tags: ['starting soon', 'brb', 'japanese', 'streetwear', 'poster'],
     fields: [
       ...screenFields({
@@ -178,10 +178,10 @@ function overlay() {
   const cam: Box = [1336, 60, 520, 292];
   return template({
     id: 'overlay-jp-street',
-    name: 'Street — Japanese Streetwear Overlay',
+    name: 'Street',
     kind: 'overlay',
     style: 'japanese-streetwear',
-    description: 'A webcam with a hard offset shadow block, vertical 配信中 (live now) tag, cream handle plate and bilingual follower label. Transparent for OBS.',
+    description: 'Webcam with a hard offset shadow, a vertical 配信中 (live now) tag, a cream handle plate and a follower label in English and Japanese. Transparent background for OBS.',
     tags: ['overlay', 'japanese', 'streetwear', 'webcam'],
     fields: [
       brandField.handle(),
@@ -233,7 +233,7 @@ function closing() {
     F.text('headline', 'Headline', 'THANKS FOR WATCHING', { maxLength: 28 }),
     F.text('jp', 'Japanese line', 'ご視聴ありがとうございました', { maxLength: 16 }),
     F.text('cta', 'Call to action', 'SUBSCRIBE', { maxLength: 18 }),
-    F.text('ctaJp', 'Japanese CTA', 'チャンネル登録', { maxLength: 10 }),
+    F.text('ctaJp', 'Japanese call to action', 'チャンネル登録', { maxLength: 10 }),
     brandField.handle(),
     brandField.avatar(),
     ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
@@ -293,10 +293,10 @@ function closing() {
   };
   return template({
     id: 'closing-jp-arigato',
-    name: 'Arigato — Japanese Streetwear Closing Card',
+    name: 'Arigato',
     kind: 'closing-card',
     style: 'japanese-streetwear',
-    description: 'Bilingual outro: “Thanks for watching / ご視聴ありがとうございました”, a チャンネル登録 (subscribe) stamp, poster rules and framed end-screen slots.',
+    description: 'Outro in English and Japanese, “Thanks for watching / ご視聴ありがとうございました”, with a チャンネル登録 (subscribe) stamp, ruled lines and framed end-screen slots.',
     tags: ['end screen', 'outro', 'japanese', 'bilingual'],
     fields,
     artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
@@ -309,7 +309,7 @@ function banner() {
   const fields = [
     brandField.name('NIGHT OWL'),
     brandField.tagline('Late-night runs, slow mornings.'),
-    F.text('jp', 'Vertical Japanese', '夜更かし', { maxLength: 8, help: 'e.g. 夜更かし = staying up late' }),
+    F.text('jp', 'Vertical Japanese', '夜更かし', { maxLength: 8, help: 'For example 夜更かし (staying up late).' }),
     brandField.schedule(),
     brandField.handle(),
     F.image('photo', 'Poster image', SAMPLE.lowpoly),
@@ -344,7 +344,7 @@ function banner() {
   };
   return template({
     id: 'banner-jp-poster',
-    name: 'Poster — Japanese Streetwear Channel Banners',
+    name: 'Poster',
     kind: 'social-banner',
     style: 'japanese-streetwear',
     description: 'Poster-style Twitch, YouTube and X banners with a red duotone image, vertical Japanese type and a 配信 (stream) stamp.',
@@ -362,10 +362,10 @@ function panels() {
   const jp = { ABOUT: 'プロフィール', SCHEDULE: 'スケジュール', RULES: 'ルール', DONATE: '支援', SETUP: '機材', DISCORD: 'コミュニティ', SPONSORS: 'スポンサー' } as const;
   return template({
     id: 'panels-jp-tags',
-    name: 'Tags — Japanese Streetwear Twitch Panels',
+    name: 'Tags',
     kind: 'panel',
     style: 'japanese-streetwear',
-    description: 'Bilingual Twitch panels: heavy English label with a Japanese subtitle (プロフィール, スケジュール, ルール, 支援, 機材, コミュニティ, スポンサー).',
+    description: 'Twitch panels with a heavy English label and a Japanese subtitle: プロフィール, スケジュール, ルール, 支援, 機材, コミュニティ, スポンサー.',
     tags: ['twitch panels', 'japanese', 'bilingual'],
     fields: [
       ...panelFields(undefined, Object.fromEntries(Object.entries(jp).map(([k, v]) => [k, { jpTitle: v }]))),

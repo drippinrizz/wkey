@@ -3,8 +3,8 @@
   "id": "overlay-cozy-nook",
   "version": 1,
   "kind": "overlay",
-  "name": "Nook — Cozy Overlay",
-  "description": "A soft rounded camera frame with washi tape and leaves, a name pill, a heart-bubble follower label and rotating socials. Transparent for OBS.",
+  "name": "Nook",
+  "description": "A rounded camera frame with washi tape and leaves, a name pill, a heart-bubble follower label and rotating socials. Transparent background for OBS.",
   "style": "cozy",
   "tags": [
     "cozy overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -69,7 +69,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

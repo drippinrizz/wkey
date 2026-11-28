@@ -3,8 +3,8 @@
   "id": "overlay-cyberpunk-netrunner",
   "version": 1,
   "kind": "overlay",
-  "name": "Netrunner — Cyberpunk Gameplay Overlay",
-  "description": "Neon-framed webcam, terminal-style follower and sub lines, a glowing name pill and rotating socials. Transparent for OBS.",
+  "name": "Netrunner",
+  "description": "Neon-framed webcam, follower and subscriber lines styled as terminal output, a glowing name pill and rotating socials. Transparent background for OBS.",
   "style": "cyberpunk",
   "tags": [
     "neon overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -68,7 +68,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "widget-tactical-ticker",
   "version": 1,
   "kind": "widget",
-  "name": "Intel Feed · Tactical Ticker",
-  "description": "A full-width lower-third ticker: lime INTEL tab, scrolling announcements in mono caps, hazard caps on both ends and a live clock.",
+  "name": "Intel Feed",
+  "description": "Full-width lower-third ticker with an INTEL tab, announcements scrolling in mono capitals, hazard stripes at both ends and a clock.",
   "style": "tactical",
   "tags": [
     "stream ticker",
@@ -61,7 +61,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "closing-clean-outro",
   "version": 1,
   "kind": "closing-card",
-  "name": "Outro Card — Clean Professional Closing Card",
-  "description": "A free transparent outro you lay over the last seconds of any video: animated name card with avatar and subscribe button, plus end-screen slot guides.",
+  "name": "Outro",
+  "description": "Transparent outro to lay over the last seconds of a video: an animated name card with your avatar and a subscribe button, plus guides for YouTube end-screen slots.",
   "style": "clean-professional",
   "tags": [
     "free end screen",
@@ -83,7 +83,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

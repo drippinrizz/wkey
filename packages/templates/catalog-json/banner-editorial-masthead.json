@@ -3,8 +3,8 @@
   "id": "banner-editorial-masthead",
   "version": 1,
   "kind": "social-banner",
-  "name": "Masthead — Dark Editorial Channel Banners",
-  "description": "Magazine-masthead banners for Twitch, YouTube and X: your name set huge in Fraunces between hairlines, with an italic tagline and schedule folio.",
+  "name": "Masthead",
+  "description": "Twitch, YouTube and X banners that set your name large in Fraunces between hairlines, like a magazine masthead, with an italic tagline and your schedule.",
   "style": "dark-editorial",
   "tags": [
     "twitch banner",
@@ -67,7 +67,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

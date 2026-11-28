@@ -76,15 +76,15 @@ function thumb() {
   const wb: Box = [700, 90, 520, 360];
   return template({
     id: 'thumb-vapor-sunsetdrive',
-    name: 'Sunset Drive — Vaporwave Thumbnail',
+    name: 'Sunset Drive',
     kind: 'thumbnail',
     style: 'vaporwave',
-    description: 'Chrome headline over a slit sun and neon grid, with your screenshot in a retro desktop window. For chill runs, synthwave sets and nostalgia streams.',
+    description: 'Chrome headline over a striped sun and a neon grid, with your screenshot in a retro desktop window. For chill runs, synthwave sets and nostalgia videos.',
     tags: ['vaporwave', 'synthwave', 'retro', 'chill', 'aesthetic'],
     fields: [
       F.text('title', 'Headline', 'MIDNIGHT DRIVE', { maxLength: 24 }),
-      F.text('kicker', 'Kicker', 'LO-FI RACING SESSION', { maxLength: 28 }),
-      F.text('jp', 'Japanese accent', 'ストリーム', { maxLength: 8, help: 'e.g. ストリーム = stream' }),
+      F.text('kicker', 'Top line', 'LO-FI RACING SESSION', { maxLength: 28 }),
+      F.text('jp', 'Japanese line', 'ストリーム', { maxLength: 8, help: 'For example ストリーム (stream).' }),
       F.text('window', 'Window title', 'gameplay.exe', { maxLength: 20 }),
       F.image('shot', 'Screenshot', SAMPLE.vapor),
       ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
@@ -121,10 +121,10 @@ function screens() {
   const wb: Box = [660, 640, 600, 220];
   return template({
     id: 'screens-vapor-dreamwave',
-    name: 'Dreamwave — Vaporwave Stream Screens',
+    name: 'Dreamwave',
     kind: 'stream-screen',
     style: 'vaporwave',
-    description: 'Six sunset-grid screens with chrome headlines, a glowing slit sun, palm silhouettes and a countdown in a retro desktop window.',
+    description: 'Six sunset-grid screens with chrome headlines, a glowing striped sun, palm silhouettes and a countdown in a retro desktop window.',
     tags: ['starting soon', 'brb', 'vaporwave', 'synthwave', 'chill'],
     fields: [
       ...screenFields({
@@ -136,7 +136,7 @@ function screens() {
         offline: { headline: 'OFFLINE', subline: 'next broadcast', extra: { window: 'schedule.exe', windowText: '' } },
       }),
       F.text('window', 'Window title', 'countdown.exe', { maxLength: 22 }),
-      F.text('windowText', 'Window text', '', { maxLength: 16, help: 'Shown in the window on screens without a countdown or schedule (ようこそ = welcome, ありがとう = thank you).' }),
+      F.text('windowText', 'Window text', '', { maxLength: 16, help: 'Shown in the window on screens without a countdown or schedule. For example ようこそ (welcome) or ありがとう (thank you).' }),
       brandField.handle(),
       brandField.socials(),
       brandField.schedule(),
@@ -182,10 +182,10 @@ function overlay() {
   const cam = winInner(wb);
   return template({
     id: 'overlay-vapor-plaza',
-    name: 'Plaza — Vaporwave Overlay',
+    name: 'Plaza',
     kind: 'overlay',
     style: 'vaporwave',
-    description: 'Your webcam inside a retro desktop window, a chrome handle, a follower pop-up window and rotating socials. Transparent for OBS.',
+    description: 'Your webcam inside a retro desktop window, a chrome handle, a pop-up window for new followers and rotating socials. Transparent background for OBS.',
     tags: ['overlay', 'vaporwave', 'retro', 'webcam'],
     fields: [
       brandField.handle(),
@@ -233,7 +233,7 @@ function closing() {
   const fields = [
     F.text('headline', 'Headline', 'THANKS FOR WATCHING', { maxLength: 28 }),
     F.text('cta', 'Call to action', 'SUBSCRIBE', { maxLength: 18 }),
-    F.text('jp', 'Japanese accent', 'ありがとう', { maxLength: 8, help: 'ありがとう = thank you' }),
+    F.text('jp', 'Japanese line', 'ありがとう', { maxLength: 8, help: 'For example ありがとう (thank you).' }),
     brandField.handle(),
     brandField.avatar(),
     ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
@@ -288,10 +288,10 @@ function closing() {
   };
   return template({
     id: 'closing-vapor-afterglow',
-    name: 'Afterglow — Vaporwave Closing Card',
+    name: 'Afterglow',
     kind: 'closing-card',
     style: 'vaporwave',
-    description: 'A rising slit sun, chrome “Thanks for watching”, retro-window end-screen slots and a glowing subscribe pill. Three aspect ratios.',
+    description: 'A striped sun rises behind a chrome “Thanks for watching”, with end-screen slots drawn as retro windows and a glowing subscribe pill. In 16:9, 9:16 and 1:1.',
     tags: ['end screen', 'outro', 'vaporwave', 'synthwave'],
     fields,
     artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
@@ -329,10 +329,10 @@ function banner() {
   };
   return template({
     id: 'banner-vapor-horizon',
-    name: 'Horizon — Vaporwave Channel Banners',
+    name: 'Horizon',
     kind: 'social-banner',
     style: 'vaporwave',
-    description: 'Free sunset-grid banners for Twitch, YouTube and X with a chrome name, tagline and schedule pill.',
+    description: 'Sunset-grid banners for Twitch, YouTube and X with your name in chrome type, a tagline and a schedule pill.',
     tags: ['free twitch banner', 'youtube banner', 'vaporwave', 'synthwave', 'free'],
     tier: 'free',
     fields,

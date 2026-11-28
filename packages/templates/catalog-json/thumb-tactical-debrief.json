@@ -3,8 +3,8 @@
   "id": "thumb-tactical-debrief",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Debrief — Tactical Versus Thumbnail",
-  "description": "A two-panel “before / after” or “loadout A vs B” layout with stencil labels and a center hazard seam. Made for comparisons and tier lists.",
+  "name": "Debrief",
+  "description": "Two images side by side with a hazard-stripe seam down the middle and a VS badge. Use it for loadout comparisons, before and after shots or tier lists.",
   "style": "tactical",
   "tags": [
     "versus",
@@ -78,7 +78,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

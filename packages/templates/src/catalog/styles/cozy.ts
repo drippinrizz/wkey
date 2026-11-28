@@ -52,10 +52,10 @@ function thumb() {
   const H = 720;
   return template({
     id: 'thumb-cozy-sunday',
-    name: 'Sunday — Cozy Thumbnail',
+    name: 'Sunday',
     kind: 'thumbnail',
     style: 'cozy',
-    description: 'A taped-in photo on warm paper with a soft rounded headline, a sticker badge and little leaves. For cozy games, farming sims and chill vlogs.',
+    description: 'A taped-in photo on warm paper with a rounded headline, a sticker badge and small leaves. For cozy games, farming sims and relaxed vlogs.',
     tags: ['cozy', 'farming', 'chill', 'wholesome', 'life sim'],
     fields: [
       F.text('title', 'Headline', 'Building my dream cottage', { maxLength: 40 }),
@@ -98,10 +98,10 @@ function screens() {
   const card: Box = [460, 170, 1000, 700];
   return template({
     id: 'screens-cozy-hearth',
-    name: 'Hearth — Cozy Stream Screens',
+    name: 'Hearth',
     kind: 'stream-screen',
     style: 'cozy',
-    description: 'Six warm screens: a soft paper card over a lamp-lit room, rounded headline, countdown pill, gentle floating sparkles and rotating socials.',
+    description: 'Six warm screens with a paper card over a lamp-lit room, a rounded headline, a countdown pill, floating sparkles and rotating socials.',
     tags: ['starting soon', 'brb', 'cozy', 'wholesome', 'chill'],
     fields: [
       ...screenFields({
@@ -163,10 +163,10 @@ function overlay() {
   const cam: Box = [1380, 620, 500, 375];
   return template({
     id: 'overlay-cozy-nook',
-    name: 'Nook — Cozy Overlay',
+    name: 'Nook',
     kind: 'overlay',
     style: 'cozy',
-    description: 'A soft rounded camera frame with washi tape and leaves, a name pill, a heart-bubble follower label and rotating socials. Transparent for OBS.',
+    description: 'A rounded camera frame with washi tape and leaves, a name pill, a heart-bubble follower label and rotating socials. Transparent background for OBS.',
     tags: ['cozy overlay', 'webcam', 'wholesome', 'obs'],
     fields: [
       brandField.name(),
@@ -221,11 +221,11 @@ function webcam() {
   const cam: Box = [1420, 560, 440, 330];
   return template({
     id: 'webcam-cozy-polaroid',
-    name: 'Polaroid — Cozy Webcam Frame',
+    name: 'Snapshot',
     kind: 'webcam-frame',
     style: 'cozy',
-    description: 'A free instant-photo webcam frame with a handwritten-style caption strip, washi tape and a sprig of leaves.',
-    tags: ['free webcam frame', 'cozy', 'facecam', 'polaroid', 'free'],
+    description: 'Instant-photo webcam frame with a caption strip in handwritten-style type, washi tape and a sprig of leaves.',
+    tags: ['free webcam frame', 'cozy', 'facecam', 'instant photo', 'free'],
     tier: 'free',
     fields: [brandField.handle(), F.text('caption', 'Caption', 'hi friends!', { maxLength: 24 }), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     artboards: [
@@ -294,10 +294,10 @@ function closing() {
   const square = artboard('square', 1080, 1080, block(540, 560, 1.1), { label: CLOSING_SIZES.square.label, platforms: CLOSING_SIZES.square.platforms, transparent: true, durationMs: 6000 });
   return template({
     id: 'closing-cozy-goodnight',
-    name: 'Goodnight — Cozy Closing Card',
+    name: 'Goodnight',
     kind: 'closing-card',
     style: 'cozy',
-    description: 'A transparent, springy outro card with your avatar, a soft subscribe button and leaves. Lay it over your last shot in any editor.',
+    description: 'Transparent outro card that springs in with your avatar, a soft subscribe button and leaves. Lay it over your last shot in any video editor.',
     tags: ['end screen', 'outro', 'transparent', 'cozy'],
     fields,
     artboards: [landscape, vertical, square],
@@ -338,10 +338,10 @@ function banner() {
   };
   return template({
     id: 'banner-cozy-cottage',
-    name: 'Cottage — Cozy Channel Banners',
+    name: 'Cottage',
     kind: 'social-banner',
     style: 'cozy',
-    description: 'Warm, leafy banners for Twitch, YouTube and X with a friendly greeting, your name, tagline and schedule pill.',
+    description: 'Warm Twitch, YouTube and X banners with leaves, a greeting, your name, tagline and a schedule pill.',
     tags: ['twitch banner', 'youtube banner', 'cozy', 'wholesome'],
     fields,
     artboards: [build('twitch'), build('youtube'), build('x')],
@@ -355,10 +355,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-cozy-buttons',
-    name: 'Buttons — Cozy Twitch Panels',
+    name: 'Buttons',
     kind: 'panel',
     style: 'cozy',
-    description: 'Soft rounded Twitch panels with a sage icon bubble and friendly lowercase titles. Seven labels included.',
+    description: 'Rounded Twitch panels with a sage icon bubble and lowercase titles. All seven labels included.',
     tags: ['twitch panels', 'cozy', 'cute'],
     fields: [
       ...panelFields({ ABOUT: 'about me', SCHEDULE: 'schedule', RULES: 'house rules', DONATE: 'tip jar', SETUP: 'my setup', DISCORD: 'community', SPONSORS: 'friends' }),

@@ -3,8 +3,8 @@
   "id": "screens-clean-studio",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Studio — Clean Professional Stream Screens",
-  "description": "Bright, sponsor-ready screens: a big headline, a countdown card, rotating socials and an optional partner slot for your sponsor’s logo. Six screens.",
+  "name": "Studio",
+  "description": "Six light screens with a large headline, a countdown card, rotating socials and an optional partner slot for a sponsor’s logo.",
   "style": "clean-professional",
   "tags": [
     "starting soon",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -96,7 +96,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Settle in. We start in a few minutes.",
       "group": "content",
@@ -125,7 +125,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -155,7 +155,7 @@
       "type": "image",
       "default": "/template-assets/samples/partner-logo-light.png",
       "group": "media",
-      "help": "Transparent PNG works best (light logo on the dark panel)."
+      "help": "Use a transparent PNG of a light logo. It sits on a dark panel."
     },
     {
       "key": "name",
@@ -195,7 +195,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -224,7 +224,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

@@ -3,13 +3,12 @@
   "id": "banner-clean-profile",
   "version": 1,
   "kind": "social-banner",
-  "name": "Profile — Clean Professional Channel Banners",
-  "description": "Brand-forward Twitch, YouTube and X banners with logo, name, tagline, schedule chip and a rounded photo panel.",
+  "name": "Profile",
+  "description": "Twitch, YouTube and X banners with your logo, name, tagline, a schedule chip and a rounded photo panel.",
   "style": "clean-professional",
   "tags": [
     "twitch banner",
     "youtube banner",
-    "linkedin-ready",
     "professional"
   ],
   "fields": [
@@ -82,7 +81,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

@@ -57,7 +57,7 @@ export function mixFields(): Obj[] {
   ];
   return rows.flatMap(([l, k], i) => [
     F.text(k, `Audience row ${i + 1}`, l, { maxLength: 32 }),
-    F.number(`${k}Pct`, `Audience row ${i + 1} share (%)`, 0, { min: 0, max: 100, help: 'Your real share from platform analytics (0–100). The bar fills to match.' }),
+    F.number(`${k}Pct`, `Audience row ${i + 1} share (%)`, 0, { min: 0, max: 100, help: 'Your real share from platform analytics, from 0 to 100. The bar fills to match.' }),
   ]);
 }
 

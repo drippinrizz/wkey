@@ -3,8 +3,8 @@
   "id": "panels-tactical-fieldkit",
   "version": 1,
   "kind": "panel",
-  "name": "Field Kit — Tactical Twitch Panels",
-  "description": "Seven Twitch About panels (About, Schedule, Rules, Donate, Setup, Discord, Sponsors) with stencil type and matching icons.",
+  "name": "Field Kit",
+  "description": "Seven Twitch panels (About, Schedule, Rules, Donate, Setup, Discord, Sponsors) in stencil type with matching icons.",
   "style": "tactical",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",
