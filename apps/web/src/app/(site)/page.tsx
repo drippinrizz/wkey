@@ -10,6 +10,7 @@ import { ProductCard, toCardProduct } from '@/components/store/product-card';
 import { ProductImage } from '@/components/store/product-image';
 import { Hero } from '@/components/store/hero';
 import { MerchMarquee } from '@/components/store/merch-marquee';
+import { DropClub } from '@/components/store/drop-club';
 import { heroData } from '@/components/store/hero-data';
 import { products, storeCategories } from '@/components/store/queries';
 import { TOOL_BY_SLUG, FEATURED_TOOL_SLUGS } from '@/content/tools';
@@ -59,6 +60,8 @@ export default async function Home() {
       )}
 
       <MerchMarquee />
+
+      <DropClub />
 
       {categories.length > 0 && (
         <Container className="pb-12 pt-16">
