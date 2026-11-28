@@ -66,67 +66,80 @@ function Wordmark() {
 }
 
 /**
- * Topographic liquid-drip art for the acid hero.
+ * Liquid-drip art for the acid hero: one bold meandering paint drip, masked out of a field of flowing
+ * topographic contour lines.
  *
- * One wavy "paint boundary" with deep, narrow drip lobes, echoed as many evenly spaced contour lines
- * (an elevation / topographic look). Because every contour is the same silhouette offset vertically,
- * the lines bunch along the steep sides of each drip and spread on the flats, which reads as oozing
- * liquid. The field is periodic in both axes, so it tiles as a seamless background that we flow
- * downward with CSS. Built once at module load; purely decorative and behind the content.
+ * The contour field (wavy lines with drip lobes, the same texture echoed many times) is confined by an
+ * SVG mask to a single thick meandering ribbon — the drip silhouette the owner drew. Inside that ribbon
+ * the lines flow continuously downward (wkey-hero-flow); everything outside stays plain acid, so it
+ * reads as one clean drip rather than a busy full-bleed field. Built once at module load; purely
+ * decorative and behind the content.
  */
-const HERO_TILE_W = 1200;
-const HERO_TILE_H = 520; // 13 × line spacing, so the field tiles seamlessly in Y (see globals.css flow)
+const HERO_VB_W = 1153;
+const HERO_VB_H = 822;
+// the drip silhouette, stroked thick into a mask (approximates the owner's drawn shape)
+const HERO_DRIP_CENTERLINE =
+  'M0,180 C110,320 210,470 330,600 C390,650 440,666 500,640 C545,618 582,586 620,600 C676,620 720,668 782,648 C862,620 910,470 975,345 C1035,235 1085,165 1140,150';
 
-function buildHeroContours(): string {
-  const W = HERO_TILE_W;
-  const H = HERO_TILE_H;
-  const spacing = 40; // vertical gap between contour lines; H must stay a multiple of this
-  const cycles = 3; // whole wave cycles across the tile → seamless horizontally
+function buildHeroDripLines(): string {
+  const spacing = 40; // vertical gap between contour lines; the flow loop (520px) is a multiple of this
+  const cycles = 3; // whole wave cycles across the width → tidy, seamless horizontally
   const wobble = 15;
-  // [normalized x, depth px, gaussian width] — the hanging drips
+  // [normalized x, depth px, gaussian width] — the drip lobes that give the lines their bunched topo look
   const drips: [number, number, number][] = [
-    [0.12, 96, 0.05],
-    [0.46, 64, 0.065],
-    [0.8, 120, 0.04],
+    [0.12, 70, 0.05],
+    [0.46, 48, 0.065],
+    [0.8, 84, 0.04],
   ];
   const shape = (x: number) => {
-    const t = (x / W) * cycles * Math.PI * 2;
+    const t = (x / HERO_VB_W) * cycles * Math.PI * 2;
     let v = Math.sin(t) * wobble + Math.sin(t * 2.17 + 1.3) * wobble * 0.35;
     for (const [px, depth, wd] of drips) {
-      let d = Math.abs(x / W - px);
-      d = Math.min(d, 1 - d); // wrap distance so lobes are seamless across the tile seam
+      let d = Math.abs(x / HERO_VB_W - px);
+      d = Math.min(d, 1 - d);
       v += depth * Math.exp(-(d * d) / (2 * wd * wd));
     }
     return v;
   };
   const pts: string[] = [];
-  for (let x = 0; x <= W; x += 8) pts.push(`${x} ${shape(x).toFixed(1)}`);
+  for (let x = 0; x <= HERO_VB_W; x += 8) pts.push(`${x} ${shape(x).toFixed(1)}`);
   const d = 'M' + pts.join(' L');
-  const maxDepth = 140;
-  const start = -Math.ceil(maxDepth / spacing) * spacing;
+  // stacked evenly (period 40 divides the 520px flow loop) so translating down loops seamlessly
   const lines: string[] = [];
-  for (let y = start; y <= H + maxDepth; y += spacing) lines.push(`<path d="${d}" transform="translate(0 ${y})"/>`);
-  return (
-    `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>` +
-    `<g fill='none' stroke='#5f7d3f' stroke-opacity='0.26' stroke-width='2' stroke-linecap='round'>` +
-    lines.join('') +
-    `</g></svg>`
-  );
+  for (let y = -560; y <= HERO_VB_H + 560; y += spacing) lines.push(`<path d="${d}" transform="translate(0 ${y})"/>`);
+  return lines.join('');
 }
 
-const HERO_CONTOUR_URI = `url("data:image/svg+xml,${encodeURIComponent(buildHeroContours())}")`;
+const HERO_DRIP_LINES = buildHeroDripLines();
 
 function HeroDrips() {
   return (
-    <div
+    <svg
       aria-hidden
-      className="wkey-hero-ooze pointer-events-none absolute inset-0"
-      style={{
-        backgroundImage: HERO_CONTOUR_URI,
-        backgroundRepeat: 'repeat',
-        backgroundSize: `${HERO_TILE_W}px ${HERO_TILE_H}px`,
-      }}
-    />
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox={`0 0 ${HERO_VB_W} ${HERO_VB_H}`}
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <mask id="wkey-hero-ribbon" maskUnits="userSpaceOnUse" x="0" y="0" width={HERO_VB_W} height={HERO_VB_H}>
+          <path d={HERO_DRIP_CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />
+        </mask>
+      </defs>
+      <g mask="url(#wkey-hero-ribbon)">
+        {/* a faint darker-green body so the drip reads as a shape */}
+        <rect x="0" y="0" width={HERO_VB_W} height={HERO_VB_H} fill="#9ed022" fillOpacity={0.3} />
+        {/* the topographic lines, flowing downward inside the drip */}
+        <g
+          className="wkey-hero-flow"
+          fill="none"
+          stroke="#5f7d3f"
+          strokeOpacity={0.5}
+          strokeWidth={2}
+          strokeLinecap="round"
+          dangerouslySetInnerHTML={{ __html: HERO_DRIP_LINES }}
+        />
+      </g>
+    </svg>
   );
 }
 
