@@ -2,84 +2,52 @@ import type postgres from 'postgres';
 
 type Sql = postgres.Sql;
 
-export interface WatchdogOptions {
-  /** Reject a query that has not answered after this long. */
-  queryTimeoutMs: number;
-  /** When the pool is replaced, give the old pool's in-flight queries this long before closing it. */
+export interface FreshPoolOptions {
+  /** If the database hasn't been touched for this long, the next query gets a brand-new pool. */
+  idleResetMs: number;
+  /** Grace for anything still running on the old pool before its sockets are closed. */
   drainSeconds: number;
   log?: (msg: string) => void;
 }
 
-export class QueryTimeoutError extends Error {
-  readonly code = 'QUERY_TIMEOUT';
-}
-
 /**
- * A postgres.js `sql` that never waits forever.
+ * A postgres.js `sql` that never reuses connections across an idle gap.
  *
- * Through Supabase's transaction pooler a connection can be left half-used (a Vercel function
- * frozen or killed mid-query): the server has the start of a query and waits for the rest, and
- * postgres.js waits for an answer that never comes. Without a timeout every request that lands on
- * that connection hangs until Vercel kills it at 300s (504 FUNCTION_INVOCATION_TIMEOUT).
+ * On Vercel Fluid compute an instance is paused between requests while still holding open
+ * sockets to Supabase's pooler. While it is paused the network path drops those sockets, and
+ * postgres.js's own `idle_timeout` can't close them because timers don't run while paused. When
+ * the instance wakes, the next query is written into a dead socket and waits forever, so every
+ * DB-backed page hangs until Vercel kills it at 300s (504 FUNCTION_INVOCATION_TIMEOUT).
  *
- * Every awaited query here races a timer. On timeout it rejects with QueryTimeoutError and the
- * instance swaps in a fresh pool, so the next request gets new connections; the old pool drains
- * for `drainSeconds` and is then closed, which also destroys the dead socket.
- *
- * Query fragments (`sql\`...\`` interpolated into another query) are never awaited, so they never
- * start a timer. `sql.begin`, `sql.json`, etc. are forwarded to the current pool unchanged.
+ * Here the clock is checked at the moment a query is created (`sql\`...\``, `sql.begin`, …): after
+ * an idle gap longer than `idleResetMs` a fresh pool is created for it and the old pool is ended
+ * gracefully. Under steady traffic the pool is reused as normal; a reconnect costs ~0.5s.
+ * Queries themselves are returned untouched (no wrapping of then/catch).
  */
-export function createWatchedSql(factory: () => Sql, opts: WatchdogOptions): Sql {
+export function createFreshAfterIdleSql(factory: () => Sql, opts: FreshPoolOptions): Sql {
   let pool = factory();
+  let lastUse = Date.now();
 
-  const replacePool = (why: string) => {
-    const old = pool;
-    pool = factory();
-    opts.log?.(`[db] replaced connection pool: ${why}`);
-    old.end({ timeout: opts.drainSeconds }).catch(() => {});
+  const current = (): Sql => {
+    const now = Date.now();
+    if (now - lastUse > opts.idleResetMs) {
+      const old = pool;
+      pool = factory();
+      opts.log?.(`[db] fresh pool after ${Math.round((now - lastUse) / 1000)}s idle`);
+      old.end({ timeout: opts.drainSeconds }).catch(() => {});
+    }
+    lastUse = now;
+    return pool;
   };
 
-  const watch = <T>(q: T): T => {
-    const query = q as T & { then?: unknown };
-    if (!query || typeof query.then !== 'function') return q;
-    const owner = pool;
-    const original = (query.then as PromiseLike<unknown>['then']).bind(query);
-    let raced: Promise<unknown> | null = null;
-    Object.defineProperty(query, 'then', {
-      configurable: true,
-      writable: true,
-      value: (onFulfilled?: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) => {
-        if (!raced) {
-          raced = new Promise((resolve, reject) => {
-            const timer = setTimeout(() => {
-              reject(new QueryTimeoutError(`database query timed out after ${opts.queryTimeoutMs}ms`));
-              if (pool === owner) replacePool(`a query hung for ${opts.queryTimeoutMs}ms`);
-            }, opts.queryTimeoutMs);
-            original(
-              (v) => {
-                clearTimeout(timer);
-                resolve(v);
-              },
-              (e) => {
-                clearTimeout(timer);
-                reject(e);
-              },
-            );
-          });
-        }
-        return raced.then(onFulfilled, onRejected);
-      },
-    });
-    return q;
-  };
-
-  return new Proxy(function watchedSql() {} as unknown as Sql, {
+  return new Proxy(function sql() {} as unknown as Sql, {
     apply(_target, _this, args: unknown[]) {
-      return watch((pool as unknown as (...a: unknown[]) => unknown)(...args));
+      return (current() as unknown as (...a: unknown[]) => unknown)(...args);
     },
     get(_target, prop) {
-      const value = (pool as unknown as Record<PropertyKey, unknown>)[prop];
-      return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(pool) : value;
+      const p = current();
+      const value = (p as unknown as Record<PropertyKey, unknown>)[prop];
+      return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(p) : value;
     },
   });
 }
