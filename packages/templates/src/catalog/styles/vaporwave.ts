@@ -101,7 +101,6 @@ function thumb() {
           vec([1140, 250, 140, 280], PALM, [0, 0, 100, 200], { fill: '#12052A' }),
           ...win(wb, '{{window}}'),
           image(winInner(wb), ref('shot'), { id: 'shot', name: 'Screenshot' }),
-          sheen(wb, { color: '#FFFFFF', strength: 0.18, intensity: 0.4, duration: 7000, delay: 800 }),
           text([60, 300, 900, 300], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 130, lineHeight: 0.92, fill: CHROME, stroke: { color: '#2A0B4A', width: 4 }, skewX: 8, transform: 'uppercase', maxLines: 2, valign: 'bottom', shadow: { color: ref('primary'), blur: 0, x: 8, y: 8 } }),
           text([66, 620, 700, 50], '{{kicker}}', { id: 'kicker', name: 'Kicker', font: BODY, weight: 700, size: 30, fill: YELLOW, letterSpacing: 0.3, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           text([66, 60, 500, 70], '{{jp}}', { id: 'jp', name: 'Japanese accent', font: JP, size: 48, fill: ref('accent'), maxLines: 1, valign: 'middle', shadow: { color: ref('accent'), blur: 16 } }),
@@ -205,7 +204,6 @@ function overlay() {
           rect([wb[0] + 10, wb[1] + 10, wb[2], wb[3]], { stroke: { color: alpha('#000000', 0.35), width: 10, position: 'center' } }),
           ...win([wb[0], wb[1], wb[2], 46], '{{window}}'),
           rect([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { stroke: { color: '#D6D2E6', width: 12, position: 'center' } }),
-          sheen([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { color: '#01CDFE', strength: 0.3, intensity: 0.85, duration: 4200, delay: 200 }),
           text([wb[0] + wb[2] - 330, wb[1] + wb[3] + 10, 340, 60], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 46, fill: CHROME, stroke: { color: '#2A0B4A', width: 3 }, skewX: 8, align: 'right', transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: ref('primary'), blur: 0, x: 4, y: 4 } }),
           // follower popup
           ...win([1500, 40, 380, 130], 'new_follower.txt'),

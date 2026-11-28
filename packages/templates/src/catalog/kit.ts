@@ -199,8 +199,9 @@ export function sheen(
   o: { color?: string; angle?: number; strength?: number; band?: number; duration?: number; delay?: number; intensity?: number; blend?: string; opacity?: number } = {},
 ): Obj {
   const color = o.color ?? '#FFFFFF';
-  const band = o.band ?? 0.12;
-  const s = Math.max(0, Math.min(1, o.strength ?? 0.5));
+  // Kept deliberately whisper-faint and narrow: a premium glint, never a bright bar.
+  const band = Math.min(o.band ?? 0.05, 0.06);
+  const s = Math.max(0, Math.min(o.strength ?? 0.08, 0.1));
   return rect(b, {
     fill: linear(
       o.angle ?? 20,
@@ -212,7 +213,8 @@ export function sheen(
     ),
     blend: o.blend ?? 'screen',
     ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
-    animation: sweepAnim({ duration: o.duration, delay: o.delay, intensity: o.intensity }),
+    // slow and infrequent by default so it reads as an occasional glint, not a conveyor
+    animation: sweepAnim({ duration: o.duration ?? 9000, delay: o.delay, intensity: o.intensity ?? 0.4 }),
   });
 }
 

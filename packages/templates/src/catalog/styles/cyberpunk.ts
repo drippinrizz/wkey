@@ -254,7 +254,6 @@ function overlay() {
         H,
         [
           neonBox([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], ref('primary')),
-          sheen([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { color: '#2EF2FF', strength: 0.35, intensity: 0.85, duration: 4200, delay: 200 }),
           rect([cam[0] - 8, cam[1] + cam[3] + 20, 90, 4], { fill: ref('accent'), shadow: glow(ref('accent'), 10), animation: glowPulse({ intensity: 0.85, duration: 2100 }) }),
           rect([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], { fill: alpha('#0A0614', 0.85), radius: 23, stroke: { color: ref('accent'), width: 2, position: 'center' }, animation: glowPulse({ intensity: 0.75, duration: 2600, delay: 300 }) }),
           text([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], '{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 800, size: 22, fill: ref('ink'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, shadow: glow(ref('accent'), 12) }),

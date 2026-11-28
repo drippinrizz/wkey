@@ -134,7 +134,6 @@ function overlay() {
         H,
         [
           rect([cam[0] - 6, cam[1] - 6, cam[2] + 12, cam[3] + 12], { stroke: { color: ref('frame'), width: 3, position: 'center' } }),
-          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.18, band: 0.1, intensity: 0.45, duration: 5400, delay: 300 }),
           rect([cam[0] - 6, cam[1] + cam[3] + 14, cam[2] + 12, 50], { fill: ref('bg') }),
           dot(cam[0] + 10, cam[1] + cam[3] + 32, 7, { animation: anim('pulse', { duration: 2000, loop: true, intensity: 1 }) }),
           text([cam[0] + 34, cam[1] + cam[3] + 14, cam[2] - 40, 50], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 700, size: 22, fill: ref('ink'), maxLines: 1, valign: 'middle' }),

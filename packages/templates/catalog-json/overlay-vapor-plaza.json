@@ -293,56 +293,6 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
-          "x": 40,
-          "y": 640,
-          "width": 560,
-          "height": 360,
-          "rotation": 0,
-          "opacity": 1,
-          "blend": "screen",
-          "visible": true,
-          "locked": true,
-          "animation": {
-            "preset": "sweep",
-            "duration": 4200,
-            "delay": 200,
-            "loop": true,
-            "easing": "ease-in-out",
-            "intensity": 0.85
-          },
-          "type": "shape",
-          "shape": "rect",
-          "fill": {
-            "type": "linear",
-            "angle": 20,
-            "stops": [
-              {
-                "offset": 0,
-                "color": "#01CDFE00"
-              },
-              {
-                "offset": 0.38,
-                "color": "#01CDFE00"
-              },
-              {
-                "offset": 0.5,
-                "color": "#01CDFE4d"
-              },
-              {
-                "offset": 0.62,
-                "color": "#01CDFE00"
-              },
-              {
-                "offset": 1,
-                "color": "#01CDFE00"
-              }
-            ]
-          },
-          "radius": 0,
-          "chamfer": 0
-        },
-        {
           "id": "handle",
           "name": "Handle",
           "x": 270,
@@ -411,7 +361,7 @@
           "skewX": 8
         },
         {
-          "id": "d10",
+          "id": "d09",
           "x": 1510,
           "y": 50,
           "width": 380,
@@ -428,7 +378,7 @@
           "chamfer": 0
         },
         {
-          "id": "d11",
+          "id": "d10",
           "x": 1500,
           "y": 40,
           "width": 380,
@@ -450,7 +400,7 @@
           "chamfer": 0
         },
         {
-          "id": "d12",
+          "id": "d11",
           "x": 1506,
           "y": 46,
           "width": 368,
@@ -482,7 +432,7 @@
           "chamfer": 0
         },
         {
-          "id": "d13",
+          "id": "d12",
           "x": 1518,
           "y": 46,
           "width": 300,
@@ -509,7 +459,7 @@
           "skewX": 0
         },
         {
-          "id": "d14",
+          "id": "d13",
           "x": 1840,
           "y": 51,
           "width": 26,
@@ -531,7 +481,7 @@
           "chamfer": 0
         },
         {
-          "id": "d15",
+          "id": "d14",
           "x": 1840,
           "y": 51,
           "width": 26,
@@ -584,7 +534,7 @@
           }
         },
         {
-          "id": "d16",
+          "id": "d15",
           "x": 1500,
           "y": 40,
           "width": 380,
@@ -613,15 +563,15 @@
                 "color": "#FF71CE00"
               },
               {
-                "offset": 0.38,
+                "offset": 0.45,
                 "color": "#FF71CE00"
               },
               {
                 "offset": 0.5,
-                "color": "#FF71CE4d"
+                "color": "#FF71CE1a"
               },
               {
-                "offset": 0.62,
+                "offset": 0.55,
                 "color": "#FF71CE00"
               },
               {
@@ -634,7 +584,7 @@
           "chamfer": 0
         },
         {
-          "id": "d17",
+          "id": "d16",
           "x": 1380,
           "y": 1004,
           "width": 500,
@@ -697,7 +647,7 @@
           }
         },
         {
-          "id": "d18",
+          "id": "d17",
           "x": 620,
           "y": 590,
           "width": 40,
@@ -727,7 +677,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d19",
+          "id": "d18",
           "x": 1340,
           "y": 980,
           "width": 36,

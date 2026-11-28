@@ -771,15 +771,15 @@
                 "color": "#FF2E8800"
               },
               {
-                "offset": 0.38,
+                "offset": 0.45,
                 "color": "#FF2E8800"
               },
               {
                 "offset": 0.5,
-                "color": "#FF2E8824"
+                "color": "#FF2E881a"
               },
               {
-                "offset": 0.62,
+                "offset": 0.55,
                 "color": "#FF2E8800"
               },
               {
@@ -1371,15 +1371,15 @@
                 "color": "#2EF2FF00"
               },
               {
-                "offset": 0.38,
+                "offset": 0.45,
                 "color": "#2EF2FF00"
               },
               {
                 "offset": 0.5,
-                "color": "#2EF2FF24"
+                "color": "#2EF2FF1a"
               },
               {
-                "offset": 0.62,
+                "offset": 0.55,
                 "color": "#2EF2FF00"
               },
               {
@@ -1970,15 +1970,15 @@
                 "color": "#2EF2FF00"
               },
               {
-                "offset": 0.38,
+                "offset": 0.45,
                 "color": "#2EF2FF00"
               },
               {
                 "offset": 0.5,
-                "color": "#2EF2FF24"
+                "color": "#2EF2FF1a"
               },
               {
-                "offset": 0.62,
+                "offset": 0.55,
                 "color": "#2EF2FF00"
               },
               {

@@ -209,7 +209,6 @@ function overlay() {
         H,
         [
           rect([cam[0] - 12, cam[1] - 12, cam[2] + 24, cam[3] + 24], { stroke: { color: ref('ink'), width: 1.5, position: 'center' } }),
-          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.18, band: 0.1, intensity: 0.5, duration: 5200, delay: 300 }),
           rect([cam[0] - 12, cam[1] - 12, 6, 70], { fill: ref('primary'), animation: driftAnim({ intensity: 0.14, duration: 10000 }) }),
           rect([cam[0] - 12, cam[1] + cam[3] + 12, cam[2] + 24, 84], { fill: alpha('#0B0B0C', 0.9) }),
           text([cam[0] + 8, cam[1] + cam[3] + 20, cam[2] - 16, 44], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 34, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
