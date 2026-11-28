@@ -401,7 +401,7 @@ export function checkTemplateSemantics(tpl: Template): TemplateIssue[] {
     if (!fonts.has(fam.toLowerCase())) err(`fonts[${i}]`, `font "${fam}" is not in the font registry`);
   });
   const declared = new Set(tpl.fonts.map((f) => f.toLowerCase()));
-  const usedFonts = new Set<string>();
+  const usedFonts = new Map<string, string>();
 
   const walk = (value: unknown, path: string) => {
     if (isRefObj(value)) {
@@ -441,7 +441,7 @@ export function checkTemplateSemantics(tpl: Template): TemplateIssue[] {
         for (const [k, v] of Object.entries(layer.config)) if (typeof v === 'string') checkInterp(v, `${lp}.config.${k}`);
       }
       if ((layer.type === 'text' || layer.type === 'widget') && typeof layer.fontFamily === 'string') {
-        usedFonts.add(layer.fontFamily.toLowerCase());
+        usedFonts.set(layer.fontFamily.toLowerCase(), layer.fontFamily);
         if (!fonts.has(layer.fontFamily.toLowerCase())) err(`${lp}.fontFamily`, `font "${layer.fontFamily}" is not in the font registry`);
       }
       if (layer.type === 'image' && typeof layer.src === 'string' && !IMAGE_SRC_OK(layer.src)) {
@@ -454,7 +454,7 @@ export function checkTemplateSemantics(tpl: Template): TemplateIssue[] {
     if (tpl.exportFormats.includes('webm') && ab.durationMs === 0) warn(`${ap}.durationMs`, 'webm export listed but the artboard has no animation timeline');
   });
 
-  for (const f of usedFonts) if (declared.size && !declared.has(f)) warn('fonts', `font "${f}" is used but not listed in "fonts"`);
+  for (const [lower, name] of usedFonts) if (declared.size && !declared.has(lower) && fonts.has(lower)) warn('fonts', `font "${name}" is used but not listed in "fonts"`);
   return issues;
 }
 

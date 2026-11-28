@@ -94,7 +94,7 @@ export function DailyBars({ data, format, height = 160, color = ACID, label }: {
             );
           })}
         </svg>
-        <YAxis max={max} format={format} />
+        {!empty && <YAxis max={max} format={format} />}
         {empty && <div className="absolute inset-0 grid place-items-center font-mono text-[11px] text-mute">no data in range</div>}
       </div>
       <XLabels days={data.map((d) => d.day)} />
@@ -149,7 +149,7 @@ export function StackedDailyBars({ days, keys, height = 170, label, colors }: { 
             );
           })}
         </svg>
-        <YAxis max={max} format={(v) => num(v)} />
+        {totals.some(Boolean) && <YAxis max={max} format={(v) => num(v)} />}
         {!totals.some(Boolean) && <div className="absolute inset-0 grid place-items-center font-mono text-[11px] text-mute">no data in range</div>}
       </div>
       <XLabels days={days.map((d) => d.day)} />

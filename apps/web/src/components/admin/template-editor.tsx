@@ -75,7 +75,8 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
     if (!line || !area.current) return;
     const ta = area.current;
     const idx = text.split('\n').slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
-    ta.focus();
+    ta.focus({ preventScroll: true });
+    ta.scrollIntoView({ block: 'nearest' });
     ta.setSelectionRange(idx, idx + (text.split('\n')[line - 1]?.length ?? 0));
     ta.scrollTop = Math.max(0, (line - 6) * LINE_H);
     setActiveLine(line);
@@ -216,10 +217,10 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
             />
           </div>
         </header>
-        <div className="relative flex min-h-[420px] flex-1 overflow-hidden font-mono text-[12px]" style={{ height: 'min(70vh, 720px)' }}>
+        <div className="relative flex min-h-[420px] shrink-0 overflow-hidden font-mono text-[12px]" style={{ height: 'min(70vh, 720px)' }}>
           <div ref={gutter} aria-hidden className="w-12 shrink-0 select-none overflow-hidden border-r border-line bg-ink py-2 text-right text-mute-2" style={{ lineHeight: `${LINE_H}px` }}>
             {Array.from({ length: lines }, (_, i) => (
-              <div key={i} className={cn('pr-2 tabular-nums', errLines.has(i + 1) ? 'bg-signal/15 text-signal' : warnLines.has(i + 1) ? 'text-warn' : '', activeLine === i + 1 && 'text-bone')}>
+              <div key={i} className={cn('pr-2 tabular-nums', errLines.has(i + 1) ? 'bg-signal/15 text-signal' : warnLines.has(i + 1) ? 'text-warn' : '', activeLine === i + 1 && 'bg-ink-4 text-bone')}>
                 {i + 1}
               </div>
             ))}
