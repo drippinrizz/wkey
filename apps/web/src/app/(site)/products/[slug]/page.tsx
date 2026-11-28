@@ -21,6 +21,8 @@ import { ProductImage } from '@/components/store/product-image';
 import { kindLabel, categoryLabel, platformLabel, inSentence } from '@/components/store/filters';
 import { fileRows } from '@/components/store/files';
 import { relatedProducts, bundleParts, productTemplates } from '@/components/store/queries';
+import { marketExtrasForProduct, creatorFilesForProduct } from '@/server/market/catalog';
+import { ProductReviews, ReportAsset, Stars } from '@/components/store/reviews';
 import { GUIDE_BY_SLUG, type Guide } from '@/content/guides';
 import { TOOLS } from '@/content/tools';
 import { LICENSE_SUMMARY } from '@/content/licensing';
@@ -78,11 +80,13 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
 
   const user = await getUser().catch(() => null);
-  const [owned, related, parts] = await Promise.all([
+  const [owned, related, parts, market] = await Promise.all([
     user ? ownsProduct(user.id, p.id).catch(() => false) : Promise.resolve(false),
     relatedProducts(p),
     p.kind === 'bundle' && p.bundleProductIds.length ? bundleParts(p) : Promise.resolve([] as Product[]),
+    marketExtrasForProduct(p.id).catch(() => ({ creator: null, rating: null })),
   ]);
+  const creatorFiles = market.creator ? await creatorFilesForProduct(p.id) : [];
   const templateIds = p.templateIds.length ? p.templateIds : parts.flatMap((x) => x.templateIds);
   const files = fileRows(await productTemplates(templateIds));
 
@@ -144,6 +148,19 @@ export default async function ProductPage({ params }: Props) {
                 );
               })()}
               <h1 className="display text-[32px] sm:text-[40px]">{p.name}</h1>
+              {market.creator && (
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-[14px] text-bone-2">
+                  by{' '}
+                  <Link href={`/market?creator=${market.creator.handle}`} className="font-medium text-bone hover:underline hover:underline-offset-4">
+                    {market.creator.storeName}
+                  </Link>
+                  {market.rating && (
+                    <span className="inline-flex items-center gap-1 text-mute">
+                      <Stars value={market.rating.average} />({market.rating.count})
+                    </span>
+                  )}
+                </p>
+              )}
               <p className="mt-2 text-[14px] text-mute">
                 {kindLabel(p.kind)}
                 {style && (
@@ -218,6 +235,27 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <div className="mt-20 max-w-4xl space-y-16">
+          {creatorFiles.length > 0 && (
+            <section aria-labelledby="downloads-title">
+              <h2 id="downloads-title" className="display text-3xl">
+                Files you get
+              </h2>
+              <p className="mt-2 text-[15px] text-mute">
+                {creatorFiles.length} file{creatorFiles.length === 1 ? '' : 's'}, downloadable from your library right after purchase.
+              </p>
+              <ul className="mt-5 max-w-2xl border-t border-line">
+                {creatorFiles.map((f) => (
+                  <li key={f.filename} className="flex items-baseline justify-between gap-6 border-b border-line py-3 text-[14px]">
+                    <span className="min-w-0 truncate font-medium text-bone">{f.filename}</span>
+                    <span className="shrink-0 font-mono text-[13px] text-bone-2">
+                      {f.bytes >= 1048576 ? `${(f.bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(f.bytes / 1024))} KB`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {files.length > 0 && (
             <section aria-labelledby="files-title">
               <h2 id="files-title" className="display text-3xl">
@@ -393,6 +431,13 @@ export default async function ProductPage({ params }: Props) {
               Read the full license
             </Link>
           </section>
+
+          {market.creator && (
+            <>
+              <ProductReviews slug={p.slug} />
+              <ReportAsset slug={p.slug} />
+            </>
+          )}
         </div>
 
         {related.length > 0 && (

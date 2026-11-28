@@ -98,6 +98,7 @@ Every layer has `id`, `x`, `y`, `width`, `height` and optional `rotation`, `opac
 | `vector` | `path` (SVG path data), `viewBox`, `fill`, `stroke`, `fillRule` |
 | `pattern` | `pattern` (`grid`, `dots`, `scanlines`, `diagonal`, `noise`, `checker`, `halftone`, `perspective-grid`), `color`, `spacing`, `size`, `seed`; `shadow` adds glow |
 | `widget` | `widget` (`countdown`, `clock`, `session-timer`, `rotator`, `ticker`, `goal-bar`, `label`), text styling, `config` |
+| `effect` | `effect` (name from the curated registry, currently `paper-crumple`), `config` (per effect; values may be `{ref}`). Rich browser-only visuals, see section 6 |
 
 Fills are a color (`#rgb`, `#rrggbb`, `#rrggbbaa`, `rgba()`), a `{ref}`, or a gradient:
 `{ "type": "linear", "angle": 90, "stops": [{ "offset": 0, "color": "#000" }, …] }` / `{ "type": "radial", "cx", "cy", "r", "stops" }`.
@@ -187,9 +188,38 @@ Twitch panels use the same mechanism with a `label` select (`ABOUT`, `SCHEDULE`,
 | `ticker` | `items`, `speed` (px/s), `separator` |
 | `goal-bar` | `label`, `current`, `target`, `showNumbers` (+ `accent`, `track` colors) |
 | `label` | `text` — swapped at runtime by `data["<layerId>.text"]` (follower / sub labels) |
+| `prompt` | `items` (authored fallback questions), `intervalSec` (or `intervalMs`), `transition`, `topic` (`icebreakers`, `would-you-rather`, `gaming`, `this-or-that`, `hot-takes`, `custom`), `customTopic` |
 
 Catalog convention for stream screens: the countdown uses `target: {ref: countdownTarget}`, `minutes: {ref: countdownMinutes}`
 and `visibleWhen: "showCountdown"`; socials rotate from `{ref: socials}`.
+
+`prompt` rotates chat questions. On a hosted source the page calls `GET /api/s/<token>/questions`, which generates a fresh
+AI batch server-side on the layer's topic (at most once per rotation, cost-attributed to the owner in `ai_usage`) and serves
+it to every prompt layer via `data.promptItems`. With no `ANTHROPIC_API_KEY`, over budget, or in the editor/exports, the
+authored `items` render instead, so the design always works.
+
+### Effect layers
+
+`effect` layers are rich, curated visuals (WebGL / three.js / procedural canvas) for styles the plain layer types cannot
+reach — stop-motion paper, particles, shader looks. A document only **names** a registered effect and passes `config`;
+it can never carry code (hosted pages run on wkeyclub.com inside creators' OBS). Each registry entry has two halves:
+
+- a **browser runtime module** in `apps/web/src/lib/effects/` (loaded on demand; three.js stays out of the main bundle),
+  which renders into an offscreen canvas that the shared renderer composites into the layer box. Live in the editor
+  preview, hosted OBS sources and anywhere else `LiveCanvas` draws.
+- a **static 2D fallback** in `packages/renderer/src/effects.ts`, drawn by server exports, preview generation and
+  browsers without WebGL. Every effect must look intentional as a still.
+
+Layer transform, `opacity`, `blend`, `visibleWhen` and ordering work like any other layer. Effects are decoration:
+lock them in catalog templates.
+
+| Effect | `config` |
+|---|---|
+| `paper-crumple` | `intensity` 0..1 (displacement strength), `fps` 4..24 (stop-motion step rate, default 10), `tint` (paper color), `seed` (int). A looping crumpled-paper animation stepped at a low frame rate so it reads like stop motion; the fallback is a creased-paper facet texture in the same tint. |
+
+Adding an effect: extend `EffectName` in `packages/templates/src/schema.ts`, add the runtime module + registry entry in
+`apps/web/src/lib/effects/registry.ts`, add the fallback drawer in `packages/renderer/src/effects.ts`, and cover both in
+tests. Eyeball it on `/dev/effects`.
 
 ## 7. Animation presets
 

@@ -113,8 +113,8 @@ export async function grantProduct(userId: string, productId: string): Promise<{
   return row;
 }
 
-/** Toggle admin role. Admins cannot change their own role (no self-lockout / self-promotion). */
-export async function setCustomerRole(actorId: string, userId: string, role: 'admin' | 'customer'): Promise<{ id: string; role: string }> {
+/** Set a role (customer / moderator / admin). Admins cannot change their own role (no self-lockout / self-promotion). */
+export async function setCustomerRole(actorId: string, userId: string, role: 'admin' | 'moderator' | 'customer'): Promise<{ id: string; role: string }> {
   if (actorId === userId) throw new HttpError(403, 'forbidden', 'You cannot change your own role');
   const [row] = await sql<{ id: string; role: string }[]>`update profiles set role = ${role} where id = ${userId} returning id, role`;
   if (!row) throw notFound('Customer');

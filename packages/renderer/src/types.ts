@@ -31,6 +31,12 @@ export interface RenderOptions {
   createCanvas?: (w: number, h: number) => CanvasLike;
   /** layer ids to skip (editor uses this while inline-editing text) */
   hideLayerIds?: Set<string>;
+  /**
+   * Live frames for effect layers, keyed by layer id: a canvas the browser effect runtime
+   * (WebGL/three.js) has already rendered this frame. Layers without an entry draw their
+   * static 2D fallback — the server and non-WebGL browsers simply never set this.
+   */
+  effectFrames?: Map<string, ImageLike>;
 }
 
 export interface Point {

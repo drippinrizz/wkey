@@ -27,6 +27,9 @@ These are fixed before parallel implementation. Change them only via the lead.
 | `/s/[token]` | E | Hosted OBS browser source (transparent, no chrome) |
 | `/admin/**` | F | Admin dashboard |
 | `/login` | lead | done |
+| `/market` | market | Creator marketplace browse; `?creator=<handle>` is a storefront view (docs/MARKET.md) |
+| `/sell`, `/sell/new`, `/sell/[id]` | market | Creator store dashboard + listing editor |
+| `/admin/market` | market | Listing review queue, reports, payouts |
 
 Studio and `/s/*` and `/admin` do **not** use the `(site)` layout (full-screen). Use route folders outside `(site)`.
 

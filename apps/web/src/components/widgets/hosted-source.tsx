@@ -119,7 +119,49 @@ export function HostedSource({ token, className = 'fixed inset-0', fps = 30 }: {
     };
   }, [artboard, payload]);
 
-  const data = useMemo(() => widgetRenderData(payload?.data, loadedAt.current), [payload]);
+  // AI chat questions: when the design has a prompt consumer, ask the server for a batch while live.
+  // The endpoint generates server-side when stale and returns the current batch (or [] = use fallbacks).
+  const hasPrompt = useMemo(() => {
+    if (!payload) return false;
+    if (payload.kind === 'widget') return payload.widgetType === 'chat-prompts';
+    return artboard?.layers.some((l) => l.type === 'widget' && l.widget === 'prompt') ?? false;
+  }, [payload, artboard]);
+  const [questions, setQuestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!hasPrompt) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
+      let next = 60_000;
+      try {
+        const res = await fetch(`/api/s/${encodeURIComponent(token)}/questions`, { cache: 'no-store' });
+        if (res.status === 200) {
+          const body = (await res.json()) as { items?: string[]; refreshInSeconds?: number };
+          if (!cancelled && Array.isArray(body.items)) setQuestions(body.items.filter((q) => typeof q === 'string'));
+          next = Math.max(30, body.refreshInSeconds ?? 60) * 1000;
+        } else if (res.status === 404) {
+          return; // no prompt consumer / disabled: stop asking
+        } else {
+          next = 120_000;
+        }
+      } catch {
+        next = 120_000;
+      }
+      if (!cancelled) timer = setTimeout(poll, next);
+    };
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [hasPrompt, token]);
+
+  const data = useMemo(() => {
+    const d = widgetRenderData(payload?.data, loadedAt.current);
+    if (questions.length) d.promptItems = questions;
+    return d;
+  }, [payload, questions]);
 
   return (
     <LiveCanvas
