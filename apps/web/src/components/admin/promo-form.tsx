@@ -56,8 +56,8 @@ export function PromoForm({ initial, products, onDone }: { initial: PromoFormVal
     const amount = v.kind === 'fixed' ? parseDollars(v.amount) : parseInt(v.amount, 10);
     const min = parseDollars(v.minSubtotal);
     const local: Record<string, string[]> = {};
-    if (amount === null || Number.isNaN(amount) || amount <= 0) local.amount = [v.kind === 'fixed' ? 'enter an amount like 5 or 5.00' : 'enter a percent 1–100'];
-    if (min !== null && Number.isNaN(min)) local.minSubtotalCents = ['enter an amount or leave blank'];
+    if (amount === null || Number.isNaN(amount) || amount <= 0) local.amount = [v.kind === 'fixed' ? 'Enter an amount like 5 or 5.00' : 'Enter a percent from 1 to 100'];
+    if (min !== null && Number.isNaN(min)) local.minSubtotalCents = ['Enter an amount, or leave it blank'];
     if (Object.keys(local).length) {
       setErrors(local);
       return;
@@ -103,47 +103,47 @@ export function PromoForm({ initial, products, onDone }: { initial: PromoFormVal
       noValidate
     >
       <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-        <FormField label="Code" htmlFor="pr-code" error={errors.code ?? (code && !PROMO_CODE_RE.test(code) ? '3–32 chars: A–Z, 0–9, - _' : undefined)}>
-          <input id="pr-code" value={v.code} onChange={(e) => set('code', e.target.value.toUpperCase().replace(/\s/g, ''))} className={cn(inputCls, 'h-9 font-mono uppercase tracking-[0.08em]')} placeholder="LAUNCH20" maxLength={32} />
+        <FormField label="Code" htmlFor="pr-code" error={errors.code ?? (code && !PROMO_CODE_RE.test(code) ? 'Use 3 to 32 characters: letters, numbers, - and _' : undefined)}>
+          <input id="pr-code" value={v.code} onChange={(e) => set('code', e.target.value.toUpperCase().replace(/\s/g, ''))} className={cn(inputCls, 'h-9 font-mono')} placeholder="LAUNCH20" maxLength={32} />
         </FormField>
         <div className="pb-2">
           <Toggle checked={v.active} onChange={(x) => set('active', x)} label="Active" />
         </div>
       </div>
       <FormField label="Internal note" htmlFor="pr-desc" error={errors.description}>
-        <input id="pr-desc" value={v.description} onChange={(e) => set('description', e.target.value)} className={cn(inputCls, 'h-9')} placeholder="e.g. creator referral — @nightowl" />
+        <input id="pr-desc" value={v.description} onChange={(e) => set('description', e.target.value)} className={cn(inputCls, 'h-9')} placeholder="For example: referral code for @nightowl" />
       </FormField>
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Discount type">
-          <div className="grid grid-cols-2 gap-1 rounded-xs border border-line p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-line p-1">
             {(['percent', 'fixed'] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={v.kind === k} onClick={() => set('kind', k)} className={cn('h-7 rounded-xs font-mono text-[11px] uppercase tracking-[0.1em]', v.kind === k ? 'bg-bone text-ink' : 'text-mute hover:text-bone')}>
-                {k === 'percent' ? '% off' : '$ off'}
+              <button key={k} type="button" aria-pressed={v.kind === k} onClick={() => set('kind', k)} className={cn('h-7 rounded-[4px] text-[13px] font-medium', v.kind === k ? 'bg-ink-4 text-bone' : 'text-mute hover:text-bone')}>
+                {k === 'percent' ? 'Percent off' : 'Amount off'}
               </button>
             ))}
           </div>
         </FormField>
         <FormField label={v.kind === 'percent' ? 'Percent' : 'Amount (USD)'} htmlFor="pr-amount" error={errors.amount}>
-          <input id="pr-amount" inputMode="decimal" value={v.amount} onChange={(e) => set('amount', e.target.value)} className={cn(inputCls, 'h-9 text-right font-mono')} />
+          <input id="pr-amount" inputMode="decimal" value={v.amount} onChange={(e) => set('amount', e.target.value)} className={cn(inputCls, 'h-9 text-right tabular-nums')} />
         </FormField>
-        <FormField label="Min subtotal (USD)" htmlFor="pr-min" error={errors.minSubtotalCents} hint="blank = none">
-          <input id="pr-min" inputMode="decimal" value={v.minSubtotal} onChange={(e) => set('minSubtotal', e.target.value)} className={cn(inputCls, 'h-9 text-right font-mono')} placeholder="0.00" />
+        <FormField label="Minimum subtotal (USD)" htmlFor="pr-min" error={errors.minSubtotalCents} hint="Leave blank for no minimum">
+          <input id="pr-min" inputMode="decimal" value={v.minSubtotal} onChange={(e) => set('minSubtotal', e.target.value)} className={cn(inputCls, 'h-9 text-right tabular-nums')} placeholder="0.00" />
         </FormField>
-        <FormField label="Max redemptions" htmlFor="pr-max" error={errors.maxRedemptions} hint="blank = unlimited">
-          <input id="pr-max" inputMode="numeric" value={v.maxRedemptions} onChange={(e) => set('maxRedemptions', e.target.value.replace(/\D/g, ''))} className={cn(inputCls, 'h-9 text-right font-mono')} placeholder="∞" />
+        <FormField label="Max redemptions" htmlFor="pr-max" error={errors.maxRedemptions} hint="Leave blank for no limit">
+          <input id="pr-max" inputMode="numeric" value={v.maxRedemptions} onChange={(e) => set('maxRedemptions', e.target.value.replace(/\D/g, ''))} className={cn(inputCls, 'h-9 text-right tabular-nums')} placeholder="No limit" />
         </FormField>
         <FormField label="Per-customer limit" htmlFor="pr-per" error={errors.perUserLimit}>
-          <input id="pr-per" inputMode="numeric" value={v.perUserLimit} onChange={(e) => set('perUserLimit', e.target.value.replace(/\D/g, ''))} className={cn(inputCls, 'h-9 text-right font-mono')} />
+          <input id="pr-per" inputMode="numeric" value={v.perUserLimit} onChange={(e) => set('perUserLimit', e.target.value.replace(/\D/g, ''))} className={cn(inputCls, 'h-9 text-right tabular-nums')} />
         </FormField>
         <div />
-        <FormField label="Starts (local time)" htmlFor="pr-start" error={errors.startsAt} hint="blank = immediately">
-          <input id="pr-start" type="datetime-local" value={v.startsAt} onChange={(e) => set('startsAt', e.target.value)} className={cn(inputCls, 'h-9 font-mono text-[12px]')} />
+        <FormField label="Starts (local time)" htmlFor="pr-start" error={errors.startsAt} hint="Leave blank to start now">
+          <input id="pr-start" type="datetime-local" value={v.startsAt} onChange={(e) => set('startsAt', e.target.value)} className={cn(inputCls, 'h-9 tabular-nums')} />
         </FormField>
-        <FormField label="Ends (local time)" htmlFor="pr-end" error={errors.endsAt} hint="blank = never">
-          <input id="pr-end" type="datetime-local" value={v.endsAt} onChange={(e) => set('endsAt', e.target.value)} className={cn(inputCls, 'h-9 font-mono text-[12px]')} />
+        <FormField label="Ends (local time)" htmlFor="pr-end" error={errors.endsAt} hint="Leave blank for no end date">
+          <input id="pr-end" type="datetime-local" value={v.endsAt} onChange={(e) => set('endsAt', e.target.value)} className={cn(inputCls, 'h-9 tabular-nums')} />
         </FormField>
       </div>
-      <FormField label="Restrict to products" error={errors.productIds} hint={v.productIds.length ? 'Discount applies only to these products' : 'None selected = applies to the whole cart'}>
+      <FormField label="Restrict to products" error={errors.productIds} hint={v.productIds.length ? 'The discount applies only to these products.' : 'With nothing selected, the discount applies to the whole cart.'}>
         <CheckList options={products.map((p) => ({ value: p.id, label: p.name, sub: p.priceCents ? money(p.priceCents) : 'free' }))} value={v.productIds} onChange={(x) => set('productIds', x)} height={160} />
       </FormField>
       <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export function PromoActiveToggle({ id, active }: { id: string; active: boolean 
           setBusy(false);
         }
       }}
-      className={cn('h-6 w-[72px] rounded-xs border font-mono text-[10px] uppercase tracking-[0.1em]', on ? 'border-acid/50 text-acid hover:bg-acid/10' : 'border-line-2 text-mute hover:text-bone')}
+      className={cn('h-7 w-[76px] rounded-[6px] text-[13px] font-medium', on ? 'bg-ink-4 text-bone hover:bg-ink-3' : 'text-mute hover:bg-ink-3 hover:text-bone')}
     >
       {on ? 'Active' : 'Inactive'}
     </button>

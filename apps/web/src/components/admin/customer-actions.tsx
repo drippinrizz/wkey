@@ -23,7 +23,7 @@ export function GrantProduct({ userId, products, owned }: { userId: string; prod
         setMsg(null);
         try {
           const r = await adminFetch<{ created: boolean }>(`/api/admin/customers/${userId}/grant`, 'POST', { productId });
-          setMsg({ tone: 'ok', text: r.created ? 'Granted' : 'Access restored (entitlement existed)' });
+          setMsg({ tone: 'ok', text: r.created ? 'Granted' : 'Access restored. The entitlement already existed.' });
           setProductId('');
           router.refresh();
         } catch (err) {
@@ -38,9 +38,9 @@ export function GrantProduct({ userId, products, owned }: { userId: string; prod
           <option value="">Choose a product…</option>
           {products.map((p) => (
             <option key={p.id} value={p.id} disabled={ownedSet.has(p.id)}>
-              {p.name} — {p.priceCents ? money(p.priceCents) : 'free'}
+              {p.name}, {p.priceCents ? money(p.priceCents) : 'free'}
               {ownedSet.has(p.id) ? ' (owned)' : ''}
-              {p.status !== 'published' ? ` [${p.status}]` : ''}
+              {p.status !== 'published' ? ` (${p.status})` : ''}
             </option>
           ))}
         </select>
@@ -61,7 +61,7 @@ export function RoleToggle({ userId, role, isSelf, envAdmin }: { userId: string;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  if (isSelf) return <span className="font-mono text-[11px] text-mute">This is you — your own role cannot be changed here.</span>;
+  if (isSelf) return <span className="text-[13px] text-mute">This is your account. You can’t change your own role.</span>;
   const next = role === 'admin' ? 'customer' : 'admin';
   return (
     <div className="flex flex-col gap-2">
@@ -85,8 +85,8 @@ export function RoleToggle({ userId, role, isSelf, envAdmin }: { userId: string;
       >
         {role === 'admin' ? 'Remove admin' : 'Make admin'}
       </button>
-      {envAdmin && role === 'admin' && <span className="font-mono text-[11px] text-warn">Listed in ADMIN_EMAILS — re-promoted on next sign-in unless removed from the env.</span>}
-      {err && <span className="font-mono text-[11px] text-signal">{err}</span>}
+      {envAdmin && role === 'admin' && <span className="text-[13px] text-warn">This email is in <code className="font-mono text-[12px]">ADMIN_EMAILS</code>, so it gets admin again at the next sign-in unless you remove it there.</span>}
+      {err && <span className="text-[13px] text-danger">{err}</span>}
     </div>
   );
 }

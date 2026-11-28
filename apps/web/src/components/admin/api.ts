@@ -46,7 +46,7 @@ export async function adminFetch<T = unknown>(url: string, method: 'GET' | 'POST
 export function errorText(e: unknown): string {
   if (e instanceof AdminApiError) {
     const fields = Object.entries(e.fieldErrors).map(([k, v]) => `${k}: ${v.join(', ')}`);
-    return [e.message, ...e.formErrors, ...fields].join(' — ');
+    return [e.message, ...e.formErrors, ...fields].join('. ');
   }
   return e instanceof Error ? e.message : String(e);
 }

@@ -14,15 +14,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getUser()) redirect(next);
   const mode = serverEnv().authMode;
   return (
-    <Container className="grid min-h-[70vh] items-center gap-16 py-20 lg:grid-cols-2">
-      <div>
-        <div className="label">[ Members ] Sign in</div>
-        <h1 className="display mt-5 text-7xl sm:text-8xl">
-          Join the <span className="text-acid">club.</span>
-        </h1>
-        <p className="mt-6 max-w-md text-bone-2">One account for your Brand Vault, saved projects, purchases and OBS sources. Free forever — pay only for what you keep.</p>
+    <Container className="grid gap-10 py-12 sm:py-20 lg:grid-cols-12 lg:gap-14">
+      <div className="lg:col-span-5 lg:pt-4">
+        <h1 className="display text-[32px] sm:text-[40px]">Sign in or create an account</h1>
+        <p className="mt-4 max-w-md text-[16px] text-bone-2">
+          Your account keeps your brand vault, saved projects, purchases and OBS links in one place. An account is free. You only pay for templates you buy.
+        </p>
+        <p className="mt-4 max-w-md text-[14px] text-mute">You don&apos;t need an account to try the tools. You need one to save a project or download an export.</p>
       </div>
-      <LoginForm mode={mode} next={next} error={sp.error} />
+      <div className="lg:col-span-5 lg:col-start-8">
+        <LoginForm mode={mode} next={next} error={sp.error} />
+      </div>
     </Container>
   );
 }

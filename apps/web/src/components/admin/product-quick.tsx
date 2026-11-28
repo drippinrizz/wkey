@@ -27,22 +27,19 @@ export function ProductQuickControls({ id, featured, sort }: { id: string; featu
 
   return (
     <div className="flex items-center justify-center gap-2" title={err ?? undefined}>
-      <button
-        type="button"
-        aria-pressed={isFeatured}
-        aria-label={isFeatured ? 'Unfeature' : 'Feature'}
-        disabled={busy}
-        onClick={() => {
-          setFeatured(!isFeatured);
-          save({ featured: !isFeatured });
-        }}
-        className={cn(
-          'h-6 w-14 rounded-xs border font-mono text-[10px] uppercase tracking-[0.1em] transition-colors',
-          isFeatured ? 'border-acid bg-acid text-ink' : 'border-line-2 text-mute hover:border-bone hover:text-bone',
-        )}
-      >
-        {isFeatured ? 'Feat.' : 'Off'}
-      </button>
+      <label className="flex items-center gap-1.5 text-[13px] text-bone-2">
+        <input
+          type="checkbox"
+          checked={isFeatured}
+          disabled={busy}
+          onChange={() => {
+            setFeatured(!isFeatured);
+            save({ featured: !isFeatured });
+          }}
+          className="size-4 accent-[#f3f1ea]"
+        />
+        <span className="sr-only">Featured</span>
+      </label>
       <input
         aria-label="Sort order"
         inputMode="numeric"
@@ -55,7 +52,7 @@ export function ProductQuickControls({ id, featured, sort }: { id: string; featu
           else setSortVal(String(sort));
         }}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        className={cn('h-6 w-14 rounded-xs border bg-ink-2 px-1.5 text-right font-mono text-[11px] tabular-nums text-bone outline-none focus:border-acid', err ? 'border-signal' : 'border-line')}
+        className={cn('h-7 w-14 rounded-[6px] border bg-ink-2 px-1.5 text-right text-[13px] tabular-nums text-bone outline-none focus:border-bone-2', err ? 'border-danger' : 'border-line')}
       />
     </div>
   );

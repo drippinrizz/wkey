@@ -3,27 +3,53 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
- * Product / template preview with a designed fallback (grid + mono label) when the image is missing
- * or fails to load — previews are generated assets and may lag behind new catalog entries.
+ * Product / template preview. Previews are generated assets and can lag behind new catalog
+ * entries, so a missing or broken image falls back to a plain surface with the item's name.
  */
-export function PreviewImage({ src, alt, label, className, checker = false }: { src: string | null | undefined; alt: string; label?: string; className?: string; checker?: boolean }) {
-  const [failed, setFailed] = useState(false);
+export function PreviewImage({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+  checker = false,
+  fit = 'cover',
+}: {
+  src: string | null | undefined;
+  /** tried when `src` fails to load (e.g. a staged scene render that may not exist) */
+  fallbackSrc?: string | null;
+  alt: string;
+  className?: string;
+  checker?: boolean;
+  fit?: 'cover' | 'contain';
+}) {
+  const [attempt, setAttempt] = useState(0);
   const ref = useRef<HTMLImageElement>(null);
-  // a server-rendered <img> can fail before hydration attaches onError — check once mounted
+  const candidates = [src, fallbackSrc].filter((x): x is string => !!x);
+  const current = candidates[attempt];
+  const fail = () => setAttempt((a) => a + 1);
+  // a server-rendered <img> can fail before hydration attaches onError, so check once mounted
   useEffect(() => {
     const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
-  }, [src]);
-  const show = !!src && !failed;
+    if (img && img.complete && img.naturalWidth === 0) fail();
+  }, [current]);
+  const show = !!current;
   return (
-    <div className={cn('relative overflow-hidden bg-ink-3', checker && show ? 'checker' : '', className)}>
+    <div className={cn('relative overflow-hidden rounded-[6px]', checker && show ? 'checker' : 'bg-ink-2', className)}>
       {show ? (
         // eslint-disable-next-line @next/next/no-img-element -- previews may be signed storage URLs
-        <img ref={ref} src={src!} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />
+        <img
+          key={current}
+          ref={ref}
+          src={current}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onError={fail}
+          className={cn('absolute inset-0 size-full', fit === 'cover' ? 'object-cover' : 'object-contain')}
+        />
       ) : (
-        <div className="grid-bg absolute inset-0 flex flex-col justify-between p-3" aria-label={alt} role="img">
-          <span className="label text-mute-2">{label ?? 'Preview'}</span>
-          <span className="display line-clamp-2 text-2xl text-bone-2/80">{alt}</span>
+        <div className="absolute inset-0 grid place-items-center p-4 text-center" role="img" aria-label={alt}>
+          <span className="line-clamp-2 text-[14px] font-medium text-mute">{alt}</span>
         </div>
       )}
     </div>

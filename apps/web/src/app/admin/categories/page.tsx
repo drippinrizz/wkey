@@ -10,8 +10,8 @@ export default async function CategoriesPage() {
   const categories = await listAdminCategories();
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="[ 07 ] Catalog" title="Categories">
-        Storefront sections and their SEO landing pages (/shop/&lt;slug&gt;). Published / total products per category.
+      <PageHeader title="Categories">
+        Storefront sections and their landing pages at <code className="font-mono text-[13px]">/shop/&lt;slug&gt;</code>. The products column shows published out of total.
       </PageHeader>
       <CategoryManager categories={categories} />
     </div>

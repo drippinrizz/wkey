@@ -5,27 +5,27 @@ import { cn } from '@/lib/cn';
 /** Admin form controls (client). */
 
 export const inputCls =
-  'w-full rounded-xs border border-line bg-ink-2 px-2.5 text-[13px] text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-acid disabled:opacity-50';
+  'w-full rounded-[6px] border border-line bg-ink-2 px-2.5 text-[13px] text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-bone-2 disabled:opacity-50';
 
 export function FormField({ label, hint, error, children, className, htmlFor, right }: { label: string; hint?: ReactNode; error?: string | string[]; children: ReactNode; className?: string; htmlFor?: string; right?: ReactNode }) {
   const err = Array.isArray(error) ? error.join(', ') : error;
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={htmlFor} className="label">
+        <label htmlFor={htmlFor} className="text-[13px] font-medium text-bone-2">
           {label}
         </label>
         {right}
       </div>
       {children}
-      {err ? <span className="font-mono text-[11px] text-signal">{err}</span> : hint ? <span className="text-[11px] text-mute">{hint}</span> : null}
+      {err ? <span className="text-[12px] text-danger">{err}</span> : hint ? <span className="text-[12px] text-mute">{hint}</span> : null}
     </div>
   );
 }
 
 export function CharCount({ value, ideal, max }: { value: string; ideal: number; max: number }) {
   const n = value.length;
-  return <span className={cn('font-mono text-[10px] tabular-nums', n > max ? 'text-signal' : n > ideal ? 'text-warn' : n ? 'text-acid' : 'text-mute-2')}>{n}/{ideal}</span>;
+  return <span className={cn('text-[12px] tabular-nums', n > max ? 'text-danger' : n > ideal ? 'text-warn' : 'text-mute')} title={`Ideal length ${ideal}, maximum ${max}`}>{n} / {ideal}</span>;
 }
 
 /** Ordered list of short strings (included items, platforms…). */
@@ -45,12 +45,12 @@ export function ListEditor({ value, onChange, placeholder, max = 60, id }: { val
     onChange(next);
   };
   return (
-    <div className="rounded-xs border border-line">
+    <div className="rounded-[6px] border border-line">
       {value.length > 0 && (
         <ul className="divide-y divide-line/70">
           {value.map((item, i) => (
             <li key={`${i}-${item}`} className="flex items-center gap-2 px-2 py-1">
-              <span className="w-5 font-mono text-[10px] tabular-nums text-mute-2">{i + 1}</span>
+              <span className="w-5 text-[12px] tabular-nums text-mute">{i + 1}</span>
               <input
                 value={item}
                 onChange={(e) => onChange(value.map((x, k) => (k === i ? e.target.value : x)))}
@@ -78,7 +78,7 @@ export function ListEditor({ value, onChange, placeholder, max = 60, id }: { val
           placeholder={placeholder}
           className={cn(inputCls, 'h-8')}
         />
-        <button type="button" onClick={add} className="h-8 shrink-0 rounded-xs border border-line-2 px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-bone-2 hover:border-acid hover:text-acid">
+        <button type="button" onClick={add} className="h-8 shrink-0 rounded-[6px] bg-ink-3 px-3 text-[13px] font-semibold text-bone hover:bg-ink-4">
           Add
         </button>
       </div>
@@ -94,7 +94,7 @@ export function IconBtn({ label, onClick, disabled, danger, children }: { label:
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className={cn('grid size-6 shrink-0 place-items-center rounded-xs font-mono text-[12px] text-mute transition-colors disabled:opacity-25', danger ? 'hover:bg-signal/15 hover:text-signal' : 'hover:bg-ink-4 hover:text-bone')}
+      className={cn('grid size-6 shrink-0 place-items-center rounded-[4px] text-[13px] text-mute transition-colors disabled:opacity-25', danger ? 'hover:bg-danger/15 hover:text-danger' : 'hover:bg-ink-4 hover:text-bone')}
     >
       {children}
     </button>
@@ -117,12 +117,12 @@ export function CheckList({ options, value, onChange, placeholder = 'Filter…',
   const ordered = useMemo(() => [...options.filter((o) => pinned.has(o.value)), ...options.filter((o) => !pinned.has(o.value))], [options, pinned]);
   const shown = ordered.filter((o) => !q || `${o.label} ${o.value} ${o.sub ?? ''}`.toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="rounded-xs border border-line">
+    <div className="rounded-[6px] border border-line">
       <div className="flex items-center gap-2 border-b border-line p-1.5">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} className={cn(inputCls, 'h-7')} aria-label="Filter options" />
-        <span className="shrink-0 px-1 font-mono text-[10px] text-mute">{value.length} selected</span>
+        <span className="shrink-0 px-1 text-[12px] tabular-nums text-mute">{value.length} selected</span>
         {value.length > 0 && (
-          <button type="button" onClick={() => onChange([])} className="shrink-0 px-1 font-mono text-[10px] uppercase text-mute hover:text-signal">
+          <button type="button" onClick={() => onChange([])} className="shrink-0 px-1 text-[12px] font-medium text-mute hover:text-bone">
             Clear
           </button>
         )}
@@ -133,17 +133,17 @@ export function CheckList({ options, value, onChange, placeholder = 'Filter…',
             <label className={cn('flex cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-[13px] hover:bg-ink-3', o.disabled && !selected.has(o.value) && 'cursor-not-allowed opacity-40')}>
               <input
                 type="checkbox"
-                className="accent-[#C6FF3D]"
+                className="accent-[#f3f1ea]"
                 checked={selected.has(o.value)}
                 disabled={o.disabled && !selected.has(o.value)}
                 onChange={(e) => onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value))}
               />
               <span className="min-w-0 flex-1 truncate text-bone-2">{o.label}</span>
-              {o.sub && <span className="shrink-0 font-mono text-[10px] text-mute">{o.sub}</span>}
+              {o.sub && <span className="shrink-0 text-[12px] text-mute">{o.sub}</span>}
             </label>
           </li>
         ))}
-        {!shown.length && <li className="px-3 py-4 text-center font-mono text-[11px] text-mute">{options.length ? 'No matches' : empty}</li>}
+        {!shown.length && <li className="px-3 py-4 text-center text-[13px] text-mute">{options.length ? 'No matches' : empty}</li>}
       </ul>
     </div>
   );
@@ -159,7 +159,7 @@ export function Toggle({ checked, onChange, label, id }: { checked: boolean; onC
       onClick={() => onChange(!checked)}
       className="flex items-center gap-2.5 text-[13px] text-bone-2"
     >
-      <span className={cn('relative h-4 w-7 rounded-full border transition-colors', checked ? 'border-acid bg-acid' : 'border-line-2 bg-ink-3')}>
+      <span className={cn('relative h-4 w-7 rounded-full border transition-colors', checked ? 'border-bone bg-bone' : 'border-line-2 bg-ink-3')}>
         <span className={cn('absolute top-0.5 size-2.5 rounded-full transition-all', checked ? 'left-3.5 bg-ink' : 'left-0.5 bg-mute')} />
       </span>
       {label}
@@ -214,8 +214,8 @@ export function Notice({ tone = 'info', children, onClose }: { tone?: 'info' | '
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-xs border px-3 py-2 font-mono text-[12px]',
-        tone === 'error' ? 'border-signal/50 bg-signal/10 text-signal' : tone === 'ok' ? 'border-acid/40 bg-acid/10 text-acid' : 'border-line-2 bg-ink-3 text-bone-2',
+        'flex items-start justify-between gap-3 rounded-[6px] px-3 py-2 text-[13px]',
+        tone === 'error' ? 'bg-danger/10 text-danger' : tone === 'ok' ? 'bg-ink-3 text-bone' : 'bg-ink-3 text-bone-2',
       )}
     >
       <div className="min-w-0 break-words">{children}</div>

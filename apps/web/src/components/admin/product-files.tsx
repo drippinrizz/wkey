@@ -14,6 +14,8 @@ export interface FileRow {
   createdAt: string | Date;
 }
 
+const UPLOAD_LABEL: Record<string, string> = { uploading: 'Uploading', verifying: 'Checking', done: 'Done', error: 'Failed' };
+
 interface Upload {
   name: string;
   progress: number;
@@ -76,11 +78,11 @@ export function ProductFiles({ productId, initial }: { productId: string; initia
   }
 
   return (
-    <section className="min-w-0 rounded-sm border border-line bg-ink-2">
-      <header className="flex min-h-10 items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <div className="flex items-baseline gap-3">
-          <h2 className="label text-bone-2">Downloadable files</h2>
-          <span className="font-mono text-[11px] text-mute-2">{files.length} file{files.length === 1 ? '' : 's'} · delivered via signed URLs</span>
+    <section className="min-w-0 rounded-[8px] bg-ink-2">
+      <header className="flex items-center justify-between gap-2 px-4 pt-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="text-[15px] font-semibold text-bone">Downloadable files</h2>
+          <span className="text-[13px] text-mute">{files.length} file{files.length === 1 ? '' : 's'}, delivered with signed URLs</span>
         </div>
       </header>
       <div className="flex flex-col gap-3 p-4">
@@ -95,10 +97,10 @@ export function ProductFiles({ productId, initial }: { productId: string; initia
             setDrag(false);
             if (e.dataTransfer.files.length) void upload(e.dataTransfer.files);
           }}
-          className={cn('flex flex-col items-center justify-center gap-2 rounded-xs border border-dashed px-4 py-6 text-center transition-colors', drag ? 'border-acid bg-acid/5' : 'border-line-2')}
+          className={cn('flex flex-col items-center justify-center gap-2 rounded-[6px] border border-dashed px-4 py-6 text-center transition-colors', drag ? 'border-bone-2 bg-ink-3' : 'border-line-2')}
         >
-          <span className="font-mono text-[12px] text-bone-2">Drop files here</span>
-          <button type="button" onClick={() => input.current?.click()} className="label hover:text-acid">
+          <span className="text-[14px] text-bone-2">Drop files here</span>
+          <button type="button" onClick={() => input.current?.click()} className="text-[13px] font-medium text-bone underline underline-offset-4 hover:decoration-bone">
             or choose files
           </button>
           <input
@@ -112,18 +114,18 @@ export function ProductFiles({ productId, initial }: { productId: string; initia
               e.target.value = '';
             }}
           />
-          <span className="font-mono text-[10px] text-mute-2">ZIP, PDF, PNG, OBS scene JSON… up to 500 MB. Re-uploading the same filename creates a new version.</span>
+          <span className="text-[12px] text-mute">ZIP, PDF, PNG or OBS scene JSON, up to 500 MB each. Uploading a file with the same name adds a new version.</span>
         </div>
         {uploads.map((u) => (
-          <div key={u.name} className="rounded-xs border border-line px-3 py-2">
-            <div className="flex items-center justify-between font-mono text-[11px]">
+          <div key={u.name} className="rounded-[6px] bg-ink-3 px-3 py-2">
+            <div className="flex items-center justify-between text-[13px]">
               <span className="truncate text-bone-2">{u.name}</span>
-              <span className={u.state === 'error' ? 'text-signal' : u.state === 'done' ? 'text-acid' : 'text-mute'}>{u.state === 'uploading' ? `${Math.round(u.progress * 100)}%` : u.state}</span>
+              <span className={cn('tabular-nums', u.state === 'error' ? 'text-danger' : u.state === 'done' ? 'text-bone' : 'text-mute')}>{u.state === 'uploading' ? `${Math.round(u.progress * 100)}%` : UPLOAD_LABEL[u.state]}</span>
             </div>
-            <div className="mt-1.5 h-1 rounded-[1px] bg-ink-4">
-              <div className={cn('h-1 rounded-[1px]', u.state === 'error' ? 'bg-signal' : 'bg-acid')} style={{ width: `${u.progress * 100}%` }} />
+            <div className="mt-1.5 h-1 rounded-full bg-ink-4">
+              <div className={cn('h-1 rounded-full', u.state === 'error' ? 'bg-danger' : 'bg-bone-2')} style={{ width: `${u.progress * 100}%` }} />
             </div>
-            {u.error && <div className="mt-1 font-mono text-[11px] text-signal">{u.error}</div>}
+            {u.error && <div className="mt-1 text-[13px] text-danger">{u.error}</div>}
           </div>
         ))}
         {err && (
@@ -132,17 +134,17 @@ export function ProductFiles({ productId, initial }: { productId: string; initia
           </Notice>
         )}
         {files.length > 0 && (
-          <ul className="divide-y divide-line/70 rounded-xs border border-line">
+          <ul className="divide-y divide-line/70 border-y border-line">
             {files.map((f) => (
-              <li key={f.id} className="flex items-center gap-3 px-3 py-2 text-[13px]">
-                <span className="rounded-xs bg-ink-4 px-1.5 font-mono text-[10px] text-bone-2">v{f.version}</span>
-                <a href={`/api/admin/products/${productId}/files/${f.id}`} className="min-w-0 flex-1 truncate text-bone hover:text-acid" title="Download (signed URL)">
+              <li key={f.id} className="flex items-center gap-3 py-2 text-[13px]">
+                <span className="rounded-[4px] bg-ink-4 px-1.5 text-[12px] tabular-nums text-bone-2">v{f.version}</span>
+                <a href={`/api/admin/products/${productId}/files/${f.id}`} className="min-w-0 flex-1 truncate text-bone hover:underline hover:underline-offset-4" title="Download with a signed URL">
                   {f.filename}
                 </a>
-                <span className="hidden font-mono text-[11px] text-mute sm:inline">{f.mime}</span>
-                <span className="font-mono text-[11px] tabular-nums text-mute">{bytes(f.bytes)}</span>
-                <span className="hidden font-mono text-[11px] text-mute md:inline">{dt(f.createdAt)}</span>
-                <button type="button" onClick={() => remove(f)} className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:text-signal">
+                <span className="hidden font-mono text-[12px] text-mute sm:inline">{f.mime}</span>
+                <span className="tabular-nums text-mute">{bytes(f.bytes)}</span>
+                <span className="hidden tabular-nums text-mute md:inline">{dt(f.createdAt)}</span>
+                <button type="button" onClick={() => remove(f)} className="text-[13px] font-medium text-mute hover:text-danger">
                   Delete
                 </button>
               </li>

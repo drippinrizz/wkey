@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { requireAdminPage } from '@/server/auth';
 import { getPromo, promoOrders } from '@/server/admin/promos';
 import { productOptions } from '@/server/admin/products';
-import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, StatGrid, Stat, linkCls } from '@/components/admin/ui';
+import { None, PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, StatGrid, Stat, linkCls } from '@/components/admin/ui';
 import { PromoForm } from '@/components/admin/promo-form';
 import { dt, money, num, shortId } from '@/components/admin/format';
 
@@ -19,27 +19,23 @@ export default async function PromoDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="[ 08 ] Catalog / Promo codes"
+        back={{ href: '/admin/promos', label: 'All promo codes' }}
         title={
-          <span className="flex items-center gap-3 font-mono tracking-[0.04em]">
-            {promo.code} <Pill status={promo.state} />
+          <span className="flex items-center gap-3">
+            <span className="font-mono text-[22px] font-semibold">{promo.code}</span> <Pill status={promo.state} />
           </span>
         }
       >
-        <Link href="/admin/promos" className="hover:text-acid">
-          ← All codes
-        </Link>
-        <span className="mx-2 text-mute-2">·</span>
-        {promo.description || 'No note'}
+        {promo.description || 'No internal note'}
       </PageHeader>
       <StatGrid cols={4}>
-        <Stat label="Redemptions" value={`${num(promo.redemptions)} / ${promo.maxRedemptions ?? '∞'}`} />
+        <Stat label="Redemptions" value={num(promo.redemptions)} hint={promo.maxRedemptions ? `Limit: ${num(promo.maxRedemptions)}` : 'No limit'} />
         <Stat label="Paid orders" value={num(promo.orders)} />
-        <Stat label="Revenue attributed" value={money(promo.revenueCents)} tone="acid" />
+        <Stat label="Revenue from these orders" value={money(promo.revenueCents)} />
         <Stat label="Discount given" value={money(promo.discountCents)} />
       </StatGrid>
       <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
-        <Section title="Orders using this code" meta={`${orders.length} (all statuses)`} bodyClass="p-0">
+        <Section title="Orders that used this code" meta={`${orders.length}, any status`} bodyClass="p-0 pt-1">
           <Table>
             <thead>
               <tr>
@@ -55,22 +51,22 @@ export default async function PromoDetailPage({ params }: { params: Promise<{ id
             <tbody>
               {orders.map((o) => (
                 <Tr key={o.id}>
-                  <Td mono>
+                  <Td code>
                     <Link href={`/admin/orders/${o.id}`} className={linkCls}>
                       {shortId(o.id)}
                     </Link>
                   </Td>
-                  <Td className="text-bone-2">{o.email ?? '—'}</Td>
+                  <Td className="text-bone-2">{o.email ?? <None />}</Td>
                   <Td>
                     <Pill status={o.status} />
                   </Td>
-                  <Td align="right" mono>{money(o.subtotal_cents)}</Td>
-                  <Td align="right" mono className="text-mute">−{money(o.discount_cents)}</Td>
-                  <Td align="right" mono>{money(o.total_cents)}</Td>
-                  <Td align="right" mono className="text-mute">{dt(o.created_at)}</Td>
+                  <Td align="right" num>{money(o.subtotal_cents)}</Td>
+                  <Td align="right" num className="text-mute">−{money(o.discount_cents)}</Td>
+                  <Td align="right" num>{money(o.total_cents)}</Td>
+                  <Td align="right" num className="whitespace-nowrap text-mute">{dt(o.created_at)}</Td>
                 </Tr>
               ))}
-              {!orders.length && <EmptyRow cols={7}>Not used yet</EmptyRow>}
+              {!orders.length && <EmptyRow cols={7}>No orders have used this code yet</EmptyRow>}
             </tbody>
           </Table>
         </Section>

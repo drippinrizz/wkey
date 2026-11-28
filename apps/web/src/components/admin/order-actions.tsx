@@ -17,7 +17,7 @@ export function OrderActions({ orderId, status, needsFulfillment, missing }: { o
     setMsg(null);
     try {
       const r = await adminFetch<{ granted: number; reactivated: number; transitioned: boolean }>(`/api/admin/orders/${orderId}/fulfill`, 'POST');
-      setMsg({ tone: 'ok', text: `Fulfilment re-run: ${r.granted} granted, ${r.reactivated} reactivated${r.transitioned ? ', order marked fulfilled' : ''}.` });
+      setMsg({ tone: 'ok', text: `Fulfilment ran: ${r.granted} granted, ${r.reactivated} reactivated${r.transitioned ? ', order marked fulfilled' : ''}.` });
       router.refresh();
     } catch (e) {
       setMsg({ tone: 'error', text: errorText(e) });
@@ -27,12 +27,12 @@ export function OrderActions({ orderId, status, needsFulfillment, missing }: { o
   }
 
   async function refund() {
-    if (!confirm('Mark this order refunded and revoke its access?\n\nThis does NOT move money — issue the refund in the Stripe dashboard first.')) return;
+    if (!confirm('Mark this order refunded and remove the access it granted?\n\nThis doesn’t move any money. Issue the refund in the Stripe dashboard first.')) return;
     setBusy('refund');
     setMsg(null);
     try {
       const r = await adminFetch<{ revoked: number }>(`/api/admin/orders/${orderId}/refund`, 'POST');
-      setMsg({ tone: 'ok', text: `Marked refunded; ${r.revoked} entitlement${r.revoked === 1 ? '' : 's'} revoked.` });
+      setMsg({ tone: 'ok', text: `Marked refunded. ${r.revoked} entitlement${r.revoked === 1 ? '' : 's'} revoked.` });
       router.refresh();
     } catch (e) {
       setMsg({ tone: 'error', text: errorText(e) });
@@ -44,8 +44,8 @@ export function OrderActions({ orderId, status, needsFulfillment, missing }: { o
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={fulfill} disabled={!paid || !!busy} className={buttonClass(needsFulfillment ? 'primary' : 'secondary', 'sm')} title={paid ? 'Grant entitlements for this order (idempotent)' : 'Only paid orders can be fulfilled'}>
-          {busy === 'fulfill' ? 'Running…' : needsFulfillment ? `Re-run fulfilment${missing ? ` (${missing} missing)` : ''}` : 'Re-run fulfilment'}
+        <button type="button" onClick={fulfill} disabled={!paid || !!busy} className={buttonClass(needsFulfillment ? 'primary' : 'secondary', 'sm')} title={paid ? 'Grant the entitlements for this order. Safe to run more than once.' : 'Only paid orders can be fulfilled'}>
+          {busy === 'fulfill' ? 'Running…' : needsFulfillment ? `Run fulfilment${missing ? ` (${missing} missing)` : ''}` : 'Run fulfilment again'}
         </button>
         <button type="button" onClick={refund} disabled={!paid || !!busy} className={buttonClass('danger', 'sm')}>
           {busy === 'refund' ? 'Saving…' : 'Mark refunded'}
@@ -79,9 +79,9 @@ export function EntitlementToggle({ id, revoked }: { id: string; revoked: boolea
           setBusy(false);
         }
       }}
-      className={cn('font-mono text-[10px] uppercase tracking-[0.1em]', revoked ? 'text-acid hover:underline' : 'text-mute hover:text-signal')}
+      className={cn('text-[13px] font-medium hover:underline hover:underline-offset-4', revoked ? 'text-bone' : 'text-mute hover:text-danger')}
     >
-      {busy ? '…' : revoked ? 'Restore' : 'Revoke'}
+      {busy ? 'Saving…' : revoked ? 'Restore' : 'Revoke'}
     </button>
   );
 }

@@ -59,11 +59,11 @@ export function TemplateStatusActions({ id, status, everPublished, pendingVersio
       </div>
       <div className="grid grid-cols-[80px_1fr_auto] items-end gap-2">
         <label className="flex flex-col gap-1">
-          <span className="label text-[10px]">Sort</span>
-          <input value={sortVal} onChange={(e) => setSortVal(e.target.value.replace(/[^\d-]/g, ''))} className={cn(inputCls, 'h-8 text-right font-mono')} />
+          <span className="text-[13px] font-medium text-bone-2">Sort</span>
+          <input value={sortVal} onChange={(e) => setSortVal(e.target.value.replace(/[^\d-]/g, ''))} className={cn(inputCls, 'h-8 text-right tabular-nums')} />
         </label>
         <label className="flex min-w-0 flex-col gap-1">
-          <span className="label text-[10px]">Preview image URL</span>
+          <span className="text-[13px] font-medium text-bone-2">Preview image URL</span>
           <input value={preview} onChange={(e) => setPreview(e.target.value)} placeholder={`/previews/${id}.webp`} className={cn(inputCls, 'h-8 font-mono text-[12px]')} />
         </label>
         <button

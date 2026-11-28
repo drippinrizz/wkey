@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { requireAdminPage } from '@/server/auth';
 import { ORDER_PROVIDERS, ORDER_STATUSES, ORDERS_PAGE_SIZE, listOrders } from '@/server/admin/orders';
-import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, Tag, FilterBar, FilterSelect, FilterInput, linkCls } from '@/components/admin/ui';
-import { dt, money, num, shortId } from '@/components/admin/format';
+import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, Tag, FilterBar, FilterSelect, FilterInput, None, linkCls } from '@/components/admin/ui';
+import { dt, humanize, money, num, shortId } from '@/components/admin/format';
 
 export const metadata = { title: 'Orders' };
 
@@ -25,18 +25,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
   };
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader eyebrow="[ 02 ] Business" title="Orders">
+      <PageHeader title="Orders">
         {num(total)} order{total === 1 ? '' : 's'}
-        {filtered ? ' match' : ''} · {money(sumCents)} paid revenue in view
+        {filtered ? ' match these filters' : ''}. Paid revenue in this view: {money(sumCents)}.
       </PageHeader>
       <FilterBar action="/admin/orders" reset={filtered}>
-        <FilterInput name="q" label="Search" value={sp.q} placeholder="email, order id, pi_… / cs_…" className="w-64" />
-        <FilterSelect name="status" label="Status" value={status} options={ORDER_STATUSES.map((s) => ({ value: s, label: s }))} />
-        <FilterSelect name="provider" label="Provider" value={provider} options={ORDER_PROVIDERS.map((s) => ({ value: s, label: s }))} />
+        <FilterInput name="q" label="Search" value={sp.q} placeholder="Email, order id or Stripe id" className="w-64" />
+        <FilterSelect name="status" label="Status" value={status} options={ORDER_STATUSES.map((s) => ({ value: s, label: humanize(s) }))} />
+        <FilterSelect name="provider" label="Provider" value={provider} options={ORDER_PROVIDERS.map((s) => ({ value: s, label: humanize(s) }))} />
         <FilterInput name="from" label="From" type="date" value={sp.from} className="w-36" />
         <FilterInput name="to" label="To" type="date" value={sp.to} className="w-36" />
       </FilterBar>
-      <Section title="Orders" meta={`page ${page} / ${pages}`} bodyClass="p-0">
+      <Section meta={pages > 1 ? `Page ${page} of ${pages}` : undefined} bodyClass="p-0 pt-1">
         <Table>
           <thead>
             <tr>
@@ -52,36 +52,40 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
           <tbody>
             {rows.map((o) => (
               <Tr key={o.id}>
-                <Td mono>
+                <Td code>
                   <Link href={`/admin/orders/${o.id}`} className={linkCls}>
                     {shortId(o.id)}
                   </Link>
                 </Td>
                 <Td className="max-w-[220px] truncate">
-                  <Link href={`/admin/customers/${o.userId}`} className="text-bone-2 hover:text-acid">
+                  <Link href={`/admin/customers/${o.userId}`} className="text-bone-2 hover:text-bone hover:underline hover:underline-offset-2">
                     {o.email ?? o.userId}
                   </Link>
                 </Td>
                 <Td className="max-w-[280px]">
                   <div className="truncate text-bone-2" title={o.itemNames.join(', ')}>
-                    {o.itemNames[0] ?? '—'}
-                    {o.items > 1 && <span className="ml-1 font-mono text-[11px] text-mute">+{o.items - 1}</span>}
+                    {o.itemNames[0] ?? <None />}
+                    {o.items > 1 && <span className="ml-1 text-[12px] text-mute">and {o.items - 1} more</span>}
                   </div>
                 </Td>
                 <Td>
                   <div className="flex items-center gap-1.5">
                     <Pill status={o.status} />
-                    {o.status === 'paid' && !o.fulfilledAt && <span className="font-mono text-[10px] text-signal">unfulfilled</span>}
+                    {o.status === 'paid' && !o.fulfilledAt && <span className="text-[12px] text-warn">Not fulfilled</span>}
                   </div>
                 </Td>
                 <Td>
                   <Tag>{o.provider}</Tag>
                 </Td>
-                <Td align="right" mono>
-                  {o.totalCents === 0 ? <span className="text-acid">FREE</span> : money(o.totalCents)}
-                  {o.promoCode && <div className="text-[10px] text-mute">{o.promoCode} −{money(o.discountCents)}</div>}
+                <Td align="right" num>
+                  {o.totalCents === 0 ? <span className="text-bone-2">Free</span> : money(o.totalCents)}
+                  {o.promoCode && (
+                    <div className="text-[12px] text-mute">
+                      <span className="font-mono text-[11px]">{o.promoCode}</span> −{money(o.discountCents)}
+                    </div>
+                  )}
                 </Td>
-                <Td align="right" mono className="text-mute">
+                <Td align="right" num className="whitespace-nowrap text-mute">
                   {dt(o.createdAt)}
                 </Td>
               </Tr>
@@ -90,20 +94,20 @@ export default async function OrdersPage({ searchParams }: { searchParams: SP })
           </tbody>
         </Table>
         {pages > 1 && (
-          <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[11px]">
+          <div className="flex items-center justify-between px-4 py-3 text-[13px]">
             {page > 1 ? (
-              <Link href={qs(page - 1)} className="text-bone-2 hover:text-acid">
-                ← Newer
+              <Link href={qs(page - 1)} className="font-medium text-bone-2 hover:text-bone">
+                Newer
               </Link>
             ) : (
               <span />
             )}
-            <span className="text-mute">
+            <span className="tabular-nums text-mute">
               {(page - 1) * ORDERS_PAGE_SIZE + 1}–{Math.min(total, page * ORDERS_PAGE_SIZE)} of {num(total)}
             </span>
             {page < pages ? (
-              <Link href={qs(page + 1)} className="text-bone-2 hover:text-acid">
-                Older →
+              <Link href={qs(page + 1)} className="font-medium text-bone-2 hover:text-bone">
+                Older
               </Link>
             ) : (
               <span />

@@ -5,10 +5,10 @@ import { requireAdminPage } from '@/server/auth';
 import { getCustomer } from '@/server/admin/customers';
 import { productOptions } from '@/server/admin/products';
 import { serverEnv } from '@/lib/env';
-import { PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, Tag, StatGrid, Stat, KV, linkCls } from '@/components/admin/ui';
+import { HeaderLink, PageHeader, Section, Table, Th, Td, Tr, EmptyRow, Pill, Tag, StatGrid, Stat, KV, None, linkCls } from '@/components/admin/ui';
 import { GrantProduct, RoleToggle } from '@/components/admin/customer-actions';
 import { EntitlementToggle } from '@/components/admin/order-actions';
-import { dt, microsToUsd, money, num, shortId, ymd } from '@/components/admin/format';
+import { dt, humanize, microsToUsd, money, num, shortId, ymd } from '@/components/admin/format';
 
 export const metadata = { title: 'Customer' };
 
@@ -21,37 +21,32 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const p = c.profile;
   const envAdmin = !!p.email && serverEnv().adminEmails.includes(p.email.toLowerCase());
   const activeOwned = c.entitlements.filter((e) => !e.revokedAt).map((e) => e.productId);
+  const revoked = c.entitlements.length - activeOwned.length;
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="[ 03 ] Business / Customers"
+        back={{ href: '/admin/customers', label: 'All customers' }}
         title={
           <span className="flex items-center gap-3">
             <span className="truncate">{p.email ?? p.id}</span> <Pill status={p.role} />
           </span>
         }
       >
-        <Link href="/admin/customers" className="hover:text-acid">
-          ← All customers
-        </Link>
-        <span className="mx-2 text-mute-2">·</span>
-        <span className="font-mono text-[12px]">
-          {p.displayName ?? 'no display name'} · joined {ymd(p.createdAt)}
-        </span>
+        {p.displayName ?? 'No display name'}. Joined {ymd(p.createdAt)}.
       </PageHeader>
 
       <StatGrid cols={6}>
-        <Stat label="Lifetime spend" value={money(c.spentCents)} tone={c.spentCents ? 'acid' : 'default'} />
+        <Stat label="Lifetime spend" value={money(c.spentCents)} />
         <Stat label="Orders" value={num(c.orders.length)} />
-        <Stat label="Owns" value={num(activeOwned.length)} hint={`${c.entitlements.length - activeOwned.length} revoked`} />
-        <Stat label="Projects" value={num(c.counts.projects)} hint={`${num(c.counts.assets)} assets`} />
-        <Stat label="Exports" value={num(c.counts.exports)} hint={c.counts.exportsFailed ? `${c.counts.exportsFailed} failed` : undefined} tone={c.counts.exportsFailed ? 'signal' : 'default'} />
+        <Stat label="Products owned" value={num(activeOwned.length)} hint={revoked ? `${revoked} revoked` : undefined} />
+        <Stat label="Projects" value={num(c.counts.projects)} hint={`${num(c.counts.assets)} uploaded assets`} />
+        <Stat label="Exports" value={num(c.counts.exports)} hint={c.counts.exportsFailed ? `${c.counts.exportsFailed} failed` : undefined} tone={c.counts.exportsFailed ? 'danger' : 'default'} />
         <Stat label="AI usage" value={microsToUsd(c.counts.aiCostMicros)} hint={`${num(c.counts.aiRequests)} requests`} />
       </StatGrid>
 
       <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          <Section title="Entitlements" meta="what this customer can use" bodyClass="p-0">
+          <Section title="Entitlements" meta="Products this customer can use" bodyClass="p-0 pt-1">
             <Table>
               <thead>
                 <tr>
@@ -60,7 +55,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   <Th>State</Th>
                   <Th>Order</Th>
                   <Th align="right">Granted</Th>
-                  <Th align="right"> </Th>
+                  <Th align="right">
+                    <span className="sr-only">Action</span>
+                  </Th>
                 </tr>
               </thead>
               <tbody>
@@ -75,26 +72,28 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       <Tag>{e.source}</Tag>
                     </Td>
                     <Td>{e.revokedAt ? <Pill status="revoked" /> : <Pill status="active" />}</Td>
-                    <Td mono>
+                    <Td code>
                       {e.orderId ? (
                         <Link href={`/admin/orders/${e.orderId}`} className={linkCls}>
                           {shortId(e.orderId)}
                         </Link>
                       ) : (
-                        <span className="text-mute-2">—</span>
+                        <None />
                       )}
                     </Td>
-                    <Td align="right" mono className="text-mute">{dt(e.createdAt)}</Td>
+                    <Td align="right" num className="whitespace-nowrap text-mute">
+                      {dt(e.createdAt)}
+                    </Td>
                     <Td align="right">
                       <EntitlementToggle id={e.id} revoked={!!e.revokedAt} />
                     </Td>
                   </Tr>
                 ))}
-                {!c.entitlements.length && <EmptyRow cols={6}>Owns nothing yet</EmptyRow>}
+                {!c.entitlements.length && <EmptyRow cols={6}>Doesn&apos;t own any products yet</EmptyRow>}
               </tbody>
             </Table>
           </Section>
-          <Section title="Orders" bodyClass="p-0">
+          <Section title="Orders" bodyClass="p-0 pt-1" actions={p.email ? <HeaderLink href={`/admin/orders?q=${encodeURIComponent(p.email)}`}>Open in orders</HeaderLink> : undefined}>
             <Table>
               <thead>
                 <tr>
@@ -109,7 +108,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               <tbody>
                 {c.orders.map((o) => (
                   <Tr key={o.id}>
-                    <Td mono>
+                    <Td code>
                       <Link href={`/admin/orders/${o.id}`} className={linkCls}>
                         {shortId(o.id)}
                       </Link>
@@ -120,9 +119,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                     <Td>
                       <Tag>{o.provider}</Tag>
                     </Td>
-                    <Td align="right" mono>{o.items}</Td>
-                    <Td align="right" mono>{money(o.totalCents)}</Td>
-                    <Td align="right" mono className="text-mute">{dt(o.createdAt)}</Td>
+                    <Td align="right" num>
+                      {o.items}
+                    </Td>
+                    <Td align="right" num>
+                      {money(o.totalCents)}
+                    </Td>
+                    <Td align="right" num className="whitespace-nowrap text-mute">
+                      {dt(o.createdAt)}
+                    </Td>
                   </Tr>
                 ))}
                 {!c.orders.length && <EmptyRow cols={6}>No orders</EmptyRow>}
@@ -131,32 +136,40 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           </Section>
         </div>
         <div className="flex min-w-0 flex-col gap-5">
-          <Section title="Grant a product" meta="source = grant">
+          <Section title="Grant a product">
             <GrantProduct userId={p.id} products={products} owned={activeOwned} />
-            <p className="mt-2 text-[11px] text-mute">For support, giveaways and sponsor comps. Bundles unlock their contents automatically.</p>
+            <p className="mt-2 text-[13px] text-mute">For support, giveaways and sponsor deals. Granting a bundle also unlocks everything in it.</p>
           </Section>
           <Section title="Role">
             <RoleToggle userId={p.id} role={p.role} isSelf={admin.id === p.id} envAdmin={envAdmin} />
           </Section>
-          <Section title="Profile">
+          <Section title="Profile" actions={p.email ? <HeaderLink href={`/admin/exports?q=${encodeURIComponent(p.email)}`}>Their export jobs</HeaderLink> : undefined}>
             <KV
               items={[
-                ['User id', <span key="id" className="break-all font-mono text-[12px]">{p.id}</span>],
-                ['Marketing', p.marketingOptIn ? 'opted in' : 'no'],
-                ['Membership', c.membership ? `${c.membership.plan} · ${c.membership.status}` : 'none'],
+                [
+                  'User id',
+                  <span key="id" className="break-all font-mono text-[12px]">
+                    {p.id}
+                  </span>,
+                ],
+                ['Marketing email', p.marketingOptIn ? 'Opted in' : 'Not opted in'],
+                ['Membership', c.membership ? `${humanize(c.membership.plan)}, ${c.membership.status}` : 'None'],
                 ['OBS sources', num(c.counts.sources)],
                 ['Media kits', num(c.counts.mediaKits)],
-                ['Linked ids', Object.keys(p.externalIds).length ? <span key="x" className="font-mono text-[12px]">{Object.entries(p.externalIds).map(([k, v]) => `${k}:${String(v)}`).join(' · ')}</span> : '—'],
+                [
+                  'Linked ids',
+                  Object.keys(p.externalIds).length ? (
+                    <span key="x" className="font-mono text-[12px]">
+                      {Object.entries(p.externalIds)
+                        .map(([k, v]) => `${k}:${String(v)}`)
+                        .join('  ')}
+                    </span>
+                  ) : (
+                    'None'
+                  ),
+                ],
               ]}
             />
-            <div className="mt-3 flex gap-3 font-mono text-[11px]">
-              <Link href={`/admin/exports?q=${encodeURIComponent(p.email ?? '')}`} className="text-mute hover:text-acid">
-                Export jobs →
-              </Link>
-              <Link href={`/admin/orders?q=${encodeURIComponent(p.email ?? '')}`} className="text-mute hover:text-acid">
-                Orders →
-              </Link>
-            </div>
           </Section>
         </div>
       </div>

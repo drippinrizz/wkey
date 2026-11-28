@@ -115,7 +115,7 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
       setStatus(
         r.ok
           ? { tone: 'ok', text: `Valid${w ? ` with ${w} warning${w > 1 ? 's' : ''}` : ''}.${r.existing ? ` Stored: v${r.existing.version} (${r.existing.status}).` : ' New template id.'}` }
-          : { tone: 'error', text: `${e} error${e > 1 ? 's' : ''} — click an issue to jump to it` },
+          : { tone: 'error', text: `${e} error${e > 1 ? 's' : ''}. Click an issue to jump to its line.` },
       );
     } catch (err) {
       setStatus({ tone: 'error', text: errorText(err) });
@@ -132,7 +132,7 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
       return;
     }
     if (action === 'publish' && live?.status === 'published' && !changedVsLive) {
-      setStatus({ tone: 'info', text: 'No changes from the live version — nothing to publish.' });
+      setStatus({ tone: 'info', text: 'Nothing to publish. This matches the live version.' });
       return;
     }
     if (action === 'publish' && !confirm(`Publish ${tpl?.id ?? 'template'} v${tpl?.version ?? '?'}? It becomes available in the studio immediately.`)) return;
@@ -152,7 +152,7 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
           action === 'publish'
             ? `Published v${r.version}. Earlier versions stay in history for pinned projects.`
             : r.pending
-              ? `Draft v${r.version} saved next to the live version (not visible to customers until published).`
+              ? `Draft v${r.version} saved next to the live version. Customers won’t see it until you publish.`
               : `Draft v${r.version} saved.`,
       });
       router.refresh();
@@ -173,7 +173,7 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
 
   async function onFile(f: File) {
     if (f.size > 2 * 1024 * 1024) {
-      setStatus({ tone: 'error', text: 'File too large (max 2 MB)' });
+      setStatus({ tone: 'error', text: 'That file is too large. The limit is 2 MB.' });
       return;
     }
     const t = await f.text();
@@ -190,14 +190,14 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
   return (
     <div className="grid gap-5 2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* ---------------- editor */}
-      <section className="flex min-w-0 flex-col rounded-sm border border-line bg-ink-2">
+      <section className="flex min-w-0 flex-col overflow-hidden rounded-[8px] bg-ink-2">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <div className="flex items-center gap-2">
-            <h2 className="label text-bone-2">Definition JSON</h2>
-            <span className={cn('font-mono text-[11px]', syntax || errors.length ? 'text-signal' : 'text-acid')} data-testid="validity">
-              {syntax ? 'syntax error' : errors.length ? `${errors.length} error${errors.length > 1 ? 's' : ''}` : warnings.length ? `valid · ${warnings.length} warning${warnings.length > 1 ? 's' : ''}` : 'valid'}
+          <div className="flex items-center gap-3">
+            <h2 className="text-[15px] font-semibold text-bone">Definition JSON</h2>
+            <span className={cn('text-[13px]', syntax || errors.length ? 'text-danger' : 'text-bone-2')} data-testid="validity">
+              {syntax ? 'Syntax error' : errors.length ? `${errors.length} error${errors.length > 1 ? 's' : ''}` : warnings.length ? `Valid, ${warnings.length} warning${warnings.length > 1 ? 's' : ''}` : 'Valid'}
             </span>
-            {dirty && <span className="font-mono text-[10px] uppercase text-warn">unsaved</span>}
+            {dirty && <span className="text-[13px] text-warn">Unsaved changes</span>}
           </div>
           <div className="flex flex-wrap items-center gap-1">
             <ToolBtn onClick={format} disabled={!!syntax}>Format</ToolBtn>
@@ -220,7 +220,7 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
         <div className="relative flex min-h-[420px] shrink-0 overflow-hidden font-mono text-[12px]" style={{ height: 'min(70vh, 720px)' }}>
           <div ref={gutter} aria-hidden className="w-12 shrink-0 select-none overflow-hidden border-r border-line bg-ink py-2 text-right text-mute-2" style={{ lineHeight: `${LINE_H}px` }}>
             {Array.from({ length: lines }, (_, i) => (
-              <div key={i} className={cn('pr-2 tabular-nums', errLines.has(i + 1) ? 'bg-signal/15 text-signal' : warnLines.has(i + 1) ? 'text-warn' : '', activeLine === i + 1 && 'bg-ink-4 text-bone')}>
+              <div key={i} className={cn('pr-2 tabular-nums', errLines.has(i + 1) ? 'bg-danger/15 text-danger' : warnLines.has(i + 1) ? 'text-warn' : '', activeLine === i + 1 && 'bg-ink-4 text-bone')}>
                 {i + 1}
               </div>
             ))}
@@ -261,27 +261,27 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
 
       {/* ---------------- preview + actions */}
       <div className="flex min-w-0 flex-col gap-4">
-        <section className="rounded-sm border border-line bg-ink-2">
-          <header className="flex items-center justify-between border-b border-line px-4 py-2">
-            <h2 className="label text-bone-2">Live preview</h2>
-            <span className="font-mono text-[10px] text-mute">@wkey/renderer · template defaults · empty Brand Vault</span>
+        <section className="rounded-[8px] bg-ink-2">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 pt-3.5">
+            <h2 className="text-[15px] font-semibold text-bone">Preview</h2>
+            <span className="text-[13px] text-mute">Production renderer, template defaults, empty brand vault</span>
           </header>
           <div className="p-4">
             <TemplatePreview template={tpl ?? lastValid} stale={!tpl && !!lastValid} />
           </div>
         </section>
 
-        <section className="rounded-sm border border-line bg-ink-2 p-4">
-          <div className="mb-3 grid grid-cols-3 gap-px overflow-hidden rounded-xs border border-line bg-line font-mono text-[11px]">
-            <Cell label="Editing" value={tpl ? `v${tpl.version}` : '—'} />
-            <Cell label="Live" value={live ? (live.status === 'published' ? `v${live.version}` : live.everPublished ? `v${live.version} (${live.status})` : 'never') : 'new'} />
-            <Cell label="Pending draft" value={pendingVersion ? `v${pendingVersion}` : '—'} />
+        <section className="rounded-[8px] bg-ink-2 p-4">
+          <div className="mb-4 grid grid-cols-3 gap-3 text-[13px]">
+            <Cell label="Editing" value={tpl ? `v${tpl.version}` : 'None'} />
+            <Cell label="Live" value={live ? (live.status === 'published' ? `v${live.version}` : live.everPublished ? `v${live.version} (${live.status})` : 'Never published') : 'New template'} />
+            <Cell label="Pending draft" value={pendingVersion ? `v${pendingVersion}` : 'None'} />
           </div>
           {needsBump && (
             <div className="mb-3">
               <Notice tone="info">
-                v{live!.version} is published and immutable. Publishing these changes needs version {live!.version + 1}+.{' '}
-                <button type="button" onClick={() => bumpVersion(Math.max(live!.version, pendingVersion ?? 0) + 1)} className="underline underline-offset-2 hover:text-acid">
+                v{live!.version} is published and can’t change. To publish these edits, use version {live!.version + 1} or higher.{' '}
+                <button type="button" onClick={() => bumpVersion(Math.max(live!.version, pendingVersion ?? 0) + 1)} className="underline underline-offset-2 hover:text-bone">
                   Bump version
                 </button>
               </Notice>
@@ -313,9 +313,9 @@ export function TemplateEditor({ templateId, initialText, live, pendingVersion }
               </Notice>
             </div>
           )}
-          <p className="mt-3 text-[11px] leading-relaxed text-mute">
+          <p className="mt-3 text-[13px] leading-relaxed text-mute">
             Drafts never touch the live template. Publishing a changed definition requires a higher <code className="font-mono text-bone-2">version</code>; older versions stay in history so
-            customer projects pinned to them keep rendering. Ctrl/⌘+S saves a draft.
+            customer projects pinned to them keep rendering. <kbd className="font-mono text-[12px] text-bone-2">Ctrl/⌘+S</kbd> saves a draft.
           </p>
         </section>
       </div>
@@ -337,15 +337,15 @@ function check(text: string): { template: Template | null; issues: TemplateIssue
 
 function IssuesPanel({ syntax, issues, onJump }: { syntax: { message: string; line?: number; column?: number } | null; issues: TemplateIssue[]; onJump: (i: TemplateIssue) => void }) {
   if (!syntax && !issues.length) {
-    return <div className="border-t border-line px-3 py-2 font-mono text-[11px] text-acid">No issues — schema and semantic checks pass.</div>;
+    return <div className="border-t border-line px-3 py-2 text-[13px] text-bone-2">No issues. Schema and semantic checks pass.</div>;
   }
   return (
     <div className="max-h-56 overflow-y-auto border-t border-line" data-testid="issues">
       {syntax && (
-        <div className="flex gap-3 px-3 py-1.5 font-mono text-[11px] text-signal">
-          <span className="shrink-0 uppercase">syntax</span>
+        <div className="flex gap-3 px-3 py-1.5 text-[13px] text-danger">
+          <span className="shrink-0 font-medium">Syntax</span>
           <span>
-            {syntax.line ? `line ${syntax.line}:${syntax.column} — ` : ''}
+            {syntax.line ? <span className="font-mono text-[12px]">line {syntax.line}:{syntax.column} </span> : ''}
             {syntax.message}
           </span>
         </div>
@@ -355,10 +355,10 @@ function IssuesPanel({ syntax, issues, onJump }: { syntax: { message: string; li
           key={k}
           type="button"
           onClick={() => onJump(i)}
-          className="flex w-full gap-3 px-3 py-1.5 text-left font-mono text-[11px] hover:bg-ink-3"
+          className="flex w-full gap-3 px-3 py-1.5 text-left text-[13px] hover:bg-ink-3"
         >
-          <span className={cn('w-14 shrink-0 uppercase', i.level === 'error' ? 'text-signal' : 'text-warn')}>{i.level === 'error' ? 'error' : 'warn'}</span>
-          <span className="w-[40%] shrink-0 truncate text-bone-2" title={i.path}>
+          <span className={cn('w-16 shrink-0 font-medium', i.level === 'error' ? 'text-danger' : 'text-warn')}>{i.level === 'error' ? 'Error' : 'Warning'}</span>
+          <span className="w-[40%] shrink-0 truncate font-mono text-[12px] text-bone-2" title={i.path}>
             {i.path}
           </span>
           <span className="min-w-0 text-mute">{i.message}</span>
@@ -370,7 +370,7 @@ function IssuesPanel({ syntax, issues, onJump }: { syntax: { message: string; li
 
 function ToolBtn({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="h-7 rounded-xs px-2 font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:bg-ink-4 hover:text-bone disabled:opacity-30">
+    <button type="button" onClick={onClick} disabled={disabled} className="h-7 rounded-[6px] px-2 text-[13px] font-medium text-bone-2 hover:bg-ink-4 hover:text-bone disabled:opacity-30">
       {children}
     </button>
   );
@@ -378,9 +378,9 @@ function ToolBtn({ onClick, disabled, children }: { onClick: () => void; disable
 
 function Cell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-ink-2 px-3 py-2">
-      <div className="label text-[10px]">{label}</div>
-      <div className="mt-1 text-bone">{value}</div>
+    <div>
+      <div className="text-mute">{label}</div>
+      <div className="mt-0.5 text-bone">{value}</div>
     </div>
   );
 }

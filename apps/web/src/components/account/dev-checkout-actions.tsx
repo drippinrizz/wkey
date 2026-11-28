@@ -28,7 +28,7 @@ export function DevCheckoutActions({ orderId, totalLabel }: { orderId: string; t
         {busy === 'pay' ? 'Processing…' : `Pay ${totalLabel} (test)`}
       </Button>
       <Button size="lg" variant="secondary" onClick={() => act('cancel')} disabled={!!busy} className="w-full">
-        {busy === 'cancel' ? 'Canceling…' : 'Cancel and return to cart'}
+        {busy === 'cancel' ? 'Canceling…' : 'Cancel and go back to cart'}
       </Button>
       {error && (
         <p className="text-sm text-danger" role="alert">
