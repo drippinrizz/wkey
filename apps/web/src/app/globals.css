@@ -187,9 +187,12 @@
  * unchanged, so surfaces (bg-ink-2/3) lift a touch more against the blacker field. Unlayered so these
  * beat utilities. The homepage carries no data-surface and is untouched.
  * ------------------------------------------------------------------------------------------------- */
-html[data-surface='inverse'],
-html[data-surface='inverse'] body {
+html[data-surface='inverse'] {
   background: var(--color-void);
+}
+/* body goes clear so the fixed dark W drip (SurfaceTheme, -z-10) shows through over the void canvas */
+html[data-surface='inverse'] body {
+  background: transparent;
 }
 /* The cream keycap (its material/lights are warm) → pale neutral gray on inverse pages. Applies to the
    live WebGL canvas and its static fallback image alike; the printed W stays dark. */

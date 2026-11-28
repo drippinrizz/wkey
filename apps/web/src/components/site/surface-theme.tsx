@@ -1,6 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect } from 'react';
+import { DripLines } from '@/components/brand/drip-lines';
 
 /**
  * Flags the document as the "inverse" (near-black, monochrome) surface on every route except the
@@ -23,5 +24,7 @@ export function SurfaceTheme() {
       el.removeAttribute('data-surface');
     };
   }, [pathname]);
-  return null;
+  // the inverse of the home hero's acid drip: the same W drip animation, toned dark on black
+  if (pathname === '/') return null;
+  return <DripLines tone="dark" className="fixed inset-0 -z-10" />;
 }
