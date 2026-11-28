@@ -4,8 +4,8 @@
  * Japanese accent words: ストリーム (stream) · ようこそ (welcome) · ありがとう (thank you).
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, driftAnim, enter, glowPulse, image, linear,
-  pattern, poly, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, bevel, blob, brandField, countdownConfig, driftAnim, enter, glow, glowPulse, grain, image, linear,
+  pattern, poly, rect, ref, rotatorConfig, screenFields, sheen, softShadow, styleFields, template, text, vec, vignette, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { sparkle } from '../deco';
 
@@ -27,8 +27,18 @@ const YELLOW = '#FFFB96';
 /** chrome gradient for big type */
 const CHROME = linear(90, [0, '#FFFFFF'], [0.42, '#B9E9FF'], [0.5, '#3B2A8C'], [0.56, '#FF9BE0'], [1, '#FFFFFF']);
 
+/** Shared dreamy depth for the opaque artboards: low hazy vignette + gentle film grain. */
+const VIG = vignette({ color: '#0B0420', intensity: 0.26, size: 0.52 });
+const GRAIN = grain({ type: 'grain', intensity: 0.22, scale: 1, opacity: 0.35 });
+const DEPTH = { vignette: VIG, texture: GRAIN };
+
 function sky(w: number, h: number, horizon: number): Obj[] {
-  return [rect([0, 0, w, horizon], { fill: linear(90, [0, ref('bg')], [0.55, '#5B1A78'], [0.85, '#C73F8F'], [1, '#FF9A6B']) })];
+  return [
+    rect([0, 0, w, horizon], { fill: linear(90, [0, ref('bg')], [0.55, '#5B1A78'], [0.85, '#C73F8F'], [1, '#FF9A6B']) }),
+    // layered mesh bloom so the sky reads hazy, not a flat ramp
+    blob([-w * 0.12, -horizon * 0.2, w * 0.7, horizon * 0.95], '#FF71CE', { strength: 0.2, r: 0.6, opacity: 0.65 }),
+    blob([w * 0.46, -horizon * 0.15, w * 0.72, horizon * 0.9], '#01CDFE', { strength: 0.16, r: 0.6, opacity: 0.55 }),
+  ];
 }
 
 /** Sun disc with horizontal slits (vector, evenodd). */
@@ -59,7 +69,7 @@ function win(b: Box, title: string, o: Obj = {}): Obj[] {
   const [x, y, w, h] = b;
   return [
     rect([x + 10, y + 10, w, h], { fill: alpha('#000000', 0.35), ...o }),
-    rect(b, { fill: '#D6D2E6', stroke: { color: '#FFFFFF', width: 2, position: 'center' }, ...o }),
+    rect(b, { fill: '#D6D2E6', stroke: { color: '#FFFFFF', width: 2, position: 'center' }, bevel: bevel({ intensity: 0.2, light: '#FFFFFF', shadow: '#8A86A0' }), ...o }),
     rect([x + 6, y + 6, w - 12, 34], { fill: linear(0, [0, '#3B1E8C'], [1, ref('primary')]), ...o }),
     text([x + 18, y + 6, w - 80, 34], title, { font: BODY, weight: 700, size: 18, fill: '#FFFFFF', valign: 'middle', maxLines: 1, locked: true, ...o }),
     rect([x + w - 40, y + 11, 26, 24], { fill: '#D6D2E6', stroke: { color: '#1B0B3A', width: 1.5, position: 'center' }, ...o }),
@@ -108,7 +118,7 @@ function thumb() {
           sparkle([1180, 40, 50, 50], '#FFFFFF', { opacity: 0.9, animation: glowPulse({ intensity: 0.5, duration: 3000 }) }),
           pattern([0, 0, W, H], 'noise', { color: '#FFFFFF', size: 1.5, seed: 2, opacity: 0.05 }),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -168,7 +178,7 @@ function screens() {
           text([1460, 990, 380, 60], 'VOL. 07', { font: NEON, size: 40, fill: ref('primary'), align: 'right', maxLines: 1, valign: 'middle', locked: true, shadow: { color: ref('primary'), blur: 14 }, animation: glowPulse({ intensity: 0.6, duration: 4000 }) }),
           pattern([0, 0, W, H], 'noise', { color: '#FFFFFF', size: 1.5, seed: 4, opacity: 0.05 }),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -204,7 +214,7 @@ function overlay() {
           // frame only (no fill behind the camera)
           rect([wb[0] + 10, wb[1] + 10, wb[2], wb[3]], { stroke: { color: alpha('#000000', 0.35), width: 10, position: 'center' } }),
           ...win([wb[0], wb[1], wb[2], 46], '{{window}}'),
-          rect([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { stroke: { color: '#D6D2E6', width: 12, position: 'center' } }),
+          rect([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { stroke: { color: '#D6D2E6', width: 12, position: 'center' }, shadow: softShadow('#00000055', { blur: 30, y: 14 }) }),
           sheen([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { color: '#01CDFE', strength: 0.3, intensity: 0.85, duration: 4200, delay: 200 }),
           text([wb[0] + wb[2] - 330, wb[1] + wb[3] + 10, 340, 60], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 46, fill: CHROME, stroke: { color: '#2A0B4A', width: 3 }, skewX: 8, align: 'right', transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: ref('primary'), blur: 0, x: 4, y: 4 } }),
           // follower popup
@@ -212,7 +222,7 @@ function overlay() {
           widget([1512, 92, 356, 66], 'label', { id: 'follow', name: 'Latest follower', font: D, size: 32, fill: '#1B0B3A', align: 'center', transform: 'uppercase', config: { text: '{{latestFollow}}' } }),
           sheen([1500, 40, 380, 130], { color: '#FF71CE', strength: 0.3, intensity: 0.8, duration: 4600, delay: 500 }),
           // socials pill
-          rect([1380, 1004, 500, 52], { fill: alpha('#1B0B3A', 0.8), radius: 26, stroke: { color: ref('accent'), width: 2, position: 'center' }, animation: glowPulse({ intensity: 0.8, duration: 2600 }) }),
+          rect([1380, 1004, 500, 52], { fill: alpha('#1B0B3A', 0.8), radius: 26, stroke: { color: ref('accent'), width: 2, position: 'center' }, glow: glow(ref('accent'), { blur: 16 }), animation: glowPulse({ intensity: 0.8, duration: 2600 }) }),
           widget([1400, 1006, 460, 48], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 24, fill: ref('ink'), align: 'center', config: rotatorConfig(5000) }),
           sparkle([620, 590, 40, 40], '#FFFFFF', { animation: anim('pulse', { duration: 2000, loop: true, intensity: 1 }) }),
           sparkle([1340, 980, 36, 36], '#FFFFFF', { opacity: 0.9, animation: glowPulse({ intensity: 0.9, duration: 2800, delay: 300 }) }),
@@ -254,7 +264,7 @@ function closing() {
       ...win([96, 340, 600, 380], 'next_video.mp4').map((l) => ({ ...l, animation: enter('scale-in', 2) })),
       ...win([740, 340, 600, 380], 'best_of.mp4').map((l) => ({ ...l, animation: enter('scale-in', 3) })),
       image([1480, 420, 220, 220], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: '#FFFFFF', width: 6 }, animation: enter('scale-in', 4) }),
-      rect([1420, 700, 340, 80], { fill: ref('primary'), radius: 40, shadow: { color: '#FF71CE', blur: 24 }, animation: enter('slide-up', 5) }),
+      rect([1420, 700, 340, 80], { fill: ref('primary'), radius: 40, shadow: { color: '#FF71CE', blur: 24 }, bevel: bevel({ intensity: 0.22, light: '#FFC7EC', shadow: '#8A1E63' }), animation: enter('slide-up', 5) }),
       text([1420, 700, 340, 80], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 36, fill: '#FFFFFF', align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('slide-up', 5) }),
       text([96, 760, 1200, 60], '{{jp}}  ·  @{{handle}}', { id: 'sign', name: 'Sign-off', font: JP, size: 40, fill: ref('accent'), maxLines: 1, valign: 'middle', shadow: { color: '#01CDFE55', blur: 8 }, animation: enter('fade-in', 6) }),
       sheen([60, 40, 1800, 740], { color: '#FF71CE', strength: 0.14, intensity: 0.45, duration: 6400, delay: 1600 }),
@@ -263,6 +273,7 @@ function closing() {
       label: CLOSING_SIZES.landscape.label,
       platforms: CLOSING_SIZES.landscape.platforms,
       background: ref('bg'),
+      ...DEPTH,
       durationMs: 7000,
       guides: [
         { label: 'End-screen video', x: 104, y: 386, width: 584, height: 326, kind: 'note' },
@@ -284,11 +295,11 @@ function closing() {
         ...floorGrid(horizon, w, h - horizon),
         image([w / 2 - 150, v ? 300 : 80, 300, 300], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: '#FFFFFF', width: 8 }, animation: enter('scale-in', 0) }),
         text([40, v ? 660 : 400, w - 80, v ? 380 : 230], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: v ? 140 : 100, lineHeight: 0.95, fill: CHROME, stroke: { color: '#2A0B4A', width: 5 }, skewX: 8, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 3, shadow: { color: ref('primary'), blur: 0, x: 8, y: 8 }, animation: enter('slide-up', 1) }),
-        rect([w / 2 - 230, v ? 1080 : 660, 460, 96], { fill: ref('primary'), radius: 48, shadow: { color: '#FF71CE', blur: 30 }, animation: enter('scale-in', 2) }),
+        rect([w / 2 - 230, v ? 1080 : 660, 460, 96], { fill: ref('primary'), radius: 48, shadow: { color: '#FF71CE', blur: 30 }, bevel: bevel({ intensity: 0.22, light: '#FFC7EC', shadow: '#8A1E63' }), animation: enter('scale-in', 2) }),
         text([w / 2 - 230, v ? 1080 : 660, 460, 96], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 44, fill: '#FFFFFF', align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('scale-in', 2) }),
         text([40, v ? 1200 : 780, w - 80, 60], '{{jp}}  ·  @{{handle}}', { id: 'sign', name: 'Sign-off', font: JP, size: 38, fill: ref('accent'), align: 'center', maxLines: 1, valign: 'middle', shadow: { color: '#01CDFE55', blur: 8 }, animation: enter('fade-in', 3) }),
       ],
-      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
+      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), ...DEPTH, durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
     );
   };
   return template({
@@ -329,7 +340,7 @@ function banner() {
         rect([cx, cy + ch * 0.72 + 24 * u, cw * 0.56, 56 * u], { fill: alpha('#1B0B3A', 0.8), radius: 28 * u, stroke: { color: ref('accent'), width: 2 * u, position: 'center' } }),
         text([cx + 24 * u, cy + ch * 0.72 + 24 * u, cw * 0.56 - 48 * u, 56 * u], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: BODY, weight: 700, size: 26 * u, fill: ref('ink'), maxLines: 1, valign: 'middle', letterSpacing: 0.1, transform: 'uppercase' }),
       ],
-      { label: s.label, platforms: s.platforms, background: ref('bg'), guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
+      { label: s.label, platforms: s.platforms, background: ref('bg'), ...DEPTH, guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
     );
   };
   return template({

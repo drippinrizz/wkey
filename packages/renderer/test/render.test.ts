@@ -98,3 +98,80 @@ describe('render cost bounds (security review #1)', () => {
     expect(Date.now() - started).toBeLessThan(5000);
   });
 });
+
+/* depth / texture / light effects (glow, bevel, inner shadow, grain, vignette) */
+const effectsTpl = (withEffects: boolean) =>
+  parseTemplate({
+    schemaVersion: 1, id: 'fx-test', version: 1, kind: 'thumbnail', name: 'FX', style: 'cyberpunk', license: { tier: 'free' },
+    fields: [{ key: 'primary', label: 'Primary', type: 'color', bind: 'brand.colors.primary', default: '#FF2E88' }],
+    artboards: [{
+      id: 'main', label: 'm', width: 1280, height: 720, aspect: '16:9', background: '#0A0614',
+      ...(withEffects ? { vignette: { color: '#000', intensity: 0.4, size: 0.4 }, texture: { type: 'grain', intensity: 0.4, opacity: 0.5 } } : {}),
+      layers: [
+        { id: 'plate', type: 'shape', shape: 'rect', x: 80, y: 120, width: 420, height: 300, radius: 28, fill: '#1b2440', locked: true,
+          ...(withEffects ? { shadow: { color: '#000000aa', blur: 40, y: 20 }, bevel: { intensity: 0.5 }, innerShadow: { color: '#00000066', blur: 10, y: 3 } } : {}) },
+        { id: 'pill', type: 'shape', shape: 'rect', x: 120, y: 160, width: 340, height: 70, radius: 35, fill: { ref: 'primary' }, locked: true,
+          ...(withEffects ? { glow: { color: { ref: 'primary' }, blur: 30, spread: 1 } } : {}) },
+        { id: 'tex', type: 'shape', shape: 'ellipse', x: 560, y: 120, width: 300, height: 300, fill: '#2a2140', locked: true,
+          ...(withEffects ? { texture: { type: 'speckle', color: '#c6ff3d', intensity: 0.7, scale: 2, blend: 'screen' }, glow: { color: '#c6ff3d', blur: 20, inset: true } } : {}) },
+        { id: 'frame', type: 'vector', path: 'M0 0H600V340H0Z M8 8V332H592V8Z', viewBox: [0, 0, 600, 340], fillRule: 'evenodd', x: 620, y: 360, width: 600, height: 340, fill: '#19e6ff', locked: true,
+          ...(withEffects ? { glow: { color: '#19e6ff', blur: 22, spread: 1 } } : {}) },
+      ],
+    }],
+  });
+
+describe('depth / texture / light effects', () => {
+  it('renders every new effect server-side without warnings', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const warns: unknown[] = [];
+    const orig = console.warn;
+    console.warn = (...a: unknown[]) => warns.push(a);
+    try {
+      const r = resolveArtboard(effectsTpl(true), null, EMPTY_BRAND);
+      for (const scale of [0.25, 1, 2]) {
+        const out = await renderToBuffer(r, { scale, format: 'png' });
+        expect(out.buffer.length).toBeGreaterThan(1000);
+      }
+    } finally {
+      console.warn = orig;
+    }
+    expect(warns).toEqual([]);
+  });
+
+  it('is deterministic so preview == export (seeded grain, identical bytes on repeat)', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const r = resolveArtboard(effectsTpl(true), null, EMPTY_BRAND);
+    const a = await renderToBuffer(r, { scale: 1, format: 'png' });
+    const b = await renderToBuffer(r, { scale: 1, format: 'png' });
+    expect(Buffer.compare(a.buffer, b.buffer)).toBe(0);
+  });
+
+  it('effects actually change the output (and resolve {ref} colours in effects)', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const plain = await renderToBuffer(resolveArtboard(effectsTpl(false), null, EMPTY_BRAND), { scale: 1, format: 'png' });
+    const fx = await renderToBuffer(resolveArtboard(effectsTpl(true), null, EMPTY_BRAND), { scale: 1, format: 'png' });
+    expect(Buffer.compare(plain.buffer, fx.buffer)).not.toBe(0);
+    // a {ref} colour inside a glow resolves to the brand value (no crash, output differs by brand)
+    const brand = BrandProfileSchema.parse({ colors: { primary: '#00FF88' } });
+    const branded = await renderToBuffer(resolveArtboard(effectsTpl(true), null, brand), { scale: 1, format: 'png' });
+    expect(Buffer.compare(fx.buffer, branded.buffer)).not.toBe(0);
+  });
+
+  it('skips artboard vignette / grain on transparent artboards (clean alpha for OBS)', async () => {
+    registerNodeFonts(FONTS_DIR);
+    const base = {
+      schemaVersion: 1 as const, id: 'fx-transparent', version: 1, kind: 'overlay' as const, name: 'FX', style: 'cyberpunk' as const, license: { tier: 'free' as const },
+      fields: [], artboards: [{
+        id: 'main', label: 'm', width: 1920, height: 1080, aspect: '16:9', transparent: true,
+        vignette: { color: '#000', intensity: 0.6, size: 0.3 }, texture: { type: 'grain' as const, intensity: 0.6 },
+        layers: [{ id: 'f', type: 'vector' as const, path: 'M0 0H200V200H0Z', viewBox: [0, 0, 200, 200] as [number, number, number, number], fill: '#19e6ff', x: 40, y: 40, width: 200, height: 200, locked: true }],
+      }],
+    };
+    // same artboard with the artboard-level effects removed must produce the identical transparent render
+    const withFx = parseTemplate(base);
+    const withoutFx = parseTemplate({ ...base, id: 'fx-transparent2', artboards: [{ ...base.artboards[0], vignette: undefined, texture: undefined }] });
+    const a = await renderToBuffer(resolveArtboard(withFx, null, EMPTY_BRAND), { scale: 0.5, format: 'png' });
+    const b = await renderToBuffer(resolveArtboard(withoutFx, null, EMPTY_BRAND), { scale: 0.5, format: 'png' });
+    expect(Buffer.compare(a.buffer, b.buffer)).toBe(0);
+  });
+});

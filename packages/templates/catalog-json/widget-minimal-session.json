@@ -141,6 +141,15 @@
             "easing": "ease-out",
             "intensity": 1
           },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 8,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.4
+          },
           "type": "shape",
           "shape": "ellipse",
           "fill": {

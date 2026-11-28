@@ -98,6 +98,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -250,6 +264,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000A6",
+            "blur": 40,
+            "x": 0,
+            "y": 20
+          },
           "type": "shape",
           "shape": "rect",
           "stroke": {
@@ -272,6 +292,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "innerShadow": {
+            "color": "#000000B3",
+            "blur": 16,
+            "x": 0,
+            "y": 4
+          },
           "type": "image",
           "src": {
             "ref": "photo"
@@ -352,6 +378,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.25,
+            "size": 0,
+            "angle": 135,
+            "light": "#ffffff",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {

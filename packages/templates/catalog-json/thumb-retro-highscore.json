@@ -97,6 +97,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06010F",
+        "intensity": 0.48,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "noise",
+        "intensity": 0.3,
+        "scale": 1,
+        "color": "#3DDCFF",
+        "blend": "screen",
+        "opacity": 0.12,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -468,6 +482,18 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000077",
+            "blur": 34,
+            "x": 0,
+            "y": 16
+          },
+          "innerShadow": {
+            "color": "#00000088",
+            "blur": 18,
+            "x": 0,
+            "y": 4
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#1B0B33",
@@ -640,6 +666,25 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.32,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#000000",
+            "inset": false
+          },
+          "texture": {
+            "type": "speckle",
+            "intensity": 0.5,
+            "scale": 1,
+            "color": {
+              "ref": "accent"
+            },
+            "blend": "screen",
+            "opacity": 0.4,
+            "seed": 1
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -764,6 +809,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",

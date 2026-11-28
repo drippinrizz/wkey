@@ -56,6 +56,10 @@ export interface DocTheme {
   radius: number;
   cardStroke?: Obj;
   cardShadow?: Obj;
+  /** subtle raised edge light on cards (light/paper themes only — keep dark themes to shadow+stroke) */
+  cardBevel?: Obj;
+  /** board-level filmic depth (vignette + grain) spread into opaque artboard opts via boardDepth() */
+  depth?: { vignette?: Obj; texture?: Obj };
   photoFilters?: Obj;
   /** default creator photo + partner logo for this surface */
   photo: string;
@@ -217,14 +221,20 @@ export function kicker(th: DocTheme, x: number, y: number, s: string, o: { size?
 }
 
 /** Rounded / framed card using the theme's panel treatment. */
-export function card(th: DocTheme, b: Box, o: { fill?: unknown; radius?: number; stroke?: Obj | null; shadow?: Obj | null; visibleWhen?: string } = {}): Obj {
+export function card(th: DocTheme, b: Box, o: { fill?: unknown; radius?: number; stroke?: Obj | null; shadow?: Obj | null; bevel?: Obj | null; visibleWhen?: string } = {}): Obj {
   return rect(b, {
     fill: o.fill ?? th.panel,
     radius: o.radius ?? th.radius,
     ...(o.stroke === null ? {} : th.cardStroke || o.stroke ? { stroke: o.stroke ?? th.cardStroke } : {}),
     ...(o.shadow === null ? {} : th.cardShadow || o.shadow ? { shadow: o.shadow ?? th.cardShadow } : {}),
+    ...(o.bevel === null ? {} : th.cardBevel || o.bevel ? { bevel: o.bevel ?? th.cardBevel } : {}),
     ...(o.visibleWhen ? { visibleWhen: o.visibleWhen } : {}),
   });
+}
+
+/** Board-level filmic depth (faint vignette + fine grain) for OPAQUE document artboards. Spread into artboard opts. */
+export function boardDepth(th: DocTheme): { vignette?: Obj; texture?: Obj } {
+  return th.depth ?? {};
 }
 
 export const hair = (th: DocTheme, b: Box, o: Obj = {}) => rect(b, { fill: th.hair, ...o });

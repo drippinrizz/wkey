@@ -388,6 +388,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -400,6 +414,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#1111110F",
+            "blur": 30,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#EAE8E2",
@@ -723,6 +743,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -848,6 +882,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#1111110F",
+            "blur": 30,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#EAE8E2",
@@ -1302,6 +1342,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -2079,6 +2133,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -2647,6 +2715,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -3115,6 +3197,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -3212,6 +3308,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#1111110F",
+            "blur": 30,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#EAE8E2",
@@ -3394,6 +3496,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#1111110F",
+            "blur": 30,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -3572,6 +3680,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#1111110F",
+            "blur": 30,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#EAE8E2",
@@ -3814,6 +3928,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.06,
+        "size": 0.6
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.1,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.16,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",

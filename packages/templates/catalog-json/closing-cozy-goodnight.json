@@ -130,6 +130,14 @@
             "x": 0,
             "y": 18
           },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -332,6 +340,12 @@
             "easing": "ease-out",
             "intensity": 0.3
           },
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
           "type": "image",
           "src": {
             "ref": "avatar"
@@ -409,6 +423,23 @@
             "loop": false,
             "easing": "spring",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 20,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.45
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -550,6 +581,14 @@
             "blur": 50,
             "x": 0,
             "y": 18
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -753,6 +792,12 @@
             "easing": "ease-out",
             "intensity": 0.3
           },
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
           "type": "image",
           "src": {
             "ref": "avatar"
@@ -830,6 +875,23 @@
             "loop": false,
             "easing": "spring",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 20,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.45
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -978,6 +1040,14 @@
             "blur": 50,
             "x": 0,
             "y": 18
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -1181,6 +1251,12 @@
             "easing": "ease-out",
             "intensity": 0.3
           },
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
           "type": "image",
           "src": {
             "ref": "avatar"
@@ -1258,6 +1334,23 @@
             "loop": false,
             "easing": "spring",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 20,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.45
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",

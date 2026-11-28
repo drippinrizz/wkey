@@ -153,6 +153,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#8A86A0",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#D6D2E6",
@@ -282,6 +290,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000055",
+            "blur": 30,
+            "x": 0,
+            "y": 14
+          },
           "type": "shape",
           "shape": "rect",
           "stroke": {
@@ -438,6 +452,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#8A86A0",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#D6D2E6",
@@ -651,6 +673,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.8
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "shape",
           "shape": "rect",

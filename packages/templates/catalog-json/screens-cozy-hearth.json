@@ -237,6 +237,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#3B2A22",
+        "intensity": 0.26,
+        "size": 0.46
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#8A6A50",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "scene",
@@ -288,6 +302,48 @@
         },
         {
           "id": "d02",
+          "x": -300,
+          "y": -260,
+          "width": 1200,
+          "height": 980,
+          "rotation": 0,
+          "opacity": 0.5,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.5,
+            "stops": [
+              {
+                "offset": 0,
+                "color": {
+                  "ref": "primary"
+                }
+              },
+              {
+                "offset": 0.55,
+                "color": {
+                  "ref": "primary"
+                }
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
           "x": 460,
           "y": 170,
           "width": 1000,
@@ -303,6 +359,14 @@
             "x": 0,
             "y": 20
           },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -312,7 +376,7 @@
           "chamfer": 0
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 480,
           "y": 190,
           "width": 960,
@@ -337,7 +401,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 460,
           "y": 170,
           "width": 1000,
@@ -355,7 +419,7 @@
           "seed": 5
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 460,
           "y": 170,
           "width": 1000,
@@ -405,7 +469,7 @@
           "chamfer": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 390,
           "y": 110,
           "width": 170,
@@ -429,7 +493,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 390,
           "y": 110,
           "width": 170,
@@ -451,7 +515,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 490,
           "y": 90,
           "width": 120,
@@ -473,7 +537,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 490,
           "y": 90,
           "width": 120,
@@ -495,7 +559,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 1340,
           "y": 780,
           "width": 170,
@@ -519,7 +583,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 1340,
           "y": 780,
           "width": 170,
@@ -541,7 +605,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 1310,
           "y": 230,
           "width": 90,
@@ -655,7 +719,7 @@
           "skewX": 0
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 760,
           "y": 640,
           "width": 400,
@@ -666,6 +730,20 @@
           "visible": true,
           "visibleWhen": "showCountdown",
           "locked": true,
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -710,7 +788,7 @@
           }
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 580,
           "y": 640,
           "width": 760,
@@ -721,6 +799,20 @@
           "visible": true,
           "visibleWhen": "showSchedule",
           "locked": true,
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -761,7 +853,7 @@
           "skewX": 0
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 660,
           "y": 930,
           "width": 600,
@@ -777,6 +869,14 @@
             "x": 0,
             "y": 12
           },
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A2922",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",
@@ -784,7 +884,7 @@
           "chamfer": 0
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 690,
           "y": 948,
           "width": 34,
@@ -801,6 +901,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.55
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.55
           },
           "type": "vector",
           "path": "M12 21l-1.4-1.3C5.4 15 2 12 2 8.3C2 5.3 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.1C13.3 3.8 15 3 16.7 3C19.7 3 22 5.3 22 8.3c0 3.7-3.4 6.7-8.6 11.4Z",
@@ -847,7 +956,7 @@
           }
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 300,
           "y": 240,
           "width": 60,
@@ -865,6 +974,13 @@
             "easing": "ease-out",
             "intensity": 0.7
           },
+          "glow": {
+            "color": "#FFF8EE",
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.5
+          },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
           "viewBox": [
@@ -877,7 +993,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 1560,
           "y": 420,
           "width": 44,
@@ -895,6 +1011,13 @@
             "easing": "ease-out",
             "intensity": 0.7
           },
+          "glow": {
+            "color": "#FFF8EE",
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.5
+          },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
           "viewBox": [
@@ -907,7 +1030,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d19",
+          "id": "d20",
           "x": 1620,
           "y": 760,
           "width": 30,
@@ -924,6 +1047,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.7
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.55
           },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",

@@ -114,6 +114,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 20,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12E6",
@@ -154,6 +160,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.6
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -307,6 +322,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "shape",
           "shape": "rect",
