@@ -32,10 +32,10 @@ export function applyBrand(style: WidgetStyle, brand: BrandProfile): WidgetStyle
   return {
     ...style,
     preset: null,
-    textColor: c.text.toUpperCase(),
-    accentColor: c.primary.toUpperCase(),
-    trackColor: `${c.text.toUpperCase()}26`,
-    plateColor: c.background.toUpperCase(),
+    textColor: (c.text || style.textColor).toUpperCase(),
+    accentColor: (c.primary || style.accentColor).toUpperCase(),
+    trackColor: `${(c.text || style.textColor).toUpperCase().slice(0, 7)}26`,
+    plateColor: (c.background || style.plateColor).toUpperCase(),
     fontFamily: getFont(brand.fonts.display)?.family ?? style.fontFamily,
   };
 }

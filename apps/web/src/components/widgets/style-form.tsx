@@ -51,7 +51,7 @@ export function StyleForm({ style, onChange, brand, usesTrack, maxFont = 300 }: 
           <span>Use my brand colors</span>
           {brand ? (
             <span className="flex gap-1">
-              {[brand.colors.primary, brand.colors.text, brand.colors.background].map((c, i) => (
+              {[brand.colors.primary, brand.colors.text, brand.colors.background].filter(Boolean).map((c, i) => (
                 <span key={i} className="size-3 rounded-full border border-line-2" style={{ background: c }} />
               ))}
             </span>
