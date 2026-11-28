@@ -120,7 +120,7 @@ export function MerchPicker({ product, onColor }: { product: MerchProduct; onCol
         </button>
       </div>
       {msg && <p role="status" className="text-[14px] text-bone-2">{msg}</p>}
-      <p className="text-[13px] text-mute">Made to order and shipped by our print partner. Payment and shipping are handled on the secure checkout page.</p>
+      <p className="text-[13px] text-mute">Made to order and shipped by our print partner. Pay by card on the next page.</p>
     </div>
   );
 }

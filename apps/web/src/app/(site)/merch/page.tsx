@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Merch',
-  description: 'WKeyClub hoodies: the club logo in five colorways, plus Online and Offline. Heavyweight, made to order, shipped worldwide.',
+  description: 'WKeyClub hoodies: Hold W, Forward Only and No Reverse. Super heavyweight, oversized, made to order and shipped worldwide.',
   path: '/merch',
 });
 
