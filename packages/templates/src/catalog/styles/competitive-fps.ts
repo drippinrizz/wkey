@@ -1,0 +1,440 @@
+/**
+ * COMPETITIVE FPS — slanted type, kill-feed red, tournament ready.
+ * Gunmetal field, white type, red primary, amber accent. Russo One display (slanted) + Chakra Petch.
+ */
+import {
+  F, GUIDES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear, panelFields, panelIcons,
+  pattern, poly, radial, rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+} from '../kit';
+import { chamferPts, slantPts, chevrons, frame, segments, ticks } from '../deco';
+
+export const kit: StyleKit = {
+  key: 'competitive-fps',
+  palette: { bg: '#0D0F12', ink: '#F2F2EE', primary: '#FF3B3B', accent: '#FFB020' },
+  display: 'Russo One',
+  body: 'Chakra Petch',
+  bindDisplay: true,
+  bindSurface: true,
+};
+
+const BODY = 'Chakra Petch';
+const D = ref('displayFont');
+const DIM = '#F2F2EE99';
+const SKEW = 10;
+
+function field(w: number, h: number): Obj[] {
+  return [
+    rect([0, 0, w, h], { fill: radial(0.7, 0.2, 1, [0, '#FF3B3B1A'], [0.6, '#00000000']) }),
+    pattern([0, 0, w, h], 'diagonal', { color: '#FFFFFF08', spacing: 14, size: 1 }),
+    pattern([0, 0, w, h], 'noise', { color: '#FFFFFF', size: 1.5, seed: 9, opacity: 0.05 }),
+  ];
+}
+
+/** slanted plate */
+const plate = (b: Box, fill: unknown, o: Obj = {}) => poly(b, slantPts(b[2], b[3] * 0.3), { fill, ...o });
+
+/** small caps label */
+function tag(b: Box, s: string, o: Obj = {}): Obj {
+  return text(b, s, { font: BODY, weight: 700, size: 18, fill: DIM, letterSpacing: 0.2, transform: 'uppercase', locked: true, maxLines: 1, valign: 'middle', ...o });
+}
+
+/** kill-feed row: [killer] ⌖ [victim] on a dark slanted plate. */
+function feedRow(x: number, y: number, w: number, killer: string, victim: string, o: Obj = {}): Obj[] {
+  const h = 44;
+  return [
+    poly([x, y, w, h], slantPts(w, 10), { fill: alpha('#0D0F12', 0.85), ...o }),
+    rect([x + w - 6, y, 6, h], { fill: ref('primary'), ...o }),
+    text([x + 22, y, 150, h], killer, { font: BODY, weight: 700, size: 22, fill: ref('primary'), valign: 'middle', maxLines: 1, transform: 'uppercase', locked: true, ...o }),
+    vec([x + 180, y + 10, 24, 24], ICONS.star, [0, 0, 24, 24], { fill: ref('ink'), ...o }),
+    text([x + 216, y, w - 240, h], victim, { font: BODY, weight: 700, size: 22, fill: ref('ink'), valign: 'middle', maxLines: 1, transform: 'uppercase', locked: true, ...o }),
+  ];
+}
+
+/** Original rank emblem: shield with n chevrons (viewBox 100×120). */
+function emblemPath(n: number): string {
+  let d = 'M50 0L100 18V62C100 92 78 110 50 120C22 110 0 92 0 62V18Z M50 10L10 25V62C10 86 28 101 50 109C72 101 90 86 90 62V25Z';
+  for (let i = 0; i < n; i++) {
+    const y = 34 + i * 20;
+    d += `M22 ${y + 10}L50 ${y}L78 ${y + 10}V${y + 20}L50 ${y + 10}L22 ${y + 20}Z`;
+  }
+  return d;
+}
+
+/* ------------------------------------------------------------------ thumbnail: CLUTCH */
+
+function thumbClutch() {
+  const W = 1280;
+  const H = 720;
+  return template({
+    id: 'thumb-fps-clutch',
+    name: 'Clutch — Competitive FPS Thumbnail',
+    kind: 'thumbnail',
+    style: 'competitive-fps',
+    description: 'Slanted impact headline on a red plate, kill-feed callouts and a lit cutout. For clutches, aces and highlight reels.',
+    tags: ['fps', 'clutch', 'ace', 'highlights', 'valorant-style', 'cs-style'],
+    fields: [
+      F.text('title', 'Headline', '1V5', { maxLength: 12 }),
+      F.text('title2', 'Second line', 'CLUTCH', { maxLength: 16 }),
+      F.text('feed1', 'Feed line 1', 'HEADSHOT', { maxLength: 14 }),
+      F.text('feed2', 'Feed line 2', 'WALLBANG', { maxLength: 14 }),
+      F.image('photo', 'Cutout photo', SAMPLE.cutoutMono),
+      F.image('scene', 'Background image', SAMPLE.arena),
+      brandField.handle(),
+      ...styleFields(kit),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          image([0, 0, W, H], ref('scene'), { id: 'scene', name: 'Background image', filters: { grayscale: 0.5, brightness: 0.6, contrast: 1.2 } }),
+          rect([0, 0, W, H], { fill: ref('primary'), blend: 'multiply', opacity: 0.55 }),
+          rect([0, 0, W, H], { fill: linear(0, [0.15, ref('bg')], [0.6, '#00000000']) }),
+          ...field(W, H),
+          poly([640, 0, 640, 720], [[0.35, 0], [1, 0], [1, 1], [0, 1]], { fill: linear(90, [0, '#00000000'], [1, alpha('#FF3B3B', 0.35)]) }),
+          image([700, 40, 620, 680], ref('photo'), { id: 'photo', name: 'Cutout photo', fit: 'contain', focusY: 1, shadow: { color: alpha('#FF3B3B', 0.9), blur: 60 } }),
+          text([40, 60, 700, 300], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 300, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'bottom', stroke: { color: ref('bg'), width: 6 }, shadow: { color: '#000000CC', blur: 0, x: 12, y: 12 } }),
+          plate([24, 370, 700, 140], ref('primary')),
+          text([60, 376, 640, 128], '{{title2}}', { id: 'title2', name: 'Second line', font: D, size: 120, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          ...feedRow(40, 548, 420, '{{handle}}', '{{feed1}}'),
+          ...feedRow(40, 600, 420, '{{handle}}', '{{feed2}}'),
+          chevrons([1110, 52, 120, 40], ref('accent'), 3),
+        ],
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+      ),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ thumbnail: RANK UP */
+
+function thumbRank() {
+  const W = 1280;
+  const H = 720;
+  return template({
+    id: 'thumb-fps-rankup',
+    name: 'Rank Up — Competitive FPS Thumbnail',
+    kind: 'thumbnail',
+    style: 'competitive-fps',
+    description: 'From-to rank progression with two original emblems, a diagonal split and a slanted headline. Made for ranked series and coaching videos.',
+    tags: ['ranked', 'rank up', 'coaching', 'series', 'fps'],
+    fields: [
+      F.text('title', 'Headline', 'UNRANKED TO ELITE', { maxLength: 30 }),
+      F.text('fromLabel', 'From', 'BRONZE', { maxLength: 12 }),
+      F.text('toLabel', 'To', 'ELITE', { maxLength: 12 }),
+      F.text('episode', 'Episode', 'EP 01', { maxLength: 8 }),
+      ...styleFields(kit),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...field(W, H),
+          poly([0, 0, W, H], [[0.56, 0], [1, 0], [1, 1], [0.44, 1]], { fill: linear(120, [0, ref('primary')], [1, alpha('#7A0F14', 1)]) }),
+          pattern([0, 0, W, H], 'diagonal', { color: '#00000022', spacing: 22, size: 6 }),
+          rect([0, 0, W, H], { fill: radial(0.3, 0.45, 0.5, [0, '#FFFFFF14'], [1, '#00000000']) }),
+          vec([180, 140, 220, 264], emblemPath(1), [0, 0, 100, 120], { fill: '#8C8C86', fillRule: 'evenodd' }),
+          tag([140, 420, 300, 40], '{{fromLabel}}', { fill: '#8C8C86', size: 30, align: 'center', locked: false, id: 'fromLabel', name: 'From' }),
+          chevrons([540, 230, 200, 90], ref('ink'), 3, { opacity: 0.9 }),
+          vec([840, 90, 300, 360], emblemPath(3), [0, 0, 100, 120], { fill: ref('accent'), fillRule: 'evenodd', shadow: { color: alpha('#FFB020', 0.7), blur: 50 } }),
+          tag([840, 460, 300, 44], '{{toLabel}}', { fill: ref('ink'), size: 36, align: 'center', locked: false, id: 'toLabel', name: 'To' }),
+          plate([20, 548, 1020, 140], ref('bg')),
+          text([60, 552, 950, 132], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 104, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          text([52, 40, 160, 52], '{{episode}}', { id: 'episode', name: 'Episode', font: D, size: 40, fill: ref('bg'), align: 'center', valign: 'middle', skewX: SKEW, maxLines: 1, background: { fill: ref('ink'), paddingX: 14, paddingY: 2 } }),
+        ],
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+      ),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ stream screens: LOBBY */
+
+function screens() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-fps-lobby',
+    name: 'Lobby — Competitive FPS Stream Screens',
+    kind: 'stream-screen',
+    style: 'competitive-fps',
+    description: 'Tournament-broadcast style screens: slanted headline, match-start countdown, kill-feed style socials and a live clock. All six screens in one set.',
+    tags: ['starting soon', 'brb', 'offline', 'esports', 'fps'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'STARTING SOON', subline: 'Warming up. Queue pops in a minute.', extra: { status: 'MATCH STARTS IN', plateText: '' } },
+        brb: { headline: 'BE RIGHT BACK', subline: 'Tactical pause. Do not leave the lobby.', extra: { status: 'TACTICAL PAUSE', plateText: 'BACK IN 5' } },
+        intermission: { headline: 'INTERMISSION', subline: 'Halftime. Switching sides shortly.', extra: { status: 'HALFTIME', plateText: 'SIDES SWAP SOON' } },
+        'just-chatting': { headline: 'JUST CHATTING', subline: 'VOD review, questions and settings talk.', extra: { status: 'POST-GAME', plateText: 'ASK IN CHAT' } },
+        ending: { headline: 'GG — ENDING', subline: 'That is the match. Thanks for watching.', extra: { status: 'MATCH OVER', plateText: 'THANKS FOR WATCHING' } },
+        offline: { headline: 'OFFLINE', subline: 'Next scrim on the schedule below.', extra: { status: 'NEXT MATCH', plateText: '' } },
+      }),
+      F.text('status', 'Status label', 'MATCH STARTS IN', { maxLength: 24 }),
+      F.text('plateText', 'Plate text', '', { maxLength: 24, help: 'Shown in the lower plate on screens without a countdown or schedule.' }),
+      brandField.handle(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...field(W, H),
+          poly([0, 0, W, H], [[0.62, 0], [0.86, 0], [0.62, 1], [0.38, 1]], { fill: alpha('#FF3B3B', 0.08) }),
+          poly([0, 0, W, H], [[0.9, 0], [0.94, 0], [0.7, 1], [0.66, 1]], { fill: ref('primary'), opacity: 0.85, animation: anim('shimmer', { duration: 3000, loop: true }) }),
+          text([980, 140, 1000, 900], '{{handle}}', { font: D, size: 200, fill: '#FFFFFF06', skewX: SKEW, transform: 'uppercase', maxLines: 4, lineHeight: 0.95, locked: true, name: 'Ghost handle', align: 'right' }),
+          // header
+          plate([80, 70, 330, 54], ref('primary')),
+          text([104, 70, 290, 54], '@{{handle}}', { id: 'topHandle', name: 'Handle', font: BODY, weight: 700, size: 26, fill: ref('ink'), valign: 'middle', transform: 'uppercase', letterSpacing: 0.06, maxLines: 1 }),
+          tag([430, 70, 600, 54], 'LIVE BROADCAST  ·  BEST OF 3', { size: 20 }),
+          widget([1560, 74, 280, 46], 'clock', { id: 'clock', name: 'Clock', font: D, size: 34, fill: ref('ink'), align: 'right', config: { format: '12h' } }),
+          // headline block
+          tag([96, 330, 700, 40], '{{subline}}', { locked: false, id: 'subline', name: 'Subline', size: 26, fill: DIM, letterSpacing: 0.06, maxLines: 1 }),
+          text([80, 380, 1500, 260], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: 230, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: '#000000', blur: 0, x: 10, y: 10 } }),
+          rect([96, 664, 220, 10], { fill: ref('primary') }),
+          rect([326, 664, 60, 10], { fill: ref('accent') }),
+          // countdown / schedule plate
+          plate([80, 740, 760, 170], alpha('#0D0F12', 0.92)),
+          poly([80, 740, 60, 170], slantPts(60, 51), { fill: ref('primary') }),
+          text([170, 752, 600, 40], '{{status}}', { id: 'status', name: 'Status label', font: BODY, weight: 700, size: 26, fill: ref('primary'), letterSpacing: 0.2, maxLines: 1, valign: 'middle', transform: 'uppercase' }),
+          widget([160, 792, 620, 110], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 104, fill: ref('ink'), align: 'left', config: countdownConfig('LIVE'), visibleWhen: 'showCountdown' }),
+          text([170, 800, 640, 96], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 58, fill: ref('ink'), skewX: SKEW, maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule' }),
+          text([170, 800, 640, 96], '{{plateText}}', { id: 'plateText', name: 'Plate text', font: D, size: 58, fill: ref('ink'), skewX: SKEW, maxLines: 1, valign: 'middle', transform: 'uppercase' }),
+          // socials as kill feed
+          poly([1240, 920, 600, 60], slantPts(600, 14), { fill: alpha('#0D0F12', 0.92) }),
+          rect([1834, 920, 6, 60], { fill: ref('primary') }),
+          vec([1268, 936, 28, 28], ICONS.play, [0, 0, 24, 24], { fill: ref('primary') }),
+          widget([1310, 922, 500, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, size: 28, weight: 700, fill: ref('ink'), align: 'left', transform: 'uppercase', letterSpacing: 0.06, config: rotatorConfig(4000) }),
+          tag([80, 990, 900, 30], 'SERVER NA-EAST   ·   TICK 128   ·   PING 12MS', { size: 16, fill: '#F2F2EE55' }),
+          segments([1240, 1000, 600, 6], '#F2F2EE22', 24, 6),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+      ),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ overlay: KILLCAM */
+
+function overlay() {
+  const W = 1920;
+  const H = 1080;
+  const cam: Box = [36, 700, 540, 304];
+  return template({
+    id: 'overlay-fps-killcam',
+    name: 'Killcam — Competitive FPS Overlay',
+    kind: 'overlay',
+    style: 'competitive-fps',
+    description: 'Gameplay overlay with a chamfered webcam, slanted name plate, kill-feed style follower and sub alerts and a socials ticker. Transparent PNG or hosted OBS browser source.',
+    tags: ['free twitch overlay', 'fps overlay', 'webcam', 'kick overlay'],
+    tier: 'free',
+    fields: [
+      brandField.handle(),
+      brandField.socials(),
+      F.text('latestFollow', 'Latest follower', 'username', { group: 'widget' }),
+      F.text('latestSub', 'Latest subscriber', 'username', { group: 'widget' }),
+      F.text('record', 'Record', 'W 12 · L 3', { maxLength: 16 }),
+      ...styleFields(kit),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          poly([cam[0] - 10, cam[1] - 10, cam[2] + 20, cam[3] + 20], chamferPts(cam[2] + 20, cam[3] + 20, 28, ['tl', 'br']), {
+            fill: '#00000000',
+            stroke: { color: ref('ink'), width: 3 },
+          }),
+          poly([cam[0] - 10, cam[1] - 10, 120, 8], slantPts(120, 6), { fill: ref('primary') }),
+          poly([cam[0] + cam[2] - 110, cam[1] + cam[3] + 2, 120, 8], slantPts(120, 6), { fill: ref('primary') }),
+          // name plate
+          plate([cam[0] + 20, cam[1] - 70, 400, 52], alpha('#0D0F12', 0.92)),
+          poly([cam[0] + 20, cam[1] - 70, 40, 52], slantPts(40, 15), { fill: ref('primary') }),
+          text([cam[0] + 70, cam[1] - 70, 330, 52], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 34, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          plate([cam[0] + 400, cam[1] - 70, 160, 52], ref('accent')),
+          text([cam[0] + 420, cam[1] - 70, 120, 52], '{{record}}', { id: 'record', name: 'Record', font: BODY, weight: 700, size: 22, fill: ref('bg'), align: 'center', valign: 'middle', maxLines: 1 }),
+          // event feed (top right)
+          poly([1460, 36, 424, 40], slantPts(424, 10), { fill: alpha('#0D0F12', 0.9) }),
+          rect([1878, 36, 6, 40], { fill: ref('primary') }),
+          tag([1480, 36, 120, 40], 'FOLLOW', { size: 16, fill: ref('primary') }),
+          widget([1600, 38, 260, 36], 'label', { id: 'follow', name: 'Latest follower', font: BODY, size: 22, weight: 700, fill: ref('ink'), align: 'left', transform: 'uppercase', config: { text: '{{latestFollow}}' } }),
+          poly([1460, 84, 424, 40], slantPts(424, 10), { fill: alpha('#0D0F12', 0.9) }),
+          rect([1878, 84, 6, 40], { fill: ref('accent') }),
+          tag([1480, 84, 120, 40], 'SUB', { size: 16, fill: ref('accent') }),
+          widget([1600, 86, 260, 36], 'label', { id: 'sub', name: 'Latest subscriber', font: BODY, size: 22, weight: 700, fill: ref('ink'), align: 'left', transform: 'uppercase', config: { text: '{{latestSub}}' } }),
+          // socials ticker bottom right
+          poly([1300, 1012, 584, 40], slantPts(584, 12), { fill: alpha('#0D0F12', 0.9) }),
+          widget([1330, 1014, 530, 36], 'rotator', { id: 'socials', name: 'Socials', font: BODY, size: 22, weight: 700, fill: ref('ink'), align: 'right', transform: 'uppercase', letterSpacing: 0.08, config: rotatorConfig(5000) }),
+          poly([1300, 1012, 36, 40], slantPts(36, 12), { fill: ref('primary') }),
+        ],
+        {
+          label: '1080p canvas',
+          platforms: ['obs', 'twitch', 'kick', 'youtube'],
+          transparent: true,
+          guides: [
+            { label: 'Webcam', x: cam[0], y: cam[1], width: cam[2], height: cam[3], kind: 'webcam' },
+            { label: 'Event feed', x: 1460, y: 36, width: 424, height: 88, kind: 'note' },
+          ],
+        },
+      ),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ webcam: FRAG */
+
+function webcam() {
+  const W = 1920;
+  const H = 1080;
+  const cam: Box = [1320, 640, 560, 315];
+  return template({
+    id: 'webcam-fps-frag',
+    name: 'Frag — Competitive FPS Webcam Frame',
+    kind: 'webcam-frame',
+    style: 'competitive-fps',
+    description: 'Chamfered camera frame with red slash accents, a slanted handle plate and a live session timer.',
+    tags: ['webcam frame', 'facecam', 'fps'],
+    fields: [brandField.handle(), F.toggle('showTimer', 'Show session timer', true), ...styleFields(kit)],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          poly([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], chamferPts(cam[2] + 16, cam[3] + 16, 30, ['tr', 'bl']), { fill: '#00000000', stroke: { color: ref('primary'), width: 5 } }),
+          poly([cam[0] + cam[2] - 150, cam[1] - 20, 170, 12], slantPts(170, 8), { fill: ref('ink') }),
+          poly([cam[0] - 20, cam[1] + cam[3] + 8, 140, 12], slantPts(140, 8), { fill: ref('ink') }),
+          plate([cam[0] + 40, cam[1] + cam[3] + 30, 380, 56], alpha('#0D0F12', 0.94)),
+          poly([cam[0] + 40, cam[1] + cam[3] + 30, 44, 56], slantPts(44, 17), { fill: ref('primary') }),
+          text([cam[0] + 96, cam[1] + cam[3] + 30, 300, 56], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 36, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          plate([cam[0] + 400, cam[1] + cam[3] + 30, 160, 56], ref('primary'), { visibleWhen: 'showTimer' }),
+          widget([cam[0] + 420, cam[1] + cam[3] + 32, 124, 52], 'session-timer', { id: 'timer', name: 'Session timer', font: D, size: 26, fill: ref('ink'), align: 'center', config: { format: 'hh:mm:ss' }, visibleWhen: 'showTimer' }),
+        ],
+        { label: '1080p canvas', platforms: ['obs', 'twitch', 'kick'], transparent: true, guides: [{ label: 'Webcam', x: cam[0], y: cam[1], width: cam[2], height: cam[3], kind: 'webcam' }] },
+      ),
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ closing: GG */
+
+function closing() {
+  const fields = [
+    F.text('headline', 'Headline', 'GG WP', { maxLength: 16 }),
+    F.text('cta', 'Call to action', 'SUBSCRIBE', { maxLength: 20 }),
+    F.text('cta2', 'Secondary line', 'NEW RANKED EPISODES WEEKLY', { maxLength: 36 }),
+    brandField.handle(),
+    brandField.avatar(),
+    ...styleFields(kit),
+  ];
+  const slot = (b: Box, accent: unknown, i: number, lab: string): Obj[] => [
+    poly(b, chamferPts(b[2], b[3], 30, ['tl', 'br']), { fill: '#00000080', stroke: { color: accent, width: 4 }, animation: enter('scale-in', i) }),
+    tag([b[0], b[1] + b[3] + 10, 400, 34], lab, { fill: accent, size: 22, animation: enter('fade-in', i + 1) }),
+  ];
+  const landscape = artboard(
+    'landscape',
+    1920,
+    1080,
+    [
+      ...field(1920, 1080),
+      poly([0, 0, 1920, 1080], [[0.8, 0], [0.86, 0], [0.62, 1], [0.56, 1]], { fill: ref('primary'), opacity: 0.18 }),
+      text([80, 70, 1100, 250], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: 240, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: '#000000', blur: 0, x: 10, y: 10 }, animation: enter('slide-right', 0) }),
+      ...slot([96, 400, 800, 450], ref('primary'), 1, 'NEXT MATCH ›'),
+      ...slot([960, 400, 800, 450], ref('ink'), 2, 'HIGHLIGHTS ›'),
+      image([1520, 90, 220, 220], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('primary'), width: 6 }, animation: enter('scale-in', 2) }),
+      plate([1120, 120, 380, 80], ref('primary'), { animation: enter('slide-left', 3) }),
+      text([1150, 120, 330, 80], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 50, fill: ref('ink'), skewX: SKEW, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('slide-left', 3) }),
+      tag([1100, 214, 400, 34], '@{{handle}}', { fill: ref('ink'), size: 24, align: 'right', animation: enter('fade-in', 4) }),
+      tag([96, 940, 1000, 40], '{{cta2}}', { fill: DIM, size: 24, animation: enter('fade-in', 5) }),
+    ],
+    {
+      label: CLOSING_SIZES.landscape.label,
+      platforms: CLOSING_SIZES.landscape.platforms,
+      background: ref('bg'),
+      durationMs: 7000,
+      guides: [
+        { label: 'End-screen video', x: 96, y: 400, width: 800, height: 450, kind: 'note' },
+        { label: 'End-screen video', x: 960, y: 400, width: 800, height: 450, kind: 'note' },
+        { label: 'Subscribe element', x: 1520, y: 90, width: 220, height: 220, kind: 'note' },
+      ],
+    },
+  );
+  const tall = (id: 'vertical' | 'square', w: number, h: number) => {
+    const v = id === 'vertical';
+    const top = v ? 330 : 90;
+    return artboard(
+      id,
+      w,
+      h,
+      [
+        ...field(w, h),
+        poly([0, 0, w, h], [[0.7, 0], [0.82, 0], [0.3, 1], [0.18, 1]], { fill: ref('primary'), opacity: 0.16 }),
+        image([w / 2 - 150, top, 300, 300], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('primary'), width: 8 }, animation: enter('scale-in', 0) }),
+        text([40, top + 330, w - 80, v ? 300 : 230], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: v ? 260 : 220, fill: ref('ink'), skewX: SKEW, align: 'center', transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: '#000000', blur: 0, x: 10, y: 10 }, animation: enter('slide-up', 1) }),
+        plate([w / 2 - 300, top + (v ? 680 : 590), 600, 110], ref('primary'), { animation: enter('scale-in', 2) }),
+        text([w / 2 - 260, top + (v ? 680 : 590), 520, 110], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 70, fill: ref('ink'), skewX: SKEW, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('scale-in', 2) }),
+        tag([60, top + (v ? 810 : 720), w - 120, 44], '@{{handle}}  ·  {{cta2}}', { fill: DIM, size: 26, align: 'center', animation: enter('fade-in', 3) }),
+      ],
+      {
+        label: CLOSING_SIZES[id].label,
+        platforms: CLOSING_SIZES[id].platforms,
+        background: ref('bg'),
+        durationMs: 6000,
+        guides: v ? GUIDES.verticalUi() : [],
+      },
+    );
+  };
+  return template({
+    id: 'closing-fps-gg',
+    name: 'GG — Competitive FPS Closing Card',
+    kind: 'closing-card',
+    style: 'competitive-fps',
+    description: 'Animated “GG WP” outro with chamfered end-screen slots, a slanted subscribe plate and vertical + square cuts for Shorts, TikTok and Reels.',
+    tags: ['end screen', 'outro', 'gg', 'fps'],
+    fields,
+    artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
+  });
+}
+
+/* ------------------------------------------------------------------ panels: LOADOUT */
+
+function panels() {
+  const W = 320;
+  const H = 100;
+  return template({
+    id: 'panels-fps-loadout',
+    name: 'Loadout — Competitive FPS Twitch Panels',
+    kind: 'panel',
+    style: 'competitive-fps',
+    description: 'Slanted Twitch About panels with red slash accents and matching icons. Seven labels included.',
+    tags: ['twitch panels', 'fps', 'esports'],
+    fields: [...panelFields(), ...styleFields(kit)],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          poly([0, 8, W, H - 16], slantPts(W, 18), { fill: ref('bg') }),
+          pattern([0, 8, W, H - 16], 'diagonal', { color: '#FFFFFF08', spacing: 8, size: 1 }),
+          poly([4, 8, 70, H - 16], slantPts(70, 18), { fill: ref('primary') }),
+          ...panelIcons([24, 32, 36, 36], ref('ink')),
+          text([94, 8, 200, H - 16], '{{title}}', { id: 'title', name: 'Title', font: D, size: 38, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
+          poly([240, H - 14, 70, 6], slantPts(70, 4), { fill: ref('accent') }),
+          ticks([200, 12, 90, 8], '#F2F2EE33', 12, { every: 4 }),
+        ],
+        { label: 'Twitch panel', platforms: ['twitch'] },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumbClutch(), thumbRank(), screens(), overlay(), webcam(), closing(), panels()];
+void frame;
