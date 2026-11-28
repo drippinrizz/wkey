@@ -8,9 +8,11 @@ export type RasterFormat = 'png' | 'jpg' | 'webp';
 export interface ExportRequest {
   projectId: string;
   artboardId?: string;
-  format: RasterFormat;
+  format: RasterFormat | 'pdf';
   scale?: number;
   forceSelect?: { key: string; value: string };
+  /** pdf: pages to include, in order (default: every artboard) */
+  artboardIds?: string[];
 }
 
 export interface ExportResult {
@@ -34,6 +36,11 @@ export async function serverExport(req: ExportRequest, onStatus?: (s: string) =>
   }
   if (res.status !== 'succeeded' || !res.downloadUrl) throw new ApiError(500, 'export_failed', res.error ?? 'Export failed');
   return res;
+}
+
+/** One multi-page PDF of every artboard (or the given pages), rendered server-side at print quality. */
+export function exportPdf(projectId: string, onStatus?: (s: string) => void, artboardIds?: string[]): Promise<ExportResult> {
+  return serverExport({ projectId, format: 'pdf', ...(artboardIds?.length ? { artboardIds } : {}) }, onStatus);
 }
 
 export function triggerDownload(url: string, filename?: string) {

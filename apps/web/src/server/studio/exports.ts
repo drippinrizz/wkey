@@ -14,7 +14,7 @@ import type { SessionUser } from '@/server/auth';
 import { assertUuid, loadStudioTemplate, publicDir, unlockProductsFor } from './common';
 import { getProject } from './projects';
 import { hasSavedBrand } from './pages';
-import { claimJob, jobImageSources, processClaimedJob, refusedImageSources, type ExportDeps, type ExportJobInput, type ExportJobRow } from './export-core';
+import { claimJob, jobImageSources, pdfPageScale, processClaimedJob, refusedImageSources, type ExportDeps, type ExportJobInput, type ExportJobRow } from './export-core';
 
 /** Exports per rolling 24h for an account (cost control). Tune here. */
 export const EXPORT_DAILY_LIMIT = 40;
@@ -26,7 +26,9 @@ export const INLINE_WAIT_MS = 20_000;
 export const ExportBody = z.object({
   projectId: z.string(),
   artboardId: z.string().max(40).optional(),
-  format: z.enum(['png', 'jpg', 'webp']),
+  /** pdf = one multi-page document of every artboard (or `artboardIds`, in that order) */
+  format: z.enum(['png', 'jpg', 'webp', 'pdf']),
+  artboardIds: z.array(z.string().max(40)).min(1).max(12).optional(),
   scale: z.number().min(0.25).max(4).optional(),
   /** stream-screen sets: render one option of a select field (its presets apply) */
   forceSelect: z.object({ key: z.string().max(60), value: z.string().max(60) }).optional(),
@@ -93,7 +95,8 @@ export async function requestExport(user: SessionUser, body: z.infer<typeof Expo
   const template = st.template;
   await gate(user, template.id);
 
-  if (body.format !== 'png' && !template.exportFormats.includes(body.format)) throw badRequest(`This template exports as ${template.exportFormats.filter((f) => ['png', 'jpg', 'webp'].includes(f)).join(', ') || 'png'}`);
+  if (body.format !== 'png' && !template.exportFormats.includes(body.format)) throw badRequest(`This template exports as ${template.exportFormats.filter((f) => ['png', 'jpg', 'webp', 'pdf'].includes(f)).join(', ') || 'png'}`);
+  if (body.format === 'pdf') return requestPdfExport(user, body, project, template, deps);
   const artboard = getArtboard(template, body.artboardId ?? project.document.artboardId);
   if (body.artboardId && artboard.id !== body.artboardId) throw badRequest('Unknown artboard');
   const scale = Math.min(body.scale ?? 1, template.maxExportScale);
@@ -113,6 +116,38 @@ export async function requestExport(user: SessionUser, body: z.infer<typeof Expo
   const pixels = artboard.width * artboard.height * scale * scale;
   if (pixels > INLINE_MAX_PIXELS || pixels > DEFAULT_MAX_PIXELS) return { jobId: job.id, status: 'queued' };
 
+  const claimed = await claimJob(sql, job.id);
+  if (!claimed) return { jobId: job.id, status: 'queued' };
+  const run = processClaimedJob(deps, claimed);
+  const done = await Promise.race([run, new Promise<null>((r) => setTimeout(() => r(null), INLINE_WAIT_MS))]);
+  if (!done) return { jobId: job.id, status: 'running' };
+  return statusOf(done);
+}
+
+/** Multi-page PDF: same gate / quota / SSRF checks as rasters, one job and one quota unit for the whole document. */
+async function requestPdfExport(user: SessionUser, body: z.infer<typeof ExportBody>, project: Awaited<ReturnType<typeof getProject>>, template: Template, deps: ExportDeps): Promise<ExportStatus> {
+  const known = new Set(template.artboards.map((a) => a.id));
+  const ids = body.artboardIds ? [...new Set(body.artboardIds)] : template.artboards.map((a) => a.id);
+  if (ids.some((id) => !known.has(id))) throw badRequest('Unknown artboard');
+  const brand = project.document.brandSync && (await hasSavedBrand(user.id)) ? await getBrand(user.id) : null;
+  const input: ExportJobInput = { document: project.document, templateVersion: template.version, brand, artboardIds: ids };
+  const refused = await refusedImageSources(sql, user.id, jobImageSources(template, input, ids[0]));
+  if (refused.length) throw new HttpError(422, 'image_refused', 'This design uses images you can’t export (only your own uploads and WKeyClub assets are allowed).', { refused });
+
+  const pageLabel = ids.length === template.artboards.length ? 'all' : ids.join(',').slice(0, 200);
+  const [job] = await sql<ExportJobRow[]>`
+    insert into export_jobs (user_id, project_id, template_id, artboard_id, format, scale, status, input)
+    values (${user.id}, ${project.id}, ${template.id}, ${pageLabel}, 'pdf', 1, 'queued', ${sql.json(input as never)})
+    returning *`;
+  await track('export_requested', { format: 'pdf', templateId: template.id, pages: ids.length }, { userId: user.id });
+
+  // pages render one at a time (each ≤ the inline pixel cap), so documents render inline
+  const pageTooBig = ids.some((id) => {
+    const a = template.artboards.find((x) => x.id === id)!;
+    const s = pdfPageScale(a.width, a.height);
+    return a.width * a.height * s * s > INLINE_MAX_PIXELS;
+  });
+  if (pageTooBig) return { jobId: job.id, status: 'queued' };
   const claimed = await claimJob(sql, job.id);
   if (!claimed) return { jobId: job.id, status: 'queued' };
   const run = processClaimedJob(deps, claimed);
