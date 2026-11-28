@@ -177,3 +177,22 @@
 .header-acid .bg-ink a {
   color: var(--color-bone) !important;
 }
+
+/* Members-only merch marquee (homepage, under the hero). Brand link, not decorative chrome. */
+@keyframes wkey-merch-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.wkey-merch-track {
+  animation: wkey-merch-scroll 48s linear infinite;
+  will-change: transform;
+}
+.wkey-merch:hover .wkey-merch-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wkey-merch-track {
+    animation: none;
+    transform: none;
+  }
+}

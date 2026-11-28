@@ -9,6 +9,7 @@ import { JsonLdScript } from '@/components/store/bits';
 import { ProductCard, toCardProduct } from '@/components/store/product-card';
 import { ProductImage } from '@/components/store/product-image';
 import { Hero } from '@/components/store/hero';
+import { MerchMarquee } from '@/components/store/merch-marquee';
 import { heroData } from '@/components/store/hero-data';
 import { products, storeCategories } from '@/components/store/queries';
 import { TOOL_BY_SLUG, FEATURED_TOOL_SLUGS } from '@/content/tools';
@@ -56,6 +57,8 @@ export default async function Home() {
           <h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">Design your whole stream in one place</h1>
         </Container>
       )}
+
+      <MerchMarquee />
 
       {categories.length > 0 && (
         <Container className="pb-12 pt-16">
