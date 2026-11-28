@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { FONT_FAMILIES, StyleKey } from '@wkey/templates';
 import { isValidTimeZone } from './time';
 
-export const WIDGET_TYPES = ['countdown', 'social-rotator', 'goal-bar', 'event-ticker', 'announcement', 'session-timer', 'clock'] as const;
+export const WIDGET_TYPES = ['countdown', 'social-rotator', 'goal-bar', 'event-ticker', 'announcement', 'session-timer', 'clock', 'chat-prompts'] as const;
 export const WidgetType = z.enum(WIDGET_TYPES);
 export type WidgetType = z.infer<typeof WidgetType>;
 
@@ -18,7 +18,28 @@ export const WIDGET_INFO: Record<WidgetType, { name: string; blurb: string }> = 
   announcement: { name: 'Announcement', blurb: 'One line of styled text. It can blink or pulse.' },
   'session-timer': { name: 'Session timer', blurb: 'Counts up from when OBS loads it, or from a start time you set.' },
   clock: { name: 'Clock', blurb: 'The current time in any timezone, in 12-hour or 24-hour format.' },
+  'chat-prompts': { name: 'Chat questions', blurb: 'Rotates questions for your chat to answer. AI writes fresh ones on the topic you pick while you are live.' },
 };
+
+export const PROMPT_TOPICS = [
+  { value: 'icebreakers', label: 'Icebreakers' },
+  { value: 'would-you-rather', label: 'Would you rather' },
+  { value: 'gaming', label: 'Gaming' },
+  { value: 'this-or-that', label: 'This or that' },
+  { value: 'hot-takes', label: 'Hot takes' },
+  { value: 'custom', label: 'My own topic' },
+] as const;
+export const PromptTopic = z.enum(['icebreakers', 'would-you-rather', 'gaming', 'this-or-that', 'hot-takes', 'custom']);
+export type PromptTopic = z.infer<typeof PromptTopic>;
+
+/** Starter questions shown until (or instead of) AI ones; also the preview content. */
+export const PROMPT_FALLBACKS = [
+  'What game should I try next?',
+  'Best snack while gaming?',
+  'What was your first ever game?',
+  'Controller or keyboard, and why?',
+  'What song is stuck in your head?',
+];
 
 /** #rrggbb or #rrggbbaa (what <input type=color> + an alpha slider produce) */
 export const HexColor = z.string().regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, 'Use a hex color like #C6FF3D');
@@ -113,7 +134,18 @@ export const ClockConfig = z.object({
   style: WidgetStyle.default(WidgetStyle.parse({})),
 });
 
-export const WidgetConfig = z.discriminatedUnion('type', [CountdownConfig, RotatorConfig, GoalConfig, TickerConfig, AnnouncementConfig, SessionTimerConfig, ClockConfig]);
+export const PromptsConfig = z.object({
+  type: z.literal('chat-prompts'),
+  topic: PromptTopic.default('icebreakers'),
+  /** used when topic = 'custom'; plain words describing what the questions should be about */
+  customTopic: ShortText(120).default(''),
+  intervalSec: z.number().min(5).max(300).default(25),
+  /** shown until AI questions arrive, and whenever AI is unavailable */
+  items: Items.default(PROMPT_FALLBACKS),
+  style: WidgetStyle.default(WidgetStyle.parse({})),
+});
+
+export const WidgetConfig = z.discriminatedUnion('type', [CountdownConfig, RotatorConfig, GoalConfig, TickerConfig, AnnouncementConfig, SessionTimerConfig, ClockConfig, PromptsConfig]);
 export type WidgetConfig = z.infer<typeof WidgetConfig>;
 export type WidgetConfigInput = z.input<typeof WidgetConfig>;
 export type ConfigOf<T extends WidgetType> = Extract<WidgetConfig, { type: T }>;
@@ -121,6 +153,12 @@ export type ConfigOf<T extends WidgetType> = Extract<WidgetConfig, { type: T }>;
 /** Live data written by the owner (POST /api/s/[token]/data). Manual only — no platform integrations yet. */
 export const LiveData = z.object({
   goalCurrent: z.number().min(0).max(1_000_000_000).optional(),
+  /** AI chat questions last generated for this source (served to the hosted page as data.promptItems) */
+  questions: z.array(z.string().max(120)).max(30).optional(),
+  /** when they were generated (ISO); doubles as the in-flight claim so only one request generates */
+  questionsAt: z.string().optional(),
+  /** topic fingerprint the batch was generated for; a topic change invalidates it */
+  questionsKey: z.string().max(64).optional(),
 });
 export type LiveData = z.infer<typeof LiveData>;
 
@@ -141,6 +179,7 @@ const TYPE_STYLE_DEFAULTS: Record<WidgetType, Partial<WidgetStyle>> = {
   announcement: { fontSize: 88, plate: 'solid' },
   'session-timer': { fontSize: 72, fontFamily: 'JetBrains Mono', fontWeight: 700, plate: 'glass', letterSpacing: 0 },
   clock: { fontSize: 88, fontFamily: 'JetBrains Mono', fontWeight: 700, letterSpacing: 0 },
+  'chat-prompts': { fontSize: 54, fontFamily: 'Fredoka', fontWeight: 500, plate: 'solid', uppercase: false, letterSpacing: 0 },
 };
 
 /** A fresh, valid config for a type (no fabricated data: numbers start at zero / sensible targets). */

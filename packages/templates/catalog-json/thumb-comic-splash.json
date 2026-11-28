@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "id": "thumb-comic-splash",
+  "version": 1,
+  "kind": "thumbnail",
+  "name": "Splash Page",
+  "description": "A tilted inked photo panel, a tall outlined headline, an action burst with editable text, halftone corners and speed lines. For action games, fighting games and highlight reels.",
+  "style": "comic-book",
+  "tags": [
+    "comic",
+    "action",
+    "halftone",
+    "highlights",
+    "fighting games"
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "label": "Headline",
+      "type": "text",
+      "default": "ONE HIT LEFT",
+      "group": "content",
+      "maxLength": 24
+    },
+    {
+      "key": "burst",
+      "label": "Burst text",
+      "type": "text",
+      "default": "WHAM!",
+      "group": "content",
+      "maxLength": 10
+    },
+    {
+      "key": "issue",
+      "label": "Corner tag",
+      "type": "text",
+      "default": "EP. 12",
+      "group": "content",
+      "maxLength": 8
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "image",
+      "default": "/template-assets/samples/scene-arena.webp",
+      "group": "media"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E5352E",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#2E9BD6",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background color",
+      "type": "color",
+      "default": "#F8EFD8",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#1B1430",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Bangers",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "YouTube 16:9",
+      "width": 1280,
+      "height": 720,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 396.00000000000006,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "halftone",
+          "color": "#E5352E2e",
+          "spacing": 22,
+          "size": 9.24,
+          "seed": 1
+        },
+        {
+          "id": "d02",
+          "x": 704,
+          "y": 324,
+          "width": 576,
+          "height": 396.00000000000006,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "halftone",
+          "color": "#2E9BD633",
+          "spacing": 22,
+          "size": 9.24,
+          "seed": 1
+        },
+        {
+          "id": "d03",
+          "x": 860,
+          "y": 0,
+          "width": 420,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M100 1.32L58.06 2.51L100 3.7ZM100 8.68L33.8 9.26L100 9.83ZM100 18.13L46.33 18.82L100 19.51ZM100 23.36L17.75 24.36L100 25.35ZM100 30.02L35.12 31L100 31.98ZM100 35.78L20.54 36.79L100 37.8ZM100 46.31L61.08 46.87L100 47.44ZM100 51.28L23.84 52.19L100 53.1ZM100 60.35L50.89 60.98L100 61.62ZM100 67.18L64.31 68.19L100 69.19ZM100 73.45L41.2 74.05L100 74.65ZM100 80.83L68.63 81.52L100 82.21ZM100 86.97L68.69 87.73L100 88.48ZM100 93.55L18.46 94.72L100 95.89Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#1B1430cc",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d04",
+          "x": 630,
+          "y": 92,
+          "width": 560,
+          "height": 500,
+          "rotation": -3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#1B1430",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 620,
+          "y": 80,
+          "width": 560,
+          "height": 500,
+          "rotation": -3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFFBEF",
+          "stroke": {
+            "color": "#1B1430",
+            "width": 6,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "x": 644,
+          "y": 104,
+          "width": 512,
+          "height": 452,
+          "rotation": -3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "photo"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "title",
+          "name": "Headline",
+          "x": 56,
+          "y": 90,
+          "width": 560,
+          "height": 420,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#1B1430",
+            "blur": 0,
+            "x": 10,
+            "y": 10
+          },
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 170,
+          "lineHeight": 0.92,
+          "letterSpacing": 0,
+          "fill": "#FFD233",
+          "stroke": {
+            "color": "#1B1430",
+            "width": 7,
+            "position": "outside"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 3,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 486,
+          "y": 428,
+          "width": 260,
+          "height": 260,
+          "rotation": -8,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M50 -0.56L58.18 19.49L75.83 5.27L73.98 26.02L92.16 25.66L82.55 41.28L97.09 50L82.4 58.68L91.19 73.78L72.87 72.87L74.81 92.97L58.97 83.47L50 102.44L41.74 80.84L23.41 96.06L25.38 74.62L6.29 75.23L16.23 59.05L-3.27 50L17.36 41.25L9.15 26.41L26.98 26.98L23.04 3.31L41.95 19.95Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#1B1430",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 480,
+          "y": 420,
+          "width": 260,
+          "height": 260,
+          "rotation": -8,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M50 -0.56L58.18 19.49L75.83 5.27L73.98 26.02L92.16 25.66L82.55 41.28L97.09 50L82.4 58.68L91.19 73.78L72.87 72.87L74.81 92.97L58.97 83.47L50 102.44L41.74 80.84L23.41 96.06L25.38 74.62L6.29 75.23L16.23 59.05L-3.27 50L17.36 41.25L9.15 26.41L26.98 26.98L23.04 3.31L41.95 19.95Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "stroke": {
+            "color": "#1B1430",
+            "width": 3,
+            "position": "center"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "burst",
+          "name": "Burst text",
+          "x": 516,
+          "y": 500,
+          "width": 190,
+          "height": 100,
+          "rotation": -8,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "text",
+          "text": "{{burst}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 58,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFBEF",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d08",
+          "x": 48,
+          "y": 44,
+          "width": 170,
+          "height": 64,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "stroke": {
+            "color": "#1B1430",
+            "width": 5,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "issue",
+          "name": "Corner tag",
+          "x": 48,
+          "y": 44,
+          "width": 170,
+          "height": 64,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{issue}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 38,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFBEF",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "YouTube timestamp",
+          "x": 1130,
+          "y": 656,
+          "width": 138,
+          "height": 52,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Bangers"
+  ],
+  "assets": [
+    "samples/scene-arena.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webp"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

@@ -105,6 +105,7 @@ export async function listProducts(q: ProductQuery = {}): Promise<Product[]> {
   const rows = await sql<ProductRow[]>`
     ${PRODUCT_SELECT}
     where ${q.includeDrafts ? sql`true` : sql`p.status = 'published'`}
+      and p.creator_id is null -- the first-party shop; creator listings live in /market
       ${q.category ? sql`and c.slug = ${q.category}` : sql``}
       ${q.style ? sql`and p.style = ${q.style}` : sql``}
       ${q.kind ? sql`and p.kind = ${q.kind}` : sql``}

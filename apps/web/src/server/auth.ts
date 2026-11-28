@@ -11,7 +11,7 @@ import { supabaseServer } from './supabase/server';
 export interface SessionUser {
   id: string;
   email: string | null;
-  role: 'customer' | 'admin';
+  role: 'customer' | 'moderator' | 'admin';
   displayName: string | null;
   avatarUrl: string | null;
 }
@@ -22,7 +22,7 @@ const SESSION_DAYS = 30;
 async function loadProfile(id: string, email: string | null, meta: { name?: string; avatar?: string; emailVerified?: boolean } = {}): Promise<SessionUser> {
   // ADMIN_EMAILS only promotes a *verified* address (an unconfirmed sign-up must never become admin)
   const adminByEnv = !!email && meta.emailVerified !== false && serverEnv().adminEmails.includes(email.toLowerCase());
-  const [row] = await sql<{ id: string; email: string | null; role: 'customer' | 'admin'; display_name: string | null; avatar_url: string | null }[]>`
+  const [row] = await sql<{ id: string; email: string | null; role: SessionUser['role']; display_name: string | null; avatar_url: string | null }[]>`
     insert into profiles (id, email, display_name, avatar_url, role)
     values (${id}, ${email}, ${meta.name ?? null}, ${meta.avatar ?? null}, ${adminByEnv ? 'admin' : 'customer'})
     on conflict (id) do update set
@@ -66,6 +66,13 @@ export async function requireAdmin(): Promise<SessionUser> {
   return user;
 }
 
+/** Moderators can work the creator-market safety queues; admins can do everything moderators can. */
+export async function requireModerator(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== 'admin' && user.role !== 'moderator') throw forbidden('Moderators only');
+  return user;
+}
+
 /** For pages: redirects to /login?next=… */
 export async function requireUserPage(nextPath: string): Promise<SessionUser> {
   const user = await getUser();
@@ -75,7 +82,13 @@ export async function requireUserPage(nextPath: string): Promise<SessionUser> {
 
 export async function requireAdminPage(): Promise<SessionUser> {
   const user = await requireUserPage('/admin');
-  if (user.role !== 'admin') redirect('/');
+  if (user.role !== 'admin') redirect(user.role === 'moderator' ? '/admin/market' : '/');
+  return user;
+}
+
+export async function requireModeratorPage(): Promise<SessionUser> {
+  const user = await requireUserPage('/admin/market');
+  if (user.role !== 'admin' && user.role !== 'moderator') redirect('/');
   return user;
 }
 

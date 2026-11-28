@@ -44,12 +44,18 @@ export function LiveArtboard({
   template,
   artboardId,
   brand,
+  fields,
+  plain = false,
   className,
   label,
 }: {
   template: Template;
   artboardId?: string;
   brand: BrandProfile | null;
+  /** field overrides for the preview (resolve-time forceFields) */
+  fields?: Record<string, unknown>;
+  /** no backdrop behind transparent artboards (e.g. widgets shown on their own card) */
+  plain?: boolean;
   className?: string;
   label: string;
 }) {
@@ -59,7 +65,7 @@ export function LiveArtboard({
   const [width, setWidth] = useState(0);
   const loadedAt = useRef(Date.now());
 
-  const resolved = useMemo(() => resolveArtboard(template, null, brand, { artboardId }), [template, brand, artboardId]);
+  const resolved = useMemo(() => resolveArtboard(template, null, brand, { artboardId, forceFields: fields }), [template, brand, artboardId, fields]);
   const hasWidgets = resolved.layers.some((l) => l.type === 'widget');
 
   useEffect(() => {
@@ -97,15 +103,23 @@ export function LiveArtboard({
     canvas.height = Math.round(resolved.height * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const draw = () => renderArtboard(ctx, resolved, { scale, images: imageCache as Map<string, never>, now: Date.now(), data: { loadedAt: loadedAt.current } });
+    const draw = () =>
+      renderArtboard(ctx, resolved, {
+        scale,
+        images: imageCache as Map<string, never>,
+        now: Date.now(),
+        time: Date.now() - loadedAt.current,
+        data: { loadedAt: loadedAt.current },
+      });
     draw();
     if (!hasWidgets) return;
-    const t = window.setInterval(draw, 1000);
+    // widgets advance on their animation clock (rotators cross-fade), so tick fast enough to read as motion
+    const t = window.setInterval(draw, 66);
     return () => window.clearInterval(t);
   }, [ready, width, resolved, hasWidgets]);
 
   return (
-    <div ref={wrapRef} className={cn('relative overflow-hidden bg-ink-3', className)} style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
+    <div ref={wrapRef} className={cn('relative overflow-hidden', !plain && 'bg-ink-3', className)} style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
       <canvas ref={canvasRef} role="img" aria-label={label} className={cn('absolute inset-0 size-full transition-opacity duration-300', ready ? 'opacity-100' : 'opacity-0')} />
     </div>
   );

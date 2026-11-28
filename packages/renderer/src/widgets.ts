@@ -30,6 +30,19 @@ function toTime(v: unknown): number | null {
   return null;
 }
 
+/** Rotator-style cycling with a 400 ms crossfade between items. */
+function rotate(items: string[], clock: number, intervalMs: number): WidgetFrame {
+  if (!items.length) return { text: '' };
+  const interval = Math.max(1000, intervalMs);
+  const idx = Math.floor(clock / interval) % items.length;
+  const into = clock % interval;
+  const fade = 400;
+  if (into < fade && clock >= interval) {
+    return { text: items[idx], prevText: items[(idx - 1 + items.length) % items.length], mix: into / fade };
+  }
+  return { text: items[idx] };
+}
+
 export interface WidgetFrame {
   /** primary text to draw (rotator: current item) */
   text: string;
@@ -83,16 +96,13 @@ export function widgetText(layer: WidgetLayer, now: number, time: number | undef
       return { text: `${cfg.prefix ? String(cfg.prefix) + ' ' : ''}${formatDuration(now - start, String(cfg.format ?? 'hh:mm:ss'))}` };
     }
     case 'rotator': {
-      const items = toList(cfg.items);
-      if (!items.length) return { text: '' };
-      const interval = Math.max(1000, toNumber(cfg.intervalMs, 5000));
-      const idx = Math.floor(clock / interval) % items.length;
-      const into = clock % interval;
-      const fade = 400;
-      if (into < fade && clock >= interval) {
-        return { text: items[idx], prevText: items[(idx - 1 + items.length) % items.length], mix: into / fade };
-      }
-      return { text: items[idx] };
+      return rotate(toList(cfg.items), clock, toNumber(cfg.intervalMs, 5000));
+    }
+    case 'prompt': {
+      // chat questions: live AI items (data.promptItems, shared by every prompt layer) over the authored fallbacks
+      const items = toList(data.promptItems).length ? toList(data.promptItems) : toList(cfg.items);
+      const interval = cfg.intervalMs !== undefined ? toNumber(cfg.intervalMs, 25000) : toNumber(cfg.intervalSec, 25) * 1000;
+      return rotate(items, clock, interval);
     }
     case 'ticker': {
       const items = toList(cfg.items);

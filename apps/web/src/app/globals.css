@@ -19,6 +19,8 @@
   --color-acid: #c6ff3d;
   --color-acid-2: #b4ec2a;
   --color-acid-ink: #111110;
+  /* inverse surface: near-pure, neutral black for every route except the loud acid homepage */
+  --color-void: #08080a;
   --color-signal: #ff5a3c;
   --color-cobalt: #4b6bff;
   --color-bubble: #ff6ccf;
@@ -178,6 +180,56 @@
   color: var(--color-bone) !important;
 }
 
+/* ---------------------------------------------------------------------------------------------------
+ * Inverse surface — every route EXCEPT the homepage (flag set on <html> by SurfaceTheme + the site
+ * layout's init script). Inner pages read as a clean monochrome inverse of the acid home: a near-pure
+ * black page field, and the cream W keycap logo retinted to pale neutral gray. Card/line tokens are
+ * unchanged, so surfaces (bg-ink-2/3) lift a touch more against the blacker field. Unlayered so these
+ * beat utilities. The homepage carries no data-surface and is untouched.
+ * ------------------------------------------------------------------------------------------------- */
+html[data-surface='inverse'] {
+  background: var(--color-void);
+}
+/* body goes clear so the fixed dark W drip (SurfaceTheme, -z-10) shows through over the void canvas */
+html[data-surface='inverse'] body {
+  background: transparent;
+}
+/* The cream keycap (its material/lights are warm) → pale neutral gray on inverse pages. Applies to the
+   live WebGL canvas and its static fallback image alike; the printed W stays dark. */
+[data-surface='inverse'] .keycap-mono {
+  filter: grayscale(1) brightness(0.9) contrast(1.03);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * Page transition (apps/web/src/app/(site)/template.tsx). A tasteful horizontal slide + fade on every
+ * route change, ~240ms. Enter-only (the template re-mounts per navigation) so it's SSR-safe and never
+ * fights scroll restoration or back/forward. Freezes fully under prefers-reduced-motion.
+ * ------------------------------------------------------------------------------------------------- */
+@keyframes wk-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.wk-page-enter {
+  animation: wk-page-enter 0.24s var(--ease-snap) both;
+}
+/* keep the small horizontal slide from ever nudging a scrollbar; `clip` creates no scroll container,
+   so sticky elements inside pages still behave. */
+#main {
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-page-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Homepage hero (apps/web/src/components/store/hero.tsx). Decorative, behind content, all freezes under
    prefers-reduced-motion. */
 
@@ -199,9 +251,13 @@
   58% { transform: translate3d(-18px, 0, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-.wkey-hero-drift {
-  animation: wkey-hero-drift 24s ease-in-out infinite;
-  will-change: transform;
+/* Desktop only: on phones the 18px drift pushed the previews over the 16px side padding
+   into the viewport edge, so small screens keep the stage still. */
+@media (min-width: 640px) {
+  .wkey-hero-drift {
+    animation: wkey-hero-drift 24s ease-in-out infinite;
+    will-change: transform;
+  }
 }
 
 /* A newly chosen style set is pulled into place with a weighted snap while it dissolves in, */

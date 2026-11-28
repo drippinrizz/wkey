@@ -390,6 +390,10 @@ export const StyleKey = z.enum([
   'clean-professional',
   'cozy',
   'dark-editorial',
+  'scrapbook',
+  'comic-book',
+  'hand-drawn',
+  'paint',
 ]);
 export type StyleKey = z.infer<typeof StyleKey>;
 

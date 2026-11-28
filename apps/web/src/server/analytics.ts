@@ -21,8 +21,14 @@ export type AnalyticsEvent =
   | 'export_failed'
   | 'widget_created'
   | 'ai_concepts'
+  | 'chat_prompts_generated'
   | 'signup'
   | 'paywall_shown'
+  /** creator marketplace */
+  | 'seller_opened'
+  | 'listing_created'
+  | 'listing_submitted'
+  | 'payout_requested'
   /** admin mutations (audit trail): props = { action, adminId, target… } */
   | 'admin_action';
 

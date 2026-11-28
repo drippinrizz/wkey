@@ -2,6 +2,7 @@ import 'server-only';
 import { sql, type Tx } from '@/server/db';
 import { track } from '@/server/analytics';
 import { HttpError, notFound } from '@/server/http';
+import { recordSaleEarningsInTx, reverseEarningsInTx } from '@/server/market/earnings';
 import type { OrderProvider, OrderRow, OrderStatus } from './orders';
 
 export interface FulfillResult {
@@ -48,6 +49,8 @@ export async function fulfillInTx(tx: Tx, orderId: string, opts: FulfillOpts): P
         source = case when entitlements.revoked_at is not null then excluded.source else entitlements.source end,
         revoked_at = null`;
   }
+  // creator marketplace: write each creator's earnings for this order (idempotent per order item)
+  await recordSaleEarningsInTx(tx, orderId);
   if (order.promo_code_id) {
     // never exceed max_redemptions (concurrent checkouts): the paid order is still honoured, the overflow is logged
     const bumped = await tx`
@@ -89,6 +92,8 @@ export async function refundOrder(orderId: string): Promise<{ revoked: number; c
     if (!order) throw notFound('Order');
     if (order.status === 'refunded') return { revoked: 0, changed: false };
     await tx`update orders set status = 'refunded', refunded_at = now() where id = ${orderId}`;
+    // creator marketplace: reverse any creator earnings this order produced (idempotent)
+    await reverseEarningsInTx(tx, orderId);
     // revoke what this order granted — unless another paid order by the same user also covers the product
     const revoked = await tx`
       update entitlements e set revoked_at = now()

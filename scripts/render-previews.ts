@@ -68,6 +68,9 @@ const SCENE_FOR: Record<string, string> = {
   'retro-arcade': '/template-assets/samples/scene-low-poly.webp',
   'clean-professional': '/template-assets/samples/scene-studio.webp',
   minimalist: '/template-assets/samples/scene-studio.webp',
+  scrapbook: '/template-assets/samples/scene-cozy-room.webp',
+  'hand-drawn': '/template-assets/samples/scene-cozy-room.webp',
+  paint: '/template-assets/samples/scene-low-poly.webp',
 };
 const sceneFor = (t: Template) => SCENE_FOR[t.style] ?? '/template-assets/samples/scene-arena.webp';
 

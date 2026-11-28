@@ -5,6 +5,7 @@ import { BrandProfileSchema, type Template } from '@wkey/templates';
 import { cn } from '@/lib/cn';
 import { LiveArtboard } from './live-artboard';
 import { Keycap3D } from '@/components/brand/keycap-3d';
+import { DripLines } from '@/components/brand/drip-lines';
 import type { HeroSet } from './hero-data';
 
 function sanitizeHandle(input: string) {
@@ -65,85 +66,81 @@ function Wordmark() {
   );
 }
 
-/**
- * Liquid-drip art for the acid hero: one bold meandering paint drip, masked out of a field of flowing
- * topographic contour lines.
- *
- * The contour field (wavy lines with drip lobes, the same texture echoed many times) is confined by an
- * SVG mask to a single thick meandering ribbon — the drip silhouette the owner drew. Inside that ribbon
- * the lines flow continuously downward (wkey-hero-flow); everything outside stays plain acid, so it
- * reads as one clean drip rather than a busy full-bleed field. Built once at module load; purely
- * decorative and behind the content.
- */
-const HERO_VB_W = 1153;
-const HERO_VB_H = 822;
-// the drip silhouette, stroked thick into a mask (approximates the owner's drawn shape)
-const HERO_DRIP_CENTERLINE =
-  'M0,180 C110,320 210,470 330,600 C390,650 440,666 500,640 C545,618 582,586 620,600 C676,620 720,668 782,648 C862,620 910,470 975,345 C1035,235 1085,165 1140,150';
+type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template; banner: Template | null };
 
-function buildHeroDripLines(): string {
-  const spacing = 40; // vertical gap between contour lines; the flow loop (520px) is a multiple of this
-  const cycles = 3; // whole wave cycles across the width → tidy, seamless horizontally
-  const wobble = 15;
-  // [normalized x, depth px, gaussian width] — the drip lobes that give the lines their bunched topo look
-  const drips: [number, number, number][] = [
-    [0.12, 70, 0.05],
-    [0.46, 48, 0.065],
-    [0.8, 84, 0.04],
-  ];
-  const shape = (x: number) => {
-    const t = (x / HERO_VB_W) * cycles * Math.PI * 2;
-    let v = Math.sin(t) * wobble + Math.sin(t * 2.17 + 1.3) * wobble * 0.35;
-    for (const [px, depth, wd] of drips) {
-      let d = Math.abs(x / HERO_VB_W - px);
-      d = Math.min(d, 1 - d);
-      v += depth * Math.exp(-(d * d) / (2 * wd * wd));
-    }
-    return v;
-  };
-  const pts: string[] = [];
-  for (let x = 0; x <= HERO_VB_W; x += 8) pts.push(`${x} ${shape(x).toFixed(1)}`);
-  const d = 'M' + pts.join(' L');
-  // stacked evenly (period 40 divides the 520px flow loop) so translating down loops seamlessly
-  const lines: string[] = [];
-  for (let y = -560; y <= HERO_VB_H + 560; y += spacing) lines.push(`<path d="${d}" transform="translate(0 ${y})"/>`);
-  return lines.join('');
+/** Widest banner artboard (Twitch 1200×480) — the one that reads as "your name, huge". */
+function bannerArtboardId(t: Template): string {
+  return (t.artboards.find((a) => a.id === 'twitch') ?? t.artboards[0]).id;
 }
 
-const HERO_DRIP_LINES = buildHeroDripLines();
-
-function HeroDrips() {
+/** The style's social banner: the creator's name front and center, re-rendered as they type. */
+function BannerPreview({ banner, brand }: { banner: Template; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
   return (
-    <svg
-      aria-hidden
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox={`0 0 ${HERO_VB_W} ${HERO_VB_H}`}
-      preserveAspectRatio="none"
-    >
-      <defs>
-        <mask id="wkey-hero-ribbon" maskUnits="userSpaceOnUse" x="0" y="0" width={HERO_VB_W} height={HERO_VB_H}>
-          <path d={HERO_DRIP_CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />
-        </mask>
-      </defs>
-      <g mask="url(#wkey-hero-ribbon)">
-        {/* a faint darker-green body so the drip reads as a shape */}
-        <rect x="0" y="0" width={HERO_VB_W} height={HERO_VB_H} fill="#9ed022" fillOpacity={0.3} />
-        {/* the topographic lines, flowing downward inside the drip */}
-        <g
-          className="wkey-hero-flow"
-          fill="none"
-          stroke="#5f7d3f"
-          strokeOpacity={0.5}
-          strokeWidth={2}
-          strokeLinecap="round"
-          dangerouslySetInnerHTML={{ __html: HERO_DRIP_LINES }}
-        />
-      </g>
-    </svg>
+    <LiveArtboard
+      template={banner}
+      artboardId={bannerArtboardId(banner)}
+      brand={brand}
+      label={`${banner.name}, live banner preview`}
+      className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]"
+    />
   );
 }
 
-type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template };
+/** Hero preview cycles questions faster than the shipping default so the box reads as alive. */
+const AI_PREVIEW_FIELDS = { intervalSec: 5 };
+
+/** The topics the AI writes on, shown as example chips so the box's range is obvious at a glance. */
+const AI_TOPICS = ['Icebreakers', 'Would you rather', 'Gaming', 'This or that', 'Hot takes', 'Your own topic'];
+
+/**
+ * Featured product box: the AI chat-questions widget. A live preview cycles real questions with the typed
+ * channel name, and the topic chips below show the range of what the AI writes — the "examples" that make
+ * the feature land at a glance.
+ */
+function AiWidgetBox({ template, product, brand }: { template: Template; product: { slug: string; priceCents: number } | null; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
+  const price = product ? (product.priceCents === 0 ? 'Free' : `$${(product.priceCents / 100).toFixed(product.priceCents % 100 ? 2 : 0)}`) : null;
+  return (
+    <div className="flex h-full flex-col rounded-[12px] border-2 border-[#111110] bg-[#FFFDF6] p-4 shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)] sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="rounded-full bg-[#111110] px-3 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-acid">New · AI</span>
+        {price && <span className="text-[16px] font-bold">{price}</span>}
+      </div>
+      <h2 className="mt-3 text-[22px] font-extrabold leading-[1.05] tracking-[-0.02em]">AI asks your chat a question every few seconds</h2>
+      <LiveArtboard
+        template={template}
+        brand={brand}
+        fields={AI_PREVIEW_FIELDS}
+        plain
+        label="Chat questions widget, live preview: a lined-paper note cycling through questions for your chat"
+        className="mt-3 rounded-[8px] ring-1 ring-[#111110]/10"
+      />
+      <p className="mt-3 text-[14px] font-medium leading-snug text-[#111110]/80">
+        Fresh questions written live on the topic you pick, in a design that matches your stream. One OBS browser source.
+      </p>
+      <div className="mt-3">
+        <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#111110]/55">Writes on</span>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {AI_TOPICS.map((t) => (
+            <span key={t} className="rounded-full border border-[#111110]/20 bg-white px-2.5 py-1 text-[12px] font-semibold">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
+        <Link
+          href={product ? `/products/${product.slug}` : '/shop/widgets'}
+          className="inline-flex h-10 items-center rounded-full bg-[#111110] px-5 text-[14px] font-semibold text-acid hover:bg-black"
+        >
+          Get the widget{price ? ` · ${price}` : ''}
+        </Link>
+        <Link href={`/studio/new?template=${encodeURIComponent(template.id)}`} className="text-[14px] font-semibold underline underline-offset-4 hover:no-underline">
+          Try it in the studio
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 /** The three live previews for one style (stream screen, thumbnail, Shorts end card). */
 function PreviewSet({ data, brand }: { data: ShownSet; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
@@ -185,7 +182,18 @@ function PreviewSet({ data, brand }: { data: ShownSet; brand: Parameters<typeof 
  * keycap, and a live set (stream screen, thumbnail, Shorts end card) underneath that re-renders as you
  * type your channel name or switch style.
  */
-export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }) {
+export function Hero({
+  sets,
+  initial,
+  ai = null,
+  aiProduct = null,
+}: {
+  sets: HeroSet[];
+  initial: Template[];
+  /** the AI chat-questions widget template for the featured product box */
+  ai?: Template | null;
+  aiProduct?: { slug: string; priceCents: number } | null;
+}) {
   for (const t of initial) cache.set(t.id, t);
   const [handle, setHandle] = useState('');
   const [active, setActive] = useState(0);
@@ -196,7 +204,7 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
     const s = sets[0];
     const get = (id?: string) => initial.find((t) => t.id === id);
     const screen = get(s?.screen), thumb = get(s?.thumb), card = get(s?.card);
-    return s && screen && thumb && card ? { set: s, screen, thumb, card } : null;
+    return s && screen && thumb && card ? { set: s, screen, thumb, card, banner: get(s.banner) ?? null } : null;
   });
   // the set leaving the stage, kept briefly so the new one can cross-fade over it
   const [outgoing, setOutgoing] = useState<ShownSet | null>(null);
@@ -211,9 +219,11 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
     const s = sets[active];
     if (!s || shown?.set.style === s.style) return;
     let cancelled = false;
-    Promise.all([fetchTemplate(s.screen), fetchTemplate(s.thumb), fetchTemplate(s.card)]).then(([screen, thumb, card]) => {
-      if (!cancelled && screen && thumb && card) setShown({ set: s, screen, thumb, card });
-    });
+    Promise.all([fetchTemplate(s.screen), fetchTemplate(s.thumb), fetchTemplate(s.card), s.banner ? fetchTemplate(s.banner) : Promise.resolve(null)]).then(
+      ([screen, thumb, card, banner]) => {
+        if (!cancelled && screen && thumb && card) setShown({ set: s, screen, thumb, card, banner });
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -241,7 +251,7 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
 
   return (
     <section className="relative overflow-hidden bg-acid text-[#111110] selection:bg-[#111110] selection:text-acid">
-      <HeroDrips />
+      <DripLines tone="acid" className="absolute inset-0" />
       <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-10">
         <h1 className="sr-only">WKeyClub: stream overlays, screens and thumbnails you edit in your browser</h1>
         <Wordmark />
@@ -304,7 +314,38 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
             onMouseEnter={() => (hoverRef.current = true)}
             onMouseLeave={() => (hoverRef.current = false)}
           >
-            {/* slow cinematic leftward drift wraps the whole stage */}
+            {/* top row: the AI widget in its product box (first on phones) and the banner that puts the name front and center */}
+            {(ai || shown.banner) && (
+              <div className="mb-8 grid gap-6 lg:grid-cols-12 lg:gap-10">
+                {ai && (
+                  <div className="lg:order-2 lg:col-span-5">
+                    <AiWidgetBox template={ai} product={aiProduct} brand={brand} />
+                  </div>
+                )}
+                {shown.banner && (
+                  <figure className={cn('lg:order-1', ai ? 'lg:col-span-7' : 'lg:col-span-12')}>
+                    <div className="grid">
+                      {outgoing?.banner && outgoing.set.style !== shown.set.style && (
+                        <div key={`bout-${outgoing.set.style}`} className="wkey-hero-set-exit" style={{ gridArea: '1 / 1' }}>
+                          <BannerPreview banner={outgoing.banner} brand={brand} />
+                        </div>
+                      )}
+                      <div key={`b-${shown.set.style}`} className="wkey-hero-set-enter" style={{ gridArea: '1 / 1' }}>
+                        <BannerPreview banner={shown.banner} brand={brand} />
+                      </div>
+                    </div>
+                    <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
+                      <span>Channel banner, your name front and center</span>
+                      <Link href={`/studio/new?template=${encodeURIComponent(shown.banner.id)}`} className="underline underline-offset-4 hover:no-underline">
+                        Edit
+                      </Link>
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+            )}
+
+            {/* slow cinematic leftward drift wraps the screen / thumbnail / end-card stage */}
             <div className="wkey-hero-drift grid">
               {/* previous set fades out underneath while the new one is pulled into place over it */}
               {outgoing && outgoing.set.style !== shown.set.style && (

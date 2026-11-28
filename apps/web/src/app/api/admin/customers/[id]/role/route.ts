@@ -10,7 +10,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export const POST = withApi<Ctx>(async (req, ctx) => {
   const admin = await requireAdmin();
   const userId = uuidParam((await ctx.params).id, 'customer id');
-  const { role } = await parseJson(req, z.object({ role: z.enum(['admin', 'customer']) }));
+  const { role } = await parseJson(req, z.object({ role: z.enum(['admin', 'moderator', 'customer']) }));
   const row = await setCustomerRole(admin.id, userId, role);
   await logAdminAction(admin, 'customer.role', { userId, role });
   return json(row);
