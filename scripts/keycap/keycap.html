@@ -1,0 +1,152 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------- geometry
+// Rounded-rectangle loop, counter-clockwise, `n` points per corner.
+function rrect(w, d, r, n) {
+  const pts = [];
+  const cx = [w / 2 - r, -w / 2 + r, -w / 2 + r, w / 2 - r];
+  const cz = [d / 2 - r, d / 2 - r, -d / 2 + r, -d / 2 + r];
+  const a0 = [0, Math.PI / 2, Math.PI, 1.5 * Math.PI];
+  for (let c = 0; c < 4; c++) for (let i = 0; i < n; i++) {
+    const a = a0[c] + (i / (n - 1)) * (Math.PI / 2);
+    pts.push([cx[c] + r * Math.cos(a), cz[c] + r * Math.sin(a)]);
+  }
+  return pts;
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function keycapGeometry() {
+  const N = 14;                              // points per corner
+  const base = rrect(1.0, 1.0, 0.11, N);     // footprint (1u)
+  const top = rrect(0.74, 0.70, 0.12, N);    // top surface outline
+  const topShiftZ = -0.035;                  // top sits slightly back
+  const H = 0.40;                            // height at the front
+  const tilt = 0.08;                         // back is taller (row sculpt)
+  const yTop = (z) => H + tilt * (0.5 - (z - topShiftZ + 0.33) / 0.66) * -1 * 0.5 + 0.03;
+  const dish = 0.04;
+  const rings = [];
+  // walls: slightly convex
+  const WALL = 18;
+  for (let k = 0; k <= WALL; k++) {
+    const t = k / WALL;
+    const e = 1 - Math.pow(1 - t, 1.35);      // more taper near the top
+    const bulge = Math.sin(Math.PI * t) * 0.012;
+    rings.push(base.map((b, i) => {
+      const tp = top[i];
+      const x = lerp(b[0], tp[0], e);
+      const z = lerp(b[1], tp[1] + topShiftZ, e);
+      const len = Math.hypot(x, z - topShiftZ * e) || 1;
+      return [x + (x / len) * bulge, lerp(0, yTop(tp[1] + topShiftZ), t), z + ((z - topShiftZ * e) / len) * bulge];
+    }));
+  }
+  // rounded lip into the dish, then the spherical dish down to the centre
+  const DISH = 16;
+  for (let k = 1; k <= DISH; k++) {
+    const s = 1 - (k / DISH) * 0.999;
+    const lip = k <= 3 ? (3 - k) * 0.004 : 0;
+    rings.push(top.map(([x, z]) => {
+      const zz = z * s + topShiftZ;
+      const depth = dish * (1 - s * s);
+      return [x * s, yTop(zz) - depth - (k === 1 ? 0.006 : 0) + lip, zz];
+    }));
+  }
+  const P = base.length;
+  const pos = [];
+  for (const ring of rings) for (const p of ring) pos.push(...p);
+  const center = rings.length * P;
+  pos.push(0, yTop(topShiftZ) - dish, topShiftZ);
+  const idx = [];
+  for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < P; i++) {
+    const a = r * P + i, b = r * P + ((i + 1) % P), c = (r + 1) * P + i, d = (r + 1) * P + ((i + 1) % P);
+    idx.push(a, c, b, b, c, d);
+  }
+  const last = (rings.length - 1) * P;
+  for (let i = 0; i < P; i++) idx.push(last + i, center, last + ((i + 1) % P));
+  // planar UVs from above, for the printed legend
+  const uv = [];
+  for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] / 0.74 + 0.5, 1 - ((pos[i + 2] - topShiftZ) / 0.70 + 0.5));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------------------------------------------------------------- legend texture
+async function legendTexture() {
+  const face = new FontFace('Archivo', 'url(/apps/web/public/fonts/archivo-800.ttf)', { weight: '800' });
+  await face.load(); document.fonts.add(face);
+  const c = document.createElement('canvas'); c.width = c.height = 2048;
+  const x = c.getContext('2d');
+  x.fillStyle = '#F1ECDF'; x.fillRect(0, 0, 2048, 2048);
+  x.fillStyle = '#000000'; x.font = '800 1380px Archivo'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('W', 1040, 1135);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+// ---------------------------------------------------------------- scene
+async function render({ size, cam, look, pressed = 0, yaw = 0.32, shadowOpacity = 0.3 }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(size, size); renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000, 0);
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
+  camera.position.set(...cam); camera.lookAt(...look);
+
+  scene.add(new THREE.HemisphereLight(0xfffdf6, 0x4d5a2a, 0.75));
+  const top = new THREE.DirectionalLight(0xffffff, 1.2); top.position.set(0, 6, 0.6); scene.add(top);
+  const key = new THREE.DirectionalLight(0xfff4e2, 3.0);
+  key.position.set(-3.6, 6.2, 1.4); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 });
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.35); fill.position.set(3, 1.2, 2.5); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.4); rim.position.set(2.5, 2.0, -3.5); scene.add(rim);
+
+  const mat = new THREE.MeshPhysicalMaterial({ map: await legendTexture(), roughness: 0.55, metalness: 0, clearcoat: 0.1, clearcoatRoughness: 0.5, sheen: 0 });
+  const cap = new THREE.Mesh(keycapGeometry(), mat);
+  cap.castShadow = false; cap.receiveShadow = false;
+  cap.rotation.y = yaw; cap.position.y = -pressed;
+  scene.add(cap);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: shadowOpacity, color: 0x11180a }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.001 - pressed; ground.receiveShadow = true;
+  scene.add(ground);
+
+  if (shadowOpacity > 0) {
+    const sc = document.createElement('canvas'); sc.width = sc.height = 512;
+    const sx = sc.getContext('2d');
+    const g = sx.createRadialGradient(256, 256, 40, 256, 256, 250);
+    g.addColorStop(0, 'rgba(10,16,4,0.55)'); g.addColorStop(0.55, 'rgba(10,16,4,0.18)'); g.addColorStop(1, 'rgba(10,16,4,0)');
+    sx.fillStyle = g; sx.fillRect(0, 0, 512, 512);
+    const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2; contact.rotation.z = -yaw; contact.position.set(0.06, 0.002 - pressed, 0.04);
+    scene.add(contact);
+  }
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/png');
+  renderer.dispose(); renderer.domElement.remove();
+  return url;
+}
+
+window.renderAll = async () => ({
+  hero: await render({ size: 1600, cam: [-1.4, 2.1, 3.8], look: [0, 0.14, 0] }),
+  heroPressed: await render({ size: 1600, cam: [-1.4, 2.1, 3.8], look: [0, 0.14, 0], pressed: 0.08 }),
+  icon: await render({ size: 1024, cam: [-0.25, 3.1, 2.3], look: [0, 0.14, 0], yaw: 0.0, shadowOpacity: 0 }),
+});
+window.ready = true;
+</script></body></html>

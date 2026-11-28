@@ -27,5 +27,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // skip static assets, hosted OBS sources and webhooks
-  matcher: ['/((?!_next/static|_next/image|fonts|play|previews|template-assets|s/|api/webhooks|favicon.ico|robots.txt|sitemap.xml).*)'],
+  matcher: ['/((?!_next/static|_next/image|fonts|play|previews|template-assets|brand|s/|api/webhooks|favicon.ico|robots.txt|sitemap.xml).*)'],
 };
