@@ -1,66 +1,57 @@
 # W Key Club merch
 
-Drop 001: 11 designs, built from the game's own lore (the keycap, the achievement
-ladder, "the key presses you"). Open `lookbook.html` in a browser to see each design
-on its product.
+Drop 001: 7 pieces built on the site's hero art, a stone-white W keycap glowing in
+a sunlit sky (`w.png`). The keycap is a real 3D render (three.js), and the sky, sun
+rays, clouds and colored specks are painted procedurally. Everything stays sharp at
+full print size, unlike the 500 px site image.
+
+The sky comes in three versions that match the site's themes:
+
+- **day**: the teal and gold sky from `w.png`
+- **dusk**: the site's `#667eea → #764ba2` gradient
+- **night**: the dark theme's `#2d1b4e → #1a1a2e`, with stars
+
+Open `lookbook/index.html` to see each piece on its product.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `print/*.png` | **Upload these.** Transparent PNG, 300 DPI, sized for standard print areas. |
-| `svg/*.svg` | Vector sources. Install the fonts in `fonts/` before opening them in Illustrator, Figma or Inkscape. |
-| `designs.mjs` | Every design as code. Change colors, copy or layout here. |
-| `build.mjs` | Re-renders `svg/` and `print/` (plus `preview/sheet.png`, a contact sheet). |
-| `lookbook.mjs` | Re-renders `lookbook.html`. |
-| `fonts/` | Archivo Black, Anton, Graduate, UnifrakturMaguntia, Space Mono. All SIL Open Font License, fine for merch. |
+| `print/` | **Upload these.** Garment prints are transparent 300 DPI PNGs. The poster and mug are full-bleed JPEGs. |
+| `scene/scene.js` | The renderer: 3D keycap, sky, rays, clouds, palettes. |
+| `scene/designs.js` | Each product's layout, text and size. Edit this to change a design. |
+| `build.mjs` | Renders `print/`. Run `node build.mjs` for everything or `node build.mjs poster` for one piece. |
+| `preview.mjs` | Quick low-res render: `node preview.mjs heaven-tee 0.33` writes to `preview/`. |
+| `lookbook.py` | Rebuilds `lookbook/` from `print/` (needs Pillow). |
+| `fonts/` | Archivo Black, Instrument Serif, Space Mono. All SIL Open Font License, so fine for merch. |
 
-Rebuild after any edit:
-
-```sh
-node merch/build.mjs && node merch/lookbook.mjs
-```
-
-(Needs Node 18+ and Playwright with Chromium.)
+Setup: `cd merch && npm install`. This needs Node 18+ and Playwright with Chromium.
 
 ## Lineup
 
-| Design | Product | Placement | File |
+| Piece | Product | Placement | File |
 | --- | --- | --- | --- |
-| Infinite Loop Tour | Black tee | Back, 12 x 16 in | `loop-tour.png` |
-| Club Key | Black tee (front of the tour tee) | Left chest, 3.5 in | `club-key.png` |
-| Only Forward | Black tee | Front, 12 in | `only-forward.png` |
-| The Key Presses You | Black tee or hoodie | Front, 12 in | `key-presses-you.png` |
-| WKC Dad Hat | Black dad hat | Front embroidery, 4 in | `hat.png` |
-| Keycap Sticker | 3 in die-cut vinyl | White border = cut line | `sticker.png` |
-| Dept. of Repetition | Heather grey crewneck | Front, 11 in | `collegiate.png` |
-| Find the W | Natural canvas tote | Front, 11 in | `wall.png` |
-| W About It | White tee | Front, 11 in | `w-about-it.png` |
-| Higher Self | White tee | Front, 11 in | `higher-self.png` |
-| Wordmark Lockup | Black crewneck or hoodie | Center chest, 10 in | `lockup.png` |
-
-The first six are the launch drop. Hold the rest for a second announcement.
+| Heaven Window Tee | White tee | Front, 12 x 16 in | `heaven-tee.png` |
+| Shrine of the Key Hoodie | Black hoodie | Back, 12 x 16 in | `shrine-hoodie.png` |
+| Glow Key | Any tee or hoodie (hoodie chest) | Left chest, 3.5 in | `glow-key.png` |
+| Apotheosis Tee | Black tee | Front, 12 x 16 in | `apotheosis-tee.png` |
+| Ascension Poster | Matte poster | 18 x 24 in (200 DPI) | `poster.jpg` |
+| Morning W Mug | 11 oz mug | Full wrap, 9 x 3.5 in | `mug.jpg` |
+| Sky Badge Sticker | Vinyl sticker | 3 in circle; the white ring is the cut line | `sticker.png` |
 
 ## Fulfillment
 
-- **Fastest: Fourthwall.** Free hosted shop with print-on-demand built in. They print,
-  ship, take payment and handle returns. No inventory, no upfront cost.
-- **More control: Printful** connected to Shopify (or Etsy). Wider catalog and good
-  embroidery; use it when you want the shop on your own domain.
+- **Fastest: Fourthwall.** A free hosted shop with print-on-demand built in. They
+  print, ship, take payment and handle returns. No inventory and no upfront cost.
+- **More control: Printful**, connected to Shopify, when you want the store on your
+  own domain.
 
-Suggested blanks: Bella+Canvas 3001 tee, Gildan 18000 crewneck, a cotton dad hat.
-Order one sample of each launch item before announcing.
-
-### Print notes
-
-- Designs for black garments use a near-black ink (`#15131C`) for keycap outlines. On a
-  black shirt it's nearly invisible, which is intended. If the printer asks, it can be
-  knocked out.
-- The hat file uses two thread colors and no small text. Most POD services will
-  re-digitize it for embroidery; check the stitch preview before approving.
+Check each product's print template for exact dimensions, especially the mug wrap,
+and scale the files to fit. Order one sample of everything before announcing:
+soft gradients and glows on fabric need a real-world check.
 
 ## Heads-up on deploys
 
 `.github/workflows/deploy.yml` uploads the whole repo to `public_html/` when `main`
-changes. If this folder is merged as-is, it goes live at `wkeyclub.com/merch/`. Add
-`**/merch/**` to the workflow's `exclude:` list to keep it off the site.
+changes. Merged as-is, this folder (about 50 MB of print files) would go live at
+`wkeyclub.com/merch/`. Add `**/merch/**` to the workflow's `exclude:` list first.

@@ -1,0 +1,21 @@
+// node preview.mjs <id> [scale] -> preview/<id>.png
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const here = dirname(fileURLToPath(import.meta.url));
+const [id, scale = '1'] = process.argv.slice(2);
+mkdirSync(`${here}/preview`, { recursive: true });
+const srv = await serve(here);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+p.on('console', m => console.log('page:', m.text())); p.on('pageerror', e => console.log('err:', e.message));
+await p.goto(`${srv.url}/scene/page.html`); await p.waitForFunction(() => window.ready);
+const t = Date.now();
+const [w, h] = await p.evaluate(([i, s]) => window.renderDesign(i, s), [id, Number(scale)]);
+await p.setViewportSize({ width: w, height: h });
+await p.locator('canvas').screenshot({ path: `${here}/preview/${id}.png`, omitBackground: true });
+console.log(id, w, h, (Date.now() - t) + 'ms');
+await b.close(); srv.close();

@@ -1,0 +1,7 @@
+{
+  "name": "wkeyclub-merch",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "three": "0.169.0" }
+}
