@@ -4,7 +4,7 @@ import type { Product } from '@/server/types';
 import { Badge } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
 import { ProductImage } from './product-image';
-import { Price, SwatchDots, ArrowRight } from './bits';
+import { Price } from './bits';
 import { kindLabel } from './filters';
 
 /** Slim, serializable product shape for cards (server → client safe). */
@@ -62,42 +62,32 @@ export function ProductCard({
     <Link href={`/products/${p.slug}`} className="group flex flex-col">
       <div
         className={cn(
-          'relative overflow-hidden rounded-xs border border-line bg-ink-2 transition-colors duration-200 group-hover:border-line-2',
+          'relative overflow-hidden rounded-[6px] bg-ink-2',
           large ? 'aspect-[16/10] lg:aspect-auto lg:flex-1' : 'aspect-[16/10]',
         )}
       >
-        <div className="absolute inset-0 transition-transform duration-500 ease-[var(--ease-snap)] group-hover:scale-[1.03]">
+        <div className="absolute inset-0">
           <ProductImage
             src={p.image?.url}
             alt={p.image?.alt ?? `${p.name} preview`}
             name={p.name}
             style={p.style}
             label={kindLabel(p.kind)}
-            index={index !== undefined ? String(index + 1).padStart(2, '0') : undefined}
             sizes={large ? '(min-width: 1024px) 50vw, 100vw' : sizes}
             preload={preload}
           />
         </div>
         <div className="absolute left-2.5 top-2.5 flex gap-1.5">
-          {p.priceCents === 0 && <Badge tone="acid">Free</Badge>}
-          {off > 0 && <Badge tone="signal">−{off}%</Badge>}
-          {p.kind === 'bundle' && <Badge tone="default">Bundle</Badge>}
-        </div>
-        <div className="absolute bottom-2.5 right-2.5 flex translate-y-2 items-center gap-1.5 rounded-xs bg-ink/90 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-bone opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-          View <ArrowRight className="size-3" />
+          {off > 0 && <Badge tone="default">Save {off}%</Badge>}
         </div>
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="label flex items-center gap-2 text-[10px]">
-            <SwatchDots style={p.style} />
-            <span className="truncate">
-              {kindLabel(p.kind)}
-              {styleName ? ` · ${styleName}` : ''}
-            </span>
-          </div>
-          <h3 className={cn('mt-2 font-semibold leading-tight text-bone transition-colors group-hover:text-acid', large ? 'text-xl sm:text-2xl' : 'text-[17px]')}>{p.name}</h3>
-          <p className="mt-1 line-clamp-2 text-sm text-mute">{p.tagline}</p>
+          <h3 className={cn('font-semibold leading-snug text-bone group-hover:underline group-hover:underline-offset-4', large ? 'text-xl' : 'text-[16px]')}>{p.name}</h3>
+          <p className="mt-0.5 text-[14px] text-mute">
+            {kindLabel(p.kind)}
+            {styleName ? ` · ${styleName}` : ''}
+          </p>
         </div>
         <Price cents={p.priceCents} compareAt={p.compareAtCents} currency={p.currency} className="shrink-0 flex-col items-end gap-0.5" />
       </div>

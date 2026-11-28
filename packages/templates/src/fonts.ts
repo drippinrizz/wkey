@@ -26,7 +26,7 @@ export const FONTS: FontFamily[] = [
   { family: 'Anton', category: 'display', files: [f(400, 'anton-400.ttf')], license: 'OFL-1.1' },
   { family: 'Bebas Neue', category: 'display', files: [f(400, 'bebas-neue-400.ttf')], license: 'OFL-1.1' },
   { family: 'Archivo Black', category: 'display', files: [f(400, 'archivo-black-400.ttf')], license: 'OFL-1.1' },
-  { family: 'Archivo', category: 'sans', files: [f(400, 'archivo-400.ttf'), f(600, 'archivo-600.ttf'), f(800, 'archivo-800.ttf')], license: 'OFL-1.1' },
+  { family: 'Archivo', category: 'sans', files: [f(400, 'archivo-400.ttf'), f(500, 'archivo-500.ttf'), f(600, 'archivo-600.ttf'), f(700, 'archivo-700.ttf'), f(800, 'archivo-800.ttf')], license: 'OFL-1.1' },
   {
     family: 'Inter Tight',
     category: 'sans',

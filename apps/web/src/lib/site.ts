@@ -3,7 +3,7 @@ export const SITE = {
   name: 'WKeyClub',
   tagline: 'Everything outside the game.',
   description:
-    'Overlays, stream screens, thumbnails, widgets, media kits and full brand kits for streamers and creators — customize in the browser, export in seconds.',
+    'Stream overlays, Starting Soon screens, YouTube thumbnails, OBS widgets and media kits for Twitch, YouTube and Kick creators. Edit in your browser and download, or add a live link to OBS.',
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   twitter: '@wkeyclub',
   sister: { name: 'ChatClipThat', url: 'https://chatclipthat.com' },

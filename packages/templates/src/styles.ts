@@ -9,16 +9,16 @@ export interface StyleInfo {
 }
 
 export const STYLES: StyleInfo[] = [
-  { key: 'tactical', name: 'Tactical', blurb: 'Mil-spec HUD lines, hazard tape, stencil labels.', swatch: ['#1A1D16', '#C6FF3D', '#E8E4D8'] },
-  { key: 'minimalist', name: 'Minimalist', blurb: 'One typeface, lots of air, nothing extra.', swatch: ['#F4F3EF', '#111111', '#C6FF3D'] },
-  { key: 'cyberpunk', name: 'Cyberpunk', blurb: 'Neon on wet asphalt, glitch slices, data rain.', swatch: ['#0A0614', '#FF2E88', '#2EF2FF'] },
-  { key: 'retro-arcade', name: 'Retro Arcade', blurb: 'Pixel type, CRT glow, insert coin energy.', swatch: ['#100820', '#FFD23F', '#3DDCFF'] },
-  { key: 'competitive-fps', name: 'Competitive FPS', blurb: 'Slanted type, kill-feed red, tournament ready.', swatch: ['#0D0F12', '#FF3B3B', '#F2F2EE'] },
-  { key: 'japanese-streetwear', name: 'Japanese Streetwear', blurb: 'Bold katakana, drop tags, poster grids.', swatch: ['#F1EDE4', '#E63B2E', '#111111'] },
-  { key: 'vaporwave', name: 'Vaporwave', blurb: 'Sunset gradients, chrome type, endless grid.', swatch: ['#1B0B3A', '#FF71CE', '#01CDFE'] },
-  { key: 'clean-professional', name: 'Clean Professional', blurb: 'Sponsor-safe layouts that read in a boardroom.', swatch: ['#FFFFFF', '#1D2A3A', '#3D7BFF'] },
-  { key: 'cozy', name: 'Cozy Streaming', blurb: 'Warm paper tones, rounded type, soft light.', swatch: ['#F6EADB', '#5B3A29', '#F29E4C'] },
-  { key: 'dark-editorial', name: 'Dark Editorial', blurb: 'Magazine serif, huge numerals, quiet luxury.', swatch: ['#0B0B0C', '#EDE7DA', '#C6FF3D'] },
+  { key: 'tactical', name: 'Tactical', blurb: 'HUD brackets and hazard tape on olive black.', swatch: ['#1A1D16', '#C6FF3D', '#E8E4D8'] },
+  { key: 'minimalist', name: 'Minimalist', blurb: 'One typeface on a light background.', swatch: ['#F4F3EF', '#111111', '#C6FF3D'] },
+  { key: 'cyberpunk', name: 'Cyberpunk', blurb: 'Pink and cyan neon with glitch effects.', swatch: ['#0A0614', '#FF2E88', '#2EF2FF'] },
+  { key: 'retro-arcade', name: 'Retro Arcade', blurb: 'Pixel type and CRT scanlines.', swatch: ['#100820', '#FFD23F', '#3DDCFF'] },
+  { key: 'competitive-fps', name: 'Competitive FPS', blurb: 'Slanted type and red accents for shooters.', swatch: ['#0D0F12', '#FF3B3B', '#F2F2EE'] },
+  { key: 'japanese-streetwear', name: 'Japanese Streetwear', blurb: 'Poster layouts with Japanese headlines.', swatch: ['#F1EDE4', '#E63B2E', '#111111'] },
+  { key: 'vaporwave', name: 'Vaporwave', blurb: 'Sunset gradients over a grid floor.', swatch: ['#1B0B3A', '#FF71CE', '#01CDFE'] },
+  { key: 'clean-professional', name: 'Clean Professional', blurb: 'White and navy layouts that suit sponsors.', swatch: ['#FFFFFF', '#1D2A3A', '#3D7BFF'] },
+  { key: 'cozy', name: 'Cozy Streaming', blurb: 'Warm paper colors and rounded type.', swatch: ['#F6EADB', '#5B3A29', '#F29E4C'] },
+  { key: 'dark-editorial', name: 'Dark Editorial', blurb: 'Serif headlines and large numerals.', swatch: ['#0B0B0C', '#EDE7DA', '#C6FF3D'] },
 ];
 
 export const STYLE_MAP = Object.fromEntries(STYLES.map((s) => [s.key, s])) as Record<StyleKey, StyleInfo>;

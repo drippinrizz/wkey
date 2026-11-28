@@ -5,23 +5,17 @@ export function Container({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10', className)} {...props} />;
 }
 
-/** "[ 01 ]  STREAM ESSENTIALS" — mono index + label */
-export function Eyebrow({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('label flex items-center gap-3', className)}>
-      {index && <span className="text-acid">[ {index} ]</span>}
-      <span>{children}</span>
-    </div>
-  );
+/** Deprecated: eyebrow labels are an AI-design cliché (docs/DESIGN.md). Renders nothing. */
+export function Eyebrow(_props: { index?: string; children: ReactNode; className?: string }) {
+  return null;
 }
 
-export function SectionHeading({ index, eyebrow, title, intro, action, className }: { index?: string; eyebrow: string; title: ReactNode; intro?: ReactNode; action?: ReactNode; className?: string }) {
+export function SectionHeading({ title, intro, action, className }: { index?: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col gap-5 md:flex-row md:items-end md:justify-between', className)}>
-      <div className="max-w-3xl">
-        <Eyebrow index={index}>{eyebrow}</Eyebrow>
-        <h2 className="display mt-4 text-5xl sm:text-6xl lg:text-7xl">{title}</h2>
-        {intro && <p className="mt-4 max-w-xl text-bone-2">{intro}</p>}
+    <div className={cn('flex flex-col gap-4 md:flex-row md:items-end md:justify-between', className)}>
+      <div className="max-w-2xl">
+        <h2 className="display text-3xl sm:text-4xl">{title}</h2>
+        {intro && <p className="mt-3 max-w-xl text-bone-2">{intro}</p>}
       </div>
       {action}
     </div>
@@ -34,15 +28,15 @@ export function Badge({ tone = 'default', className, children }: { tone?: 'defau
     acid: 'bg-acid text-acid-ink',
     signal: 'bg-signal text-ink',
     cobalt: 'bg-cobalt text-bone',
-    outline: 'border border-line-2 text-bone-2',
+    outline: 'bg-ink-3 text-bone-2',
   };
-  return <span className={cn('inline-flex h-5 items-center rounded-xs px-1.5 font-mono text-[10px] uppercase tracking-[0.12em]', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex h-6 items-center rounded-[4px] px-2 text-[12px] font-semibold', tones[tone], className)}>{children}</span>;
 }
 
 export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="label">{label}</span>
+      <span className="text-[13px] font-semibold text-bone-2">{label}</span>
       {children}
       {error ? <span className="text-xs text-danger">{error}</span> : hint ? <span className="text-xs text-mute">{hint}</span> : null}
     </label>
@@ -50,7 +44,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
 }
 
 const inputBase =
-  'w-full rounded-xs border border-line bg-ink-2 px-3 text-sm text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-acid disabled:opacity-50';
+  'w-full rounded-[6px] border border-line bg-ink-2 px-3 text-[15px] text-bone placeholder:text-mute-2 outline-none transition-colors focus:border-bone-2 disabled:opacity-50';
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(inputBase, 'h-10', className)} {...props} />;
@@ -69,37 +63,20 @@ export function Select({ className, children, ...props }: ComponentProps<'select
 }
 
 export function Panel({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('rounded-sm border border-line bg-ink-2', className)} {...props} />;
+  return <div className={cn('rounded-[8px] bg-ink-2', className)} {...props} />;
 }
 
 export function EmptyState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="grid-bg flex flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-line-2 px-6 py-16 text-center">
-      <div className="display text-3xl">{title}</div>
-      {body && <p className="max-w-md text-sm text-mute">{body}</p>}
+    <div className="flex flex-col items-start gap-3 rounded-[8px] bg-ink-2 px-6 py-10">
+      <div className="text-xl font-bold">{title}</div>
+      {body && <p className="max-w-md text-bone-2">{body}</p>}
       {action}
     </div>
   );
 }
 
-/** Infinite horizontal ticker (pure CSS). Duplicate content for seamless loop. */
-export function Marquee({ items, className }: { items: string[]; className?: string }) {
-  const row = (
-    <div className="flex shrink-0 items-center">
-      {items.map((it, i) => (
-        <span key={i} className="flex items-center">
-          <span className="px-6">{it}</span>
-          <span className="text-acid">✦</span>
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className={cn('overflow-hidden whitespace-nowrap', className)} aria-hidden>
-      <div className="flex w-max animate-marquee">
-        {row}
-        {row}
-      </div>
-    </div>
-  );
+/** Deprecated: marquee tickers removed (docs/DESIGN.md). Renders nothing. */
+export function Marquee(_props: { items: string[]; className?: string }) {
+  return null;
 }

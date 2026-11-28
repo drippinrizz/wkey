@@ -15,9 +15,7 @@ export function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="WKeyClub home">
       <KeycapMark />
-      <span className="font-display text-[22px] uppercase leading-none tracking-tight">
-        WKey<span className="text-acid group-hover:text-bone transition-colors">Club</span>
-      </span>
+      <span className="text-[19px] font-extrabold leading-none tracking-[-0.02em]">WKeyClub</span>
     </Link>
   );
 }

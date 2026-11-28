@@ -1,59 +1,47 @@
 @import 'tailwindcss';
 
 /*
- * WKeyClub design system — "Everything outside the game."
- * Dark, high-contrast, editorial. Acid green is the signature; everything else is monochrome,
- * with rare hits of signal orange / cobalt / bubblegum for product-specific accents.
- * Rules: no gradients on chrome, no RGB rainbow, hairline borders, big type, mono labels.
+ * WKeyClub design system. Rules: docs/DESIGN.md.
+ * Products lead, type is calm, copy is specific. One interface typeface (Archivo), sentence case,
+ * acid green reserved for the primary action and focus. No decorative chrome.
  */
 @theme {
-  --color-ink: #0b0b0c;
-  --color-ink-2: #121214;
-  --color-ink-3: #19191c;
-  --color-ink-4: #232327;
-  --color-line: #2a2a2f;
-  --color-line-2: #3a3a40;
-  --color-bone: #f2f2ee;
-  --color-bone-2: #d9d9d3;
-  --color-mute: #8c8c86;
-  --color-mute-2: #5e5e5a;
+  --color-ink: #111110;
+  --color-ink-2: #181816;
+  --color-ink-3: #20201d;
+  --color-ink-4: #2a2a26;
+  --color-line: #2f2f2a;
+  --color-line-2: #45453e;
+  --color-bone: #f3f1ea;
+  --color-bone-2: #d3d0c6;
+  --color-mute: #a29f94;
+  --color-mute-2: #7d7a71;
   --color-acid: #c6ff3d;
-  --color-acid-2: #a8e01f;
-  --color-acid-ink: #0b0b0c;
-  --color-signal: #ff4d2e;
-  --color-cobalt: #4061ff;
-  --color-bubble: #ff5fcb;
-  --color-ok: #3ddc84;
-  --color-warn: #ffb020;
-  --color-danger: #ff4d4d;
+  --color-acid-2: #b4ec2a;
+  --color-acid-ink: #111110;
+  --color-signal: #ff5a3c;
+  --color-cobalt: #4b6bff;
+  --color-bubble: #ff6ccf;
+  --color-ok: #5ad48a;
+  --color-warn: #f0b43c;
+  --color-danger: #ff6b5e;
 
-  --font-display: var(--font-anton), 'Anton', 'Impact', sans-serif;
-  --font-sans: var(--font-inter-tight), 'Inter Tight', system-ui, sans-serif;
+  --font-display: var(--font-archivo), 'Archivo', system-ui, sans-serif;
+  --font-sans: var(--font-archivo), 'Archivo', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
-  --font-serif: var(--font-fraunces), 'Fraunces', Georgia, serif;
+  --font-serif: var(--font-archivo), 'Archivo', system-ui, sans-serif;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-rise: rise 600ms var(--ease-snap) both;
-  --animate-blink: blink 1.1s steps(1) infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
+  /* kept as no-op names so older markup doesn't break; nothing should animate on its own */
+  --animate-marquee: none;
+  --animate-rise: none;
+  --animate-blink: none;
 }
 
 @layer base {
@@ -66,7 +54,8 @@
     background: var(--color-ink);
     color: var(--color-bone);
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv11';
+    font-size: 16px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -89,60 +78,56 @@
 }
 
 @layer components {
-  /* mono micro-label used everywhere: "[ 01 ] STREAM ESSENTIALS" */
+  /* Meta text: sentence case, readable. (Legacy class name; no caps, no mono, no tracking.) */
   .label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--color-mute);
   }
+  /* Headings: Archivo 800, sentence case, tight but not cramped. Size comes from utilities. */
   .display {
     font-family: var(--font-display);
-    text-transform: uppercase;
-    line-height: 0.88;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    text-transform: none;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
   }
   .hairline {
     border-color: var(--color-line);
   }
+  /* Decorative backgrounds were removed (see docs/DESIGN.md). Kept as no-ops for old markup. */
   .grid-bg {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-    background-size: 48px 48px;
   }
   .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.06;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    content: none;
   }
-  /* checkerboard used behind transparent previews */
+  /* checkerboard is functional: it shows transparency in previews */
   .checker {
-    background-color: #1a1a1d;
+    background-color: #1c1c1a;
     background-image:
-      linear-gradient(45deg, #222226 25%, transparent 25%),
-      linear-gradient(-45deg, #222226 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #222226 75%),
-      linear-gradient(-45deg, transparent 75%, #222226 75%);
+      linear-gradient(45deg, #252522 25%, transparent 25%),
+      linear-gradient(-45deg, #252522 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #252522 75%),
+      linear-gradient(-45deg, transparent 75%, #252522 75%);
     background-size: 16px 16px;
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   }
   .prose-wk {
     color: var(--color-bone-2);
-    line-height: 1.65;
+    line-height: 1.7;
+    max-width: 68ch;
   }
   .prose-wk h2 {
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    font-size: 2rem;
-    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 1.6rem;
+    line-height: 1.15;
     color: var(--color-bone);
-    margin: 2.5rem 0 1rem;
+    margin: 2.5rem 0 0.75rem;
   }
   .prose-wk h3 {
     font-weight: 700;
@@ -151,18 +136,17 @@
     font-size: 1.125rem;
   }
   .prose-wk p { margin: 0.75rem 0; }
-  .prose-wk ul { list-style: square; padding-left: 1.25rem; margin: 0.75rem 0; }
+  .prose-wk ul { list-style: disc; padding-left: 1.25rem; margin: 0.75rem 0; }
   .prose-wk ol { list-style: decimal; padding-left: 1.25rem; margin: 0.75rem 0; }
   .prose-wk li { margin: 0.35rem 0; }
-  .prose-wk li::marker { color: var(--color-acid); }
-  .prose-wk a { color: var(--color-acid); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-wk a { color: var(--color-bone); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-line-2); }
+  .prose-wk a:hover { text-decoration-color: var(--color-bone); }
   .prose-wk code {
     font-family: var(--font-mono);
     font-size: 0.85em;
     background: var(--color-ink-3);
-    border: 1px solid var(--color-line);
-    padding: 0.1em 0.4em;
-    border-radius: var(--radius-xs);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
   }
   .prose-wk strong { color: var(--color-bone); }
 }

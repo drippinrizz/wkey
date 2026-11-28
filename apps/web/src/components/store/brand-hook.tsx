@@ -14,7 +14,6 @@ import {
 } from '@wkey/templates';
 import { renderArtboard, loadImages } from '@wkey/renderer';
 import { cn } from '@/lib/cn';
-import { ArrowUpRight } from './bits';
 import { HOOK_SWATCHES, sanitizeHandle, buildDemoBrand } from './brand-demo';
 
 export interface HookTemplate {
@@ -67,37 +66,34 @@ export function BrandHook({ items }: { items: HookTemplate[] }) {
   const studioHref = items[0] ? `/studio/new?template=${encodeURIComponent(items[0].id)}` : '/tools';
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="lg:col-span-4">
-        <div className="lg:sticky lg:top-24">
-          <h2 className="display text-5xl sm:text-6xl">
-            Type your
-            <br />
-            handle<span className="text-acid">.</span>
-          </h2>
-          <p className="mt-4 max-w-sm text-bone-2">Watch three real templates pick it up. No account, no upload — this is the same renderer the studio exports with.</p>
+    <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="lg:col-span-5 lg:pt-6">
+        <h1 className="display text-[40px] sm:text-[52px]">Stream graphics you can edit in your browser</h1>
+        <p className="mt-5 max-w-md text-[17px] text-bone-2">
+          Overlays, stream screens, thumbnails, closing cards and OBS widgets for Twitch, YouTube and Kick. Download a PNG or paste a live link into OBS. Ten templates are free.
+        </p>
 
-          <label className="mt-8 block">
-            <span className="label">Handle</span>
-            <span className="mt-2 flex h-14 items-center rounded-xs border border-line-2 bg-ink-2 px-4 transition-colors focus-within:border-acid">
-              <span className="font-mono text-lg text-mute">@</span>
+        <div className="mt-8 max-w-md rounded-[8px] bg-ink-2 p-5">
+          <label className="block">
+            <span className="text-[14px] font-semibold">Try it with your channel name</span>
+            <span className="mt-2 flex h-12 items-center rounded-[6px] border border-line bg-ink px-3 focus-within:border-bone-2">
+              <span className="text-mute">@</span>
               <input
                 value={handle}
                 onChange={(e) => setHandle(sanitizeHandle(e.target.value))}
-                placeholder="yourhandle"
+                placeholder="yourname"
                 spellCheck={false}
                 autoComplete="off"
                 autoCapitalize="off"
                 maxLength={24}
-                aria-label="Your handle"
-                className="h-full w-full bg-transparent pl-1 font-mono text-lg text-bone outline-none placeholder:text-mute-2"
+                aria-label="Your channel name"
+                className="h-full w-full bg-transparent pl-1 text-[16px] text-bone outline-none placeholder:text-mute-2"
               />
             </span>
           </label>
-
-          <fieldset className="mt-6">
-            <legend className="label">Primary color</legend>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+          <fieldset className="mt-4">
+            <legend className="text-[14px] font-semibold">Brand color</legend>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {HOOK_SWATCHES.map((s) => (
                 <button
                   key={s.hex}
@@ -105,39 +101,30 @@ export function BrandHook({ items }: { items: HookTemplate[] }) {
                   onClick={() => setColor(s.hex)}
                   aria-label={s.name}
                   aria-pressed={color === s.hex}
-                  className={cn(
-                    'size-9 rounded-xs border transition-transform hover:-translate-y-0.5',
-                    color === s.hex ? 'border-bone ring-2 ring-bone ring-offset-2 ring-offset-ink' : 'border-line-2',
-                  )}
+                  className={cn('size-8 rounded-full', color === s.hex ? 'ring-2 ring-bone ring-offset-2 ring-offset-ink-2' : '')}
                   style={{ background: s.hex }}
                 />
               ))}
-              <label
-                className="relative grid size-9 cursor-pointer place-items-center rounded-xs border border-dashed border-line-2 font-mono text-sm text-mute hover:border-bone hover:text-bone"
-                title="Custom color"
-              >
+              <label className="relative grid size-8 cursor-pointer place-items-center rounded-full bg-ink-4 text-sm text-bone-2" title="Pick any color">
                 +
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom color" />
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Pick any color" />
               </label>
             </div>
           </fieldset>
+          <p className="mt-4 text-[13px] text-mute">Save your name, colors and socials once in the brand vault and every template you open starts from them.</p>
+        </div>
 
-          <div className="mt-8 border-t border-line pt-6">
-            <div className="label text-acid">Brand Vault</div>
-            <p className="mt-2 max-w-sm text-sm text-mute">Save your handle, colors, fonts, socials and schedule once. Every thumbnail, screen, overlay, widget and media kit inherits them.</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link href={studioHref} className="inline-flex h-10 items-center gap-2 rounded-xs bg-acid px-4 font-mono text-[12px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">
-                Open in studio <ArrowUpRight />
-              </Link>
-              <Link href="/brand" className="inline-flex h-10 items-center rounded-xs border border-line-2 px-4 font-mono text-[12px] uppercase tracking-[0.12em] text-bone hover:border-bone">
-                Set up Brand Vault
-              </Link>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/shop" className="inline-flex h-12 items-center rounded-[6px] bg-acid px-5 text-[15px] font-semibold text-acid-ink hover:bg-acid-2">
+            Browse templates
+          </Link>
+          <Link href={studioHref} className="inline-flex h-12 items-center rounded-[6px] bg-ink-3 px-5 text-[15px] font-semibold text-bone hover:bg-ink-4">
+            Open the editor
+          </Link>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+      <div className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-7">
         {items.map((it, i) => (
           <LiveCanvas key={it.id} item={it} brand={brand} index={i} wide={i === 0} />
         ))}
@@ -203,23 +190,21 @@ function LiveCanvas({ item, brand, index, wide }: { item: HookTemplate; brand: B
 
   const label = KIND_LABELS[item.kind as TemplateKind] ?? item.kind;
   return (
-    <figure className={cn('group animate-rise', wide && 'sm:col-span-2')} style={{ animationDelay: `${index * 90}ms` }}>
-      <div ref={wrapRef} className="checker relative overflow-hidden rounded-xs border border-line" style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
+    <figure className={cn('group', wide && 'sm:col-span-2')}>
+      <div ref={wrapRef} className="checker relative overflow-hidden rounded-[6px]" style={{ aspectRatio: `${resolved.width} / ${resolved.height}` }}>
         <canvas
           ref={canvasRef}
           className={cn('absolute inset-0 size-full transition-opacity duration-500', ready ? 'opacity-100' : 'opacity-0')}
           role="img"
           aria-label={`${item.name} — live ${label.toLowerCase()} preview using your handle and color`}
         />
-        {!ready && <div className="label absolute inset-0 grid place-items-center">Rendering…</div>}
+        {!ready && <div className="absolute inset-0 grid place-items-center text-[13px] text-mute">Loading preview</div>}
       </div>
-      <figcaption className="mt-2.5 flex items-center justify-between gap-3">
-        <span className="label truncate">
-          <span className="text-acid">{String(index + 1).padStart(2, '0')}</span> — {label} · {resolved.width}×{resolved.height}
-        </span>
-        <Link href={`/studio/new?template=${encodeURIComponent(item.id)}`} className="label flex shrink-0 items-center gap-1 text-bone-2 hover:text-acid">
-          {item.name} <ArrowUpRight className="size-3" />
+      <figcaption className="mt-2 flex items-baseline justify-between gap-3 text-[14px]">
+        <Link href={`/studio/new?template=${encodeURIComponent(item.id)}`} className="truncate font-medium text-bone hover:underline hover:underline-offset-4">
+          {item.name}
         </Link>
+        <span className="shrink-0 text-mute">{label}</span>
       </figcaption>
     </figure>
   );

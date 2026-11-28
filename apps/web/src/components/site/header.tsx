@@ -5,21 +5,21 @@ import { CartButton, MobileMenu } from './header-client';
 
 export const NAV = [
   { href: '/shop', label: 'Shop' },
-  { href: '/tools', label: 'Tools' },
-  { href: '/shop/creator-branding', label: 'Brand Kits' },
-  { href: '/guides', label: 'Guides' },
+  { href: '/tools', label: 'Free tools' },
+  { href: '/shop/creator-branding', label: 'Brand kits' },
+  { href: '/guides', label: 'OBS guides' },
 ];
 
 export async function SiteHeader() {
   const user = await getUser().catch(() => null);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-ink">
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-10">
           <Logo />
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 transition-colors hover:text-acid">
+              <Link key={n.href} href={n.href} className="text-[14px] font-medium text-bone-2 transition-colors hover:text-bone">
                 {n.label}
               </Link>
             ))}
@@ -28,23 +28,23 @@ export async function SiteHeader() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link href="/brand" className="hidden font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 hover:text-acid lg:block">
-                Brand Vault
+              <Link href="/brand" className="hidden text-[14px] font-medium text-bone-2 hover:text-bone lg:block">
+                Brand vault
               </Link>
-              <Link href="/library" className="hidden px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 hover:text-acid sm:block">
+              <Link href="/library" className="hidden px-3 text-[14px] font-medium text-bone-2 hover:text-bone sm:block">
                 Library
               </Link>
               {user.role === 'admin' && (
-                <Link href="/admin" className="hidden px-2 font-mono text-[12px] uppercase tracking-[0.14em] text-signal hover:text-acid sm:block">
+                <Link href="/admin" className="hidden px-2 text-[14px] font-medium text-bone-2 hover:text-bone sm:block">
                   Admin
                 </Link>
               )}
-              <Link href="/account" aria-label="Account" className="grid size-9 place-items-center rounded-full border border-line-2 font-mono text-xs uppercase text-bone-2 hover:border-acid">
+              <Link href="/account" aria-label="Account" className="grid size-8 place-items-center rounded-full bg-ink-3 text-[13px] font-semibold uppercase text-bone-2 hover:bg-ink-4">
                 {(user.displayName || user.email || '?').slice(0, 1)}
               </Link>
             </>
           ) : (
-            <Link href="/login" className="whitespace-nowrap px-3 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-2 hover:text-acid">
+            <Link href="/login" className="whitespace-nowrap px-3 text-[14px] font-medium text-bone-2 hover:text-bone">
               Sign in
             </Link>
           )}

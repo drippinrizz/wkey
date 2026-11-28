@@ -13,8 +13,8 @@ export function JsonLdScript({ data }: { data: JsonLd | JsonLd[] }) {
 export function Price({ cents, compareAt, currency = 'usd', className, size = 'md' }: { cents: number; compareAt?: number | null; currency?: string; className?: string; size?: 'md' | 'lg' }) {
   const sale = compareAt && compareAt > cents;
   return (
-    <span className={cn('inline-flex items-baseline gap-2 font-mono tabular-nums', size === 'lg' ? 'text-2xl' : 'text-sm', className)}>
-      <span className={cents === 0 ? 'text-acid' : 'text-bone'}>{cents === 0 ? 'Free' : formatPrice(cents, currency)}</span>
+    <span className={cn('inline-flex items-baseline gap-2 font-semibold tabular-nums', size === 'lg' ? 'text-2xl' : 'text-[15px]', className)}>
+      <span className="text-bone">{cents === 0 ? 'Free' : formatPrice(cents, currency)}</span>
       {sale ? (
         <s className={cn('text-mute-2', size === 'lg' ? 'text-base' : 'text-xs')} aria-label={`was ${formatPrice(compareAt, currency)}`}>
           {formatPrice(compareAt, currency)}
@@ -81,31 +81,21 @@ export function Faq({ items, className, withJsonLd = true }: { items: FaqItem[];
   );
 }
 
-/** Numbered editorial section wrapper: "[ 03 ] LABEL" on a hairline. */
-export function Section({ index, label, children, className, id }: { index?: string; label: string; children: ReactNode; className?: string; id?: string }) {
+/** Section with a plain heading (no numbering, no eyebrow). */
+export function Section({ label, children, className, id }: { index?: string; label: string; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cn('border-t border-line pt-6', className)}>
-      <div className="label mb-8 flex items-center gap-3">
-        {index && <span className="text-acid">[ {index} ]</span>}
-        <span>{label}</span>
-      </div>
+    <section id={id} className={cn('pt-2', className)}>
+      <h2 className="mb-6 text-2xl font-extrabold tracking-[-0.02em]">{label}</h2>
       {children}
     </section>
   );
 }
 
-export function ArrowRight({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={cn('size-4', className)} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M2 8h11M9 3.5 13.5 8 9 12.5" />
-    </svg>
-  );
+/** Arrow glyphs in buttons/links were removed (docs/DESIGN.md). Kept as no-ops for existing markup. */
+export function ArrowRight(_props: { className?: string }) {
+  return null;
 }
 
-export function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={cn('size-4', className)} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M4 12 12 4M5.5 4H12v6.5" />
-    </svg>
-  );
+export function ArrowUpRight(_props: { className?: string }) {
+  return null;
 }

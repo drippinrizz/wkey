@@ -6,62 +6,61 @@ const COLS = [
   {
     title: 'Shop',
     links: [
-      ['Stream Essentials', '/shop/stream-essentials'],
-      ['Content Creation', '/shop/content-creation'],
-      ['Creator Branding', '/shop/creator-branding'],
-      ['Business & Sponsorships', '/shop/business'],
-      ['Widgets & Utilities', '/shop/widgets'],
-      ['Free Stuff', '/shop?price=free'],
+      ['Overlays and stream screens', '/shop/stream-essentials'],
+      ['Thumbnails and end cards', '/shop/content-creation'],
+      ['Brand kits', '/shop/creator-branding'],
+      ['Media kits and sponsorship', '/shop/business'],
+      ['OBS widgets', '/shop/widgets'],
+      ['Free templates', '/shop?price=free'],
     ],
   },
   {
-    title: 'Free Tools',
+    title: 'Free tools',
     links: [
-      ['Thumbnail Maker', '/tools/thumbnail-maker'],
-      ['Stream Screen Generator', '/tools/stream-screens'],
-      ['Closing Card Maker', '/tools/closing-cards'],
-      ['OBS Overlay Builder', '/tools/overlay-builder'],
-      ['OBS Widgets', '/tools/widgets'],
-      ['Media Kit Builder', '/tools/media-kit'],
+      ['Thumbnail maker', '/tools/thumbnail-maker'],
+      ['Stream screen generator', '/tools/stream-screens'],
+      ['Closing card maker', '/tools/closing-cards'],
+      ['OBS overlay builder', '/tools/overlay-builder'],
+      ['OBS widgets', '/tools/widgets'],
+      ['Media kit builder', '/tools/media-kit'],
     ],
   },
   {
-    title: 'Club',
+    title: 'Account',
     links: [
-      ['Brand Vault', '/brand'],
+      ['Brand vault', '/brand'],
       ['Library', '/library'],
-      ['OBS Guides', '/guides'],
-      ['Licensing', '/licensing'],
-      ['Play the W Key', '/play/index.html'],
+      ['OBS setup guides', '/guides'],
+      ['License', '/licensing'],
+      ['The original W key game', '/play/index.html'],
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32 border-t border-line">
-      <div className="mx-auto grid w-full max-w-[1400px] gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
-        <div>
-          <div className="flex items-center gap-3">
-            <KeycapMark size={36} />
-            <span className="display text-4xl">WKeyClub</span>
+    <footer className="mt-24 border-t border-line">
+      <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr] lg:px-10">
+        <div className="max-w-xs">
+          <div className="flex items-center gap-2.5">
+            <KeycapMark size={28} />
+            <span className="text-lg font-extrabold tracking-[-0.02em]">WKeyClub</span>
           </div>
-          <p className="display mt-6 text-5xl text-acid">Everything outside the game.</p>
-          <p className="mt-4 max-w-sm text-sm text-mute">
-            Clips, cuts and captions live at{' '}
-            <a href={SITE.sister.url} className="text-bone underline decoration-acid underline-offset-4" rel="noopener">
+          <p className="mt-4 text-[14px] text-bone-2">
+            Templates and browser tools for streamers. Every design is original and licensed for monetized channels. For clipping and captions, see{' '}
+            <a href={SITE.sister.url} className="text-bone underline underline-offset-4" rel="noopener">
               {SITE.sister.name}
             </a>
-            . Your brand lives here.
+            .
           </p>
         </div>
         {COLS.map((c) => (
           <div key={c.title}>
-            <div className="label mb-5">{c.title}</div>
-            <ul className="space-y-2.5">
+            <div className="mb-3 text-[14px] font-semibold">{c.title}</div>
+            <ul className="space-y-2">
               {c.links.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="text-sm text-bone-2 hover:text-acid">
+                  <Link href={href} className="text-[14px] text-bone-2 hover:text-bone">
                     {label}
                   </Link>
                 </li>
@@ -71,12 +70,12 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-4 py-6 text-xs text-mute sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-          <span className="font-mono uppercase tracking-[0.14em]">© {new Date().getFullYear()} WKeyClub · All designs original · Fonts SIL OFL</span>
-          <div className="flex gap-5 font-mono uppercase tracking-[0.14em]">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-5 text-[13px] text-mute sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+          <span>© {new Date().getFullYear()} WKeyClub. Fonts are SIL Open Font License.</span>
+          <div className="flex gap-5">
             <Link href="/licensing" className="hover:text-bone">License</Link>
             <a href="/play/pp.html" className="hover:text-bone">Privacy</a>
-            <Link href="/guides" className="hover:text-bone">Support</Link>
+            <Link href="/guides" className="hover:text-bone">Help</Link>
           </div>
         </div>
       </div>

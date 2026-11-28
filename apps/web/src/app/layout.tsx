@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { anton, interTight, jetbrains, fraunces } from './fonts';
+import { archivo, jetbrains } from './fonts';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg' },
 };
 
-export const viewport: Viewport = { themeColor: '#0B0B0C', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#111110', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${anton.variable} ${interTight.variable} ${jetbrains.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
