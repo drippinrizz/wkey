@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { collectFonts, fontFaceCss, nearestWeight, type ResolvedArtboard } from '@wkey/templates';
 import { renderArtboard, type ImageLike } from '@wkey/renderer';
+import { useEffectFrames } from '@/lib/effects/use-effect-frames';
 
 let fontCssInjected = false;
 /** Register the shared OFL font files once per page (same files the server renderer uses). */
@@ -28,7 +29,7 @@ function loadArtboardFonts(artboard: ResolvedArtboard) {
 }
 
 function isAnimated(artboard: ResolvedArtboard | null) {
-  return !!artboard?.layers.some((l) => l.type === 'widget' || (l.animation && l.animation.preset !== 'none'));
+  return !!artboard?.layers.some((l) => l.type === 'widget' || l.type === 'effect' || (l.animation && l.animation.preset !== 'none'));
 }
 
 export interface LiveCanvasProps {
@@ -55,6 +56,10 @@ export function LiveCanvas({ artboard, data, images, watermark, fps = 30, epoch 
   const props = useRef({ artboard, data, images, watermark });
   props.current = { artboard, data, images, watermark };
   const startRef = useRef(0);
+  // live effect layers (WebGL runtimes); layers without a frame fall back to the 2D fallback
+  const renderEffects = useEffectFrames(artboard);
+  const renderEffectsRef = useRef(renderEffects);
+  renderEffectsRef.current = renderEffects;
 
   useEffect(() => {
     startRef.current = performance.now();
@@ -103,13 +108,15 @@ export function LiveCanvas({ artboard, data, images, watermark, fps = 30, epoch 
       }
       layout();
       if (!fit.w) return;
+      const time = performance.now() - startRef.current;
       renderArtboard(ctx, ab, {
         scale: canvas.width / ab.width,
-        time: performance.now() - startRef.current,
+        time,
         now: Date.now(),
         data: d,
         images: imgs,
         watermark: wm,
+        effectFrames: renderEffectsRef.current(time),
       });
     };
 

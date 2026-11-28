@@ -4,6 +4,7 @@ import { getArtboard, resolveArtboard, type BrandProfile, type Layer, type Proje
 import { hitTest, layerAabb, layoutText, renderArtboard, toLocalPoint } from '@wkey/renderer';
 import { fontSpecs, fontsReadySync, imagesFor, loadArtboardFonts } from '@/lib/studio/client';
 import { boundTextField, editedLayers, layerCan, patchLayer, setFieldValue, setLayerBox } from '@/lib/studio/doc-ops';
+import { useEffectFrames } from '@/lib/effects/use-effect-frames';
 import { cn } from '@/lib/cn';
 
 export interface StageProps {
@@ -96,12 +97,16 @@ export function CanvasStage(props: StageProps) {
     return () => el.removeEventListener('wheel', onWheel);
   }, [zoom, onZoom]);
 
-  // live widgets (countdowns / rotators): tick while previewing stream screens
+  // live effect layers (WebGL runtimes); layers without a frame draw their 2D fallback
+  const renderEffects = useEffectFrames(resolved);
+  const hasEffects = useMemo(() => resolved.layers.some((l) => l.type === 'effect'), [resolved]);
+
+  // live widgets (countdowns / rotators) and effect layers: tick while they should move
   useEffect(() => {
-    if (!live) return;
-    const iv = setInterval(() => setTick((t) => t + 1), 250);
+    if (!live && !hasEffects) return;
+    const iv = setInterval(() => setTick((t) => t + 1), live ? 250 : 100);
     return () => clearInterval(iv);
-  }, [live]);
+  }, [live, hasEffects]);
 
   /* ---------------------------------------------------------------- draw */
   useEffect(() => {
@@ -135,6 +140,8 @@ export function CanvasStage(props: StageProps) {
         watermark,
         showPlaceholders: !preview,
         hideLayerIds: editingId ? new Set([editingId]) : undefined,
+        // effects keep their own clock so they animate in the editor even outside live preview
+        effectFrames: renderEffects(live ? performance.now() : time ?? performance.now()),
       });
     });
     return () => cancelAnimationFrame(raf);
