@@ -176,7 +176,28 @@ def _light(svg):
 
 
 _hoodie = hoodie
-hoodie = lambda color, *a, **k: _light(_hoodie(color, *a, **k)) if color == ECRU else _hoodie(color, *a, **k)
+def _is_light(hexc):
+    n = int(hexc[1:], 16)
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 140
+
+
+hoodie = lambda color, *a, **k: _light(_hoodie(color, *a, **k)) if _is_light(color) else _hoodie(color, *a, **k)
+_cap = cap
+cap = lambda color, *a, **k: _light(_cap(color, *a, **k)) if _is_light(color) else _cap(color, *a, **k)
+
+
+COLORWAYS = [
+    ("Black / Acid", "#1A1A18", "acid"), ("Black / Bone", "#1A1A18", "bone"), ("Bone / Ink", "#E6E1D3", "ink"),
+    ("Acid / Ink", "#C6FF3D", "ink"), ("Cobalt / Bone", "#4B6BFF", "bone"), ("Bubble pink / Ink", "#F7A8D8", "ink"),
+]
+
+
+def club_card(name, garment, ink):
+    f = f"club-stack-{ink}.png"
+    return f'''<figure class="cw">
+  <div class="g">{hoodie(garment, art(f"club-stack-{ink}", 365, 300, 270))}</div>
+  <figcaption><span>{name}</span><code>{f}</code></figcaption>
+</figure>'''
 
 
 def photo(name, alt):
@@ -253,6 +274,15 @@ h2 {{ font: 600 22px/1.2 var(--sans); letter-spacing: -0.01em; margin: 0 0 10px;
 .text .blank {{ color: var(--ink); font-weight: 500; font-size: 15px; }}
 .files {{ list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }}
 .files code {{ font: 12px var(--mono); color: var(--ink); }}
+.club {{ padding-block: 48px; border-bottom: 1px solid var(--line); }}
+.club-head {{ display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: baseline; margin-bottom: 20px; }}
+.club-head p {{ margin: 0; color: var(--ink-2); max-width: 52ch; }}
+.cws, .extras {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 16px; }}
+.extras {{ margin-top: 28px; }}
+.cw {{ margin: 0; min-width: 0; }}
+.cw figcaption {{ display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-weight: 500; font-size: 15px; }}
+.cw code {{ font: 12px var(--mono); color: var(--ink-2); }}
+h2.section {{ margin: 48px 0 0; }}
 .notes {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; padding-top: 48px; }}
 .notes h3 {{ font: 600 16px var(--sans); margin: 0 0 8px; }}
 .notes p {{ margin: 0; color: var(--ink-2); font-size: 15px; }}
@@ -261,8 +291,21 @@ h2 {{ font: 600 22px/1.2 var(--sans); letter-spacing: -0.01em; margin: 0 0 10px;
 <div class="wrap">
   <header>
     <h1>WKeyClub</h1>
-    <p>Six pieces. Small embroidered marks, tonal thread and heavyweight blanks in black, ecru and charcoal. The only color is the green status dot.</p>
+    <p>The club name is the logo: WKEY over CLUB, both lines set to the same width in Archivo at its narrowest. It runs on heavyweight hoodies in six colorways taken from the site's palette.</p>
   </header>
+  <section class="club">
+    <div class="club-head">
+      <h2>Club hoodie</h2>
+      <p>Centre chest, 10 in wide, about 3 in below the collar. DTG or puff print. One print file per ink color: acid, bone and ink.</p>
+    </div>
+    <div class="cws">{''.join(club_card(*c) for c in COLORWAYS)}</div>
+    <div class="extras">
+      <figure class="cw"><div class="g">{cap("#1A1A18", art("club-stack-acid", 440, 268, 120))}</div><figcaption><span>Club cap, Black / Acid</span><code>club-stack-acid.png</code></figcaption></figure>
+      <figure class="cw"><div class="g">{tee("#E6E1D3", art("club-stack-ink", 390, 210, 220))}</div><figcaption><span>Club tee, Bone / Ink</span><code>club-stack-ink.png</code></figcaption></figure>
+      <figure class="cw"><div class="g">{tee("#1A1A18", art("club-stack-acid", 390, 210, 220))}</div><figcaption><span>Club tee, Black / Acid</span><code>club-stack-acid.png</code></figcaption></figure>
+    </div>
+  </section>
+  <h2 class="section">Essentials</h2>
   {''.join(piece(p, i) for i, p in enumerate(PIECES))}
   <section class="notes">
     <div><h3>Embroidery</h3><p>Every mark is under 4 inches and uses one or two thread colors. Tonal marks use thread one shade off the garment, so check the thread card before approving.</p></div>

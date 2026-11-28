@@ -10,7 +10,22 @@ Copy follows the site's `docs/DESIGN.md`: sentence case, no puns, no em dashes.
 
 Open `lookbook/index.html` for the mockups.
 
-## Pieces
+## Club logo
+
+WKEY over CLUB, both lines justified to the same width in Archivo Extra Condensed 900,
+with MEMBERS ONLY underneath. It's the main product, sold in colorways the way
+name-logo streetwear brands do it.
+
+| Colorway (garment / ink) | File |
+| --- | --- |
+| Black / Acid, cap Black / Acid, tee Black / Acid | `club-stack-acid.png` |
+| Black / Bone, Cobalt / Bone | `club-stack-bone.png` |
+| Bone / Ink, Acid / Ink, Bubble pink / Ink, tee Bone / Ink | `club-stack-ink.png` |
+
+Hoodie and tee: centre chest, 10 in wide, about 3 in below the collar. Cap: front,
+2.5 in (embroidery or 3D puff).
+
+## Essentials
 
 Small embroidered marks, tonal thread, heavyweight blanks in black, ecru and charcoal.
 The only color is the green status dot.

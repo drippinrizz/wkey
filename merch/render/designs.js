@@ -122,7 +122,45 @@ const statusFlat = (word, dot, text) => flat(null, (ctx, x, W, h) => {
   const F = W / (statusWidth(ctx, 100, word) / 100); statusMark(ctx, x, h * 0.5 + F * 0.36, F, word, dot, text);
 });
 
+// ---------- club wordmark: WKEY over CLUB, both lines justified to one width ----------
+export const COLORWAYS = [
+  // [id, garment name, garment hex, ink name, ink hex]
+  ['black-acid', 'Black', '#1A1A18', 'acid', '#C6FF3D'],
+  ['black-bone', 'Black', '#1A1A18', 'bone', '#F3F1EA'],
+  ['bone-ink', 'Bone', '#E6E1D3', 'ink', '#111110'],
+  ['acid-ink', 'Acid', '#C6FF3D', 'ink', '#111110'],
+  ['cobalt-bone', 'Cobalt', '#4B6BFF', 'bone', '#F3F1EA'],
+  ['pink-ink', 'Bubble pink', '#F7A8D8', 'ink', '#111110'],
+];
+
+function clubStack(ctx, x, y, W, color, sub) {
+  const lines = ['WKEY', 'CLUB'];
+  const F = 1000;
+  let top = y;
+  ctx.fillStyle = color;
+  for (const t of lines) {
+    ctx.font = `900 ${F}px ArchivoX`; ctx.letterSpacing = `${-0.01 * F}px`; ctx.textBaseline = 'alphabetic';
+    const m = ctx.measureText(t);
+    const tw = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+    const capH = m.actualBoundingBoxAscent;
+    const s = W / tw; // scale so every line runs the same width
+    ctx.save(); ctx.translate(x + m.actualBoundingBoxLeft * s, top + capH * s); ctx.scale(s, s); ctx.fillText(t, 0, 0); ctx.restore();
+    top += capH * s + W * 0.045;
+  }
+  if (sub) {
+    const f = W * 0.06; setType(ctx, 600, f, 0.32);
+    const sw = ctx.measureText(sub).width - 0.32 * f;
+    ctx.fillText(sub, x + (W - sw) / 2, top + f * 0.75);
+    top += f;
+  }
+  return top - y;
+}
+const stackDesign = (id, color, sub) => ({ id, w: 3000, h: sub ? 2950 : 2700, note: `WKEY/CLUB stack in ${color}. Centre chest, 10 in.`,
+  draw: (ctx, w) => clubStack(ctx, w * 0.02, w * 0.02, w * 0.96, color, sub) });
+
 export const DESIGNS = [
+  ...[...new Set(COLORWAYS.map((c) => c[4]))].map((ink) => stackDesign(`club-stack-${COLORWAYS.find((c) => c[4] === ink)[3]}`, ink, 'MEMBERS ONLY')),
+
   // ---- print files (flat artwork for embroidery) ----
   { id: 'online-chest', w: 900, h: 260, note: 'Online. Left chest, 3 in. Threads: bone, acid.', draw: statusFlat('Online', C.acid, C.bone) },
   { id: 'offline-chest', w: 900, h: 260, note: 'Offline. Left chest, 3 in. Threads: ink, warm grey.', draw: statusFlat('Offline', C.mute, C.ink) },
