@@ -447,6 +447,56 @@
         },
         {
           "id": "d06",
+          "x": 76,
+          "y": 320,
+          "width": 1140,
+          "height": 420,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6500,
+            "delay": 500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.4,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF1f"
+              },
+              {
+                "offset": 0.6,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
           "x": 84,
           "y": 730,
           "width": 80,
@@ -456,6 +506,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 12000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.12
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -493,7 +551,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 1280,
           "y": 300,
           "width": 520,
@@ -556,7 +614,7 @@
           }
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 1280,
           "y": 300,
           "width": 520,
@@ -617,7 +675,7 @@
           "skewX": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "name": "Ghost numeral",
           "x": 1270,
           "y": 300,
@@ -646,7 +704,7 @@
           "skewX": 0
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 1280,
           "y": 900,
           "width": 200,
@@ -706,7 +764,7 @@
           }
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 80,
           "y": 1010,
           "width": 900,
@@ -733,7 +791,7 @@
           "skewX": 0
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 1260,
           "y": 1010,
           "width": 580,
@@ -760,7 +818,7 @@
           "skewX": 0
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 0,
           "y": 0,
           "width": 1920,

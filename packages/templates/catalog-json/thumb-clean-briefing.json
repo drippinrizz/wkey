@@ -199,6 +199,56 @@
           "hideIfEmpty": true
         },
         {
+          "id": "d04",
+          "x": 696,
+          "y": 76,
+          "width": 528,
+          "height": 568,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6000,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.4
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.4,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.6,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "cutout",
           "name": "Cutout",
           "x": 740,
@@ -229,7 +279,7 @@
           "hideIfEmpty": true
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 1060,
           "y": 40,
           "width": 160,
@@ -312,7 +362,7 @@
           "skewX": 0
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 64,
           "y": 96,
           "width": 170,
@@ -391,7 +441,7 @@
           "skewX": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 64,
           "y": 612,
           "width": 120,
@@ -410,7 +460,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 194,
           "y": 612,
           "width": 30,

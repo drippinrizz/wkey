@@ -144,6 +144,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1800,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -181,6 +189,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2000,
+            "delay": 450,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -246,6 +262,56 @@
           "id": "d05",
           "x": 1360,
           "y": 985,
+          "width": 380,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.85
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF4d"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "x": 1360,
+          "y": 985,
           "width": 44,
           "height": 56,
           "rotation": 0,
@@ -253,6 +319,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2200,
+            "delay": 200,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.9
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -312,7 +386,7 @@
           "skewX": 10
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 1720,
           "y": 985,
           "width": 160,
@@ -323,6 +397,14 @@
           "visible": true,
           "visibleWhen": "showTimer",
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.75
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {

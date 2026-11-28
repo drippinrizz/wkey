@@ -4,8 +4,8 @@
  * Japanese accent words: ストリーム (stream) · ようこそ (welcome) · ありがとう (thank you).
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear,
-  pattern, poly, rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, driftAnim, enter, glowPulse, image, linear,
+  pattern, poly, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { sparkle } from '../deco';
 
@@ -96,15 +96,16 @@ function thumb() {
         H,
         [
           ...sky(W, H, 470),
-          sun([90, 110, 400, 400]),
+          sun([90, 110, 400, 400], { animation: driftAnim({ intensity: 0.45, duration: 8000 }) }),
           ...floorGrid(470, W, 250),
           vec([1140, 250, 140, 280], PALM, [0, 0, 100, 200], { fill: '#12052A' }),
           ...win(wb, '{{window}}'),
           image(winInner(wb), ref('shot'), { id: 'shot', name: 'Screenshot' }),
+          sheen(wb, { color: '#FFFFFF', strength: 0.18, intensity: 0.4, duration: 7000, delay: 800 }),
           text([60, 300, 900, 300], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 130, lineHeight: 0.92, fill: CHROME, stroke: { color: '#2A0B4A', width: 4 }, skewX: 8, transform: 'uppercase', maxLines: 2, valign: 'bottom', shadow: { color: ref('primary'), blur: 0, x: 8, y: 8 } }),
           text([66, 620, 700, 50], '{{kicker}}', { id: 'kicker', name: 'Kicker', font: BODY, weight: 700, size: 30, fill: YELLOW, letterSpacing: 0.3, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           text([66, 60, 500, 70], '{{jp}}', { id: 'jp', name: 'Japanese accent', font: JP, size: 48, fill: ref('accent'), maxLines: 1, valign: 'middle', shadow: { color: ref('accent'), blur: 16 } }),
-          sparkle([1180, 40, 50, 50], '#FFFFFF', { opacity: 0.9 }),
+          sparkle([1180, 40, 50, 50], '#FFFFFF', { opacity: 0.9, animation: glowPulse({ intensity: 0.5, duration: 3000 }) }),
           pattern([0, 0, W, H], 'noise', { color: '#FFFFFF', size: 1.5, seed: 2, opacity: 0.05 }),
         ],
         { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
@@ -151,8 +152,8 @@ function screens() {
           ...sky(W, H, 700),
           sun([660, 140, 600, 600], { animation: anim('shimmer', { duration: 5000, loop: true }) }),
           ...floorGrid(700, W, 380),
-          vec([40, 220, 260, 520], PALM, [0, 0, 100, 200], { fill: '#12052A' }),
-          vec([1640, 260, 240, 480], PALM, [0, 0, 100, 200], { fill: '#12052A', rotation: 0 }),
+          vec([40, 220, 260, 520], PALM, [0, 0, 100, 200], { fill: '#12052A', animation: driftAnim({ intensity: 0.6, duration: 8000 }) }),
+          vec([1640, 260, 240, 480], PALM, [0, 0, 100, 200], { fill: '#12052A', rotation: 0, animation: driftAnim({ intensity: 0.55, duration: 9000, delay: 400 }) }),
           text([80, 60, 900, 50], '@{{handle}}', { id: 'topHandle', name: 'Handle', font: BODY, weight: 700, size: 30, fill: ref('ink'), letterSpacing: 0.3, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           widget([1540, 60, 300, 50], 'clock', { id: 'clock', name: 'Clock', font: BODY, weight: 700, size: 30, fill: ref('ink'), align: 'right', config: { format: '12h' } }),
           text([120, 290, 1680, 250], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: 190, lineHeight: 0.95, fill: CHROME, stroke: { color: '#2A0B4A', width: 6 }, skewX: 8, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 2, shadow: { color: ref('primary'), blur: 0, x: 10, y: 10 } }),
@@ -164,7 +165,7 @@ function screens() {
           rect([660, 940, 600, 64], { fill: alpha('#1B0B3A', 0.75), radius: 32, stroke: { color: ref('accent'), width: 2, position: 'center' } }),
           widget([680, 944, 560, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 28, fill: ref('ink'), align: 'center', letterSpacing: 0.1, config: rotatorConfig(4000) }),
           text([80, 990, 400, 60], 'ストリーム', { font: JP, size: 30, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true, opacity: 0.8 }),
-          text([1460, 990, 380, 60], 'VOL. 07', { font: NEON, size: 40, fill: ref('primary'), align: 'right', maxLines: 1, valign: 'middle', locked: true, shadow: { color: ref('primary'), blur: 14 } }),
+          text([1460, 990, 380, 60], 'VOL. 07', { font: NEON, size: 40, fill: ref('primary'), align: 'right', maxLines: 1, valign: 'middle', locked: true, shadow: { color: ref('primary'), blur: 14 }, animation: glowPulse({ intensity: 0.6, duration: 4000 }) }),
           pattern([0, 0, W, H], 'noise', { color: '#FFFFFF', size: 1.5, seed: 4, opacity: 0.05 }),
         ],
         { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
@@ -204,14 +205,17 @@ function overlay() {
           rect([wb[0] + 10, wb[1] + 10, wb[2], wb[3]], { stroke: { color: alpha('#000000', 0.35), width: 10, position: 'center' } }),
           ...win([wb[0], wb[1], wb[2], 46], '{{window}}'),
           rect([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { stroke: { color: '#D6D2E6', width: 12, position: 'center' } }),
+          sheen([wb[0], wb[1] + 40, wb[2], wb[3] - 40], { color: '#01CDFE', strength: 0.3, intensity: 0.85, duration: 4200, delay: 200 }),
           text([wb[0] + wb[2] - 330, wb[1] + wb[3] + 10, 340, 60], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 46, fill: CHROME, stroke: { color: '#2A0B4A', width: 3 }, skewX: 8, align: 'right', transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: ref('primary'), blur: 0, x: 4, y: 4 } }),
           // follower popup
           ...win([1500, 40, 380, 130], 'new_follower.txt'),
           widget([1512, 92, 356, 66], 'label', { id: 'follow', name: 'Latest follower', font: D, size: 32, fill: '#1B0B3A', align: 'center', transform: 'uppercase', config: { text: '{{latestFollow}}' } }),
+          sheen([1500, 40, 380, 130], { color: '#FF71CE', strength: 0.3, intensity: 0.8, duration: 4600, delay: 500 }),
           // socials pill
-          rect([1380, 1004, 500, 52], { fill: alpha('#1B0B3A', 0.8), radius: 26, stroke: { color: ref('accent'), width: 2, position: 'center' } }),
+          rect([1380, 1004, 500, 52], { fill: alpha('#1B0B3A', 0.8), radius: 26, stroke: { color: ref('accent'), width: 2, position: 'center' }, animation: glowPulse({ intensity: 0.8, duration: 2600 }) }),
           widget([1400, 1006, 460, 48], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 24, fill: ref('ink'), align: 'center', config: rotatorConfig(5000) }),
           sparkle([620, 590, 40, 40], '#FFFFFF', { animation: anim('pulse', { duration: 2000, loop: true, intensity: 1 }) }),
+          sparkle([1340, 980, 36, 36], '#FFFFFF', { opacity: 0.9, animation: glowPulse({ intensity: 0.9, duration: 2800, delay: 300 }) }),
         ],
         {
           label: '1080p canvas',
@@ -253,6 +257,7 @@ function closing() {
       rect([1420, 700, 340, 80], { fill: ref('primary'), radius: 40, shadow: { color: '#FF71CE', blur: 24 }, animation: enter('slide-up', 5) }),
       text([1420, 700, 340, 80], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 36, fill: '#FFFFFF', align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('slide-up', 5) }),
       text([96, 760, 1200, 60], '{{jp}}  ·  @{{handle}}', { id: 'sign', name: 'Sign-off', font: JP, size: 40, fill: ref('accent'), maxLines: 1, valign: 'middle', shadow: { color: '#01CDFE55', blur: 8 }, animation: enter('fade-in', 6) }),
+      sheen([60, 40, 1800, 740], { color: '#FF71CE', strength: 0.14, intensity: 0.45, duration: 6400, delay: 1600 }),
     ],
     {
       label: CLOSING_SIZES.landscape.label,
@@ -275,7 +280,7 @@ function closing() {
       h,
       [
         ...sky(w, h, horizon),
-        sun([w / 2 - (v ? 380 : 300), horizon - (v ? 640 : 480), v ? 760 : 600, v ? 760 : 600], { opacity: 0.9 }),
+        sun([w / 2 - (v ? 380 : 300), horizon - (v ? 640 : 480), v ? 760 : 600, v ? 760 : 600], { opacity: 0.9, animation: driftAnim({ intensity: 0.45, duration: 8000 }) }),
         ...floorGrid(horizon, w, h - horizon),
         image([w / 2 - 150, v ? 300 : 80, 300, 300], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: '#FFFFFF', width: 8 }, animation: enter('scale-in', 0) }),
         text([40, v ? 660 : 400, w - 80, v ? 380 : 230], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: v ? 140 : 100, lineHeight: 0.95, fill: CHROME, stroke: { color: '#2A0B4A', width: 5 }, skewX: 8, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 3, shadow: { color: ref('primary'), blur: 0, x: 8, y: 8 }, animation: enter('slide-up', 1) }),
@@ -315,7 +320,7 @@ function banner() {
       h,
       [
         ...sky(w, h, horizon),
-        sun([cx + cw - 420 * u, horizon - 330 * u, 380 * u, 380 * u]),
+        sun([cx + cw - 420 * u, horizon - 330 * u, 380 * u, 380 * u], { animation: driftAnim({ intensity: 0.2, duration: 9000 }) }),
         ...floorGrid(horizon, w, h - horizon),
         vec([cx + cw - 130 * u, horizon - 300 * u, 150 * u, 300 * u], PALM, [0, 0, 100, 200], { fill: '#12052A' }),
         text([cx, cy + 10 * u, cw * 0.7, 40 * u], '@{{handle}}', { id: 'handleTop', name: 'Handle', font: BODY, weight: 700, size: 28 * u, fill: YELLOW, letterSpacing: 0.3, transform: 'uppercase', maxLines: 1, valign: 'middle' }),

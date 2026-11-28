@@ -530,6 +530,56 @@
         },
         {
           "id": "d10",
+          "x": 1380,
+          "y": 900,
+          "width": 420,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5200,
+            "delay": 2200,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF40"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d11",
           "x": 960,
           "y": 920,
           "width": 400,
@@ -859,6 +909,14 @@
           "blend": "multiply",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 1500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "vector",
           "path": "M0 85a85 85 0 1 0 170 0a85 85 0 1 0 -170 0Z M11.9 85a73.1 73.1 0 1 1 146.2 0a73.1 73.1 0 1 1 -146.2 0Z",
           "viewBox": [
@@ -884,6 +942,14 @@
           "blend": "multiply",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 1500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "text",
           "text": "登録",
           "fontFamily": "Dela Gothic One",
@@ -1176,6 +1242,14 @@
           "blend": "multiply",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 1500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "vector",
           "path": "M0 85a85 85 0 1 0 170 0a85 85 0 1 0 -170 0Z M11.9 85a73.1 73.1 0 1 1 146.2 0a73.1 73.1 0 1 1 -146.2 0Z",
           "viewBox": [
@@ -1201,6 +1275,14 @@
           "blend": "multiply",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 1500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "text",
           "text": "登録",
           "fontFamily": "Dela Gothic One",

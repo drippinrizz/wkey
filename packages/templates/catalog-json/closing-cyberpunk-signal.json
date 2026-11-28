@@ -740,6 +740,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d15",
+          "x": 80,
+          "y": 60,
+          "width": 1760,
+          "height": 960,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6000,
+            "delay": 1600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FF2E8824"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 1,
+                "color": "#FF2E8800"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 7000,
@@ -1290,6 +1340,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d12",
+          "x": 30,
+          "y": 300,
+          "width": 1020,
+          "height": 700,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 1800,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#2EF2FF24"
+              },
+              {
+                "offset": 0.62,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 1,
+                "color": "#2EF2FF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 6000,
@@ -1839,6 +1939,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d12",
+          "x": 30,
+          "y": 80,
+          "width": 1020,
+          "height": 700,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 1800,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#2EF2FF24"
+              },
+              {
+                "offset": 0.62,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 1,
+                "color": "#2EF2FF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 6000,

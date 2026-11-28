@@ -497,6 +497,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d10",
+          "x": 56,
+          "y": 100,
+          "width": 1080,
+          "height": 240,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FF2E881f"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 1,
+                "color": "#FF2E8800"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 0,
@@ -902,6 +952,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d10",
+          "x": 502.3,
+          "y": 555,
+          "width": 1546,
+          "height": 282,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FF2E881f"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 1,
+                "color": "#FF2E8800"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 0,
@@ -1324,6 +1424,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d10",
+          "x": 375.55555555555554,
+          "y": 94.44444444444444,
+          "width": 1060,
+          "height": 266.6666666666667,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FF2E881f"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FF2E8800"
+              },
+              {
+                "offset": 1,
+                "color": "#FF2E8800"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 0,

@@ -356,6 +356,56 @@
         },
         {
           "id": "d05",
+          "x": 460,
+          "y": 170,
+          "width": 1000,
+          "height": 700,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5200,
+            "delay": 500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFF8EE33"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFF8EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
           "x": 390,
           "y": 110,
           "width": 170,
@@ -379,7 +429,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 390,
           "y": 110,
           "width": 170,
@@ -401,7 +451,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 490,
           "y": 90,
           "width": 120,
@@ -423,7 +473,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 490,
           "y": 90,
           "width": 120,
@@ -445,7 +495,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 1340,
           "y": 780,
           "width": 170,
@@ -469,7 +519,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 1340,
           "y": 780,
           "width": 170,
@@ -491,7 +541,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 1310,
           "y": 230,
           "width": 90,
@@ -605,7 +655,7 @@
           "skewX": 0
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 760,
           "y": 640,
           "width": 400,
@@ -660,7 +710,7 @@
           }
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 580,
           "y": 640,
           "width": 760,
@@ -711,7 +761,7 @@
           "skewX": 0
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 660,
           "y": 930,
           "width": 600,
@@ -734,7 +784,7 @@
           "chamfer": 0
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 690,
           "y": 948,
           "width": 34,
@@ -744,6 +794,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
           "type": "vector",
           "path": "M12 21l-1.4-1.3C5.4 15 2 12 2 8.3C2 5.3 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.1C13.3 3.8 15 3 16.7 3C19.7 3 22 5.3 22 8.3c0 3.7-3.4 6.7-8.6 11.4Z",
           "viewBox": [
@@ -789,7 +847,7 @@
           }
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 300,
           "y": 240,
           "width": 60,
@@ -805,7 +863,7 @@
             "delay": 0,
             "loop": true,
             "easing": "ease-out",
-            "intensity": 0.6
+            "intensity": 0.7
           },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
@@ -819,7 +877,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 1560,
           "y": 420,
           "width": 44,
@@ -835,7 +893,7 @@
             "delay": 800,
             "loop": true,
             "easing": "ease-out",
-            "intensity": 0.6
+            "intensity": 0.7
           },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
@@ -849,7 +907,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 1620,
           "y": 760,
           "width": 30,
@@ -865,7 +923,7 @@
             "delay": 300,
             "loop": true,
             "easing": "ease-out",
-            "intensity": 0.6
+            "intensity": 0.7
           },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",

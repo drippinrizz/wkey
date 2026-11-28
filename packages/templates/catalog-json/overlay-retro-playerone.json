@@ -131,6 +131,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -249,6 +257,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
           "type": "text",
           "text": "1UP",
           "fontFamily": {
@@ -278,6 +294,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
           "viewBox": [
@@ -300,6 +324,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1600,
+            "delay": 200,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
           "viewBox": [
@@ -322,6 +354,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1800,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
           "type": "vector",
           "path": "M1 0h2v1h-2ZM4 0h2v1h-2ZM0 1h7v1h-7ZM0 2h7v1h-7ZM0 3h7v1h-7ZM1 4h5v1h-5ZM2 5h3v1h-3ZM3 6h1v1h-1Z",
           "viewBox": [
@@ -344,6 +384,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1600,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
           "type": "text",
           "text": "NEW CHALLENGER",
           "fontFamily": {

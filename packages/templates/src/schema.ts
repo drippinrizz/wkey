@@ -94,6 +94,10 @@ export const AnimationPreset = z.enum([
   'marquee',
   'glitch',
   'shimmer',
+  'drift',
+  'sweep',
+  'pulse-glow',
+  'scanline',
 ]);
 export type AnimationPreset = z.infer<typeof AnimationPreset>;
 

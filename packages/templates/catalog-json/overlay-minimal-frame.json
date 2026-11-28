@@ -129,6 +129,56 @@
         },
         {
           "id": "d02",
+          "x": 1480,
+          "y": 680,
+          "width": 400,
+          "height": 300,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5400,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.4,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF2e"
+              },
+              {
+                "offset": 0.6,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
           "x": 1474,
           "y": 994,
           "width": 412,
@@ -147,7 +197,7 @@
           "chamfer": 0
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 1490,
           "y": 1012,
           "width": 14,
@@ -206,7 +256,7 @@
           "skewX": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 40,
           "y": 40,
           "width": 360,
@@ -225,7 +275,7 @@
           "chamfer": 0
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 56,
           "y": 40,
           "width": 40,
@@ -284,7 +334,7 @@
           }
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 40,
           "y": 1000,
           "width": 460,

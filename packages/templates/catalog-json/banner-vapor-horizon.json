@@ -154,6 +154,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,
@@ -542,6 +550,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,
@@ -947,6 +963,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,

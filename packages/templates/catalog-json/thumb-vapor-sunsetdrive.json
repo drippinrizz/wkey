@@ -158,6 +158,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 8000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,
@@ -468,6 +476,56 @@
           "hideIfEmpty": true
         },
         {
+          "id": "d13",
+          "x": 700,
+          "y": 90,
+          "width": 520,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 7000,
+            "delay": 800,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.4
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF2e"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "title",
           "name": "Headline",
           "x": 60,
@@ -602,7 +660,7 @@
           "skewX": 0
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 1180,
           "y": 40,
           "width": 50,
@@ -612,6 +670,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "vector",
           "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
           "viewBox": [
@@ -624,7 +690,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 0,
           "y": 0,
           "width": 1280,

@@ -131,6 +131,56 @@
           "hideIfEmpty": true
         },
         {
+          "id": "d01",
+          "x": 700,
+          "y": 0,
+          "width": 580,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.35
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.4,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF2e"
+              },
+              {
+                "offset": 0.6,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "index",
           "name": "Index",
           "x": 56,
@@ -163,7 +213,7 @@
           "skewX": 0
         },
         {
-          "id": "d01",
+          "id": "d02",
           "x": 56,
           "y": 102,
           "width": 18,

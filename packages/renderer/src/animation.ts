@@ -89,6 +89,29 @@ export function animationState(anim: Animation | undefined, time: number | undef
       const active = hash(step) > 0.72;
       return { ...REST, glitch: active ? (hash(step + 7) - 0.5) * 40 * intensity : 0, dx: active ? (hash(step + 3) - 0.5) * 10 * intensity : 0 };
     }
+    case 'drift': {
+      // slow 2D orbit — premium ambient movement for scenery / neon decor
+      const a = 5 + 22 * intensity;
+      return { ...REST, dx: Math.sin(phase * Math.PI * 2) * a, dy: Math.cos(phase * Math.PI * 2) * a * 0.6 };
+    }
+    case 'pulse-glow': {
+      // breathing scale + alpha together — reads as a glowing accent (pair with a glow shadow)
+      const g = wave * 0.5 + 0.5; // 0..1
+      return { ...REST, scale: 1 + 0.05 * intensity * g, alpha: 1 - 0.5 * intensity * (1 - g) };
+    }
+    case 'sweep': {
+      // a highlight band that crosses, then dwells — tiled seamlessly via the marquee path.
+      // marquee===1 renders identically to marquee===0 (both copies land at rest), so the wrap is invisible.
+      const travel = 0.55;
+      const p = phase < travel ? e(phase / travel) : 1;
+      return { ...REST, marquee: p };
+    }
+    case 'scanline': {
+      // CRT flicker: a stepped brightness jitter with a hair of vertical roll
+      const step = Math.floor(local / 110);
+      const flick = 0.8 + 0.2 * hash(step);
+      return { ...REST, alpha: flick, dy: wave * 2 * (0.4 + 0.6 * intensity) };
+    }
     default:
       return REST;
   }

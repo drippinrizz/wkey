@@ -4,7 +4,7 @@
  */
 import {
   F, GUIDES, CLOSING_SIZES, SAMPLE, anim, artboard, brandField, countdownConfig, enter, image, panelFields, panelIcons,
-  rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 
 export const kit: StyleKit = {
@@ -46,6 +46,7 @@ function thumb() {
         H,
         [
           image([700, 0, 580, 720], ref('photo'), { id: 'photo', name: 'Photo', filters: { saturate: 0.85 } }),
+          sheen([700, 0, 580, 720], { color: '#FFFFFF', strength: 0.18, band: 0.1, intensity: 0.35, duration: 6400, delay: 500 }),
           text([56, 48, 200, 40], '{{index}}', { id: 'index', name: 'Index', font: D, weight: 500, size: 28, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           dot(56, 102, 9),
           text([48, 340, 640, 240], '{{title}}', { id: 'title', name: 'Word', font: D, weight: 700, size: 220, letterSpacing: -0.05, fill: ref('ink'), maxLines: 1, valign: 'bottom' }),
@@ -133,6 +134,7 @@ function overlay() {
         H,
         [
           rect([cam[0] - 6, cam[1] - 6, cam[2] + 12, cam[3] + 12], { stroke: { color: ref('frame'), width: 3, position: 'center' } }),
+          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.18, band: 0.1, intensity: 0.45, duration: 5400, delay: 300 }),
           rect([cam[0] - 6, cam[1] + cam[3] + 14, cam[2] + 12, 50], { fill: ref('bg') }),
           dot(cam[0] + 10, cam[1] + cam[3] + 32, 7, { animation: anim('pulse', { duration: 2000, loop: true, intensity: 1 }) }),
           text([cam[0] + 34, cam[1] + cam[3] + 14, cam[2] - 40, 50], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 700, size: 22, fill: ref('ink'), maxLines: 1, valign: 'middle' }),

@@ -213,6 +213,56 @@
         {
           "id": "d03",
           "x": 60,
+          "y": 107,
+          "width": 1080,
+          "height": 199.5,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6800,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.25
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF1a"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 60,
           "y": 325.5,
           "width": 1080,
           "height": 1,
@@ -258,7 +308,7 @@
           "skewX": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 0,
           "y": 0,
           "width": 1200,
@@ -402,6 +452,56 @@
         {
           "id": "d03",
           "x": 507,
+          "y": 571.45,
+          "width": 1546,
+          "height": 222.07500000000002,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6800,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.25
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF1a"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 507,
           "y": 814.675,
           "width": 1546,
           "height": 1.0575,
@@ -447,7 +547,7 @@
           "skewX": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 0,
           "y": 0,
           "width": 2560,
@@ -608,6 +708,56 @@
         {
           "id": "d03",
           "x": 360,
+          "y": 110,
+          "width": 1100,
+          "height": 210,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6800,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.25
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF1a"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 360,
           "y": 340,
           "width": 1100,
           "height": 1,
@@ -653,7 +803,7 @@
           "skewX": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 0,
           "y": 0,
           "width": 1500,

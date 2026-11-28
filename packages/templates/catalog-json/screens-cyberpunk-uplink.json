@@ -630,6 +630,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "scanline",
+            "duration": 2500,
+            "delay": 0,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.55
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -663,6 +671,14 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "animation": {
+            "preset": "glitch",
+            "duration": 3600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.6
+          },
           "shadow": {
             "color": {
               "ref": "primary"
@@ -1148,6 +1164,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "vector",
           "path": "M41 0h18v100h-18ZM0 41h100v18h-100Z",
           "viewBox": [
@@ -1172,6 +1196,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
           "type": "vector",
           "path": "M41 0h18v100h-18ZM0 41h100v18h-100Z",
           "viewBox": [

@@ -565,6 +565,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "type": "text",
           "text": "HI-SCORE 999990",
           "fontFamily": {
@@ -749,6 +757,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1800,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",
           "viewBox": [

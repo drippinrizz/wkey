@@ -259,12 +259,12 @@
           "visible": true,
           "locked": true,
           "animation": {
-            "preset": "marquee",
-            "duration": 2200,
+            "preset": "sweep",
+            "duration": 2600,
             "delay": 0,
             "loop": true,
-            "easing": "linear",
-            "intensity": 0.5
+            "easing": "ease-in-out",
+            "intensity": 0.8
           },
           "type": "shape",
           "shape": "rect",
