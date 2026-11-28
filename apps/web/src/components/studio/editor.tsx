@@ -371,10 +371,10 @@ export function Editor(props: EditorProps) {
           </button>
           <IconBtn icon="plus" label="Zoom in (⌘+)" onClick={() => setZoom((z) => Math.min(4, z * 1.25))} />
         </div>
-        <IconBtn icon="guides" label={showGuides ? 'Hide guides' : 'Show guides'} active={showGuides} onClick={() => setShowGuides((g) => !g)} className="hidden sm:grid" />
+        <IconBtn icon="guides" label={showGuides ? 'Hide guides' : 'Show guides'} active={showGuides} onClick={() => setShowGuides((g) => !g)} className="max-sm:hidden" />
         <IconBtn icon="eye" label={preview ? 'Exit preview' : 'Preview'} active={preview} onClick={() => { setPreview((p) => !p); setSelectedId(null); }} data-testid="preview-toggle" />
-        {toolMode === 'thumbnail' && <Btn className="hidden md:inline-flex" onClick={() => setModal('sizes')}><Icon name="monitor" size={12} /> Real sizes</Btn>}
-        {toolMode === 'stream-screen' && <Btn className="hidden md:inline-flex" onClick={() => setModal('set')}><Icon name="grid" size={12} /> Matching set</Btn>}
+        {toolMode === 'thumbnail' && <Btn className="max-md:hidden" onClick={() => setModal('sizes')}><Icon name="monitor" size={12} /> Real sizes</Btn>}
+        {toolMode === 'stream-screen' && <Btn className="max-md:hidden" onClick={() => setModal('set')}><Icon name="grid" size={12} /> Matching set</Btn>}
         {watermark && (
           <Btn variant="secondary" className="border-acid/60 text-acid" onClick={openPaywall} data-testid="unlock">
             <Icon name="lock" size={12} /> Unlock

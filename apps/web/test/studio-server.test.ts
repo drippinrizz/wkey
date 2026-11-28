@@ -240,7 +240,7 @@ describe('brand vault', () => {
     await expect(saveBrandVault(alice.id, { avatarUrl: `asset://${asset}` })).rejects.toBeInstanceOf(HttpError);
     const saved = await saveBrandVault(alice.id, { name: 'Night Owl', handle: 'nightowl', colors: { primary: '#FF00AA' } });
     expect(saved.colors.primary).toBe('#FF00AA');
-    expect(saved.colors.background).toBe('#0B0B0C');
+    expect(saved.colors.background).toBe(''); // unset = template keeps its palette
     const kit = await generateKit(alice, 'tactical');
     expect(kit.kinds).toContain('thumbnail');
     await expectHttp(generateKit(alice, 'not-a-style'), 400);

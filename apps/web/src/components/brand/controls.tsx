@@ -7,13 +7,28 @@ import { cn } from '@/lib/cn';
 
 export { Spinner };
 
-/** Brand Vault color input: hex text + native picker (6-digit hex only — BrandProfile contract). */
+/**
+ * Brand Vault color: '' means "not set" — templates keep their own designed color.
+ * Only 6-digit hex or '' is ever saved (BrandProfile contract).
+ */
 export function ColorField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <StudioColorField value={value} onChange={(v) => /^#[0-9A-Fa-f]{6}$/.test(v) && onChange(v.toUpperCase())} />;
+  return (
+    <div className="flex flex-col gap-1">
+      <StudioColorField value={value} placeholder="Not set" onChange={(v) => /^#[0-9A-Fa-f]{6}$/.test(v) && onChange(v.toUpperCase())} />
+      {value ? (
+        <button type="button" onClick={() => onChange('')} className="self-start font-mono text-[9.5px] uppercase tracking-[0.12em] text-mute hover:text-danger">
+          Clear
+        </button>
+      ) : (
+        <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-mute-2">Template default</span>
+      )}
+    </div>
+  );
 }
 
+/** Brand font: '' = not set (each template keeps its designed type). */
 export function FontPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <StudioFontPicker value={value} onChange={onChange} />;
+  return <StudioFontPicker value={value} onChange={onChange} emptyLabel="Not set — template default" />;
 }
 
 export function ImageInputs({ label, value, onChange, upload, round }: { label: string; value: string; onChange: (v: string) => void; upload: (f: File) => Promise<string>; round?: boolean }) {

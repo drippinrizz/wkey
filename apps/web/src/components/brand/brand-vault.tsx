@@ -102,7 +102,7 @@ export function BrandVault({ initial, templates }: { initial: BrandProfile; temp
             ))}
           </div>
           <div className="flex flex-col gap-2">
-            <span className="label">One-click palettes</span>
+            <span className="label flex items-center justify-between">One-click palettes<button type="button" onClick={() => set('colors', { primary: '', secondary: '', accent: '', background: '', text: '' })} className="text-mute hover:text-acid">Clear all</button></span>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
               {STYLE_PALETTES.map(({ style, colors }) => (
                 <button key={style.key} type="button" onClick={() => set('colors', colors)} className="group flex flex-col gap-1.5 rounded-xs border border-line p-2 text-left transition-colors hover:border-acid" title={style.blurb}>
@@ -124,7 +124,7 @@ export function BrandVault({ initial, templates }: { initial: BrandProfile; temp
               <div key={k} className="flex flex-col gap-2">
                 <span className="label">{k === 'display' ? 'Display — headlines' : 'Body — details'}</span>
                 <FontPicker value={brand.fonts[k]} onChange={(v) => set('fonts', { ...brand.fonts, [k]: v })} />
-                <div className="truncate rounded-xs border border-line bg-ink-2 px-3 py-3" style={{ fontFamily: `"${brand.fonts[k]}"`, fontSize: k === 'display' ? 34 : 16, lineHeight: 1.1, color: brand.colors.primary }}>
+                <div className="truncate rounded-xs border border-line bg-ink-2 px-3 py-3" style={{ fontFamily: brand.fonts[k] ? `"${brand.fonts[k]}"` : k === 'display' ? 'var(--font-display)' : 'var(--font-sans)', fontSize: k === 'display' ? 34 : 16, lineHeight: 1.1, color: brand.colors.primary || '#F2F2EE' }}>
                   {k === 'display' ? (brand.name || 'Going live tonight').toUpperCase() : brand.tagline || 'Every Tuesday and Friday from 7pm ET.'}
                 </div>
               </div>
@@ -141,6 +141,16 @@ export function BrandVault({ initial, templates }: { initial: BrandProfile; temp
           <Text label="Schedule" value={brand.schedule} max={200} onChange={(v) => set('schedule', v)} placeholder="MON / WED / FRI — 7PM ET" />
         </Block>
       </div>
+
+      {/* mobile: floating save while there are unsaved changes */}
+      {dirty && (
+        <div className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-sm border border-line-2 bg-ink-2/95 p-2 pl-3 shadow-2xl backdrop-blur lg:hidden">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-warn">Unsaved changes</span>
+          <button type="button" onClick={() => void save()} disabled={status === 'saving'} className="inline-flex h-9 items-center gap-2 rounded-xs bg-acid px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-acid-ink disabled:opacity-50">
+            {status === 'saving' && <Spinner />} Save
+          </button>
+        </div>
+      )}
 
       {/* live preview + actions */}
       <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:self-start">

@@ -247,7 +247,7 @@ export function Segmented<T extends string>({ value, options, onChange, disabled
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
 /** Hex color with native picker + swatches. Accepts any CSS color string the schema allows. */
-export function ColorField({ value, onChange, swatches = [], disabled, onCommit }: { value: string; onChange: (v: string) => void; swatches?: { color: string; label: string }[]; disabled?: boolean; onCommit?: () => void }) {
+export function ColorField({ value, onChange, swatches = [], disabled, onCommit, placeholder }: { value: string; onChange: (v: string) => void; swatches?: { color: string; label: string }[]; disabled?: boolean; onCommit?: () => void; placeholder?: string }) {
   const id = useId();
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
@@ -256,12 +256,13 @@ export function ColorField({ value, onChange, swatches = [], disabled, onCommit 
     <div className={cn('flex flex-col gap-1.5', disabled && 'pointer-events-none opacity-40')}>
       <div className="flex h-7 items-center rounded-xs border border-line bg-ink-3 focus-within:border-acid">
         <label htmlFor={id} className="relative ml-1 size-5 shrink-0 cursor-pointer overflow-hidden rounded-[2px] border border-line-2 checker" title="Pick color">
-          <span className="absolute inset-0" style={{ background: value }} />
+          {value && <span className="absolute inset-0" style={{ background: value }} />}
           <input id={id} type="color" className="absolute inset-0 cursor-pointer opacity-0" value={hex} onChange={(e) => onChange(e.target.value.toUpperCase())} onBlur={onCommit} />
         </label>
         <input
           className="h-full w-full min-w-0 bg-transparent px-2 font-mono text-[11px] uppercase text-bone outline-none"
           value={text}
+          placeholder={placeholder ?? 'Not set'}
           spellCheck={false}
           onChange={(e) => {
             setText(e.target.value);
@@ -286,7 +287,7 @@ export function ColorField({ value, onChange, swatches = [], disabled, onCommit 
 }
 
 /** Font select with live previews from the shared registry. */
-export function FontPicker({ value, onChange, disabled, sample }: { value: string; onChange: (v: string) => void; disabled?: boolean; sample?: string }) {
+export function FontPicker({ value, onChange, disabled, sample, emptyLabel }: { value: string; onChange: (v: string) => void; disabled?: boolean; sample?: string; /** offer an "unset" option with this label */ emptyLabel?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -312,12 +313,19 @@ export function FontPicker({ value, onChange, disabled, sample }: { value: strin
         className={cn(inputCls, 'flex items-center justify-between text-left')}
       >
         <span className="truncate" style={{ fontFamily: `"${value}"` }}>
-          {value || 'Font'}
+          {value || emptyLabel || 'Font'}
         </span>
         <Icon name="down" size={12} className="text-mute" />
       </button>
       {open && (
         <ul role="listbox" className="absolute left-0 right-0 top-8 z-50 max-h-72 overflow-auto rounded-xs border border-line-2 bg-ink-2 py-1 shadow-2xl shadow-black/60">
+          {emptyLabel && (
+            <li>
+              <button type="button" role="option" aria-selected={!value} onClick={() => (onChange(''), setOpen(false))} className={cn('w-full px-2.5 py-1.5 text-left font-mono text-[10px] uppercase tracking-[0.1em] hover:bg-ink-4', !value ? 'text-acid' : 'text-mute')}>
+                {emptyLabel}
+              </button>
+            </li>
+          )}
           {FONTS.map((f) => (
             <li key={f.family}>
               <button

@@ -30,7 +30,7 @@ export interface FieldsPanelProps {
 export function brandSwatches(brand: BrandProfile, template: Template) {
   const style = STYLE_MAP[template.style];
   return [
-    ...(['primary', 'secondary', 'accent', 'background', 'text'] as const).map((k) => ({ color: brand.colors[k], label: `Brand ${k}` })),
+    ...(['primary', 'secondary', 'accent', 'background', 'text'] as const).filter((k) => brand.colors[k]).map((k) => ({ color: brand.colors[k], label: `Brand ${k}` })),
     ...(style ? style.swatch.map((c, i) => ({ color: c, label: `${style.name} ${i + 1}` })) : []),
     { color: '#FFFFFF', label: 'White' },
     { color: '#000000', label: 'Black' },
