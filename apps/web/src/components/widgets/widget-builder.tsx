@@ -118,7 +118,11 @@ export function WidgetBuilder({ initial, brand }: { initial: OwnerSource; brand:
   // debounced autosave
   useEffect(() => {
     const snapshot = JSON.stringify({ config, name });
-    if (snapshot === lastSaved.current) return;
+    if (snapshot === lastSaved.current) {
+      clearTimeout(timer.current);
+      setSave((cur) => (cur === 'saving' ? cur : 'saved'));
+      return;
+    }
     if (!validation.success || !name.trim()) {
       setSave('invalid');
       return;
@@ -151,7 +155,7 @@ export function WidgetBuilder({ initial, brand }: { initial: OwnerSource; brand:
   return (
     <div className="min-h-dvh bg-ink">
       <StudioBar active="widgets" crumbs={[{ href: '/studio/widgets', label: 'Widgets' }, { label: name || 'Untitled' }]} right={<SaveBadge state={save} error={saveError} />} />
-      <div className="grid lg:grid-cols-[440px_1fr] lg:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[440px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {/* preview */}
         <div className="border-b border-line p-4 sm:p-6 lg:col-start-2 lg:row-start-1">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
