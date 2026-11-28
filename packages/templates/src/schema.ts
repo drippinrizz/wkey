@@ -342,6 +342,10 @@ export const TemplateKind = z.enum([
   'widget',
   'media-kit',
   'rate-card',
+  'pitch-deck',
+  'resume',
+  'content-calendar',
+  'report',
 ]);
 export type TemplateKind = z.infer<typeof TemplateKind>;
 
