@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BrandProfileSchema, type Template } from '@wkey/templates';
 import { cn } from '@/lib/cn';
 import { LiveArtboard } from './live-artboard';
-import { BigKeycap } from './keycap';
+import { Keycap3D } from '@/components/brand/keycap-3d';
 import type { HeroSet } from './hero-data';
 
 function sanitizeHandle(input: string) {
@@ -36,9 +36,9 @@ function Wordmark() {
     const text = textRef.current;
     if (!box || !text) return;
     const fit = () => {
-      // measure at 100px: text width + keycap (1.06em tall at 1000:792 → 1.34em wide) + gap
+      // measure at 100px: text width + the 3D keycap box (1.3em wide)
       text.style.fontSize = '100px';
-      const natural = text.getBoundingClientRect().width + 100 * 1.4;
+      const natural = text.getBoundingClientRect().width + 100 * 1.3;
       setSize(Math.floor((box.clientWidth / natural) * 100 * 0.995));
       text.style.fontSize = '';
     };
@@ -52,7 +52,7 @@ function Wordmark() {
   return (
     <div ref={boxRef} aria-hidden className="w-full">
       <div className="flex items-end leading-[0.8]" style={{ fontSize: size ? `${size}px` : '15vw', visibility: size ? 'visible' : 'hidden' }}>
-        <BigKeycap className="-mb-[0.1em] -mr-[0.08em] h-[1.18em]" />
+        <Keycap3D fallback="/brand/keycap.webp" shadow pressOnW className="-mb-[0.14em] -ml-[0.06em] -mr-[0.04em] h-[1.3em] w-[1.34em] shrink-0" label="W keycap. Drag to spin it, click or press W to push it." />
         <span ref={textRef} className="whitespace-nowrap font-extrabold tracking-[-0.055em]">
           KEYCLUB
         </span>
