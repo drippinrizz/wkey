@@ -178,6 +178,62 @@
   color: var(--color-bone) !important;
 }
 
+/* Homepage hero (apps/web/src/components/store/hero.tsx). Decorative, behind content, all freezes under
+   prefers-reduced-motion. */
+
+/* Topographic liquid drips oozing straight down. The contour field tiles every 520px (see HERO_TILE_H),
+   so shifting the background by one tile is a seamless loop. */
+@keyframes wkey-hero-ooze {
+  from { background-position: 0 0; }
+  to { background-position: 0 520px; }
+}
+.wkey-hero-ooze {
+  animation: wkey-hero-ooze 30s linear infinite;
+  will-change: background-position;
+}
+
+/* The live preview stage drifts slowly left and eases back — a looping cinematic parallax. */
+@keyframes wkey-hero-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  48% { transform: translate3d(-18px, 0, 0); }
+  58% { transform: translate3d(-18px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.wkey-hero-drift {
+  animation: wkey-hero-drift 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* A newly chosen style set is pulled into place with a weighted snap while it dissolves in, */
+/* cross-fading over the outgoing set which slides away. */
+@keyframes wkey-hero-set-enter {
+  0% { opacity: 0; transform: translate3d(40px, 0, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.wkey-hero-set-enter {
+  animation: wkey-hero-set-enter 0.62s var(--ease-snap) both;
+}
+@keyframes wkey-hero-set-exit {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-26px, 0, 0) scale(0.99); }
+}
+.wkey-hero-set-exit {
+  animation: wkey-hero-set-exit 0.62s var(--ease-snap) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wkey-hero-ooze,
+  .wkey-hero-drift,
+  .wkey-hero-set-enter,
+  .wkey-hero-set-exit {
+    animation: none !important;
+  }
+  .wkey-hero-ooze { background-position: 0 0 !important; }
+  .wkey-hero-drift { transform: none !important; }
+  .wkey-hero-set-enter,
+  .wkey-hero-set-exit { opacity: 1 !important; transform: none !important; }
+}
+
 /* Members-only merch marquee (homepage, under the hero). Brand link, not decorative chrome. */
 @keyframes wkey-merch-scroll {
   from { transform: translateX(0); }

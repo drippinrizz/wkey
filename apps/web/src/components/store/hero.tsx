@@ -25,6 +25,10 @@ async function fetchTemplate(id: string): Promise<Template | null> {
   }
 }
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** "W" keycap + KEYCLUB, scaled so the wordmark runs edge to edge. */
 function Wordmark() {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -61,41 +65,105 @@ function Wordmark() {
   );
 }
 
-/** One drip column: a bar hanging from the top with a rounded bead, and an optional detached droplet. */
-function dripPath(x: number, w: number, len: number) {
-  const r = w / 2;
-  return `M${x} 0 h${w} v${len} a${r} ${r} 0 0 1 ${-w} 0 z`;
+/**
+ * Topographic liquid-drip art for the acid hero.
+ *
+ * One wavy "paint boundary" with deep, narrow drip lobes, echoed as many evenly spaced contour lines
+ * (an elevation / topographic look). Because every contour is the same silhouette offset vertically,
+ * the lines bunch along the steep sides of each drip and spread on the flats, which reads as oozing
+ * liquid. The field is periodic in both axes, so it tiles as a seamless background that we flow
+ * downward with CSS. Built once at module load; purely decorative and behind the content.
+ */
+const HERO_TILE_W = 1200;
+const HERO_TILE_H = 520; // 13 × line spacing, so the field tiles seamlessly in Y (see globals.css flow)
+
+function buildHeroContours(): string {
+  const W = HERO_TILE_W;
+  const H = HERO_TILE_H;
+  const spacing = 40; // vertical gap between contour lines; H must stay a multiple of this
+  const cycles = 3; // whole wave cycles across the tile → seamless horizontally
+  const wobble = 15;
+  // [normalized x, depth px, gaussian width] — the hanging drips
+  const drips: [number, number, number][] = [
+    [0.12, 96, 0.05],
+    [0.46, 64, 0.065],
+    [0.8, 120, 0.04],
+  ];
+  const shape = (x: number) => {
+    const t = (x / W) * cycles * Math.PI * 2;
+    let v = Math.sin(t) * wobble + Math.sin(t * 2.17 + 1.3) * wobble * 0.35;
+    for (const [px, depth, wd] of drips) {
+      let d = Math.abs(x / W - px);
+      d = Math.min(d, 1 - d); // wrap distance so lobes are seamless across the tile seam
+      v += depth * Math.exp(-(d * d) / (2 * wd * wd));
+    }
+    return v;
+  };
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 8) pts.push(`${x} ${shape(x).toFixed(1)}`);
+  const d = 'M' + pts.join(' L');
+  const maxDepth = 140;
+  const start = -Math.ceil(maxDepth / spacing) * spacing;
+  const lines: string[] = [];
+  for (let y = start; y <= H + maxDepth; y += spacing) lines.push(`<path d="${d}" transform="translate(0 ${y})"/>`);
+  return (
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>` +
+    `<g fill='none' stroke='#5f7d3f' stroke-opacity='0.26' stroke-width='2' stroke-linecap='round'>` +
+    lines.join('') +
+    `</g></svg>`
+  );
 }
 
-/**
- * Background art for the acid hero: slightly darker green striped "drips" hanging from the top.
- * Purely decorative, behind the content, and does not scale with the type so it stays a calm texture.
- */
+const HERO_CONTOUR_URI = `url("data:image/svg+xml,${encodeURIComponent(buildHeroContours())}")`;
+
 function HeroDrips() {
-  // x, width, length per drip within a 160-wide tile; mixed lengths read as hand-made drips
-  const drips: [number, number, number, boolean][] = [
-    [14, 26, 300, true],
-    [60, 18, 150, false],
-    [96, 30, 420, true],
-    [138, 14, 230, false],
-  ];
   return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
-      <defs>
-        {/* tall tile so the drips hang only from the top and never repeat down the page */}
-        <pattern id="wkey-hero-drips" width="160" height="1600" patternUnits="userSpaceOnUse">
-          <g fill="#9bd41a" fillOpacity={0.4}>
-            {drips.map(([x, w, len, drop], i) => (
-              <g key={i}>
-                <path d={dripPath(x, w, len)} />
-                {drop && <circle cx={x + w / 2} cy={len + w / 2 + 16} r={w * 0.34} />}
-              </g>
-            ))}
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#wkey-hero-drips)" />
-    </svg>
+    <div
+      aria-hidden
+      className="wkey-hero-ooze pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage: HERO_CONTOUR_URI,
+        backgroundRepeat: 'repeat',
+        backgroundSize: `${HERO_TILE_W}px ${HERO_TILE_H}px`,
+      }}
+    />
+  );
+}
+
+type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template };
+
+/** The three live previews for one style (stream screen, thumbnail, Shorts end card). */
+function PreviewSet({ data, brand }: { data: ShownSet; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
+  const cardArtboard = data.card.artboards.find((a) => a.id === 'vertical')?.id ?? data.card.artboards.find((a) => a.height > a.width)?.id;
+  return (
+    <div className="grid grid-cols-12 items-end gap-4 sm:gap-6">
+      <figure className="col-span-12 sm:col-span-6">
+        <LiveArtboard template={data.screen} brand={brand} label={`${data.screen.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
+        <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
+          <span>Starting Soon screen</span>
+          <Link href={`/studio/new?template=${encodeURIComponent(data.screen.id)}`} className="underline underline-offset-4 hover:no-underline">
+            Edit
+          </Link>
+        </figcaption>
+      </figure>
+      <figure className="col-span-8 sm:col-span-4">
+        <LiveArtboard template={data.thumb} brand={brand} label={`${data.thumb.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
+        <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
+          <span>YouTube thumbnail</span>
+          <Link href={`/studio/new?template=${encodeURIComponent(data.thumb.id)}`} className="underline underline-offset-4 hover:no-underline">
+            Edit
+          </Link>
+        </figcaption>
+      </figure>
+      {cardArtboard && (
+        <figure className="col-span-4 sm:col-span-2">
+          <div className="rounded-[18px] bg-[#111110] p-[4px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]">
+            <LiveArtboard template={data.card} artboardId={cardArtboard} brand={brand} label={`${data.card.name}, live preview`} className="rounded-[14px]" />
+          </div>
+          <figcaption className="mt-2.5 text-[14px] font-medium">Shorts end card</figcaption>
+        </figure>
+      )}
+    </div>
   );
 }
 
@@ -111,12 +179,15 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
   // the preview auto-cycles through the styles until the viewer takes over (picks a style or types)
   const [paused, setPaused] = useState(false);
   const hoverRef = useRef(false);
-  const [shown, setShown] = useState<{ set: HeroSet; screen: Template; thumb: Template; card: Template } | null>(() => {
+  const [shown, setShown] = useState<ShownSet | null>(() => {
     const s = sets[0];
     const get = (id?: string) => initial.find((t) => t.id === id);
     const screen = get(s?.screen), thumb = get(s?.thumb), card = get(s?.card);
     return s && screen && thumb && card ? { set: s, screen, thumb, card } : null;
   });
+  // the set leaving the stage, kept briefly so the new one can cross-fade over it
+  const [outgoing, setOutgoing] = useState<ShownSet | null>(null);
+  const shownRef = useRef<ShownSet | null>(shown);
 
   const brand = useMemo(() => {
     const h = sanitizeHandle(handle);
@@ -135,17 +206,25 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
     };
   }, [active, sets, shown?.set.style]);
 
+  // When the shown style changes, keep the previous set around for one cross-fade (skipped if reduced motion).
+  useEffect(() => {
+    const prev = shownRef.current;
+    shownRef.current = shown;
+    if (!shown || !prev || prev.set.style === shown.set.style || prefersReducedMotion()) return;
+    setOutgoing(prev);
+    const id = setTimeout(() => setOutgoing(null), 640);
+    return () => clearTimeout(id);
+  }, [shown]);
+
   // Carousel: rotate through the styles on a timer until the viewer takes over or prefers reduced motion.
   useEffect(() => {
     if (paused || sets.length <= 1) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     const id = setInterval(() => {
       if (!hoverRef.current && document.visibilityState === 'visible') setActive((a) => (a + 1) % sets.length);
     }, 4000);
     return () => clearInterval(id);
   }, [paused, sets.length]);
-
-  const cardArtboard = shown?.card.artboards.find((a) => a.id === 'vertical')?.id ?? shown?.card.artboards.find((a) => a.height > a.width)?.id;
 
   return (
     <section className="relative overflow-hidden bg-acid text-[#111110] selection:bg-[#111110] selection:text-acid">
@@ -208,36 +287,22 @@ export function Hero({ sets, initial }: { sets: HeroSet[]; initial: Template[] }
 
         {shown && (
           <div
-            className="mt-10 grid grid-cols-12 items-end gap-4 sm:gap-6 lg:mt-12"
+            className="mt-10 lg:mt-12"
             onMouseEnter={() => (hoverRef.current = true)}
             onMouseLeave={() => (hoverRef.current = false)}
           >
-            <figure className="col-span-12 sm:col-span-6">
-              <LiveArtboard template={shown.screen} brand={brand} label={`${shown.screen.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
-              <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
-                <span>Starting Soon screen</span>
-                <Link href={`/studio/new?template=${encodeURIComponent(shown.screen.id)}`} className="underline underline-offset-4 hover:no-underline">
-                  Edit
-                </Link>
-              </figcaption>
-            </figure>
-            <figure className="col-span-8 sm:col-span-4">
-              <LiveArtboard template={shown.thumb} brand={brand} label={`${shown.thumb.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
-              <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
-                <span>YouTube thumbnail</span>
-                <Link href={`/studio/new?template=${encodeURIComponent(shown.thumb.id)}`} className="underline underline-offset-4 hover:no-underline">
-                  Edit
-                </Link>
-              </figcaption>
-            </figure>
-            {cardArtboard && (
-              <figure className="col-span-4 sm:col-span-2">
-                <div className="rounded-[18px] bg-[#111110] p-[4px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]">
-                  <LiveArtboard template={shown.card} artboardId={cardArtboard} brand={brand} label={`${shown.card.name}, live preview`} className="rounded-[14px]" />
+            {/* slow cinematic leftward drift wraps the whole stage */}
+            <div className="wkey-hero-drift grid">
+              {/* previous set fades out underneath while the new one is pulled into place over it */}
+              {outgoing && outgoing.set.style !== shown.set.style && (
+                <div key={`out-${outgoing.set.style}`} className="wkey-hero-set-exit" style={{ gridArea: '1 / 1' }}>
+                  <PreviewSet data={outgoing} brand={brand} />
                 </div>
-                <figcaption className="mt-2.5 text-[14px] font-medium">Shorts end card</figcaption>
-              </figure>
-            )}
+              )}
+              <div key={shown.set.style} className="wkey-hero-set-enter" style={{ gridArea: '1 / 1' }}>
+                <PreviewSet data={shown} brand={brand} />
+              </div>
+            </div>
           </div>
         )}
 
