@@ -3,6 +3,7 @@
  * server-rendered as plain links: every filtered view has a shareable, crawlable URL.
  */
 import { STYLES, type ProductKind } from '@wkey/templates';
+import { RARITY, RARITY_ORDER, isRarityTier, type RarityTier } from '@/lib/rarity';
 
 export const SORTS = [
   { value: 'featured', label: 'Featured' },
@@ -27,11 +28,15 @@ export const PRICES = [
 ] as const;
 export type PriceKey = (typeof PRICES)[number]['value'];
 
+/** Rarity tiers as shop filter options (low → high), labels from the rarity model. */
+export const RARITIES: { value: RarityTier; label: string }[] = RARITY_ORDER.map((tier) => ({ value: tier, label: RARITY[tier].label }));
+
 export interface ShopFilters {
   category?: string;
   style?: string;
   kind?: ProductKind;
   price?: PriceKey;
+  rarity?: RarityTier;
   sort: SortKey;
   q?: string;
 }
@@ -59,6 +64,8 @@ export function parseShopFilters(params: RawParams, opts: { categories?: string[
   if (kind && KIND_KEYS.has(kind)) out.kind = kind as ProductKind;
   const price = first(params.price)?.toLowerCase();
   if (price === 'free' || price === 'paid') out.price = price;
+  const rarity = first(params.rarity)?.toLowerCase();
+  if (isRarityTier(rarity)) out.rarity = rarity;
   const sort = first(params.sort)?.toLowerCase();
   if (sort && SORT_KEYS.has(sort)) out.sort = sort as SortKey;
   const q = first(params.q);
@@ -80,7 +87,7 @@ export function toProductQuery(f: ShopFilters) {
 
 /** Number of active narrowing filters (sort and category-in-path excluded). */
 export function activeFilterCount(f: ShopFilters, opts: { ignoreCategory?: boolean } = {}): number {
-  return [opts.ignoreCategory ? undefined : f.category, f.style, f.kind, f.price, f.q].filter(Boolean).length;
+  return [opts.ignoreCategory ? undefined : f.category, f.style, f.kind, f.price, f.rarity, f.q].filter(Boolean).length;
 }
 
 /**
@@ -102,6 +109,7 @@ export function shopHref(basePath: string, current: ShopFilters, patch: Partial<
   if (next.style) sp.set('style', next.style);
   if (next.kind) sp.set('kind', next.kind);
   if (next.price) sp.set('price', next.price);
+  if (next.rarity) sp.set('rarity', next.rarity);
   if (next.sort && next.sort !== 'featured') sp.set('sort', next.sort);
   const qs = sp.toString();
   return qs ? `${path}?${qs}` : path;

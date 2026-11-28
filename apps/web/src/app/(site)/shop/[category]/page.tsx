@@ -8,6 +8,7 @@ import { JsonLdScript, Breadcrumbs, Faq } from '@/components/store/bits';
 import { ProductGrid, toCardProduct } from '@/components/store/product-card';
 import { CategoryTabs, FilterPanel, SortBar, ActiveChips } from '@/components/store/shop-filters';
 import { parseShopFilters, toProductQuery, activeFilterCount, categoryLabel, CATEGORY_LINES, inSentence } from '@/components/store/filters';
+import { filterByRarity } from '@/lib/rarity';
 import { products, storeCategories, storeCategory } from '@/components/store/queries';
 import { categoryContent } from '@/content/categories';
 import { TOOL_BY_SLUG } from '@/content/tools';
@@ -38,7 +39,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const [list, inCategory, all] = await Promise.all([products(toProductQuery(f)), products({ category: cat.slug, limit: 500 }), products({ limit: 500 })]);
   const counts = new Map<string, number>();
   for (const p of all) if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
-  const cards = list.map(toCardProduct);
+  const cards = filterByRarity(list, f.rarity).map(toCardProduct);
   const content = categoryContent(cat.slug);
   const name = categoryLabel(cat.slug, cat.name);
   const crumbs = [

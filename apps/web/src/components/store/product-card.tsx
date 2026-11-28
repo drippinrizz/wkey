@@ -3,7 +3,9 @@ import { STYLE_MAP, type StyleKey } from '@wkey/templates';
 import type { Product } from '@/server/types';
 import { Badge } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
+import { rarityOf } from '@/lib/rarity';
 import { ProductImage } from './product-image';
+import { RarityBadge } from './rarity-badge';
 import { Price } from './bits';
 import { kindLabel } from './filters';
 
@@ -77,7 +79,8 @@ export function ProductCard({
             preload={preload}
           />
         </div>
-        <div className="absolute left-2.5 top-2.5 flex gap-1.5">
+        <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5">
+          <RarityBadge tier={rarityOf(p)} />
           {off > 0 && <Badge tone="default">Save {off}%</Badge>}
         </div>
       </div>

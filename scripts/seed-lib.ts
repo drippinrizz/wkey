@@ -33,6 +33,8 @@ export interface SeedSummary {
 export const DEMO_PROMOS = [
   { code: 'LAUNCH20', description: 'Launch week: 20% off everything', kind: 'percent' as const, amount: 20, min_subtotal_cents: 0, per_user_limit: 1, max_redemptions: null as number | null },
   { code: 'CREATOR5', description: '$5 off orders of $15 or more', kind: 'fixed' as const, amount: 500, min_subtotal_cents: 1500, per_user_limit: 1, max_redemptions: null as number | null },
+  // Welcome-crate signup reward (first-visit loot box). 15% off, one use per customer.
+  { code: 'WELCOME15', description: 'Welcome crate: 15% off your first order', kind: 'percent' as const, amount: 15, min_subtotal_cents: 0, per_user_limit: 1, max_redemptions: null as number | null },
 ];
 
 /** Default product media: main preview of every template, plus per-artboard previews for multi-artboard templates. */
