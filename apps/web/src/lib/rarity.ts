@@ -38,7 +38,10 @@ export const RARITY: Record<RarityTier, RarityMeta> = {
  * slug. Leave empty to derive every tier automatically; add an entry to pin a flagship drop.
  * Example: `{ 'tactical-brand-kit': 'legendary' }`.
  */
-export const RARITY_OVERRIDES: Record<string, RarityTier> = {};
+export const RARITY_OVERRIDES: Record<string, RarityTier> = {
+  // flagship drop: the AI chat-questions widget
+  'cozy-chat-questions-widget': 'legendary',
+};
 
 /** Kinds that read as a loaded, multi-piece set. */
 const ULTRA_KINDS: ReadonlySet<string> = new Set(['template_pack', 'asset_pack', 'document']);
