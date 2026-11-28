@@ -187,7 +187,6 @@ function overlay() {
         H,
         [
           rect([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { radius: 22, stroke: { color: '#FFFFFF', width: 8, position: 'center' }, shadow: soft }),
-          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.2, band: 0.1, intensity: 0.5, duration: 5200, delay: 300 }),
           rect([cam[0], cam[1] + cam[3] + 16, cam[2], 92], { fill: '#FFFFFF', radius: 16, shadow: soft, bevel: lightBevel }),
           rect([cam[0] + 20, cam[1] + cam[3] + 36, 8, 52], { fill: ref('primary'), radius: 4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
           text([cam[0] + 44, cam[1] + cam[3] + 26, cam[2] - 64, 44], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 32, fill: ref('ink'), maxLines: 1, valign: 'middle' }),

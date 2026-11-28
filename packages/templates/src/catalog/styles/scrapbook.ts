@@ -349,4 +349,71 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), webcam(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: NAME TAG (name first) */
+
+function screensNameTag() {
+  const W = 1920;
+  const H = 1080;
+  const card: Box = [150, 150, 1620, 640];
+  const ROT = -1.2;
+  return template({
+    id: 'screens-scrap-nametag',
+    name: 'Name Tag',
+    kind: 'stream-screen',
+    style: 'scrapbook',
+    description: 'Six pastel collage screens with your display name handwritten large in the centre of a taped paper card, a small line above and below, stickers, a countdown pill and rotating socials.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'pastel'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'starting soon', subline: 'grab a snack and get comfy' },
+        brb: { headline: 'brb!', subline: 'refilling my drink. stay right there' },
+        intermission: { headline: 'intermission', subline: 'little stretch break, back soon' },
+        'just-chatting': { headline: 'just chatting', subline: 'come talk to me in chat' },
+        ending: { headline: 'that’s all for today', subline: 'thank u for watching. ily' },
+        offline: { headline: 'offline rn', subline: 'next stream is:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...paper(W, H),
+          ...ribbon([0, 0, W, 40], ref('primary')),
+          ...ribbon([0, H - 40, W, 40], ref('accent')),
+          rect(card, { fill: CREAM, radius: 18, rotation: ROT, shadow: { color: '#473A5440', blur: 50, y: 18 } }),
+          rect([card[0] + 22, card[1] + 22, card[2] - 44, card[3] - 44], { radius: 10, rotation: ROT, stroke: { color: alpha('#E9619E', 0.45), width: 3, position: 'center', dash: [2, 10] } }),
+          pattern([card[0], card[1] + 120, card[2], card[3] - 200], 'scanlines', { color: alpha('#7FA8E0', 0.16), spacing: 64, size: 2, rotation: ROT }),
+          sheen(card, { color: '#FFFFFF', strength: 0.2, intensity: 0.5, duration: 5400, delay: 600 }),
+          corners(card, ref('accent'), 60, { rotation: ROT }),
+          ...tape([W / 2 - 110, card[1] - 30, 220, 50], -4),
+          rect([card[0] + 300, card[1] + 380, card[2] - 600, 70], { fill: alpha('#E9619E', 0.28), radius: 35, rotation: ROT - 1 }),
+          text([card[0] + 260, card[1] + 70, card[2] - 520, 50], '{{headline}}', { id: 'headline', name: 'Top line', font: MONO, weight: 700, size: 32, fill: ref('primary'), align: 'center', maxLines: 1, valign: 'middle', transform: 'lowercase', rotation: ROT }),
+          text([card[0] + 60, card[1] + 120, card[2] - 120, 370], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 340, lineHeight: 0.9, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', transform: 'lowercase', autoFit: true, rotation: ROT }),
+          text([card[0] + 260, card[1] + 520, card[2] - 520, 48], '{{subline}}', { id: 'subline', name: 'Bottom line', font: MONO, weight: 400, size: 28, fill: alpha('#473A54', 0.8), align: 'center', maxLines: 1, valign: 'middle', transform: 'lowercase', rotation: ROT }),
+          ...stickerIcon([card[0] - 50, card[1] - 50, 140, 140], ICONS.heart, ref('primary'), -14, { animation: glowPulse({ intensity: 0.5, duration: 2800 }) }),
+          ...stickerIcon([card[0] + card[2] - 90, card[1] + card[3] - 100, 130, 130], ICONS.star, ref('accent'), 12),
+          ...stickerIcon([card[0] + card[2] - 40, card[1] + 40, 90, 90], ICONS.heart, ref('accent'), -8),
+          rect([770, 828, 380, 96], { fill: ref('primary'), radius: 48, rotation: 1, shadow: softShadow, visibleWhen: 'showCountdown' }),
+          widget([770, 832, 380, 88], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 700, size: 68, fill: CREAM, align: 'center', config: countdownConfig('we’re live!'), visibleWhen: 'showCountdown' }),
+          rect([560, 828, 800, 96], { fill: ref('primary'), radius: 48, rotation: 1, shadow: softShadow, visibleWhen: 'showSchedule' }),
+          text([600, 828, 720, 96], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 52, fill: CREAM, align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
+          rect([680, 954, 560, 60], { fill: CREAM, radius: 30, shadow: softShadow }),
+          vec([708, 967, 34, 34], ICONS.chat, [0, 0, 24, 24], { fill: ref('primary'), fillRule: 'evenodd', animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
+          widget([756, 957, 460, 54], 'rotator', { id: 'socials', name: 'Socials', font: MONO, weight: 700, size: 22, fill: ref('ink'), align: 'left', config: rotatorConfig(4200) }),
+          sparkle([90, 860, 54, 54], ref('primary'), { animation: anim('float', { duration: 4200, loop: true, intensity: 0.6 }) }),
+          sparkle([1800, 880, 40, 40], ref('accent'), { animation: anim('float', { duration: 5200, delay: 700, loop: true, intensity: 0.6 }) }),
+          sparkle([1660, 80, 30, 30], ref('primary'), { animation: glowPulse({ intensity: 0.5, duration: 3000, delay: 300 }) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), webcam(), closing(), banner(), panels(), screensNameTag()];

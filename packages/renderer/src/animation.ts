@@ -95,9 +95,9 @@ export function animationState(anim: Animation | undefined, time: number | undef
       return { ...REST, dx: Math.sin(phase * Math.PI * 2) * a, dy: Math.cos(phase * Math.PI * 2) * a * 0.6 };
     }
     case 'pulse-glow': {
-      // breathing scale + alpha together — reads as a glowing accent (pair with a glow shadow)
+      // gentle glow breathe — ALPHA ONLY, never resizes (pair with a glow shadow)
       const g = wave * 0.5 + 0.5; // 0..1
-      return { ...REST, scale: 1 + 0.05 * intensity * g, alpha: 1 - 0.5 * intensity * (1 - g) };
+      return { ...REST, alpha: 1 - 0.4 * intensity * (1 - g) };
     }
     case 'sweep': {
       // a highlight band that crosses, then dwells — tiled seamlessly via the marquee path.

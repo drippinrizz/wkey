@@ -150,56 +150,6 @@
         {
           "id": "d02",
           "x": 1440,
-          "y": 600,
-          "width": 440,
-          "height": 330,
-          "rotation": 0,
-          "opacity": 1,
-          "blend": "screen",
-          "visible": true,
-          "locked": true,
-          "animation": {
-            "preset": "sweep",
-            "duration": 5200,
-            "delay": 300,
-            "loop": true,
-            "easing": "ease-in-out",
-            "intensity": 0.5
-          },
-          "type": "shape",
-          "shape": "rect",
-          "fill": {
-            "type": "linear",
-            "angle": 20,
-            "stops": [
-              {
-                "offset": 0,
-                "color": "#FFFFFF00"
-              },
-              {
-                "offset": 0.4,
-                "color": "#FFFFFF00"
-              },
-              {
-                "offset": 0.5,
-                "color": "#FFFFFF33"
-              },
-              {
-                "offset": 0.6,
-                "color": "#FFFFFF00"
-              },
-              {
-                "offset": 1,
-                "color": "#FFFFFF00"
-              }
-            ]
-          },
-          "radius": 0,
-          "chamfer": 0
-        },
-        {
-          "id": "d03",
-          "x": 1440,
           "y": 946,
           "width": 440,
           "height": 92,
@@ -229,7 +179,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d03",
           "x": 1460,
           "y": 966,
           "width": 8,
@@ -316,7 +266,7 @@
           "skewX": 0
         },
         {
-          "id": "d05",
+          "id": "d04",
           "x": 40,
           "y": 40,
           "width": 420,
@@ -347,7 +297,7 @@
           "chamfer": 0
         },
         {
-          "id": "d06",
+          "id": "d05",
           "x": 52,
           "y": 52,
           "width": 52,
@@ -366,7 +316,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d06",
           "x": 64,
           "y": 64,
           "width": 28,
@@ -388,7 +338,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d08",
+          "id": "d07",
           "x": 120,
           "y": 46,
           "width": 320,
@@ -442,7 +392,7 @@
           }
         },
         {
-          "id": "d09",
+          "id": "d08",
           "x": 40,
           "y": 920,
           "width": 360,
@@ -474,7 +424,7 @@
           "chamfer": 0
         },
         {
-          "id": "d10",
+          "id": "d09",
           "x": 60,
           "y": 932,
           "width": 320,
@@ -528,7 +478,7 @@
           "hideIfEmpty": true
         },
         {
-          "id": "d11",
+          "id": "d10",
           "x": 1440,
           "y": 40,
           "width": 440,

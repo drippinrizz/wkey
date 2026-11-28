@@ -41,8 +41,8 @@ function atmosphere(w: number, h: number, o: { scene?: boolean; scan?: number } 
 }
 
 /** RGB-split glitch headline: cyan + pink ghosts + white core with neon glow. */
-function glitchText(b: Box, content: string, o: { id: string; name: string; size: number; align?: 'left' | 'center' | 'right'; maxLines?: number; animate?: boolean }): Obj[] {
-  const base = { font: D, weight: 800, size: o.size, transform: 'uppercase' as const, align: o.align ?? 'left', valign: 'middle' as const, maxLines: o.maxLines ?? 1, lineHeight: 1 };
+function glitchText(b: Box, content: string, o: { id: string; name: string; size: number; align?: 'left' | 'center' | 'right'; maxLines?: number; animate?: boolean; autoFit?: boolean }): Obj[] {
+  const base = { font: D, weight: 800, size: o.size, transform: 'uppercase' as const, align: o.align ?? 'left', valign: 'middle' as const, maxLines: o.maxLines ?? 1, lineHeight: 1, ...(o.autoFit ? { autoFit: true } : {}) };
   const off = Math.max(3, o.size * 0.035);
   return [
     text([b[0] - off, b[1], b[2], b[3]], content, { ...base, fill: ref('accent'), opacity: 0.85, blend: 'screen', locked: true, name: 'Glitch cyan' }),
@@ -265,7 +265,6 @@ function overlay() {
         H,
         [
           neonBox([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], ref('primary')),
-          sheen([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { color: '#2EF2FF', strength: 0.35, intensity: 0.85, duration: 4200, delay: 200 }),
           rect([cam[0] - 8, cam[1] + cam[3] + 20, 90, 4], { fill: ref('accent'), shadow: glow(ref('accent'), 10), animation: glowPulse({ intensity: 0.85, duration: 2100 }) }),
           rect([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], { fill: alpha('#0A0614', 0.85), radius: 23, stroke: { color: ref('accent'), width: 2, position: 'center' }, bevel: bevel({ intensity: 0.28, light: ref('accent'), shadow: '#000000' }), animation: glowPulse({ intensity: 0.75, duration: 2600, delay: 300 }) }),
           text([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], '{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 800, size: 22, fill: ref('ink'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, shadow: glow(ref('accent'), 12) }),
@@ -442,4 +441,72 @@ function panels() {
   });
 }
 
-export const templates = [thumbGlitch(), thumbOverclock(), screens(), overlay(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: HOLOGRAM (name first) */
+
+function screensHologram() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-cyberpunk-hologram',
+    name: 'Hologram',
+    kind: 'stream-screen',
+    style: 'cyberpunk',
+    description: 'Six neon screens with your name set large in the centre in glowing RGB split type, a terminal line above, a short line below, a neon countdown and rotating socials over a grid floor.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'neon'],
+    fields: [
+      ...screenFields({
+        starting: { headline: '> establishing uplink', subline: 'STREAM STARTS SOON. STAY JACKED IN.' },
+        brb: { headline: '> signal.pause()', subline: 'BACK IN A MOMENT. DO NOT DISCONNECT.' },
+        intermission: { headline: '> reroute --power', subline: 'SHORT BREAK. BACK SHORTLY.' },
+        'just-chatting': { headline: '> open_channel --chat', subline: 'CHANNEL OPEN. TYPE IN CHAT.' },
+        ending: { headline: '> signal lost', subline: 'THANKS FOR RIDING ALONG.' },
+        offline: { headline: '> offline', subline: 'NEXT UPLINK WINDOW' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          rect([0, 0, W, H], { fill: radial(0.5, 0.5, 0.8, [0, '#2A0B3F'], [1, '#05020C']) }),
+          pattern([0, 700, W, 380], 'perspective-grid', { color: alpha('#2EF2FF', 0.3), spacing: 80, size: 2 }),
+          rect([0, 700, W, 380], { fill: linear(90, [0, alpha('#0A0614', 0.95)], [0.55, alpha('#0A0614', 0.3)], [1, alpha('#0A0614', 0.7)]) }),
+          ...atmosphere(W, H),
+          rain(60, 120, 820, 3, 24),
+          rain(110, 260, 560, 7, 18, ref('primary')),
+          rain(1800, 160, 760, 11, 24),
+          rain(1850, 340, 520, 13, 18, ref('primary')),
+          // top furniture
+          sys([200, 90, 800, 34], 'SYS//ID  HANDSHAKE OK', { fill: ref('accent'), size: 22 }),
+          sys([920, 90, 800, 34], 'NODE 0x7F3A', { align: 'right', size: 20 }),
+          rect([200, 140, 1520, 2], { fill: linear(0, [0, ref('accent')], [1, '#00000000']), opacity: 0.6, animation: scanlineAnim({ intensity: 0.55, duration: 2500 }) }),
+          // top line
+          sys([260, 290, 1400, 44], '{{headline}}', { locked: false, id: 'headline', name: 'Top line', fill: ref('primary'), size: 30, align: 'center', transform: 'none', shadow: glow(ref('primary'), 10) }),
+          // the name
+          ...slices([300, 400, 1320, 280], 33),
+          ...glitchText([80, 370, 1760, 340], '{{name}}', { id: 'name', name: 'Name', size: 300, align: 'center', animate: true, autoFit: true }),
+          rect([560, 738, 800, 3], { fill: linear(0, [0, '#00000000'], [0.5, ref('accent')], [1, '#00000000']), shadow: glow(ref('accent'), 12) }),
+          text([260, 758, 1400, 44], '{{subline}}', { id: 'subline', name: 'Bottom line', font: MONO, weight: 700, size: 28, fill: DIM, letterSpacing: 0.08, align: 'center', maxLines: 1, valign: 'middle' }),
+          // countdown / schedule
+          neonBox([760, 836, 400, 92], ref('accent'), { visibleWhen: 'showCountdown', fill: alpha('#0A0614', 0.7) }),
+          widget([760, 842, 400, 80], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 800, size: 60, fill: ref('ink'), align: 'center', config: countdownConfig('ONLINE'), visibleWhen: 'showCountdown', shadow: glow(ref('accent'), 18) }),
+          neonBox([460, 836, 1000, 92], ref('accent'), { visibleWhen: 'showSchedule', fill: alpha('#0A0614', 0.7) }),
+          text([480, 842, 960, 80], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 800, size: 44, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', visibleWhen: 'showSchedule', shadow: glow(ref('accent'), 14) }),
+          // socials
+          rect([660, 962, 600, 56], { fill: alpha('#0A0614', 0.8), radius: 28, stroke: { color: ref('primary'), width: 2, position: 'center' }, shadow: glow(ref('primary'), 14) }),
+          widget([690, 964, 540, 52], 'rotator', { id: 'socials', name: 'Socials', font: MONO, size: 24, weight: 700, fill: ref('ink'), align: 'center', transform: 'uppercase', letterSpacing: 0.08, config: rotatorConfig(4000) }),
+          plus([200, 980, 18, 18], ref('accent'), 0.18, { animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
+          plus([1702, 980, 18, 18], ref('accent'), 0.18, { animation: glowPulse({ intensity: 0.55, duration: 2600, delay: 300 }) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumbGlitch(), thumbOverclock(), screens(), overlay(), closing(), banner(), panels(), screensHologram()];
