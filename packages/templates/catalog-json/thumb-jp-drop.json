@@ -3,8 +3,8 @@
   "id": "thumb-jp-drop",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Drop — Japanese Streetwear Thumbnail",
-  "description": "Poster-grid thumbnail with a duotone photo, vertical Japanese type, a red hanko stamp and a heavy two-line headline. Free to use.",
+  "name": "Drop",
+  "description": "Poster-style thumbnail with a duotone photo, a vertical line of Japanese, a red hanko stamp and a heavy two-line headline.",
   "style": "japanese-streetwear",
   "tags": [
     "japanese",
@@ -37,7 +37,7 @@
       "type": "text",
       "default": "新シーズン",
       "group": "content",
-      "help": "Short Japanese phrase shown vertically (e.g. 新シーズン = new season).",
+      "help": "A short Japanese phrase, shown vertically. For example 新シーズン (new season).",
       "maxLength": 8
     },
     {
@@ -46,12 +46,12 @@
       "type": "text",
       "default": "初見",
       "group": "content",
-      "help": "1–4 characters, e.g. 初見 (first playthrough), 限定 (limited).",
+      "help": "1 to 4 characters, for example 初見 (first playthrough) or 限定 (limited).",
       "maxLength": 4
     },
     {
       "key": "code",
-      "label": "Drop code",
+      "label": "Edition line",
       "type": "text",
       "default": "DROP 07 — 2026",
       "group": "content",
@@ -82,7 +82,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

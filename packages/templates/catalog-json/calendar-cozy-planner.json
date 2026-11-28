@@ -3,8 +3,8 @@
   "id": "calendar-cozy-planner",
   "version": 1,
   "kind": "content-calendar",
-  "name": "Cozy Week · Cozy Streaming Content Calendar",
-  "description": "A soft paper-toned content calendar with leaves: month planner with color-coded chips and a weekly schedule story for Instagram and TikTok.",
+  "name": "Cozy Week",
+  "description": "Month planner and weekly schedule story in paper tones, with leaves and color-coded chips.",
   "style": "cozy",
   "tags": [
     "content calendar template",
@@ -67,7 +67,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -233,7 +233,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

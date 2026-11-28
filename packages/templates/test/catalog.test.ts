@@ -9,6 +9,9 @@ import {
   STREAM_SCREEN_TYPES,
   CATEGORIES,
   DOCUMENT_KINDS,
+  KIND_LABELS,
+  STYLES,
+  STYLE_MAP,
   TemplateKind,
   type BrandProfile,
   type Template,
@@ -19,6 +22,23 @@ import { registerNodeFonts, renderToBuffer } from '@wkey/renderer/node';
 const ROOT = path.resolve(__dirname, '../../..');
 const PUBLIC = path.join(ROOT, 'apps/web/public');
 const { templates, products } = CATALOG;
+
+/**
+ * Copy rules from docs/DESIGN.md that a test can check: no em dashes, no hype words, no "X, not Y",
+ * no gaming puns in shop copy. Applies to names, descriptions, labels and SEO text, never to design text.
+ */
+const HYPE = /\b(premium|pro|epic|elevate[sd]?|unleash(es|ed)?|seamless(ly)?|effortless(ly)?|next-level|stunning|ultimate|level up|game-?changing|vibes?|insane|amazing|awesome|boost|supercharge)\b/i;
+const PUNS = /\b(earn the click|paid-for|insert-coin energy|respawn|out of bounds|control room|the drop)\b/i;
+const NOT_Y = /,\s*not\s|\bnot just\b|\bnot only\b|\bit['’]s not\b/i;
+function expectPlainCopy(copy: string, where: string) {
+  expect(copy, `${where}: em dash`).not.toContain('—');
+  expect(copy, `${where}: hype word`).not.toMatch(HYPE);
+  expect(copy, `${where}: pun`).not.toMatch(PUNS);
+  expect(copy, `${where}: "X, not Y"`).not.toMatch(NOT_Y);
+  expect(copy, `${where}: "(Free)"`).not.toMatch(/\(free\)/i);
+}
+/** Words that keep a capital letter inside a sentence-case name. */
+const PROPER_NOUNS = ['FPS', 'Twitch', 'YouTube', 'OBS', 'BRB', 'X', 'Kick', 'TikTok'];
 
 /** walk any JSON value, calling fn on every object */
 function walk(v: unknown, fn: (o: Record<string, unknown>) => void) {
@@ -268,6 +288,27 @@ describe('catalog templates', () => {
     }
   });
 
+  it('keeps template names, descriptions and field copy plain', () => {
+    // design text (layer text, field defaults) is product content and may use any style; this checks the UI copy around it
+    for (const t of templates) {
+      const copy = [t.name, t.description, ...t.tags, ...t.fields.flatMap((f) => [f.label, f.help ?? '', ...(f.options ?? []).map((o) => o.label)])].join(' \n ');
+      expectPlainCopy(copy, t.id);
+      expect(t.name, t.id).not.toMatch(/\bfree\b|[·:]/i);
+    }
+  });
+
+  it('keeps styles, kinds and categories plain and in sentence case', () => {
+    for (const s of STYLES) {
+      expectPlainCopy(`${s.name} ${s.blurb}`, s.key);
+      for (const w of s.name.split(/\s+/).slice(1)) if (/^[A-Z]/.test(w)) expect(PROPER_NOUNS, s.name).toContain(w);
+    }
+    for (const [k, label] of Object.entries(KIND_LABELS)) {
+      expectPlainCopy(label, k);
+      for (const w of label.split(/\s+/).slice(1)) if (/^[A-Z]/.test(w)) expect(PROPER_NOUNS, label).toContain(w);
+    }
+    for (const c of CATEGORIES) expectPlainCopy(`${c.name} ${c.tagline} ${c.seoTitle} ${c.seoDescription}`, c.slug);
+  });
+
   it('has at least one free template per kind', () => {
     const kinds = new Set(templates.map((t) => t.kind));
     // business documents share two free entry points (see below) instead of one per kind
@@ -332,8 +373,37 @@ describe('catalog products', () => {
   it('keeps copy free of hype words and emoji', () => {
     for (const p of products) {
       const copy = `${p.name} ${p.tagline} ${p.description} ${p.included.join(' ')} ${p.seoTitle} ${p.seoDescription}`;
-      expect(copy, p.slug).not.toMatch(/\b(epic|insane|ultimate|amazing|awesome)\b/i);
+      expectPlainCopy(copy, p.slug);
       expect(copy, p.slug).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+
+  it('names products "<style> <what it is>" in sentence case, without a price in the name', () => {
+    for (const p of products) {
+      expect(p.name, p.slug).not.toMatch(/\bfree\b/i);
+      // after the first word, only proper nouns and acronyms are capitalized
+      for (const w of p.name.split(/\s+/).slice(1)) if (/^[A-Z]/.test(w)) expect(PROPER_NOUNS, `${p.slug}: "${w}" in "${p.name}"`).toContain(w);
+      if (p.style) expect(p.name.startsWith(STYLE_MAP[p.style].name), `${p.slug}: ${p.name}`).toBe(true);
+    }
+  });
+
+  it('gives every product its own name, tagline and SEO title', () => {
+    for (const key of ['name', 'tagline', 'seoTitle', 'seoDescription'] as const) {
+      const values = products.map((p) => p[key]);
+      const dupes = values.filter((v, i) => values.indexOf(v) !== i);
+      expect(dupes, key).toEqual([]);
+    }
+  });
+
+  it('keeps SEO titles and descriptions inside search result lengths', () => {
+    for (const p of products) {
+      expect(p.seoTitle!.length, `${p.slug}: ${p.seoTitle}`).toBeLessThanOrEqual(60);
+      expect(p.seoDescription!.length, `${p.slug}: ${p.seoDescription}`).toBeLessThanOrEqual(155);
+      expect(p.seoTitle, p.slug).not.toMatch(/\|/);
+    }
+    for (const c of CATEGORIES) {
+      expect(c.seoTitle.length, c.slug).toBeLessThanOrEqual(60);
+      expect(c.seoDescription.length, c.slug).toBeLessThanOrEqual(155);
     }
   });
 

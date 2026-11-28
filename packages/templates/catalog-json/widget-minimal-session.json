@@ -3,8 +3,8 @@
   "id": "widget-minimal-session",
   "version": 1,
   "kind": "widget",
-  "name": "Uptime · Minimalist Session Timer",
-  "description": "A small off-white badge with a pulsing dot that shows how long you have been live. Counts up from when OBS loads the source, or from a start time you set.",
+  "name": "Uptime",
+  "description": "Small off-white badge with a pulsing dot that shows how long you’ve been live. It counts from when OBS loads the source, or from a start time you set.",
   "style": "minimalist",
   "tags": [
     "session timer",
@@ -56,7 +56,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

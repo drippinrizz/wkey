@@ -3,8 +3,8 @@
   "id": "widget-jp-clock",
   "version": 1,
   "kind": "widget",
-  "name": "Jikan · Japanese Streetwear Clock & Date",
-  "description": "A poster-style clock and date stamp: bold time, a red hanko block and a date line that updates by itself. Set your time zone so viewers see your local time.",
+  "name": "Jikan",
+  "description": "Clock and date in a poster style: bold time, a red hanko block and a date line. Set your time zone so viewers see your local time.",
   "style": "japanese-streetwear",
   "tags": [
     "obs clock",
@@ -19,7 +19,7 @@
       "type": "text",
       "default": "",
       "group": "widget",
-      "help": "IANA name, e.g. America/New_York or Asia/Tokyo. Empty = the viewer’s OBS machine time."
+      "help": "A time zone name such as America/New_York or Asia/Tokyo. Leave it empty to use the clock of the computer running OBS."
     },
     {
       "key": "clockFormat",

@@ -31,7 +31,7 @@ export interface SeedSummary {
 }
 
 export const DEMO_PROMOS = [
-  { code: 'LAUNCH20', description: 'Launch week — 20% off everything', kind: 'percent' as const, amount: 20, min_subtotal_cents: 0, per_user_limit: 1, max_redemptions: null as number | null },
+  { code: 'LAUNCH20', description: 'Launch week: 20% off everything', kind: 'percent' as const, amount: 20, min_subtotal_cents: 0, per_user_limit: 1, max_redemptions: null as number | null },
   { code: 'CREATOR5', description: '$5 off orders of $15 or more', kind: 'fixed' as const, amount: 500, min_subtotal_cents: 1500, per_user_limit: 1, max_redemptions: null as number | null },
 ];
 
@@ -46,7 +46,7 @@ export function defaultMedia(seed: ProductSeed, templates: Map<string, Template>
   for (const tid of seed.templateIds) {
     const t = templates.get(tid);
     if (!t || t.artboards.length < 2) continue;
-    for (const ab of t.artboards) media.push({ url: previewPath(tid, ab.id), alt: `${t.name} — ${ab.label}`, kind: 'image' });
+    for (const ab of t.artboards) media.push({ url: previewPath(tid, ab.id), alt: `${t.name}, ${ab.label}`, kind: 'image' });
   }
   return media;
 }

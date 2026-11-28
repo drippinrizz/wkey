@@ -3,8 +3,8 @@
   "id": "overlay-jp-street",
   "version": 1,
   "kind": "overlay",
-  "name": "Street — Japanese Streetwear Overlay",
-  "description": "A webcam with a hard offset shadow block, vertical 配信中 (live now) tag, cream handle plate and bilingual follower label. Transparent for OBS.",
+  "name": "Street",
+  "description": "Webcam with a hard offset shadow, a vertical 配信中 (live now) tag, a cream handle plate and a follower label in English and Japanese. Transparent background for OBS.",
   "style": "japanese-streetwear",
   "tags": [
     "overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -61,7 +61,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

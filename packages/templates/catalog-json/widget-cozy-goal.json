@@ -3,8 +3,8 @@
   "id": "widget-cozy-goal",
   "version": 1,
   "kind": "widget",
-  "name": "Little Goal · Cozy Streaming Goal Widget",
-  "description": "A free stream goal bar for OBS: a cream pill with a sprig of leaves, a pulsing heart and a rounded progress bar. Update the current value live.",
+  "name": "Little Goal",
+  "description": "Goal bar on a cream pill with a sprig of leaves, a pulsing heart and a rounded progress bar. Update the current number while you’re live.",
   "style": "cozy",
   "tags": [
     "free stream goal widget",
@@ -28,7 +28,7 @@
       "type": "number",
       "default": 0,
       "group": "widget",
-      "help": "Update any time; hosted sources also accept live updates.",
+      "help": "Change it any time. The hosted browser source shows the new number on stream.",
       "min": 0
     },
     {

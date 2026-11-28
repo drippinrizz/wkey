@@ -3,8 +3,8 @@
   "id": "banner-tactical-perimeter",
   "version": 1,
   "kind": "social-banner",
-  "name": "Perimeter — Tactical Channel Banners",
-  "description": "Matching Twitch, YouTube and X banners with your name, tagline and schedule. YouTube art keeps everything inside the all-devices safe area.",
+  "name": "Perimeter",
+  "description": "Twitch, YouTube and X banners with your name, tagline and schedule. The YouTube version keeps all text inside the area that shows on every device.",
   "style": "tactical",
   "tags": [
     "twitch banner",
@@ -75,7 +75,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

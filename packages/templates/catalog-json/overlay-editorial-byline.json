@@ -3,8 +3,8 @@
   "id": "overlay-editorial-byline",
   "version": 1,
   "kind": "overlay",
-  "name": "Byline — Dark Editorial Overlay",
-  "description": "A hairline-framed 3:2 camera with a “Fig. 1” caption, an italic serif byline, a quiet follower note and rotating socials. Transparent for OBS.",
+  "name": "Byline",
+  "description": "A 3:2 camera in a hairline frame with a “Fig. 1” caption, an italic serif byline, a one-line follower note and rotating socials. Transparent background for OBS.",
   "style": "dark-editorial",
   "tags": [
     "overlay",
@@ -44,7 +44,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -79,7 +79,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

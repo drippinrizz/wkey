@@ -3,8 +3,8 @@
   "id": "panels-jp-tags",
   "version": 1,
   "kind": "panel",
-  "name": "Tags — Japanese Streetwear Twitch Panels",
-  "description": "Bilingual Twitch panels: heavy English label with a Japanese subtitle (プロフィール, スケジュール, ルール, 支援, 機材, コミュニティ, スポンサー).",
+  "name": "Tags",
+  "description": "Twitch panels with a heavy English label and a Japanese subtitle: プロフィール, スケジュール, ルール, 支援, 機材, コミュニティ, スポンサー.",
   "style": "japanese-streetwear",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -114,7 +114,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

@@ -3,7 +3,7 @@
   "id": "banner-jp-poster",
   "version": 1,
   "kind": "social-banner",
-  "name": "Poster — Japanese Streetwear Channel Banners",
+  "name": "Poster",
   "description": "Poster-style Twitch, YouTube and X banners with a red duotone image, vertical Japanese type and a 配信 (stream) stamp.",
   "style": "japanese-streetwear",
   "tags": [
@@ -37,7 +37,7 @@
       "type": "text",
       "default": "夜更かし",
       "group": "content",
-      "help": "e.g. 夜更かし = staying up late",
+      "help": "For example 夜更かし (staying up late).",
       "maxLength": 8
     },
     {
@@ -83,7 +83,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

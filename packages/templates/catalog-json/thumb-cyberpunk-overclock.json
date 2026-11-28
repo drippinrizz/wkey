@@ -3,8 +3,8 @@
   "id": "thumb-cyberpunk-overclock",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Overclock — Cyberpunk Neon Thumbnail",
-  "description": "A single giant neon word with a glitch band, framed screenshot and a hot-pink price-tag callout. Great for builds, upgrades and first impressions.",
+  "name": "Overclock",
+  "description": "One huge neon word with a glitch band, a framed screenshot and a pink price-tag callout. For PC builds, upgrades and first impressions.",
   "style": "cyberpunk",
   "tags": [
     "neon",
@@ -16,7 +16,7 @@
   "fields": [
     {
       "key": "title",
-      "label": "Big word",
+      "label": "Word",
       "type": "text",
       "default": "MAXED",
       "group": "content",
@@ -24,7 +24,7 @@
     },
     {
       "key": "kicker",
-      "label": "Kicker",
+      "label": "Top line",
       "type": "text",
       "default": "BUILD GUIDE 2.0",
       "group": "content",
@@ -63,7 +63,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

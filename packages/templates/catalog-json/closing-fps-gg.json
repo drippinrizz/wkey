@@ -3,8 +3,8 @@
   "id": "closing-fps-gg",
   "version": 1,
   "kind": "closing-card",
-  "name": "GG — Competitive FPS Closing Card",
-  "description": "Animated “GG WP” outro with chamfered end-screen slots, a slanted subscribe plate and vertical + square cuts for Shorts, TikTok and Reels.",
+  "name": "GG",
+  "description": "Animated “GG WP” outro with cut-corner end-screen slots and a slanted subscribe plate, plus 9:16 and 1:1 versions for Shorts, TikTok and Reels.",
   "style": "competitive-fps",
   "tags": [
     "end screen",
@@ -72,7 +72,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

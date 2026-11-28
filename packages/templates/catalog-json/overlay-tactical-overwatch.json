@@ -3,8 +3,8 @@
   "id": "overlay-tactical-overwatch",
   "version": 1,
   "kind": "overlay",
-  "name": "Overwatch — Tactical Gameplay Overlay",
-  "description": "Full gameplay layout: bracketed webcam with a stencil name plate, latest-follower and latest-sub event labels, rotating socials and an optional chat frame. Transparent for OBS.",
+  "name": "Overwatch",
+  "description": "Gameplay overlay with a bracketed webcam, a stencil name plate, latest follower and subscriber labels, rotating socials and an optional chat frame. Transparent background for OBS.",
   "style": "tactical",
   "tags": [
     "gameplay overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "role",
@@ -84,7 +84,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

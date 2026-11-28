@@ -3,8 +3,8 @@
   "id": "thumb-fps-clutch",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Clutch — Competitive FPS Thumbnail",
-  "description": "Slanted impact headline on a red plate, kill-feed callouts and a lit cutout. For clutches, aces and highlight reels.",
+  "name": "Clutch",
+  "description": "Slanted headline on a red plate, two kill-feed style lines and a lit cutout photo. For clutch rounds, aces and highlight videos.",
   "style": "competitive-fps",
   "tags": [
     "fps",
@@ -88,7 +88,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

@@ -27,15 +27,15 @@ function thumb() {
   const H = 720;
   return template({
     id: 'thumb-minimal-plain',
-    name: 'Plain — Minimalist Thumbnail',
+    name: 'Plain',
     kind: 'thumbnail',
     style: 'minimalist',
-    description: 'One word, one image, one dot. A confident minimalist thumbnail that stands out in a feed full of noise.',
+    description: 'A single word over a full photo, with a caption, an index number and a small accent dot. For essays, vlogs and setup videos.',
     tags: ['minimal', 'clean', 'essay', 'vlog', 'setup'],
     fields: [
       F.text('title', 'Word', 'Quiet.', { maxLength: 16 }),
       F.text('caption', 'Caption', 'A week without ranked', { maxLength: 40 }),
-      F.text('index', 'Index', '01', { maxLength: 4 }),
+      F.text('index', 'Number', '01', { maxLength: 4 }),
       F.image('photo', 'Photo', SAMPLE.lowpoly),
       ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
     ],
@@ -64,10 +64,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-minimal-air',
-    name: 'Air — Minimalist Stream Screens',
+    name: 'Air',
     kind: 'stream-screen',
     style: 'minimalist',
-    description: 'Free starting soon, BRB, intermission, just chatting, ending and offline screens. One typeface, a countdown, rotating socials and a single pulsing dot.',
+    description: 'Starting Soon, BRB, Intermission, Just Chatting, Ending and Offline screens set in one typeface, with a countdown, rotating socials and a pulsing dot.',
     tags: ['free starting soon screen', 'brb screen', 'offline screen', 'minimal', 'free'],
     tier: 'free',
     fields: [
@@ -114,10 +114,10 @@ function overlay() {
   const cam: Box = [1480, 680, 400, 300];
   return template({
     id: 'overlay-minimal-frame',
-    name: 'Frame — Minimalist Overlay',
+    name: 'Frame',
     kind: 'overlay',
     style: 'minimalist',
-    description: 'A hairline camera frame, a small handle label with a live dot, a one-line follower note and rotating socials. As little as possible, nothing missing.',
+    description: 'A hairline camera frame, a small handle label with a live dot, a one-line follower note and rotating socials. Transparent background for OBS.',
     tags: ['minimal overlay', 'webcam', 'clean', 'obs'],
     fields: [
       brandField.handle(),
@@ -171,10 +171,10 @@ function closing() {
   ];
   return template({
     id: 'closing-minimal-quiet',
-    name: 'Quiet — Minimalist Closing Card',
+    name: 'Quiet',
     kind: 'closing-card',
     style: 'minimalist',
-    description: 'A transparent, understated end card: one plate, one dot, your sign-off and handle. Fades in over your final shot.',
+    description: 'Transparent end card with your sign-off and handle on a single plate with a dot. It fades in over your final shot.',
     tags: ['end screen', 'outro', 'transparent', 'minimal'],
     fields,
     artboards: [
@@ -201,10 +201,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-minimal-line',
-    name: 'Line — Minimalist Twitch Panels',
+    name: 'Line',
     kind: 'panel',
     style: 'minimalist',
-    description: 'Free Twitch panels: a hairline box, a small icon, a clean title and an arrow. Seven labels included.',
+    description: 'Twitch panels with a hairline box, a small icon, a title and an arrow. All seven labels included.',
     tags: ['free twitch panels', 'minimal', 'clean', 'free'],
     tier: 'free',
     fields: [...panelFields({ ABOUT: 'About', SCHEDULE: 'Schedule', RULES: 'Rules', DONATE: 'Support', SETUP: 'Setup', DISCORD: 'Community', SPONSORS: 'Partners' }), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],

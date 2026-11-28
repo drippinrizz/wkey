@@ -3,8 +3,8 @@
   "id": "proposal-clean-collab",
   "version": 1,
   "kind": "pitch-deck",
-  "name": "Collab · Clean Professional Brand Proposal",
-  "description": "A three-page brand collaboration proposal on US Letter: cover letter, campaign idea with deliverables and timeline, then options, pricing, terms and signature lines.",
+  "name": "Collab",
+  "description": "Three US Letter pages: a cover letter, the campaign idea with deliverables and a timeline, then three priced options, terms and signature lines.",
   "style": "clean-professional",
   "tags": [
     "sponsorship proposal",
@@ -67,7 +67,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -132,7 +132,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -141,7 +141,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -150,7 +150,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -159,7 +159,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -180,7 +180,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

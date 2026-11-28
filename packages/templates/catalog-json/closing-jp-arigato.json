@@ -3,8 +3,8 @@
   "id": "closing-jp-arigato",
   "version": 1,
   "kind": "closing-card",
-  "name": "Arigato — Japanese Streetwear Closing Card",
-  "description": "Bilingual outro: “Thanks for watching / ご視聴ありがとうございました”, a チャンネル登録 (subscribe) stamp, poster rules and framed end-screen slots.",
+  "name": "Arigato",
+  "description": "Outro in English and Japanese, “Thanks for watching / ご視聴ありがとうございました”, with a チャンネル登録 (subscribe) stamp, ruled lines and framed end-screen slots.",
   "style": "japanese-streetwear",
   "tags": [
     "end screen",
@@ -39,7 +39,7 @@
     },
     {
       "key": "ctaJp",
-      "label": "Japanese CTA",
+      "label": "Japanese call to action",
       "type": "text",
       "default": "チャンネル登録",
       "group": "content",
@@ -80,7 +80,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F1EDE4",
       "group": "style"

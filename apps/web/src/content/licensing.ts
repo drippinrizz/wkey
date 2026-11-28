@@ -10,14 +10,14 @@ export interface LicenseSummary {
 export const LICENSE_SUMMARY: Record<'standard' | 'extended', LicenseSummary> = {
   standard: {
     name: 'Standard license',
-    oneLiner: 'For your own channels and content — including monetized streams and videos. Use it on as many of your own projects as you like.',
-    can: ['Use on your own channels, monetized included', 'Unlimited projects, no expiry', 'Modify anything you like'],
+    oneLiner: 'For your own channels and content, monetized streams and videos included. Use it in as many of your own projects as you like.',
+    can: ['Use it on your own channels, monetized included', 'Use it in any number of projects, with no expiry', 'Change anything in the design'],
     cannot: ['Resell or share the template or source files', 'Use it for clients', 'Register it as your trademark'],
   },
   extended: {
     name: 'Extended license',
     oneLiner: 'Everything in Standard, plus client work: make designs with it for other creators or businesses.',
-    can: ['Everything in Standard', 'Deliver finished designs to clients', 'Use in paid design work'],
+    can: ['Everything in Standard', 'Deliver finished designs to clients', 'Charge for the design work'],
     cannot: ['Resell or share the template or source files', 'Offer it as a template to others', 'Register it as your trademark'],
   },
 };
@@ -40,16 +40,16 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
     intro:
       'Every paid product comes with the Standard license unless its page says Extended. It is a personal, non-transferable license for you (or your channel’s team) to use the product in your own content.',
     can: [
-      'Use it on your own Twitch, Kick, YouTube, TikTok and other channels and socials — including monetized streams, videos, sponsored content and merch promotion for your own channel.',
+      'Use it on your own Twitch, Kick, YouTube, TikTok and other channels and socials, including monetized streams, videos, sponsored content and merch promotion for your own channel.',
       'Use it in as many of your own projects as you like, for as long as you like. No per-view or per-video limits.',
-      'Modify it freely: change text, colors, fonts, layout and images, combine it with other assets.',
-      'Keep using what you made if you stop streaming or close your account — exports you downloaded stay yours to use.',
+      'Change the text, colors, fonts, layout and images, and combine it with other assets.',
+      'Keep using what you made if you stop streaming or close your account. Exports you downloaded stay yours to use.',
     ],
     cannot: [
       'Resell, give away, sublicense or redistribute the templates, project files or source files as-is or lightly modified (for example, uploading them to another marketplace or a shared drive).',
       'Use the design as a trademark or logo you claim exclusive rights to. Templates are sold to many creators; if you need an exclusive mark, commission an original design.',
       'Share your WKeyClub account or your downloads so others can use products they haven’t bought.',
-      'Use it to make designs for clients or other people’s channels — that needs the Extended license.',
+      'Use it to make designs for clients or other people’s channels. That needs the Extended license.',
     ],
   },
   {
@@ -67,7 +67,7 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
     title: 'Free templates',
     body: [
       'Free templates and free products are covered by the Standard license at no cost: use them on your own channels, monetized included, with no attribution required.',
-      'The same limits apply — no reselling or redistributing the templates themselves.',
+      'The same limits apply: you can’t resell or redistribute the templates themselves.',
     ],
   },
   {
@@ -82,7 +82,7 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
     id: 'ai',
     title: 'AI-assisted features',
     body: [
-      'Some tools offer AI-assisted suggestions, such as thumbnail concepts. Suggestions are text ideas you choose to use; you are responsible for making sure the final design — including any images you upload — doesn’t infringe someone else’s rights.',
+      'Some tools offer AI-assisted suggestions, such as thumbnail concepts. Suggestions are text ideas you choose to use; you are responsible for making sure the final design, including any images you upload, doesn’t infringe someone else’s rights.',
       'Designs you make with AI-assisted features are covered by the same license as the template you used.',
     ],
   },
@@ -91,7 +91,7 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
     title: 'Your uploads',
     body: [
       'You keep all rights to images and logos you upload. You give us permission only to store and process them to render your projects and exports.',
-      'Only upload content you have the right to use — your own photos, gameplay you’re allowed to show, logos of brands you work with.',
+      'Only upload content you have the right to use: your own photos, gameplay you’re allowed to show and logos of brands you work with.',
     ],
   },
   {

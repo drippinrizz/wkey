@@ -3,8 +3,8 @@
   "id": "overlay-fps-killcam",
   "version": 1,
   "kind": "overlay",
-  "name": "Killcam — Competitive FPS Overlay",
-  "description": "Gameplay overlay with a chamfered webcam, slanted name plate, kill-feed style follower and sub alerts and a socials ticker. Transparent PNG or hosted OBS browser source.",
+  "name": "Killcam",
+  "description": "Gameplay overlay with a cut-corner webcam, a slanted name plate, follower and subscriber alerts styled as a kill feed, and a socials ticker. Export a transparent PNG or use the hosted OBS browser source.",
   "style": "competitive-fps",
   "tags": [
     "free twitch overlay",
@@ -34,7 +34,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "latestFollow",
@@ -52,7 +52,7 @@
     },
     {
       "key": "record",
-      "label": "Record",
+      "label": "Win-loss record",
       "type": "text",
       "default": "W 12 · L 3",
       "group": "content",
@@ -76,7 +76,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

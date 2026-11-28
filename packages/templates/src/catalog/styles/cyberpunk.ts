@@ -85,10 +85,10 @@ function thumbGlitch() {
   const H = 720;
   return template({
     id: 'thumb-cyberpunk-glitch',
-    name: 'Glitch — Cyberpunk Thumbnail',
+    name: 'Glitch',
     kind: 'thumbnail',
     style: 'cyberpunk',
-    description: 'RGB-split neon headline over a rain-soaked city, glitch slices and a rim-lit cutout. Built for open-world, sci-fi and late-night streams.',
+    description: 'Neon headline with an RGB split over a rainy city, glitch slices and a rim-lit cutout photo. For open-world, sci-fi and late-night videos.',
     tags: ['cyberpunk', 'neon', 'sci-fi', 'open world', 'glitch'],
     fields: [
       F.text('title', 'Headline', 'NIGHT CITY RUN', { maxLength: 30 }),
@@ -127,14 +127,14 @@ function thumbOverclock() {
   const H = 720;
   return template({
     id: 'thumb-cyberpunk-overclock',
-    name: 'Overclock — Cyberpunk Neon Thumbnail',
+    name: 'Overclock',
     kind: 'thumbnail',
     style: 'cyberpunk',
-    description: 'A single giant neon word with a glitch band, framed screenshot and a hot-pink price-tag callout. Great for builds, upgrades and first impressions.',
+    description: 'One huge neon word with a glitch band, a framed screenshot and a pink price-tag callout. For PC builds, upgrades and first impressions.',
     tags: ['neon', 'tech', 'build', 'setup', 'cyberpunk'],
     fields: [
-      F.text('title', 'Big word', 'MAXED', { maxLength: 10 }),
-      F.text('kicker', 'Kicker', 'BUILD GUIDE 2.0', { maxLength: 24 }),
+      F.text('title', 'Word', 'MAXED', { maxLength: 10 }),
+      F.text('kicker', 'Top line', 'BUILD GUIDE 2.0', { maxLength: 24 }),
       F.text('callout', 'Callout', 'BROKEN?', { maxLength: 12 }),
       F.image('shot', 'Screenshot', SAMPLE.city),
       ...styleFields(kit),
@@ -170,10 +170,10 @@ function screens() {
   const H = 1080;
   return template({
     id: 'screens-cyberpunk-uplink',
-    name: 'Uplink — Cyberpunk Stream Screens',
+    name: 'Uplink',
     kind: 'stream-screen',
     style: 'cyberpunk',
-    description: 'Six neon screens over a rain-soaked skyline: glitching headline, terminal status line, neon countdown, data rain and rotating socials.',
+    description: 'Six neon screens over a rainy skyline, with a glitching headline, a terminal status line, a neon countdown, falling code and rotating socials.',
     tags: ['starting soon', 'brb', 'offline', 'neon', 'cyberpunk'],
     fields: [
       ...screenFields({
@@ -234,10 +234,10 @@ function overlay() {
   const cam: Box = [1376, 40, 504, 284];
   return template({
     id: 'overlay-cyberpunk-netrunner',
-    name: 'Netrunner — Cyberpunk Gameplay Overlay',
+    name: 'Netrunner',
     kind: 'overlay',
     style: 'cyberpunk',
-    description: 'Neon-framed webcam, terminal-style follower and sub lines, a glowing name pill and rotating socials. Transparent for OBS.',
+    description: 'Neon-framed webcam, follower and subscriber lines styled as terminal output, a glowing name pill and rotating socials. Transparent background for OBS.',
     tags: ['neon overlay', 'webcam', 'obs', 'cyberpunk'],
     fields: [
       brandField.handle(),
@@ -347,10 +347,10 @@ function closing() {
   };
   return template({
     id: 'closing-cyberpunk-signal',
-    name: 'Signal Lost — Cyberpunk Closing Card',
+    name: 'Signal Lost',
     kind: 'closing-card',
     style: 'cyberpunk',
-    description: 'Glitching neon outro with neon end-screen frames, a glowing subscribe pill and data-rain accents. Landscape, vertical and square.',
+    description: 'Glitching neon outro with framed end-screen slots, a glowing subscribe pill and falling code. In 16:9, 9:16 and 1:1.',
     tags: ['end screen', 'outro', 'neon', 'cyberpunk'],
     fields,
     artboards: [landscape, tall('vertical', 1080, 1920), tall('square', 1080, 1080)],
@@ -385,10 +385,10 @@ function banner() {
   };
   return template({
     id: 'banner-cyberpunk-skyline',
-    name: 'Skyline — Cyberpunk Channel Banners',
+    name: 'Skyline',
     kind: 'social-banner',
     style: 'cyberpunk',
-    description: 'Neon skyline banners for Twitch, YouTube and X with a glitching name, tagline and schedule.',
+    description: 'Neon skyline banners for Twitch, YouTube and X with a glitching name, your tagline and your schedule.',
     tags: ['twitch banner', 'youtube banner', 'neon', 'cyberpunk'],
     fields,
     artboards: [build('twitch'), build('youtube'), build('x')],
@@ -402,10 +402,10 @@ function panels() {
   const H = 100;
   return template({
     id: 'panels-cyberpunk-neon',
-    name: 'Neon Sign — Cyberpunk Twitch Panels',
+    name: 'Neon Sign',
     kind: 'panel',
     style: 'cyberpunk',
-    description: 'Glowing neon-sign Twitch panels with matching icons for About, Schedule, Rules, Donate, Setup, Discord and Sponsors.',
+    description: 'Twitch panels that glow like neon signs, with matching icons for About, Schedule, Rules, Donate, Setup, Discord and Sponsors.',
     tags: ['twitch panels', 'neon', 'cyberpunk'],
     fields: [...panelFields(), ...styleFields(kit)],
     artboards: [

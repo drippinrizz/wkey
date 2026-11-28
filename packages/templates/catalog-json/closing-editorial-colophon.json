@@ -3,8 +3,8 @@
   "id": "closing-editorial-colophon",
   "version": 1,
   "kind": "closing-card",
-  "name": "Colophon — Dark Editorial Closing Card",
-  "description": "A free, quiet outro: italic serif sign-off, hairline end-screen frames, a grayscale avatar and a single acid-green call to action. Three ratios.",
+  "name": "Colophon",
+  "description": "Outro with an italic serif sign-off, hairline end-screen frames, a grayscale avatar and one call to action in acid green. In 16:9, 9:16 and 1:1.",
   "style": "dark-editorial",
   "tags": [
     "free end screen",
@@ -73,7 +73,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0B0B0C",
       "bind": "brand.colors.background",

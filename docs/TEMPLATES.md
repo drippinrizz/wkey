@@ -22,8 +22,8 @@ This guide is for admins publishing templates through the dashboard and for deve
   "version": 1,                       // content revision, bump on every published change
   "kind": "stream-screen",            // thumbnail | stream-screen | closing-card | overlay | webcam-frame | panel | social-banner | ...
   "style": "tactical",                // one of the 10 StyleKeys
-  "name": "Sitrep — Tactical Stream Screens",
-  "description": "…",
+  "name": "Sitrep",                  // short proper name; the UI shows kind and style next to it
+  "description": "Six screens on one HUD layout: Starting Soon with a live countdown, …",
   "tags": ["starting soon", "brb"],
   "fields": [ … ],                    // the knobs creators edit (section 3)
   "artboards": [ … ],                 // one per size / aspect ratio (section 2)
@@ -36,7 +36,13 @@ This guide is for admins publishing templates through the dashboard and for deve
 }
 ```
 
-Naming convention for ids: `<kind-prefix>-<style-short>-<name>` — `thumb-`, `screens-`, `overlay-`, `webcam-`, `closing-`, `banner-`, `panels-`.
+Naming convention for ids: `<kind-prefix>-<style-short>-<name>` (`thumb-`, `screens-`, `overlay-`, `webcam-`, `closing-`, `banner-`, `panels-`).
+
+Copy (name, description, tags, field labels and help) follows docs/DESIGN.md and is checked by the catalog test: the `name` is
+a short proper name ("Sitrep", "Field Kit") with no kind, style or price in it; the description says what is on the
+artboards in plain words; no em dashes or hype words. Products built from templates are named "<style> <what it is>" in
+sentence case ("Tactical stream screens", "Retro arcade brand kit"). Text drawn inside the design (layer `text`, field
+defaults) is product content and is not bound by these rules.
 
 ## 2. Artboards and layers
 

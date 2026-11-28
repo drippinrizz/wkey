@@ -3,8 +3,8 @@
   "id": "closing-tactical-exfil",
   "version": 1,
   "kind": "closing-card",
-  "name": "Exfil — Tactical Closing Card",
-  "description": "Animated outro in three ratios. Landscape version frames two YouTube end-screen slots and a subscribe element; vertical keeps clear of TikTok, Reels and Shorts buttons.",
+  "name": "Exfil",
+  "description": "Animated outro in 16:9, 9:16 and 1:1. The 16:9 version marks two YouTube end-screen video slots and a subscribe button. The 9:16 version keeps text clear of the TikTok, Reels and Shorts buttons.",
   "style": "tactical",
   "tags": [
     "end screen",
@@ -72,7 +72,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

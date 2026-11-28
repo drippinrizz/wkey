@@ -3,8 +3,8 @@
   "id": "panels-retro-cartridge",
   "version": 1,
   "kind": "panel",
-  "name": "Cartridge — Retro Arcade Twitch Panels",
-  "description": "Pixel-bordered Twitch panels in coin yellow with chunky pixel type and icons. Seven labels included.",
+  "name": "Cartridge",
+  "description": "Twitch panels with pixel borders in coin yellow, chunky pixel type and pixel icons. All seven labels included.",
   "style": "retro-arcade",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#100820",
       "group": "style"

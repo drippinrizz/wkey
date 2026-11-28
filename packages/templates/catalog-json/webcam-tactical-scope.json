@@ -3,8 +3,8 @@
   "id": "webcam-tactical-scope",
   "version": 1,
   "kind": "webcam-frame",
-  "name": "Scope — Tactical Webcam Frame",
-  "description": "A bracketed camera frame with corner telemetry, a stencil handle plate and hazard trim. Drop it over your camera in OBS.",
+  "name": "Scope",
+  "description": "Camera frame with corner brackets, small telemetry labels, a handle plate and hazard-stripe trim. Place it over your camera source in OBS.",
   "style": "tactical",
   "tags": [
     "webcam frame",
@@ -47,7 +47,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "widget-fps-goal",
   "version": 1,
   "kind": "widget",
-  "name": "Clutch · Competitive FPS Goal Widget",
-  "description": "A slanted tournament-style goal plate: kill-feed red tab, Russo One label and a hard-edged progress bar with a glint that runs across it.",
+  "name": "Clutch",
+  "description": "Slanted goal plate with a red tab, a Russo One label and a hard-edged progress bar with a moving glint.",
   "style": "competitive-fps",
   "tags": [
     "stream goal widget",
@@ -27,7 +27,7 @@
       "type": "number",
       "default": 0,
       "group": "widget",
-      "help": "Update any time; hosted sources also accept live updates.",
+      "help": "Change it any time. The hosted browser source shows the new number on stream.",
       "min": 0
     },
     {
@@ -65,7 +65,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

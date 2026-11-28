@@ -3,8 +3,8 @@
   "id": "report-clean-recap",
   "version": 1,
   "kind": "report",
-  "name": "Recap · Clean Professional Campaign Report",
-  "description": "A four-slide campaign and analytics report for partners: headline numbers, a bar chart that draws from the values you type, highlights and next steps.",
+  "name": "Recap",
+  "description": "Four slides for the end of a campaign: headline numbers, a bar chart drawn from the values you enter, highlights and next steps.",
   "style": "clean-professional",
   "tags": [
     "analytics report",
@@ -67,7 +67,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -124,7 +124,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -141,7 +141,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -158,7 +158,7 @@
       "type": "text",
       "default": "0,000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -175,7 +175,7 @@
       "type": "text",
       "default": "0,000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -192,7 +192,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -209,7 +209,7 @@
       "type": "text",
       "default": "0,000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -226,7 +226,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -251,7 +251,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -261,7 +261,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -271,7 +271,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -281,7 +281,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -291,7 +291,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -301,7 +301,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -311,7 +311,7 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
@@ -321,13 +321,13 @@
       "type": "number",
       "default": 0,
       "group": "content",
-      "help": "Bar height as a share of your best result (0–100). Type your real values.",
+      "help": "Bar height as a percentage of your best result, from 0 to 100. Use your real values.",
       "min": 0,
       "max": 100
     },
     {
       "key": "statsSource",
-      "label": "Numbers source",
+      "label": "Source line",
       "type": "text",
       "default": "Source: platform analytics + brand link tracking",
       "group": "content",
@@ -351,7 +351,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

@@ -3,8 +3,8 @@
   "id": "screens-fps-lobby",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Lobby — Competitive FPS Stream Screens",
-  "description": "Tournament-broadcast style screens: slanted headline, match-start countdown, kill-feed style socials and a live clock. All six screens in one set.",
+  "name": "Lobby",
+  "description": "Six screens laid out like a tournament broadcast: a slanted headline, a match-start countdown, socials styled as a kill feed and a clock.",
   "style": "competitive-fps",
   "tags": [
     "starting soon",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -108,7 +108,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Warming up. Queue pops in a minute.",
       "group": "content",
@@ -137,7 +137,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -184,7 +184,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -213,7 +213,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

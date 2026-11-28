@@ -3,8 +3,8 @@
   "id": "closing-cyberpunk-signal",
   "version": 1,
   "kind": "closing-card",
-  "name": "Signal Lost — Cyberpunk Closing Card",
-  "description": "Glitching neon outro with neon end-screen frames, a glowing subscribe pill and data-rain accents. Landscape, vertical and square.",
+  "name": "Signal Lost",
+  "description": "Glitching neon outro with framed end-screen slots, a glowing subscribe pill and falling code. In 16:9, 9:16 and 1:1.",
   "style": "cyberpunk",
   "tags": [
     "end screen",
@@ -79,7 +79,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

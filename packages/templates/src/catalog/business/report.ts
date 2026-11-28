@@ -28,8 +28,8 @@ export function report(def: { th: DocTheme; id: string; name: string; descriptio
     ...statField(6, 'Chat messages', '0,000'),
     ...statField(7, 'Code redemptions', '000'),
     F.text('chartTitle', 'Chart title', 'Average viewers per stream', { maxLength: 48 }),
-    ...Array.from({ length: BARS }, (_, i) => F.number(`bar${i + 1}`, `Bar ${i + 1} (0–100)`, 0, { min: 0, max: 100, help: 'Bar height as a share of your best result (0–100). Type your real values.' })),
-    F.text('statsSource', 'Numbers source', 'Source: platform analytics + brand link tracking', { maxLength: 80 }),
+    ...Array.from({ length: BARS }, (_, i) => F.number(`bar${i + 1}`, `Bar ${i + 1} (0–100)`, 0, { min: 0, max: 100, help: 'Bar height as a percentage of your best result, from 0 to 100. Use your real values.' })),
+    F.text('statsSource', 'Source line', 'Source: platform analytics + brand link tracking', { maxLength: 80 }),
     ...colorFields(th),
   ];
   const slide = (id: string, n: number, label_: string, layers: (Obj | Obj[] | false)[], role: 'cover' | 'content' = 'content') =>

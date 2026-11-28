@@ -3,8 +3,8 @@
   "id": "panels-clean-cards",
   "version": 1,
   "kind": "panel",
-  "name": "Cards — Clean Professional Twitch Panels",
-  "description": "Crisp white Twitch panels with a cobalt icon disc and clear type. Seven labels included; sponsor-friendly.",
+  "name": "Cards",
+  "description": "White Twitch panels with a cobalt icon circle and clear type. All seven labels included.",
   "style": "clean-professional",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

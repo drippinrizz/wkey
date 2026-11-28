@@ -3,8 +3,8 @@
   "id": "widget-cyber-countdown",
   "version": 1,
   "kind": "widget",
-  "name": "Uplink · Cyberpunk Countdown Widget",
-  "description": "A neon countdown in a chamfered glass plate: glowing Orbitron digits, a glitching label and a light sweep that crosses the frame every few seconds.",
+  "name": "Uplink",
+  "description": "Neon countdown in a cut-corner glass plate, with glowing Orbitron digits, a glitching label and a light sweep every few seconds.",
   "style": "cyberpunk",
   "tags": [
     "obs countdown timer",
@@ -27,14 +27,15 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Exact start time. Leave empty to count down the minutes below from when OBS loads the source."
+      "help": "Optional. Set the exact time, or leave it empty to count down the minutes below from when OBS loads the source."
     },
     {
       "key": "countdownMinutes",
-      "label": "Minutes (no exact time)",
+      "label": "Minutes",
       "type": "number",
       "default": 10,
       "group": "widget",
+      "help": "Used when no start time is set.",
       "min": 1,
       "max": 240
     },

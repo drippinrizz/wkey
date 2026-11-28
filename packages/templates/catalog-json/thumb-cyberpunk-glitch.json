@@ -3,8 +3,8 @@
   "id": "thumb-cyberpunk-glitch",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Glitch — Cyberpunk Thumbnail",
-  "description": "RGB-split neon headline over a rain-soaked city, glitch slices and a rim-lit cutout. Built for open-world, sci-fi and late-night streams.",
+  "name": "Glitch",
+  "description": "Neon headline with an RGB split over a rainy city, glitch slices and a rim-lit cutout photo. For open-world, sci-fi and late-night videos.",
   "style": "cyberpunk",
   "tags": [
     "cyberpunk",
@@ -62,7 +62,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0A0614",
       "bind": "brand.colors.background",

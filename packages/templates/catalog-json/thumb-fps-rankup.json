@@ -3,8 +3,8 @@
   "id": "thumb-fps-rankup",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Rank Up — Competitive FPS Thumbnail",
-  "description": "From-to rank progression with two original emblems, a diagonal split and a slanted headline. Made for ranked series and coaching videos.",
+  "name": "Rank Up",
+  "description": "Shows a rank change: two emblems on a diagonal split, from and to labels and a slanted headline. For ranked series and coaching videos.",
   "style": "competitive-fps",
   "tags": [
     "ranked",
@@ -64,7 +64,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

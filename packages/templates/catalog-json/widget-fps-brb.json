@@ -3,8 +3,8 @@
   "id": "widget-fps-brb",
   "version": 1,
   "kind": "widget",
-  "name": "Timeout · Competitive FPS Mini Timer",
-  "description": "A compact “starting soon / be right back / live” timer for a corner of any scene. Pick the mode and the label, countdown and live dot switch with it.",
+  "name": "Timeout",
+  "description": "Small timer for the corner of any scene, with three modes: starting soon, be right back and live. The label, countdown and live dot change with the mode.",
   "style": "competitive-fps",
   "tags": [
     "brb timer",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "brb",
       "group": "content",
-      "help": "Choosing a mode sets the label and shows or hides the timer.",
+      "help": "Picking a mode sets the label and shows or hides the timer.",
       "options": [
         {
           "value": "starting",
@@ -117,7 +117,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

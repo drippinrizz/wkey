@@ -231,7 +231,7 @@ export const brandField = {
   tagline: (def = PLACEHOLDER.tagline) => F.text('tagline', 'Tagline', def, { bind: 'brand.tagline', group: 'brand', maxLength: 120 }),
   logo: (def = '') => F.image('logo', 'Logo', def, { bind: 'brand.logo', group: 'brand' }),
   avatar: (def = PLACEHOLDER.avatar) => F.image('avatar', 'Avatar', def, { bind: 'brand.avatar', group: 'brand' }),
-  socials: (def = PLACEHOLDER.socials) => F.list('socials', 'Socials', def, { bind: 'brand.socials.list', group: 'brand', help: 'One per line, e.g. "Twitch  yourname"' }),
+  socials: (def = PLACEHOLDER.socials) => F.list('socials', 'Socials', def, { bind: 'brand.socials.list', group: 'brand', help: 'One per line, for example “Twitch  yourname”.' }),
   schedule: (def = PLACEHOLDER.schedule) => F.text('schedule', 'Schedule', def, { bind: 'brand.schedule', group: 'brand', maxLength: 200 }),
 };
 
@@ -271,7 +271,7 @@ export function styleFields(kit: StyleKit, which: ('primary' | 'accent' | 'bg' |
         out.push(F.color('accent', 'Accent color', kit.palette.accent, { bind: 'brand.colors.accent' }));
         break;
       case 'bg':
-        out.push(F.color('bg', 'Background', kit.palette.bg, kit.bindSurface ? { bind: 'brand.colors.background' } : {}));
+        out.push(F.color('bg', 'Background color', kit.palette.bg, kit.bindSurface ? { bind: 'brand.colors.background' } : {}));
         break;
       case 'ink':
         out.push(F.color('ink', 'Text color', kit.palette.ink, kit.bindSurface ? { bind: 'brand.colors.text' } : {}));
@@ -322,13 +322,13 @@ export function screenFields(copy: Record<ScreenKey, ScreenCopy>, o: { countdown
       STREAM_SCREEN_TYPES.map((s) => ({ value: s.value, label: s.label })),
       'starting',
       presets,
-      { help: 'Choosing a screen fills in its headline and toggles. Your own edits win.' },
+      { help: 'Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.' },
     ),
     F.text('headline', 'Headline', copy.starting.headline, { maxLength: 40 }),
-    F.text('subline', 'Subline', copy.starting.subline, { maxLength: 90 }),
+    F.text('subline', 'Second line', copy.starting.subline, { maxLength: 90 }),
     F.toggle('showCountdown', 'Show countdown', true, { group: 'widget' }),
     F.number('countdownMinutes', 'Countdown minutes', o.countdownMinutes ?? 5, { group: 'widget', min: 1, max: 180, help: 'Used when no start time is set.' }),
-    F.datetime('countdownTarget', 'Count down to', '', { help: 'Optional exact start time. Leave empty to count down N minutes from when the scene loads.' }),
+    F.datetime('countdownTarget', 'Count down to', '', { help: 'Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads.' }),
     F.toggle('showSchedule', 'Show schedule', false, { group: 'widget' }),
   ];
 }
@@ -360,7 +360,7 @@ export function panelFields(titles?: Partial<Record<PanelLabel, string>>, extra?
       PANEL_LABELS.map((l) => ({ value: l, label: l[0] + l.slice(1).toLowerCase() })),
       'ABOUT',
       presets,
-      { help: 'Pick a panel; export each one for your Twitch About section.' },
+      { help: 'Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.' },
     ),
     F.text('title', 'Panel title', titles?.ABOUT ?? 'ABOUT', { maxLength: 18 }),
   ];

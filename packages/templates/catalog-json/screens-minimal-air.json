@@ -3,8 +3,8 @@
   "id": "screens-minimal-air",
   "version": 1,
   "kind": "stream-screen",
-  "name": "Air — Minimalist Stream Screens",
-  "description": "Free starting soon, BRB, intermission, just chatting, ending and offline screens. One typeface, a countdown, rotating socials and a single pulsing dot.",
+  "name": "Air",
+  "description": "Starting Soon, BRB, Intermission, Just Chatting, Ending and Offline screens set in one typeface, with a countdown, rotating socials and a pulsing dot.",
   "style": "minimalist",
   "tags": [
     "free starting soon screen",
@@ -20,7 +20,7 @@
       "type": "select",
       "default": "starting",
       "group": "content",
-      "help": "Choosing a screen fills in its headline and toggles. Your own edits win.",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
       "options": [
         {
           "value": "starting",
@@ -96,7 +96,7 @@
     },
     {
       "key": "subline",
-      "label": "Subline",
+      "label": "Second line",
       "type": "text",
       "default": "Get comfortable.",
       "group": "content",
@@ -125,7 +125,7 @@
       "type": "datetime",
       "default": "",
       "group": "widget",
-      "help": "Optional exact start time. Leave empty to count down N minutes from when the scene loads."
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
     },
     {
       "key": "showSchedule",
@@ -155,7 +155,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "schedule",
@@ -184,7 +184,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

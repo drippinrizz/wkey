@@ -3,8 +3,8 @@
   "id": "thumb-clean-briefing",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Briefing — Clean Professional Thumbnail",
-  "description": "A calm, high-contrast thumbnail for guides, reviews and sponsored videos: rounded photo card, number badge, category pill and an underlined headline.",
+  "name": "Briefing",
+  "description": "High-contrast thumbnail for guides, reviews and sponsored videos, with a rounded photo card, a number badge, a category pill and an underlined headline.",
   "style": "clean-professional",
   "tags": [
     "tutorial",
@@ -78,7 +78,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

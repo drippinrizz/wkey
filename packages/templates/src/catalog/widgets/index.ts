@@ -26,8 +26,8 @@ const D = ref('displayFont');
 function countdownFields(title: string, endText: string, minutes = 10): Obj[] {
   return [
     F.text('title', 'Label', title, { maxLength: 32 }),
-    F.datetime('countdownTarget', 'Count down to', '', { help: 'Exact start time. Leave empty to count down the minutes below from when OBS loads the source.' }),
-    F.number('countdownMinutes', 'Minutes (no exact time)', minutes, { group: 'widget', min: 1, max: 240 }),
+    F.datetime('countdownTarget', 'Count down to', '', { help: 'Optional. Set the exact time, or leave it empty to count down the minutes below from when OBS loads the source.' }),
+    F.number('countdownMinutes', 'Minutes', minutes, { group: 'widget', min: 1, max: 240, help: 'Used when no start time is set.' }),
     F.text('endText', 'Text at zero', endText, { group: 'widget', maxLength: 20 }),
   ];
 }
@@ -37,7 +37,7 @@ const countdown = (fmt = 'mm:ss') => ({ target: ref('countdownTarget'), minutes:
 function goalFields(label: string, target = 100): Obj[] {
   return [
     F.text('goalLabel', 'Goal label', label, { maxLength: 32 }),
-    F.number('goalCurrent', 'Current', 0, { group: 'widget', min: 0, help: 'Update any time; hosted sources also accept live updates.' }),
+    F.number('goalCurrent', 'Current', 0, { group: 'widget', min: 0, help: 'Change it any time. The hosted browser source shows the new number on stream.' }),
     F.number('goalTarget', 'Target', target, { group: 'widget', min: 1 }),
   ];
 }
@@ -67,9 +67,9 @@ function cleanCountdown() {
   const H = 200;
   return wtemplate({
     id: 'widget-clean-countdown',
-    name: 'Card · Clean Professional Countdown Widget',
+    name: 'Card',
     style: 'clean-professional',
-    description: 'A free countdown timer for OBS: a white rounded card with a label, your handle and a large timer, plus a slow light sweep along the accent bar.',
+    description: 'Countdown timer on a white rounded card with a label, your handle and large digits. A light sweep runs along the accent bar.',
     tags: ['free obs countdown timer', 'countdown', 'starting soon', 'browser source', 'free'],
     tier: 'free',
     w: W,
@@ -96,9 +96,9 @@ function cyberCountdown() {
   const plate: Box = [20, 20, W - 40, H - 40];
   return wtemplate({
     id: 'widget-cyber-countdown',
-    name: 'Uplink · Cyberpunk Countdown Widget',
+    name: 'Uplink',
     style: 'cyberpunk',
-    description: 'A neon countdown in a chamfered glass plate: glowing Orbitron digits, a glitching label and a light sweep that crosses the frame every few seconds.',
+    description: 'Neon countdown in a cut-corner glass plate, with glowing Orbitron digits, a glitching label and a light sweep every few seconds.',
     tags: ['obs countdown timer', 'cyberpunk', 'neon', 'starting soon'],
     w: W,
     h: H,
@@ -124,9 +124,9 @@ function retroCountdown() {
   const H = 200;
   return wtemplate({
     id: 'widget-retro-countdown',
-    name: 'Insert Coin · Retro Arcade Countdown Widget',
+    name: 'Insert Coin',
     style: 'retro-arcade',
-    description: 'A pixel-framed arcade countdown: Press Start 2P timer, blinking INSERT COIN label and a spinning-coin sprite, on a dark CRT plate.',
+    description: 'Arcade countdown in a pixel frame: Press Start 2P digits, a blinking INSERT COIN label and a spinning coin on a dark CRT plate.',
     tags: ['obs countdown timer', 'retro', 'pixel', 'arcade'],
     w: W,
     h: H,
@@ -154,9 +154,9 @@ function cozyGoal() {
   const H = 180;
   return wtemplate({
     id: 'widget-cozy-goal',
-    name: 'Little Goal · Cozy Streaming Goal Widget',
+    name: 'Little Goal',
     style: 'cozy',
-    description: 'A free stream goal bar for OBS: a cream pill with a sprig of leaves, a pulsing heart and a rounded progress bar. Update the current value live.',
+    description: 'Goal bar on a cream pill with a sprig of leaves, a pulsing heart and a rounded progress bar. Update the current number while you’re live.',
     tags: ['free stream goal widget', 'follower goal', 'cozy', 'browser source', 'free'],
     tier: 'free',
     w: W,
@@ -182,9 +182,9 @@ function tacticalGoal() {
   const H = 180;
   return wtemplate({
     id: 'widget-tactical-goal',
-    name: 'Objective · Tactical Goal Widget',
+    name: 'Objective',
     style: 'tactical',
-    description: 'A HUD objective tracker: bracketed plate, mono label, tick ruler and a lime progress bar with a slow scan sweep. For sub, follower or donation goals.',
+    description: 'Goal tracker on a bracketed plate with a mono label, tick marks and a progress bar with a slow scan line. Use it for sub, follower or donation goals.',
     tags: ['stream goal widget', 'sub goal', 'tactical', 'hud'],
     w: W,
     h: H,
@@ -209,9 +209,9 @@ function fpsGoal() {
   const H = 160;
   return wtemplate({
     id: 'widget-fps-goal',
-    name: 'Clutch · Competitive FPS Goal Widget',
+    name: 'Clutch',
     style: 'competitive-fps',
-    description: 'A slanted tournament-style goal plate: kill-feed red tab, Russo One label and a hard-edged progress bar with a glint that runs across it.',
+    description: 'Slanted goal plate with a red tab, a Russo One label and a hard-edged progress bar with a moving glint.',
     tags: ['stream goal widget', 'fps', 'esports', 'sub goal'],
     w: W,
     h: H,
@@ -235,9 +235,9 @@ function editorialSocials() {
   const H = 120;
   return wtemplate({
     id: 'widget-editorial-socials',
-    name: 'Byline · Dark Editorial Socials Rotator',
+    name: 'Byline',
     style: 'dark-editorial',
-    description: 'A quiet black plate that rotates through your socials in an italic serif, with a mono “Follow” folio and an acid rule. Pulls handles from your Brand Vault.',
+    description: 'Black plate that cycles through your socials in an italic serif, with a small “Follow” label and an acid-green rule. Handles come from your brand vault.',
     tags: ['social rotator', 'socials widget', 'editorial', 'browser source'],
     w: W,
     h: H,
@@ -261,9 +261,9 @@ function tacticalTicker() {
   const H = 80;
   return wtemplate({
     id: 'widget-tactical-ticker',
-    name: 'Intel Feed · Tactical Ticker',
+    name: 'Intel Feed',
     style: 'tactical',
-    description: 'A full-width lower-third ticker: lime INTEL tab, scrolling announcements in mono caps, hazard caps on both ends and a live clock.',
+    description: 'Full-width lower-third ticker with an INTEL tab, announcements scrolling in mono capitals, hazard stripes at both ends and a clock.',
     tags: ['stream ticker', 'lower third', 'tactical', 'announcements'],
     label: 'Lower third 1920×80',
     w: W,
@@ -298,9 +298,9 @@ function vaporTicker() {
   const H = 80;
   return wtemplate({
     id: 'widget-vapor-ticker',
-    name: 'Night Drive · Vaporwave Ticker',
+    name: 'Night Drive',
     style: 'vaporwave',
-    description: 'A sunset-gradient lower-third ticker with a chrome “Now” tab and a slow neon grid drifting underneath your scrolling messages.',
+    description: 'Lower-third ticker on a sunset gradient, with a chrome “Now” tab and a neon grid drifting under your messages.',
     tags: ['stream ticker', 'lower third', 'vaporwave', 'synthwave'],
     label: 'Lower third 1920×80',
     w: W,
@@ -331,9 +331,9 @@ function fpsBrb() {
   const H = 220;
   return wtemplate({
     id: 'widget-fps-brb',
-    name: 'Timeout · Competitive FPS Mini Timer',
+    name: 'Timeout',
     style: 'competitive-fps',
-    description: 'A compact “starting soon / be right back / live” timer for a corner of any scene. Pick the mode and the label, countdown and live dot switch with it.',
+    description: 'Small timer for the corner of any scene, with three modes: starting soon, be right back and live. The label, countdown and live dot change with the mode.',
     tags: ['brb timer', 'be right back', 'starting soon timer', 'obs countdown timer', 'fps'],
     w: W,
     h: H,
@@ -348,7 +348,7 @@ function fpsBrb() {
         ],
         'brb',
         { starting: { title: 'Starting soon', showCountdown: true }, brb: { title: 'Be right back', showCountdown: true }, live: { title: 'Now live', showCountdown: false } },
-        { help: 'Choosing a mode sets the label and shows or hides the timer.' },
+        { help: 'Picking a mode sets the label and shows or hides the timer.' },
       ),
       F.text('title', 'Label', 'Be right back', { maxLength: 24 }),
       F.toggle('showCountdown', 'Show timer', true, { group: 'widget' }),
@@ -379,9 +379,9 @@ function minimalSession() {
   const H = 120;
   return wtemplate({
     id: 'widget-minimal-session',
-    name: 'Uptime · Minimalist Session Timer',
+    name: 'Uptime',
     style: 'minimalist',
-    description: 'A small off-white badge with a pulsing dot that shows how long you have been live. Counts up from when OBS loads the source, or from a start time you set.',
+    description: 'Small off-white badge with a pulsing dot that shows how long you’ve been live. It counts from when OBS loads the source, or from a start time you set.',
     tags: ['session timer', 'uptime', 'live timer', 'minimal'],
     w: W,
     h: H,
@@ -409,14 +409,14 @@ function jpClock() {
   const H = 180;
   return wtemplate({
     id: 'widget-jp-clock',
-    name: 'Jikan · Japanese Streetwear Clock & Date',
+    name: 'Jikan',
     style: 'japanese-streetwear',
-    description: 'A poster-style clock and date stamp: bold time, a red hanko block and a date line that updates by itself. Set your time zone so viewers see your local time.',
+    description: 'Clock and date in a poster style: bold time, a red hanko block and a date line. Set your time zone so viewers see your local time.',
     tags: ['obs clock', 'date stamp', 'japanese', 'streetwear'],
     w: W,
     h: H,
     fields: [
-      F.text('timezone', 'Time zone', '', { group: 'widget', help: 'IANA name, e.g. America/New_York or Asia/Tokyo. Empty = the viewer’s OBS machine time.' }),
+      F.text('timezone', 'Time zone', '', { group: 'widget', help: 'A time zone name such as America/New_York or Asia/Tokyo. Leave it empty to use the clock of the computer running OBS.' }),
       F.select('clockFormat', 'Clock format', [{ value: '24h', label: '24-hour' }, { value: '12h', label: '12-hour' }], '24h', undefined, { group: 'widget' }),
       F.text('jp', 'Stamp text', '時間', { maxLength: 4 }),
       brandField.handle(),

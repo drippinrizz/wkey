@@ -3,8 +3,8 @@
   "id": "webcam-fps-frag",
   "version": 1,
   "kind": "webcam-frame",
-  "name": "Frag — Competitive FPS Webcam Frame",
-  "description": "Chamfered camera frame with red slash accents, a slanted handle plate and a live session timer.",
+  "name": "Frag",
+  "description": "Cut-corner camera frame with red slash marks, a slanted handle plate and a session timer that counts while you’re live.",
   "style": "competitive-fps",
   "tags": [
     "webcam frame",
@@ -46,7 +46,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#0D0F12",
       "bind": "brand.colors.background",

@@ -3,8 +3,8 @@
   "id": "ratecard-clean-simple",
   "version": 1,
   "kind": "rate-card",
-  "name": "Simple · Clean Professional Rate Card",
-  "description": "A free streamer rate card in two sizes: a 4:5 social card to post or DM, and a US Letter page to attach to emails. Headline numbers, six deliverables with prices and your contact details.",
+  "name": "Simple",
+  "description": "Rate card in two sizes: a 4:5 card to post or send in DMs, and a US Letter page to attach to emails. Three headline numbers, six deliverables with prices and your contact details.",
   "style": "clean-professional",
   "tags": [
     "free rate card",
@@ -68,7 +68,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -94,7 +94,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -111,7 +111,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -128,7 +128,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "key": "statsSource",
-      "label": "Numbers source",
+      "label": "Source line",
       "type": "text",
       "default": "Source: platform dashboards",
       "group": "content",
@@ -149,7 +149,7 @@
     },
     {
       "key": "statsDate",
-      "label": "Numbers as of",
+      "label": "Date of the numbers",
       "type": "text",
       "default": "Updated: month / year",
       "group": "content",
@@ -177,7 +177,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -202,7 +202,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -227,7 +227,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -252,7 +252,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -277,7 +277,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -302,7 +302,7 @@
       "type": "text",
       "default": "$0,000",
       "group": "content",
-      "help": "Your price. Placeholder until you fill it in.",
+      "help": "Shows a placeholder until you enter your price.",
       "maxLength": 16
     },
     {
@@ -331,7 +331,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

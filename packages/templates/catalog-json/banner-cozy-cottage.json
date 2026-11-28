@@ -3,8 +3,8 @@
   "id": "banner-cozy-cottage",
   "version": 1,
   "kind": "social-banner",
-  "name": "Cottage — Cozy Channel Banners",
-  "description": "Warm, leafy banners for Twitch, YouTube and X with a friendly greeting, your name, tagline and schedule pill.",
+  "name": "Cottage",
+  "description": "Warm Twitch, YouTube and X banners with leaves, a greeting, your name, tagline and a schedule pill.",
   "style": "cozy",
   "tags": [
     "twitch banner",
@@ -75,7 +75,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

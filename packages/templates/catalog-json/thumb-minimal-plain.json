@@ -3,8 +3,8 @@
   "id": "thumb-minimal-plain",
   "version": 1,
   "kind": "thumbnail",
-  "name": "Plain — Minimalist Thumbnail",
-  "description": "One word, one image, one dot. A confident minimalist thumbnail that stands out in a feed full of noise.",
+  "name": "Plain",
+  "description": "A single word over a full photo, with a caption, an index number and a small accent dot. For essays, vlogs and setup videos.",
   "style": "minimalist",
   "tags": [
     "minimal",
@@ -32,7 +32,7 @@
     },
     {
       "key": "index",
-      "label": "Index",
+      "label": "Number",
       "type": "text",
       "default": "01",
       "group": "content",
@@ -63,7 +63,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

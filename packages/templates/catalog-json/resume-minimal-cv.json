@@ -3,8 +3,8 @@
   "id": "resume-minimal-cv",
   "version": 1,
   "kind": "resume",
-  "name": "CV · Minimalist Creator Résumé",
-  "description": "A one-page creator résumé for agencies, studios and brand teams: profile, experience, skills, tools, channel numbers and contact. One typeface, clear hierarchy.",
+  "name": "CV",
+  "description": "One page for agencies, studios and brand teams: profile, experience, skills, tools, channel numbers and contact, in one typeface.",
   "style": "minimalist",
   "tags": [
     "creator resume template",
@@ -68,7 +68,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -126,7 +126,7 @@
       "type": "text",
       "default": "00K",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -143,7 +143,7 @@
       "type": "text",
       "default": "000",
       "group": "content",
-      "help": "Copy it from your platform dashboard. Placeholder until you fill it in.",
+      "help": "Copy it from your platform dashboard. Shows a placeholder until you do.",
       "maxLength": 12
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "key": "statsSource",
-      "label": "Numbers source",
+      "label": "Source line",
       "type": "text",
       "default": "Source: platform dashboards",
       "group": "content",
@@ -164,7 +164,7 @@
     },
     {
       "key": "statsDate",
-      "label": "Numbers as of",
+      "label": "Date of the numbers",
       "type": "text",
       "default": "Updated: month / year",
       "group": "content",
@@ -188,7 +188,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"

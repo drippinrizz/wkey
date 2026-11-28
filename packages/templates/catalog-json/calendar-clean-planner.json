@@ -3,8 +3,8 @@
   "id": "calendar-clean-planner",
   "version": 1,
   "kind": "content-calendar",
-  "name": "Planner · Clean Professional Content Calendar",
-  "description": "A free content calendar: a 16:9 month planner with movable stream, video, short and sponsor chips, plus a 9:16 weekly schedule story to post every Monday.",
+  "name": "Planner",
+  "description": "A 16:9 month planner with movable chips for streams, videos, shorts and sponsor slots, plus a 9:16 weekly schedule to post as a story.",
   "style": "clean-professional",
   "tags": [
     "free content calendar template",
@@ -68,7 +68,7 @@
       ],
       "bind": "brand.socials.list",
       "group": "brand",
-      "help": "One per line, e.g. \"Twitch  yourname\""
+      "help": "One per line, for example “Twitch  yourname”."
     },
     {
       "key": "email",
@@ -234,7 +234,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#FFFFFF",
       "group": "style"

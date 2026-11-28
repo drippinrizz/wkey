@@ -3,8 +3,8 @@
   "id": "panels-cozy-buttons",
   "version": 1,
   "kind": "panel",
-  "name": "Buttons — Cozy Twitch Panels",
-  "description": "Soft rounded Twitch panels with a sage icon bubble and friendly lowercase titles. Seven labels included.",
+  "name": "Buttons",
+  "description": "Rounded Twitch panels with a sage icon bubble and lowercase titles. All seven labels included.",
   "style": "cozy",
   "tags": [
     "twitch panels",
@@ -18,7 +18,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -99,7 +99,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F6EADB",
       "group": "style"

@@ -3,8 +3,8 @@
   "id": "widget-tactical-goal",
   "version": 1,
   "kind": "widget",
-  "name": "Objective · Tactical Goal Widget",
-  "description": "A HUD objective tracker: bracketed plate, mono label, tick ruler and a lime progress bar with a slow scan sweep. For sub, follower or donation goals.",
+  "name": "Objective",
+  "description": "Goal tracker on a bracketed plate with a mono label, tick marks and a progress bar with a slow scan line. Use it for sub, follower or donation goals.",
   "style": "tactical",
   "tags": [
     "stream goal widget",
@@ -27,7 +27,7 @@
       "type": "number",
       "default": 0,
       "group": "widget",
-      "help": "Update any time; hosted sources also accept live updates.",
+      "help": "Change it any time. The hosted browser source shows the new number on stream.",
       "min": 0
     },
     {
@@ -65,7 +65,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#1A1D16",
       "bind": "brand.colors.background",

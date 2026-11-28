@@ -94,21 +94,21 @@ export function colorFields(th: DocTheme): Obj[] {
 /** Audience number. Default is a visible placeholder; the creator types their real figure. */
 export function statField(n: number, label: string, placeholder = '00K', o: { help?: string } = {}): Obj[] {
   return [
-    F.text(`stat${n}Value`, `${label}: your number`, placeholder, { maxLength: 12, help: o.help ?? 'Copy it from your platform dashboard. Placeholder until you fill it in.' }),
+    F.text(`stat${n}Value`, `${label}: your number`, placeholder, { maxLength: 12, help: o.help ?? 'Copy it from your platform dashboard. Shows a placeholder until you do.' }),
     F.text(`stat${n}Label`, `Stat ${n} label`, label, { maxLength: 36 }),
   ];
 }
 
 /** Price field (placeholder default). */
 export function priceField(key: string, label: string, placeholder = '$0,000'): Obj {
-  return F.text(key, label, placeholder, { maxLength: 16, help: 'Your price. Placeholder until you fill it in.' });
+  return F.text(key, label, placeholder, { maxLength: 16, help: 'Shows a placeholder until you enter your price.' });
 }
 
 /** Where the numbers come from — printed under every stat block so brands know the source. */
 export function sourceFields(): Obj[] {
   return [
-    F.text('statsSource', 'Numbers source', 'Source: platform dashboards', { maxLength: 60 }),
-    F.text('statsDate', 'Numbers as of', 'Updated: month / year', { maxLength: 40 }),
+    F.text('statsSource', 'Source line', 'Source: platform dashboards', { maxLength: 60 }),
+    F.text('statsDate', 'Date of the numbers', 'Updated: month / year', { maxLength: 40 }),
   ];
 }
 

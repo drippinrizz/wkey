@@ -3,8 +3,8 @@
   "id": "panels-minimal-line",
   "version": 1,
   "kind": "panel",
-  "name": "Line — Minimalist Twitch Panels",
-  "description": "Free Twitch panels: a hairline box, a small icon, a clean title and an arrow. Seven labels included.",
+  "name": "Line",
+  "description": "Twitch panels with a hairline box, a small icon, a title and an arrow. All seven labels included.",
   "style": "minimalist",
   "tags": [
     "free twitch panels",
@@ -19,7 +19,7 @@
       "type": "select",
       "default": "ABOUT",
       "group": "content",
-      "help": "Pick a panel; export each one for your Twitch About section.",
+      "help": "Pick a panel, edit the title and export it. Repeat for each panel on your Twitch About page.",
       "options": [
         {
           "value": "ABOUT",
@@ -100,7 +100,7 @@
     },
     {
       "key": "bg",
-      "label": "Background",
+      "label": "Background color",
       "type": "color",
       "default": "#F4F3EF",
       "group": "style"
