@@ -40,14 +40,68 @@ export function createFreshAfterIdleSql(factory: () => Sql, opts: FreshPoolOptio
     return pool;
   };
 
+  const create = (args: unknown[]) => (current() as unknown as (...a: unknown[]) => unknown)(...args);
+
   return new Proxy(function sql() {} as unknown as Sql, {
     apply(_target, _this, args: unknown[]) {
-      return (current() as unknown as (...a: unknown[]) => unknown)(...args);
+      return retryOnConnLimit(create(args), () => create(args), opts.log);
     },
     get(_target, prop) {
       const p = current();
       const value = (p as unknown as Record<PropertyKey, unknown>)[prop];
+      if (prop === 'begin' && typeof value === 'function') {
+        // a refused connection fails before BEGIN, so the callback never ran: safe to retry
+        return (...a: unknown[]) => withRetry(() => (current() as unknown as { begin: (...x: unknown[]) => Promise<unknown> }).begin(...a), opts.log);
+      }
       return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(p) : value;
     },
   });
+}
+
+/** Supavisor session mode refuses new clients past its pool size; the query never ran. */
+export function isConnLimitError(e: unknown): boolean {
+  const err = e as { code?: string; message?: string } | null;
+  return !!err && (err.code === 'EMAXCONNSESSION' || /max clients reached/i.test(err.message ?? ''));
+}
+
+const RETRY_DELAYS_MS = [250, 500, 1000, 2000];
+
+async function withRetry<T>(run: () => PromiseLike<T>, log?: (m: string) => void): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await run();
+    } catch (e) {
+      if (!isConnLimitError(e) || attempt >= RETRY_DELAYS_MS.length) throw e;
+      log?.(`[db] pooler full, retry ${attempt + 1} in ${RETRY_DELAYS_MS[attempt]}ms`);
+      await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
+/**
+ * Make an awaited query retry when the pooler refuses the connection. Only `then` is replaced
+ * (catch/finally route through it); a query used as a fragment inside another is never awaited,
+ * so it is untouched. The first attempt uses the query as created; retries build a fresh one.
+ */
+function retryOnConnLimit<T>(query: T, recreate: () => unknown, log?: (m: string) => void): T {
+  const q = query as T & { then?: unknown };
+  if (!q || typeof q.then !== 'function') return query;
+  const originalThen = (q.then as PromiseLike<unknown>['then']).bind(q);
+  let result: Promise<unknown> | null = null;
+  Object.defineProperty(q, 'then', {
+    configurable: true,
+    writable: true,
+    value: (onFulfilled?: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) => {
+      let first = true;
+      result ??= withRetry(() => {
+        if (first) {
+          first = false;
+          return { then: originalThen } as PromiseLike<unknown>;
+        }
+        return recreate() as PromiseLike<unknown>;
+      }, log);
+      return result.then(onFulfilled, onRejected);
+    },
+  });
+  return query;
 }

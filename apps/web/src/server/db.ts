@@ -26,7 +26,7 @@ function sessionModeUrl(url: string): string {
 /**
  * Single postgres.js pool per server instance (cached across HMR reloads).
  *
- * - Session mode holds a database slot per open connection, so keep each instance small (3);
+ * - Session mode holds a database slot per open connection, so keep each instance small (2);
  *   Postgres allows 60 and the fresh-pool-after-idle rule below closes unused ones.
  * - After 10s without database use the next query gets a fresh pool: Vercel pauses idle
  *   instances, sockets die while paused, and reusing them hung every page for 300s.
@@ -40,7 +40,7 @@ export const sql: postgres.Sql =
     () =>
       postgres(sessionModeUrl(serverEnv().databaseUrl), {
         // `next build` statically generates many DB pages in one process: give it room
-        max: process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build' ? 3 : 10,
+        max: process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build' ? 2 : 10,
         prepare: false,
         // session-mode slots are capped (pool_size): hand idle ones back fast
         idle_timeout: process.env.NODE_ENV === 'production' ? 5 : 20,
