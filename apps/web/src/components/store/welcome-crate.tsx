@@ -39,11 +39,17 @@ function prefersReducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function CrateArt({ opening }: { opening: boolean }) {
+/**
+ * The crate. `enter` plays the entrance lid-lift + crack of light; `burst` plays the
+ * post-submit shake + confetti. With neither, the lid rests open (reduced motion / revealed).
+ */
+function CrateArt({ enter, burst }: { enter: boolean; burst: boolean }) {
+  const lidClass = cn(styles.lid, enter ? styles.lidEnter : burst ? styles.lidOpen : styles.lidRest);
   return (
     <div className="relative mx-auto h-28 w-28">
-      {opening && <span className={cn('absolute inset-0 rounded-full bg-acid/40 blur-xl', styles.glow)} aria-hidden />}
-      {opening &&
+      {enter && <span className={styles.crackLight} aria-hidden />}
+      {burst && <span className={cn('absolute inset-0 rounded-full bg-acid/40 blur-xl', styles.glow)} aria-hidden />}
+      {burst &&
         SHARDS.map((s, i) => (
           <span
             key={i}
@@ -52,7 +58,7 @@ function CrateArt({ opening }: { opening: boolean }) {
             style={{ background: s.color, '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, '--rot': `${s.rot}deg` } as CSSProperties}
           />
         ))}
-      <svg viewBox="0 0 96 96" className={cn('relative h-full w-full', opening && styles.crateShake)} aria-hidden>
+      <svg viewBox="0 0 96 96" className={cn('relative h-full w-full', burst && styles.crateShake)} aria-hidden>
         {/* body */}
         <rect x="16" y="40" width="64" height="40" rx="6" fill="var(--color-ink-3)" stroke="var(--color-line-2)" strokeWidth="2" />
         <path d="M16 54 h64" stroke="var(--color-line-2)" strokeWidth="2" />
@@ -61,7 +67,7 @@ function CrateArt({ opening }: { opening: boolean }) {
         <rect x="40" y="58" width="16" height="16" rx="3" fill="var(--color-acid)" />
         <path d="M44 62.5 v7 M44 66 l4.5 -3.5 M44 66 l4.5 3.5" stroke="var(--color-acid-ink)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         {/* lid */}
-        <g className={cn(styles.lid, opening && styles.lidOpen)}>
+        <g className={lidClass}>
           <rect x="12" y="28" width="72" height="16" rx="5" fill="var(--color-ink-4)" stroke="var(--color-line-2)" strokeWidth="2" />
           <rect x="43" y="24" width="10" height="8" rx="2" fill="var(--color-acid)" />
         </g>
@@ -198,6 +204,9 @@ export function WelcomeCrate() {
 
   if (!open) return null;
 
+  // The entrance (drop → thud → open) plays once on first appearance, skipped under reduced motion.
+  const animate = !reduced.current;
+
   return (
     <div
       className={cn('fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6', styles.overlay)}
@@ -211,7 +220,7 @@ export function WelcomeCrate() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="wk-welcome-title"
-        className={cn('relative w-full max-w-sm overflow-hidden rounded-[12px] bg-ink-2 p-6 text-center shadow-2xl ring-1 ring-line-2 sm:p-7', styles.panel)}
+        className={cn('relative w-full max-w-sm overflow-hidden rounded-[12px] bg-ink-2 p-6 text-center shadow-2xl ring-1 ring-line-2 sm:p-7', animate && styles.panelDrop)}
       >
         <button
           type="button"
@@ -224,7 +233,7 @@ export function WelcomeCrate() {
           </svg>
         </button>
 
-        <CrateArt opening={phase === 'opening'} />
+        <CrateArt enter={animate && phase === 'offer'} burst={phase === 'opening'} />
 
         {phase === 'opening' ? (
           <div aria-live="polite">
@@ -251,7 +260,7 @@ export function WelcomeCrate() {
             </Link>
           </div>
         ) : (
-          <>
+          <div className={cn(animate && styles.contentEnter)}>
             <p className="text-[13px] font-semibold uppercase tracking-wide text-acid">A gift for new members</p>
             <h2 id="wk-welcome-title" className="display mt-1 text-[26px]">
               Open your welcome crate
@@ -294,7 +303,7 @@ export function WelcomeCrate() {
               No thanks, maybe later
             </button>
             <p className="mt-3 text-[12px] text-mute-2">One email a month at most. Unsubscribe anytime.</p>
-          </>
+          </div>
         )}
       </div>
     </div>

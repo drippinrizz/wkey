@@ -1,11 +1,9 @@
-/* First-visit welcome crate. All motion is component-scoped (kept out of globals.css) and
-   disabled under prefers-reduced-motion — the offer is presented without animation. */
+/* First-visit welcome crate. All motion is component-scoped (kept out of globals.css).
+   The crate drops in, lands with a thud, then opens to reveal the offer. Under
+   prefers-reduced-motion every stage is skipped and the offer is shown immediately. */
 
 .overlay {
   animation: fadeIn 0.24s ease both;
-}
-.panel {
-  animation: scaleIn 0.34s cubic-bezier(0.2, 0.9, 0.1, 1) both;
 }
 @keyframes fadeIn {
   from {
@@ -15,18 +13,116 @@
     opacity: 1;
   }
 }
-@keyframes scaleIn {
-  from {
+
+/* --- Entrance: the crate (the whole card) drops from above and lands with a thud. --- */
+.panelDrop {
+  transform-origin: 50% 100%;
+  animation: panelDrop 0.72s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+@keyframes panelDrop {
+  0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(-165%) scaleY(1.12) scaleX(0.92);
   }
+  42% {
+    opacity: 1;
+  }
+  56% {
+    transform: translateY(0) scaleY(1) scaleX(1);
+  }
+  66% {
+    /* squash — the thud */
+    transform: translateY(0) scaleY(0.82) scaleX(1.11);
+  }
+  76% {
+    /* stretch back, a little bounce up */
+    transform: translateY(-5%) scaleY(1.07) scaleX(0.96);
+  }
+  84% {
+    /* settle shake */
+    transform: translateY(0) scaleY(0.96) scaleX(1.03) rotate(-0.7deg);
+  }
+  91% {
+    transform: translateY(0) scaleY(1) scaleX(1) rotate(0.5deg);
+  }
+  100% {
+    transform: translateY(0) scaleY(1) scaleX(1) rotate(0);
+  }
+}
+
+/* --- Lid: open position (static), an entrance lift timed just after the thud, and the
+   post-submit burst-open (kept from the claim flow). --- */
+.lid {
+  transform-origin: 50% 90%;
+}
+.lidRest {
+  transform: translateY(-16px) rotate(-11deg);
+}
+.lidEnter {
+  animation: lidEnter 0.46s 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes lidEnter {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  100% {
+    transform: translateY(-16px) rotate(-11deg);
+  }
+}
+.lidOpen {
+  animation: lidOpen 0.5s 0.5s cubic-bezier(0.2, 0.9, 0.1, 1) forwards;
+}
+@keyframes lidOpen {
   to {
+    transform: translateY(-16px) rotate(-11deg);
+    opacity: 0.92;
+  }
+}
+
+/* Crack of acid light as the lid lifts on entrance. */
+.crackLight {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 62%;
+  height: 28%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, var(--color-acid) 0%, transparent 70%);
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  animation: crackLight 0.66s 0.58s ease-out both;
+}
+@keyframes crackLight {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.2);
+  }
+  45% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(1.2);
+  }
+}
+
+/* Offer content rises into view once the crate is open. */
+.contentEnter {
+  animation: contentEnter 0.42s 0.82s cubic-bezier(0.2, 0.9, 0.1, 1) both;
+}
+@keyframes contentEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
     opacity: 1;
     transform: none;
   }
 }
 
-/* Crate shakes, then the lid lifts. */
+/* --- Claim payoff: the crate shakes and bursts with light + confetti. --- */
 .crateShake {
   animation: crateShake 0.82s ease-in-out both;
 }
@@ -51,20 +147,6 @@
     transform: translateX(-2px) rotate(-1.4deg);
   }
 }
-.lid {
-  transform-origin: 50% 90%;
-}
-.lidOpen {
-  animation: lidOpen 0.5s 0.5s cubic-bezier(0.2, 0.9, 0.1, 1) forwards;
-}
-@keyframes lidOpen {
-  to {
-    transform: translateY(-16px) rotate(-11deg);
-    opacity: 0.92;
-  }
-}
-
-/* The burst of light behind the crate as it opens. */
 .glow {
   animation: glow 0.95s ease-out both;
 }
@@ -81,22 +163,6 @@
     transform: scale(1.5);
   }
 }
-
-.reveal {
-  animation: reveal 0.46s cubic-bezier(0.2, 0.9, 0.1, 1) both;
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Confetti shards fired from the crate centre. */
 .shard {
   position: absolute;
   top: 46%;
@@ -118,18 +184,41 @@
   }
 }
 
+/* Revealed (code) content. */
+.reveal {
+  animation: reveal 0.46s cubic-bezier(0.2, 0.9, 0.1, 1) both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overlay,
-  .panel,
-  .crateShake,
+  .panelDrop,
+  .lidEnter,
   .lidOpen,
+  .crackLight,
+  .contentEnter,
+  .crateShake,
   .glow,
-  .reveal,
-  .shard {
+  .shard,
+  .reveal {
     animation: none !important;
   }
-  .shard,
-  .glow {
+  .crackLight,
+  .glow,
+  .shard {
     display: none;
+  }
+  /* keep the lid open even if the entrance class is applied */
+  .lidEnter {
+    transform: translateY(-16px) rotate(-11deg);
   }
 }
