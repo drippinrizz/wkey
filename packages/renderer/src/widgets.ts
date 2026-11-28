@@ -66,6 +66,12 @@ export function widgetText(layer: WidgetLayer, now: number, time: number | undef
       const d = new Date(now);
       const tz = typeof cfg.timezone === 'string' && cfg.timezone ? cfg.timezone : undefined;
       try {
+        // 'date' → "SAT 28 NOV", 'weekday' → "SATURDAY", '12h' / '24h' → time of day
+        if (cfg.format === 'date' || cfg.format === 'weekday') {
+          const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: tz }).format(d);
+          const text = cfg.format === 'weekday' ? part({ weekday: 'long' }) : `${part({ weekday: 'short' })} ${part({ day: 'numeric' })} ${part({ month: 'short' })}`;
+          return { text: text.replace(/\./g, '') };
+        }
         const text = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: cfg.format !== '24h', timeZone: tz }).format(d);
         return { text };
       } catch {

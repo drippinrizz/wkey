@@ -20,8 +20,23 @@ export function applyCase(text: string, transform: TextLayer['transform']): stri
   return text;
 }
 
+/**
+ * Optional per-face family resolver. The Node renderer registers every font file under its own
+ * face name because @napi-rs/canvas does not match weight/style within one registered family
+ * (it always picks the last file). Browsers leave this unset and match faces via @font-face.
+ */
+export type FontFaceResolver = (family: string, weight: number, italic: boolean) => { face: string; italic: boolean } | null;
+let faceResolver: FontFaceResolver | null = null;
+export function setFontFaceResolver(fn: FontFaceResolver | null): void {
+  faceResolver = fn;
+}
+
 export function cssFont(family: string, weight: number, size: number, italic = false) {
-  return `${italic ? 'italic ' : ''}${nearestWeight(family, weight)} ${Math.max(1, size)}px ${fontStack(family)}`;
+  const w = nearestWeight(family, weight);
+  const face = faceResolver?.(family, w, italic);
+  // a face without its own italic file is slanted synthetically, like browsers do
+  if (face) return `${italic && !face.italic ? 'italic ' : ''}${Math.max(1, size)}px "${face.face}", ${fontStack(family)}`;
+  return `${italic ? 'italic ' : ''}${w} ${Math.max(1, size)}px ${fontStack(family)}`;
 }
 
 function setSpacing(ctx: Ctx2D, px: number) {
