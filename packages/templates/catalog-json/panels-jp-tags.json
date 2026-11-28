@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 1,
+  "id": "panels-jp-tags",
+  "version": 1,
+  "kind": "panel",
+  "name": "Tags — Japanese Streetwear Twitch Panels",
+  "description": "Bilingual Twitch panels: heavy English label with a Japanese subtitle (プロフィール, スケジュール, ルール, 支援, 機材, コミュニティ, スポンサー).",
+  "style": "japanese-streetwear",
+  "tags": [
+    "twitch panels",
+    "japanese",
+    "bilingual"
+  ],
+  "fields": [
+    {
+      "key": "label",
+      "label": "Panel",
+      "type": "select",
+      "default": "ABOUT",
+      "group": "content",
+      "help": "Pick a panel; export each one for your Twitch About section.",
+      "options": [
+        {
+          "value": "ABOUT",
+          "label": "About"
+        },
+        {
+          "value": "SCHEDULE",
+          "label": "Schedule"
+        },
+        {
+          "value": "RULES",
+          "label": "Rules"
+        },
+        {
+          "value": "DONATE",
+          "label": "Donate"
+        },
+        {
+          "value": "SETUP",
+          "label": "Setup"
+        },
+        {
+          "value": "DISCORD",
+          "label": "Discord"
+        },
+        {
+          "value": "SPONSORS",
+          "label": "Sponsors"
+        }
+      ],
+      "optionPresets": {
+        "ABOUT": {
+          "title": "ABOUT",
+          "jpTitle": "プロフィール"
+        },
+        "SCHEDULE": {
+          "title": "SCHEDULE",
+          "jpTitle": "スケジュール"
+        },
+        "RULES": {
+          "title": "RULES",
+          "jpTitle": "ルール"
+        },
+        "DONATE": {
+          "title": "DONATE",
+          "jpTitle": "支援"
+        },
+        "SETUP": {
+          "title": "SETUP",
+          "jpTitle": "機材"
+        },
+        "DISCORD": {
+          "title": "DISCORD",
+          "jpTitle": "コミュニティ"
+        },
+        "SPONSORS": {
+          "title": "SPONSORS",
+          "jpTitle": "スポンサー"
+        }
+      }
+    },
+    {
+      "key": "title",
+      "label": "Panel title",
+      "type": "text",
+      "default": "ABOUT",
+      "group": "content",
+      "maxLength": 18
+    },
+    {
+      "key": "jpTitle",
+      "label": "Japanese subtitle",
+      "type": "text",
+      "default": "プロフィール",
+      "group": "content",
+      "maxLength": 10
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E63B2E",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#2340D9",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F1EDE4",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#111111",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Dela Gothic One",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "Twitch panel",
+      "width": 320,
+      "height": 100,
+      "aspect": "16:5",
+      "platforms": [
+        "twitch"
+      ],
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 88,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "name": "Icon ABOUT",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=ABOUT",
+          "locked": true,
+          "type": "vector",
+          "path": "M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16Z M12 6.5a3 3 0 1 1 0 6a3 3 0 1 1 0-6Z M6.8 17.2c1.2-2 3-3 5.2-3s4 1 5.2 3c-1.4 1.3-3.2 2-5.2 2s-3.8-.7-5.2-2Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d04",
+          "name": "Icon SCHEDULE",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=SCHEDULE",
+          "locked": true,
+          "type": "vector",
+          "path": "M5 4h2V2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M5 9v10h14V9Z M7 11h3v3H7Z M11 11h3v3h-3Z M15 11h2v3h-2Z M7 15h3v2H7Z M11 15h3v2h-3Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d05",
+          "name": "Icon RULES",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=RULES",
+          "locked": true,
+          "type": "vector",
+          "path": "M12 2l8 3v6c0 5-3.4 9.4-8 11c-4.6-1.6-8-6-8-11V5Z M12 4.2L6 6.4V11c0 3.9 2.5 7.4 6 8.8c3.5-1.4 6-4.9 6-8.8V6.4Z M10.6 15.4l-3.3-3.3l1.4-1.4l1.9 1.9l4.7-4.7l1.4 1.4Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d06",
+          "name": "Icon DONATE",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=DONATE",
+          "locked": true,
+          "type": "vector",
+          "path": "M12 21l-1.4-1.3C5.4 15 2 12 2 8.3C2 5.3 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.1C13.3 3.8 15 3 16.7 3C19.7 3 22 5.3 22 8.3c0 3.7-3.4 6.7-8.6 11.4Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d07",
+          "name": "Icon SETUP",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=SETUP",
+          "locked": true,
+          "type": "vector",
+          "path": "M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M4 6v9h16V6Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d08",
+          "name": "Icon DISCORD",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=DISCORD",
+          "locked": true,
+          "type": "vector",
+          "path": "M3 3h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M19 8h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1v3l-4-3h-6a2 2 0 0 1-2-2v-1h8a3 3 0 0 0 3-3Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d09",
+          "name": "Icon SPONSORS",
+          "x": 24,
+          "y": 30,
+          "width": 40,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "label=SPONSORS",
+          "locked": true,
+          "type": "vector",
+          "path": "M12 1a7 7 0 1 1 0 14a7 7 0 1 1 0-14Z M12 4l1.5 3l3.3.5l-2.4 2.3l.6 3.2L12 11.5L9 13l.6-3.2L7.2 7.5l3.3-.5Z M8 15.5l-2 7l3-1.5l2 2l1-4.4Z M16 15.5l2 7l-3-1.5l-2 2l-1-4.4Z",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "title",
+          "name": "Title",
+          "x": 104,
+          "y": 12,
+          "width": 200,
+          "height": 54,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 38,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "jpTitle",
+          "name": "Japanese subtitle",
+          "x": 106,
+          "y": 64,
+          "width": 200,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{jpTitle}}",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d10",
+          "x": 0,
+          "y": 96,
+          "width": 320,
+          "height": 4,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "ink"
+          },
+          "radius": 0,
+          "chamfer": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Dela Gothic One"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png"
+  ],
+  "maxExportScale": 4,
+  "brandAware": true
+}

@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "id": "thumb-cozy-sunday",
+  "version": 1,
+  "kind": "thumbnail",
+  "name": "Sunday — Cozy Thumbnail",
+  "description": "A taped-in photo on warm paper with a soft rounded headline, a sticker badge and little leaves. For cozy games, farming sims and chill vlogs.",
+  "style": "cozy",
+  "tags": [
+    "cozy",
+    "farming",
+    "chill",
+    "wholesome",
+    "life sim"
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "label": "Headline",
+      "type": "text",
+      "default": "Building my dream cottage",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "highlight",
+      "label": "Highlight",
+      "type": "text",
+      "default": "day 12",
+      "group": "content",
+      "maxLength": 16
+    },
+    {
+      "key": "sticker",
+      "label": "Sticker",
+      "type": "text",
+      "default": "so comfy",
+      "group": "content",
+      "maxLength": 12
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "image",
+      "default": "/template-assets/samples/scene-cozy-room.webp",
+      "group": "media"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#F29E4C",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#7E9A6B",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F6EADB",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#5B3A29",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fredoka",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "YouTube 16:9",
+      "width": 1280,
+      "height": 720,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.3,
+            "cy": 0.2,
+            "r": 0.9,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF40"
+              },
+              {
+                "offset": 1,
+                "color": "#00000000"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 0.08,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#8A6A50",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 12
+        },
+        {
+          "id": "d03",
+          "x": 600,
+          "y": 70,
+          "width": 620,
+          "height": 520,
+          "rotation": 3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#FFF8EE",
+          "radius": 18,
+          "chamfer": 0
+        },
+        {
+          "id": "photo",
+          "name": "Photo",
+          "x": 624,
+          "y": 94,
+          "width": 572,
+          "height": 420,
+          "rotation": 3,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "photo"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "rounded",
+          "radius": 10,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "d04",
+          "x": 600,
+          "y": 52,
+          "width": 150,
+          "height": 40,
+          "rotation": -14,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#F4B6A6bf",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 600,
+          "y": 52,
+          "width": 150,
+          "height": 40,
+          "rotation": -14,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#FFFFFF55",
+          "spacing": 10,
+          "size": 3,
+          "seed": 1
+        },
+        {
+          "id": "d06",
+          "x": 1090,
+          "y": 560,
+          "width": 150,
+          "height": 40,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#BFD3A9bf",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
+          "x": 1090,
+          "y": 560,
+          "width": 150,
+          "height": 40,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#FFFFFF55",
+          "spacing": 10,
+          "size": 3,
+          "seed": 1
+        },
+        {
+          "id": "d08",
+          "x": 520,
+          "y": 520,
+          "width": 120,
+          "height": 120,
+          "rotation": -30,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d09",
+          "x": 520,
+          "y": 520,
+          "width": 120,
+          "height": 120,
+          "rotation": -30,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d10",
+          "x": 560,
+          "y": 600,
+          "width": 90,
+          "height": 90,
+          "rotation": 20,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#A9BF92",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d11",
+          "x": 560,
+          "y": 600,
+          "width": 90,
+          "height": 90,
+          "rotation": 20,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "title",
+          "name": "Headline",
+          "x": 64,
+          "y": 120,
+          "width": 520,
+          "height": 330,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 92,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "bottom",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 4,
+          "skewX": 0
+        },
+        {
+          "id": "d12",
+          "x": 64,
+          "y": 478,
+          "width": 250,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 40,
+          "chamfer": 0
+        },
+        {
+          "id": "highlight",
+          "name": "Highlight",
+          "x": 96,
+          "y": 478,
+          "width": 186,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{highlight}}",
+          "fontFamily": "Nunito",
+          "fontWeight": 800,
+          "italic": false,
+          "fontSize": 36,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d13",
+          "x": 1050,
+          "y": 470,
+          "width": 190,
+          "height": 190,
+          "rotation": -12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 95,
+          "chamfer": 0
+        },
+        {
+          "id": "sticker",
+          "name": "Sticker",
+          "x": 1062,
+          "y": 520,
+          "width": 166,
+          "height": 90,
+          "rotation": -12,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{sticker}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 40,
+          "lineHeight": 0.95,
+          "letterSpacing": 0,
+          "fill": "#FFF8EE",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 0
+        },
+        {
+          "id": "d14",
+          "x": 90,
+          "y": 60,
+          "width": 46,
+          "height": 46,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d15",
+          "x": 150,
+          "y": 90,
+          "width": 26,
+          "height": 26,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "YouTube timestamp",
+          "x": 1130,
+          "y": 656,
+          "width": 138,
+          "height": 52,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Fredoka",
+    "Nunito"
+  ],
+  "assets": [
+    "samples/scene-cozy-room.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webp"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

@@ -1,0 +1,775 @@
+{
+  "schemaVersion": 1,
+  "id": "overlay-fps-killcam",
+  "version": 1,
+  "kind": "overlay",
+  "name": "Killcam — Competitive FPS Overlay",
+  "description": "Gameplay overlay with a chamfered webcam, slanted name plate, kill-feed style follower and sub alerts and a socials ticker. Transparent PNG or hosted OBS browser source.",
+  "style": "competitive-fps",
+  "tags": [
+    "free twitch overlay",
+    "fps overlay",
+    "webcam",
+    "kick overlay"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "latestFollow",
+      "label": "Latest follower",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "latestSub",
+      "label": "Latest subscriber",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "record",
+      "label": "Record",
+      "type": "text",
+      "default": "W 12 · L 3",
+      "group": "content",
+      "maxLength": 16
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF3B3B",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#FFB020",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#0D0F12",
+      "bind": "brand.colors.background",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#F2F2EE",
+      "bind": "brand.colors.text",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Russo One",
+      "bind": "brand.fonts.display",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 26,
+          "y": 690,
+          "width": 560,
+          "height": 324,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#00000000",
+          "stroke": {
+            "color": {
+              "ref": "ink"
+            },
+            "width": 3,
+            "position": "outside"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0,
+              0.08641975308641975
+            ],
+            [
+              0.05,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0.9135802469135803
+            ],
+            [
+              0.95,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 26,
+          "y": 690,
+          "width": 120,
+          "height": 8,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.05,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.95,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 466,
+          "y": 1006,
+          "width": 120,
+          "height": 8,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.05,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.95,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 56,
+          "y": 630,
+          "width": 400,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12eb",
+          "radius": 0,
+          "points": [
+            [
+              0.039,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.961,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
+          "x": 56,
+          "y": 630,
+          "width": 40,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.375,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.625,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 106,
+          "y": 630,
+          "width": 330,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 34,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 10
+        },
+        {
+          "id": "d06",
+          "x": 436,
+          "y": 630,
+          "width": 160,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.0975,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9025,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "record",
+          "name": "Record",
+          "x": 456,
+          "y": 630,
+          "width": 120,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{record}}",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 22,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d07",
+          "x": 1460,
+          "y": 36,
+          "width": 424,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12e6",
+          "radius": 0,
+          "points": [
+            [
+              0.02358490566037736,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9764150943396226,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d08",
+          "x": 1878,
+          "y": 36,
+          "width": 6,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 1480,
+          "y": 36,
+          "width": 120,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "FOLLOW",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.2,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "follow",
+          "name": "Latest follower",
+          "x": 1600,
+          "y": 38,
+          "width": 260,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "fontSize": 22,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestFollow}}"
+          }
+        },
+        {
+          "id": "d10",
+          "x": 1460,
+          "y": 84,
+          "width": 424,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12e6",
+          "radius": 0,
+          "points": [
+            [
+              0.02358490566037736,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9764150943396226,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d11",
+          "x": 1878,
+          "y": 84,
+          "width": 6,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "accent"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d12",
+          "x": 1480,
+          "y": 84,
+          "width": 120,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "SUB",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.2,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "sub",
+          "name": "Latest subscriber",
+          "x": 1600,
+          "y": 86,
+          "width": 260,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "fontSize": 22,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestSub}}"
+          }
+        },
+        {
+          "id": "d13",
+          "x": 1300,
+          "y": 1012,
+          "width": 584,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": "#0D0F12e6",
+          "radius": 0,
+          "points": [
+            [
+              0.02054794520547945,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.9794520547945206,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 1330,
+          "y": 1014,
+          "width": 530,
+          "height": 36,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Chakra Petch",
+          "fontWeight": 700,
+          "fontSize": 22,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "right",
+          "transform": "uppercase",
+          "letterSpacing": 0.08,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 5000,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d14",
+          "x": 1300,
+          "y": 1012,
+          "width": 36,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.3333333333333333,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0.6666666666666667,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "chamfer": 0
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam",
+          "x": 36,
+          "y": 700,
+          "width": 540,
+          "height": 304,
+          "kind": "webcam"
+        },
+        {
+          "label": "Event feed",
+          "x": 1460,
+          "y": 36,
+          "width": 424,
+          "height": 88,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Chakra Petch",
+    "Russo One"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "free",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

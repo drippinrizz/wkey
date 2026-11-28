@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "id": "thumb-vapor-sunsetdrive",
+  "version": 1,
+  "kind": "thumbnail",
+  "name": "Sunset Drive — Vaporwave Thumbnail",
+  "description": "Chrome headline over a slit sun and neon grid, with your screenshot in a retro desktop window. For chill runs, synthwave sets and nostalgia streams.",
+  "style": "vaporwave",
+  "tags": [
+    "vaporwave",
+    "synthwave",
+    "retro",
+    "chill",
+    "aesthetic"
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "label": "Headline",
+      "type": "text",
+      "default": "MIDNIGHT DRIVE",
+      "group": "content",
+      "maxLength": 24
+    },
+    {
+      "key": "kicker",
+      "label": "Kicker",
+      "type": "text",
+      "default": "LO-FI RACING SESSION",
+      "group": "content",
+      "maxLength": 28
+    },
+    {
+      "key": "jp",
+      "label": "Japanese accent",
+      "type": "text",
+      "default": "ストリーム",
+      "group": "content",
+      "help": "e.g. ストリーム = stream",
+      "maxLength": 8
+    },
+    {
+      "key": "window",
+      "label": "Window title",
+      "type": "text",
+      "default": "gameplay.exe",
+      "group": "content",
+      "maxLength": 20
+    },
+    {
+      "key": "shot",
+      "label": "Screenshot",
+      "type": "image",
+      "default": "/template-assets/samples/scene-vapor-sunset.webp",
+      "group": "media"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF71CE",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#01CDFE",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#1B0B3A",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#FFFFFF",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Archivo Black",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "YouTube 16:9",
+      "width": 1280,
+      "height": 720,
+      "aspect": "16:9",
+      "platforms": [
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 470,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": {
+                  "ref": "bg"
+                }
+              },
+              {
+                "offset": 0.55,
+                "color": "#5B1A78"
+              },
+              {
+                "offset": 0.85,
+                "color": "#C73F8F"
+              },
+              {
+                "offset": 1,
+                "color": "#FF9A6B"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 90,
+          "y": 110,
+          "width": 400,
+          "height": 400,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#FF71CEcc",
+            "blur": 60,
+            "x": 0,
+            "y": 0
+          },
+          "type": "vector",
+          "path": "M0 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0ZM-1 56H101V57.2H-1ZM-1 63.5H101V65.5H-1ZM-1 71H101V73.8H-1ZM-1 78.5H101V82.1H-1ZM-1 86H101V90.4H-1ZM-1 93.5H101V98.7H-1Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFB96"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF9A6B"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d03",
+          "x": 0,
+          "y": 470,
+          "width": 1280,
+          "height": 250,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#2A0B4A"
+              },
+              {
+                "offset": 1,
+                "color": "#0B0420"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 0,
+          "y": 470,
+          "width": 1280,
+          "height": 250,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#01CDFEe6",
+            "blur": 8,
+            "x": 0,
+            "y": 0
+          },
+          "type": "pattern",
+          "pattern": "perspective-grid",
+          "color": {
+            "ref": "accent"
+          },
+          "spacing": 80,
+          "size": 2,
+          "seed": 1
+        },
+        {
+          "id": "d05",
+          "x": 0,
+          "y": 468,
+          "width": 1280,
+          "height": 4,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#FF71CE",
+            "blur": 14,
+            "x": 0,
+            "y": 0
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "x": 1140,
+          "y": 250,
+          "width": 140,
+          "height": 280,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M46 200C47 150 50 110 58 60L62 60C56 110 54 150 54 200Z M60 58C40 40 20 40 2 54C22 34 44 34 60 50Z M60 56C66 30 84 18 100 18C82 26 70 38 62 58Z M60 56C48 30 30 20 10 22C32 14 52 24 62 52Z M62 58C80 46 96 50 100 66C88 54 76 54 62 62Z M60 58C52 70 50 86 54 100C46 86 46 68 58 56Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            200
+          ],
+          "fill": "#12052A",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 710,
+          "y": 100,
+          "width": 520,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#00000059",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d08",
+          "x": 700,
+          "y": 90,
+          "width": 520,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#FFFFFF",
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 706,
+          "y": 96,
+          "width": 508,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#3B1E8C"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d10",
+          "x": 718,
+          "y": 96,
+          "width": 440,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "{{window}}",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d11",
+          "x": 1180,
+          "y": 101,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#1B0B3A",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d12",
+          "x": 1180,
+          "y": 101,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "×",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#1B0B3A",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "shot",
+          "name": "Screenshot",
+          "x": 708,
+          "y": 136,
+          "width": 504,
+          "height": 306,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "shot"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "title",
+          "name": "Headline",
+          "x": 60,
+          "y": 300,
+          "width": 900,
+          "height": 300,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 0,
+            "x": 8,
+            "y": 8
+          },
+          "type": "text",
+          "text": "{{title}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 130,
+          "lineHeight": 0.92,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF"
+              },
+              {
+                "offset": 0.42,
+                "color": "#B9E9FF"
+              },
+              {
+                "offset": 0.5,
+                "color": "#3B2A8C"
+              },
+              {
+                "offset": 0.56,
+                "color": "#FF9BE0"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF"
+              }
+            ]
+          },
+          "stroke": {
+            "color": "#2A0B4A",
+            "width": 4,
+            "position": "outside"
+          },
+          "align": "left",
+          "verticalAlign": "bottom",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 2,
+          "skewX": 8
+        },
+        {
+          "id": "kicker",
+          "name": "Kicker",
+          "x": 66,
+          "y": 620,
+          "width": 700,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{kicker}}",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 30,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.3,
+          "fill": "#FFFB96",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "jp",
+          "name": "Japanese accent",
+          "x": 66,
+          "y": 60,
+          "width": 500,
+          "height": 70,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 16,
+            "x": 0,
+            "y": 0
+          },
+          "type": "text",
+          "text": "{{jp}}",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 48,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d13",
+          "x": 1180,
+          "y": 40,
+          "width": 50,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 0.9,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d14",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "rotation": 0,
+          "opacity": 0.05,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 2
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "YouTube timestamp",
+          "x": 1130,
+          "y": 656,
+          "width": 138,
+          "height": 52,
+          "kind": "obscured"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Archivo Black",
+    "Dela Gothic One",
+    "Space Grotesk"
+  ],
+  "assets": [
+    "samples/scene-vapor-sunset.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webp"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

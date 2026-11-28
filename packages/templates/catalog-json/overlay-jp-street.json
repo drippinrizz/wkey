@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "id": "overlay-jp-street",
+  "version": 1,
+  "kind": "overlay",
+  "name": "Street — Japanese Streetwear Overlay",
+  "description": "A webcam with a hard offset shadow block, vertical 配信中 (live now) tag, cream handle plate and bilingual follower label. Transparent for OBS.",
+  "style": "japanese-streetwear",
+  "tags": [
+    "overlay",
+    "japanese",
+    "streetwear",
+    "webcam"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, e.g. \"Twitch  yourname\""
+    },
+    {
+      "key": "latestFollow",
+      "label": "Latest follower",
+      "type": "text",
+      "default": "username",
+      "group": "widget"
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#E63B2E",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#2340D9",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F1EDE4",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#111111",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Dela Gothic One",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 1352,
+          "y": 76,
+          "width": 522,
+          "height": 294,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "polygon",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "points": [
+            [
+              0.9693486590038314,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0.9455782312925171
+            ],
+            [
+              0.9693486590038314,
+              0.9455782312925171
+            ]
+          ],
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": 1330,
+          "y": 54,
+          "width": 532,
+          "height": 304,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "stroke": {
+            "color": {
+              "ref": "ink"
+            },
+            "width": 6,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 1236,
+          "y": 54,
+          "width": 84,
+          "height": 304,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "ink"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 1244,
+          "y": 84,
+          "width": 68,
+          "height": 240,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "配信中",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 61.2,
+          "lineHeight": 1.02,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "top",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "d05",
+          "x": 1330,
+          "y": 382,
+          "width": 380,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "stroke": {
+            "color": {
+              "ref": "ink"
+            },
+            "width": 4,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 1350,
+          "y": 382,
+          "width": 340,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 32,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d06",
+          "x": 1710,
+          "y": 382,
+          "width": 146,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "ink"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d07",
+          "x": 1710,
+          "y": 382,
+          "width": 146,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "blink",
+            "duration": 1600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "type": "text",
+          "text": "LIVE",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 28,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "d08",
+          "x": 60,
+          "y": 960,
+          "width": 560,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "bg"
+          },
+          "stroke": {
+            "color": {
+              "ref": "ink"
+            },
+            "width": 4,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
+          "x": 60,
+          "y": 960,
+          "width": 140,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d10",
+          "x": 60,
+          "y": 958,
+          "width": 140,
+          "height": 48,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "最新",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 36,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "d11",
+          "x": 60,
+          "y": 1000,
+          "width": 140,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "FOLLOWER",
+          "fontFamily": "Space Mono",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 13,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.08,
+          "fill": {
+            "ref": "bg"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "follow",
+          "name": "Latest follower",
+          "x": 220,
+          "y": 966,
+          "width": 380,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "label",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 28,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "text": "{{latestFollow}}"
+          }
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 220,
+          "y": 1004,
+          "width": 380,
+          "height": 30,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Space Mono",
+          "fontWeight": 700,
+          "fontSize": 18,
+          "fill": "#111111b3",
+          "align": "left",
+          "transform": "uppercase",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 5000,
+            "transition": "fade"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam",
+          "x": 1336,
+          "y": 60,
+          "width": 520,
+          "height": 292,
+          "kind": "webcam"
+        },
+        {
+          "label": "Follower label",
+          "x": 60,
+          "y": 960,
+          "width": 560,
+          "height": 80,
+          "kind": "note"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Dela Gothic One",
+    "Space Mono"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

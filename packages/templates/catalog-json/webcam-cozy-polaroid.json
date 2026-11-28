@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "id": "webcam-cozy-polaroid",
+  "version": 1,
+  "kind": "webcam-frame",
+  "name": "Polaroid — Cozy Webcam Frame",
+  "description": "A free instant-photo webcam frame with a handwritten-style caption strip, washi tape and a sprig of leaves.",
+  "style": "cozy",
+  "tags": [
+    "free webcam frame",
+    "cozy",
+    "facecam",
+    "polaroid",
+    "free"
+  ],
+  "fields": [
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "yourname",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "caption",
+      "label": "Caption",
+      "type": "text",
+      "default": "hi friends!",
+      "group": "content",
+      "maxLength": 24
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#F29E4C",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#7E9A6B",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background",
+      "type": "color",
+      "default": "#F6EADB",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#5B3A29",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Fredoka",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p canvas",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": true,
+      "layers": [
+        {
+          "id": "d01",
+          "x": 1398,
+          "y": 538,
+          "width": 484,
+          "height": 454,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#5B3A2933",
+            "blur": 30,
+            "x": 0,
+            "y": 12
+          },
+          "type": "vector",
+          "path": "M0 0H484V454H0Z M22 22V352H462V22Z",
+          "viewBox": [
+            0,
+            0,
+            484,
+            454
+          ],
+          "fill": {
+            "ref": "bg"
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "caption",
+          "name": "Caption",
+          "x": 1420,
+          "y": 908,
+          "width": 320,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{caption}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 500,
+          "italic": false,
+          "fontSize": 40,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 1660,
+          "y": 916,
+          "width": 200,
+          "height": 40,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "@{{handle}}",
+          "fontFamily": "Nunito",
+          "fontWeight": 800,
+          "italic": false,
+          "fontSize": 20,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "right",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d02",
+          "x": 1560,
+          "y": 516,
+          "width": 160,
+          "height": 44,
+          "rotation": -4,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#F4B6A6bf",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 1560,
+          "y": 516,
+          "width": 160,
+          "height": 44,
+          "rotation": -4,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "diagonal",
+          "color": "#FFFFFF55",
+          "spacing": 10,
+          "size": 3,
+          "seed": 1
+        },
+        {
+          "id": "d04",
+          "x": 1300,
+          "y": 820,
+          "width": 120,
+          "height": 120,
+          "rotation": -50,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "accent"
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d05",
+          "x": 1300,
+          "y": 820,
+          "width": 120,
+          "height": 120,
+          "rotation": -50,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d06",
+          "x": 1324,
+          "y": 920,
+          "width": 90,
+          "height": 90,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#A9BF92",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d07",
+          "x": 1324,
+          "y": 920,
+          "width": 90,
+          "height": 90,
+          "rotation": -10,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M49 6L51 6L51 96L49 96Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF59",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d08",
+          "x": 1866,
+          "y": 520,
+          "width": 44,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "ref": "primary"
+          },
+          "fillRule": "nonzero"
+        }
+      ],
+      "durationMs": 0,
+      "guides": [
+        {
+          "label": "Webcam (4:3)",
+          "x": 1420,
+          "y": 560,
+          "width": 440,
+          "height": 330,
+          "kind": "webcam"
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    "Fredoka",
+    "Nunito"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "free",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}
