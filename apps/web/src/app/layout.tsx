@@ -17,7 +17,7 @@ export const viewport: Viewport = { themeColor: '#111110', colorScheme: 'dark' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
