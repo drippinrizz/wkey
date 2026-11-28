@@ -99,6 +99,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06010F",
+        "intensity": 0.48,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "noise",
+        "intensity": 0.3,
+        "scale": 1,
+        "color": "#3DDCFF",
+        "blend": "screen",
+        "opacity": 0.12,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -524,6 +538,12 @@
             "easing": "ease-in-out",
             "intensity": 0.4
           },
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 20,
+            "x": 0,
+            "y": 6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820cc",
@@ -548,6 +568,15 @@
             "loop": false,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M12 0H812V12H824V462H812V474H12V462H0V12H12ZM24 12H800V24H812V450H800V462H24V450H12V24H24Z",
@@ -620,6 +649,12 @@
             "easing": "ease-in-out",
             "intensity": 0.4
           },
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 20,
+            "x": 0,
+            "y": 6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820cc",
@@ -644,6 +679,13 @@
             "loop": false,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": "#FF4D8D",
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M12 0H812V12H824V462H812V474H12V462H0V12H12ZM24 12H800V24H812V450H800V462H24V450H12V24H24Z",
@@ -743,6 +785,15 @@
             "loop": false,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M10 0H234V10H244V234H234V244H10V234H0V10H10ZM20 10H224V20H234V224H224V234H20V224H10V20H20Z",
@@ -930,6 +981,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06010F",
+        "intensity": 0.48,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "noise",
+        "intensity": 0.3,
+        "scale": 1,
+        "color": "#3DDCFF",
+        "blend": "screen",
+        "opacity": 0.12,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -1341,6 +1406,15 @@
             "easing": "ease-in-out",
             "intensity": 0.45
           },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M12 0H316V12H328V316H316V328H12V316H0V12H12ZM24 12H304V24H316V304H304V316H24V304H12V24H24Z",
           "viewBox": [
@@ -1572,6 +1646,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06010F",
+        "intensity": 0.48,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "noise",
+        "intensity": 0.3,
+        "scale": 1,
+        "color": "#3DDCFF",
+        "blend": "screen",
+        "opacity": 0.12,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -1982,6 +2070,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.45
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M12 0H316V12H328V316H316V328H12V316H0V12H12ZM24 12H304V24H316V304H304V316H24V304H12V24H24Z",

@@ -6,7 +6,7 @@
 import { F, SAMPLE, artboard, image, linear, radial, rect, ref, template, text, widget, type Obj } from '../kit';
 import { brackets, hazard } from '../deco';
 import {
-  D, SLIDE, avatar, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, partnerFields, partnerTile, photo,
+  D, SLIDE, avatar, boardDepth, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, partnerFields, partnerTile, photo,
   priceField, sourceFields, statField, type DocTheme,
 } from './kit';
 
@@ -69,7 +69,7 @@ function frame(th: DocTheme, id: SlideKey, i: number, total: number, layers: (Ob
     W,
     H,
     [th.backdrop(W, H, role), ...layers, role === 'cover' ? [] : folio(th, W, H, i + 1, total), th.finish?.(W, H) ?? []],
-    { label: `${String(i + 1).padStart(2, '0')} ${SLIDE_LABEL[id]}`, platforms: ['pdf'], background: ref('bg') },
+    { label: `${String(i + 1).padStart(2, '0')} ${SLIDE_LABEL[id]}`, platforms: ['pdf'], background: ref('bg'), ...boardDepth(th) },
   );
 }
 

@@ -26,6 +26,10 @@ export interface ResolvedArtboard {
   durationMs: number;
   /** concrete Fill (no refs) or undefined */
   background: unknown;
+  /** concrete artboard-level edge darkening, or undefined */
+  vignette?: unknown;
+  /** concrete artboard-level grain overlay, or undefined */
+  texture?: unknown;
   /** concrete layers, bottom → top, invisible layers removed */
   layers: Layer[];
   /** effective field values (useful for widgets / UI) */
@@ -39,9 +43,9 @@ const EDITABLE_PROPS: Record<Editable, string[]> = {
   transform: ['x', 'y', 'width', 'height', 'rotation', 'zoom', 'focusX', 'focusY'],
   content: ['text', 'src', 'config', 'path'],
   style: [
-    'fill', 'stroke', 'shadow', 'opacity', 'blend', 'fontFamily', 'fontWeight', 'fontSize', 'italic', 'lineHeight',
-    'letterSpacing', 'align', 'verticalAlign', 'transform', 'skewX', 'background', 'filters', 'mask', 'radius', 'color',
-    'accent', 'track', 'animation', 'chamfer', 'fit', 'autoFit',
+    'fill', 'stroke', 'shadow', 'innerShadow', 'glow', 'bevel', 'texture', 'opacity', 'blend', 'fontFamily', 'fontWeight',
+    'fontSize', 'italic', 'lineHeight', 'letterSpacing', 'align', 'verticalAlign', 'transform', 'skewX', 'background',
+    'filters', 'mask', 'radius', 'color', 'accent', 'track', 'animation', 'chamfer', 'fit', 'autoFit',
   ],
   visibility: ['visible'],
   delete: [],
@@ -250,6 +254,8 @@ export function resolveArtboard(
     transparent: artboard.transparent,
     durationMs: artboard.durationMs,
     background: artboard.background === undefined ? undefined : deepResolve(artboard.background, values),
+    vignette: artboard.vignette === undefined ? undefined : deepResolve(artboard.vignette, values),
+    texture: artboard.texture === undefined ? undefined : deepResolve(artboard.texture, values),
     layers,
     values,
   };

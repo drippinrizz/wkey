@@ -5,7 +5,7 @@
 import { F, artboard, ellipse, image, linear, pattern, poly, radial, rect, ref, template, text, widget, type Obj } from '../kit';
 import { brackets, chamferPts } from '../deco';
 import {
-  D, LETTER, avatar, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, partnerFields, partnerTile, photo,
+  D, LETTER, avatar, boardDepth, body, card, colorFields, contactRows, folio, hair, heading, identityFields, kicker, label, lockup, numeral, partnerFields, partnerTile, photo,
   priceField, sourceFields, statField, type DocTheme,
 } from './kit';
 import { mixFields } from './deck';
@@ -111,6 +111,7 @@ function rateBoard(th: DocTheme, id: 'social' | 'letter', w: number, h: number):
     label: id === 'social' ? 'Social 4:5 (1080×1350)' : 'US Letter page',
     platforms: id === 'social' ? ['instagram', 'x', 'pdf'] : ['pdf'],
     background: ref('bg'),
+    ...boardDepth(th),
   });
 }
 
@@ -227,7 +228,7 @@ export function mediaKitOnePager(def: { th: DocTheme; id: string; name: string; 
       label(th, [w - M - 520, h - 92, 400, 30], '@{{handle}}', { size: 18, align: 'right', fill: cozy ? ref('ink') : '#FFFFFF' }),
       th.finish?.(w, h) ?? [],
     ],
-    { label: 'US Letter page', platforms: ['pdf'], background: ref('bg') },
+    { label: 'US Letter page', platforms: ['pdf'], background: ref('bg'), ...boardDepth(th) },
   );
   return template({ id: def.id, name: def.name, kind: 'media-kit', style: th.key, description: def.description, tags: def.tags, tier: def.tier, fields, artboards: [board] });
 }
@@ -303,7 +304,7 @@ export function resume(def: { th: DocTheme; id: string; name: string; descriptio
       kicker(th, mx, h - M - 190, 'Selected partners', { size: 16, w: mw, fill: ref('ink') }),
       body(th, [mx, h - M - 146, mw, 120], 'List brands you have delivered work for, with one line on what you made. Only include real partnerships.', { id: 'partners', name: 'Selected partners', size: 21, lineHeight: 1.5, maxLines: 4, fill: th.muted }),
     ],
-    { label: 'US Letter page', platforms: ['pdf'], background: ref('bg') },
+    { label: 'US Letter page', platforms: ['pdf'], background: ref('bg'), ...boardDepth(th) },
   );
   return template({ id: def.id, name: def.name, kind: 'resume', style: th.key, description: def.description, tags: def.tags, tier: def.tier, fields, artboards: [board] });
 }
@@ -333,6 +334,7 @@ export function proposal(def: { th: DocTheme; id: string; name: string; descript
       label: `Page ${n}`,
       platforms: ['pdf'],
       background: ref('bg'),
+      ...boardDepth(th),
     });
 
   const p1 = page('p1', 1, [

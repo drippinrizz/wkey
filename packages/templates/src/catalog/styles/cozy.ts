@@ -3,8 +3,8 @@
  * Oat-paper field, cocoa type, apricot primary, sage accent. Fredoka display + Nunito body.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, driftAnim, enter, glowPulse, image, panelFields, panelIcons,
-  pattern, radial, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, bevel, blob, brandField, countdownConfig, driftAnim, enter, glow, glowPulse, grain, image, panelFields, panelIcons,
+  pattern, radial, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, vignette, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { sparkle } from '../deco';
 
@@ -22,6 +22,13 @@ const BODY = 'Nunito';
 const CREAM = '#FFF8EE';
 const BLUSH = '#F4B6A6';
 const softShadow = { color: '#5B3A2933', blur: 30, x: 0, y: 12 };
+
+/** Shared filmic depth for the opaque (non-OBS) artboards: warm vignette + soft warm grain. */
+const WARM_GRAIN = grain({ type: 'grain', color: '#8A6A50', intensity: 0.22, scale: 1, opacity: 0.4 });
+const WARM_VIG = vignette({ color: '#3B2A22', intensity: 0.26, size: 0.46 });
+const DEPTH = { vignette: WARM_VIG, texture: WARM_GRAIN };
+/** Soft bevel for rounded cream/paper cards. */
+const softBevel = bevel({ intensity: 0.2, light: '#FFFFFF', shadow: '#5B3A2922' });
 
 const LEAF = 'M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z';
 const LEAF_VEIN = 'M49 6L51 6L51 96L49 96Z';
@@ -71,7 +78,8 @@ function thumb() {
         H,
         [
           ...paper(W, H),
-          rect([600, 70, 620, 520], { fill: CREAM, radius: 18, rotation: 3, shadow: softShadow }),
+          blob([-240, -220, 1040, 840], ref('primary'), { strength: 0.2, opacity: 0.55 }),
+          rect([600, 70, 620, 520], { fill: CREAM, radius: 18, rotation: 3, shadow: softShadow, bevel: softBevel }),
           image([624, 94, 572, 420], ref('photo'), { id: 'photo', name: 'Photo', mask: 'rounded', radius: 10, rotation: 3 }),
           ...tape([600, 52, 150, 40], -14),
           ...tape([1090, 560, 150, 40], -10, '#BFD3A9'),
@@ -79,12 +87,12 @@ function thumb() {
           ...leaf([560, 600, 90, 90], '#A9BF92', 20),
           text([64, 120, 520, 330], '{{title}}', { id: 'title', name: 'Headline', font: D, weight: 700, size: 92, lineHeight: 1.0, fill: ref('ink'), maxLines: 4, valign: 'bottom' }),
           ...chip([64, 478, 250, 80], '{{highlight}}', ref('primary'), '#FFFFFF', { id: 'highlight', name: 'Highlight' }).map((l, i) => (i === 0 ? { ...l, id: undefined, name: undefined } : l)),
-          rect([1050, 470, 190, 190], { fill: ref('accent'), radius: 95, rotation: -12, shadow: softShadow, animation: glowPulse({ intensity: 0.45, duration: 3000 }) }),
+          rect([1050, 470, 190, 190], { fill: ref('accent'), radius: 95, rotation: -12, shadow: softShadow, glow: glow(ref('accent'), { blur: 24, opacity: 0.5 }), animation: glowPulse({ intensity: 0.45, duration: 3000 }) }),
           text([1062, 520, 166, 90], '{{sticker}}', { id: 'sticker', name: 'Sticker', font: D, weight: 700, size: 40, lineHeight: 0.95, fill: CREAM, align: 'center', valign: 'middle', maxLines: 2, rotation: -12, animation: glowPulse({ intensity: 0.45, duration: 3000 }) }),
-          sparkle([90, 60, 46, 46], ref('primary'), { animation: anim('float', { duration: 5000, loop: true, intensity: 0.45 }) }),
-          sparkle([150, 90, 26, 26], ref('accent'), { animation: glowPulse({ intensity: 0.5, duration: 3200, delay: 400 }) }),
+          sparkle([90, 60, 46, 46], ref('primary'), { glow: glow(ref('primary'), { blur: 16, opacity: 0.6 }), animation: anim('float', { duration: 5000, loop: true, intensity: 0.45 }) }),
+          sparkle([150, 90, 26, 26], ref('accent'), { glow: glow(ref('accent'), { blur: 12, opacity: 0.55 }), animation: glowPulse({ intensity: 0.5, duration: 3200, delay: 400 }) }),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -127,7 +135,8 @@ function screens() {
         [
           image([0, 0, W, H], ref('scene'), { id: 'scene', name: 'Background image', filters: { blur: 6, brightness: 0.85 } }),
           rect([0, 0, W, H], { fill: alpha('#3B2A22', 0.25) }),
-          rect(card, { fill: ref('bg'), radius: 48, shadow: { color: '#2A1A1266', blur: 60, y: 20 } }),
+          blob([-300, -260, 1200, 980], ref('primary'), { strength: 0.16, opacity: 0.5 }),
+          rect(card, { fill: ref('bg'), radius: 48, shadow: { color: '#2A1A1266', blur: 60, y: 20 }, bevel: softBevel }),
           rect([card[0] + 20, card[1] + 20, card[2] - 40, card[3] - 40], { radius: 34, stroke: { color: alpha('#5B3A29', 0.25), width: 3, position: 'center', dash: [2, 12] } }),
           pattern(card, 'noise', { color: '#8A6A50', size: 1.5, seed: 5, opacity: 0.07 }),
           sheen(card, { color: CREAM, strength: 0.2, intensity: 0.55, duration: 5200, delay: 500 }),
@@ -138,19 +147,19 @@ function screens() {
           text([card[0] + 80, card[1] + 70, 700, 40], 'hi, I’m {{name}}', { id: 'hello', name: 'Greeting', font: BODY, weight: 800, size: 30, fill: ref('accent'), maxLines: 1, valign: 'middle' }),
           text([card[0] + 70, card[1] + 120, card[2] - 140, 260], '{{headline}}', { id: 'headline', name: 'Headline', font: D, weight: 700, size: 150, lineHeight: 0.95, fill: ref('ink'), align: 'center', maxLines: 2, valign: 'middle' }),
           text([card[0] + 80, card[1] + 390, card[2] - 160, 50], '{{subline}}', { id: 'subline', name: 'Subline', font: BODY, weight: 600, size: 36, fill: alpha('#5B3A29', 0.8), align: 'center', maxLines: 1, valign: 'middle' }),
-          rect([card[0] + 300, card[1] + 470, 400, 110], { fill: ref('primary'), radius: 55, visibleWhen: 'showCountdown' }),
+          rect([card[0] + 300, card[1] + 470, 400, 110], { fill: ref('primary'), radius: 55, shadow: softShadow, bevel: softBevel, visibleWhen: 'showCountdown' }),
           widget([card[0] + 300, card[1] + 474, 400, 102], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 700, size: 80, fill: CREAM, align: 'center', config: countdownConfig('we’re live'), visibleWhen: 'showCountdown' }),
-          rect([card[0] + 120, card[1] + 470, 760, 110], { fill: ref('primary'), radius: 55, visibleWhen: 'showSchedule' }),
+          rect([card[0] + 120, card[1] + 470, 760, 110], { fill: ref('primary'), radius: 55, shadow: softShadow, bevel: softBevel, visibleWhen: 'showSchedule' }),
           text([card[0] + 160, card[1] + 470, 680, 110], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 50, fill: CREAM, align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
           // socials
-          rect([660, 930, 600, 70], { fill: CREAM, radius: 35, shadow: softShadow }),
-          vec([690, 948, 34, 34], ICONS.heart, [0, 0, 24, 24], { fill: ref('primary'), animation: glowPulse({ intensity: 0.55, duration: 2800 }) }),
+          rect([660, 930, 600, 70], { fill: CREAM, radius: 35, shadow: softShadow, bevel: softBevel }),
+          vec([690, 948, 34, 34], ICONS.heart, [0, 0, 24, 24], { fill: ref('primary'), glow: glow(ref('primary'), { blur: 14, opacity: 0.55 }), animation: glowPulse({ intensity: 0.55, duration: 2800 }) }),
           widget([740, 936, 500, 58], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 800, size: 28, fill: ref('ink'), align: 'left', config: rotatorConfig(4000) }),
-          sparkle([300, 240, 60, 60], CREAM, { animation: anim('float', { duration: 4000, loop: true, intensity: 0.7 }) }),
-          sparkle([1560, 420, 44, 44], CREAM, { animation: anim('float', { duration: 5000, delay: 800, loop: true, intensity: 0.7 }) }),
-          sparkle([1620, 760, 30, 30], ref('primary'), { animation: anim('float', { duration: 4500, delay: 300, loop: true, intensity: 0.7 }) }),
+          sparkle([300, 240, 60, 60], CREAM, { glow: glow(CREAM, { blur: 16, opacity: 0.5 }), animation: anim('float', { duration: 4000, loop: true, intensity: 0.7 }) }),
+          sparkle([1560, 420, 44, 44], CREAM, { glow: glow(CREAM, { blur: 14, opacity: 0.5 }), animation: anim('float', { duration: 5000, delay: 800, loop: true, intensity: 0.7 }) }),
+          sparkle([1620, 760, 30, 30], ref('primary'), { glow: glow(ref('primary'), { blur: 12, opacity: 0.55 }), animation: anim('float', { duration: 4500, delay: 300, loop: true, intensity: 0.7 }) }),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -182,24 +191,24 @@ function overlay() {
         W,
         H,
         [
-          rect([cam[0] - 12, cam[1] - 12, cam[2] + 24, cam[3] + 24], { radius: 40, stroke: { color: ref('bg'), width: 14, position: 'center' }, shadow: softShadow }),
+          rect([cam[0] - 12, cam[1] - 12, cam[2] + 24, cam[3] + 24], { radius: 40, stroke: { color: ref('bg'), width: 14, position: 'center' }, shadow: softShadow, bevel: softBevel }),
           ...tape([cam[0] - 40, cam[1] - 30, 140, 40], -18),
           ...tape([cam[0] + cam[2] - 90, cam[1] - 26, 130, 40], 14, '#BFD3A9'),
           ...leaf([cam[0] - 80, cam[1] + cam[3] - 90, 120, 120], ref('accent'), -60).map((l) => ({ ...l, animation: driftAnim({ intensity: 0.6, duration: 9000 }) })),
-          ...chip([cam[0] + 20, cam[1] - 84, 300, 62], '{{name}}', ref('primary'), CREAM, { id: 'name', name: 'Name' }).map((l, i) => (i === 0 ? { ...l, id: undefined, name: undefined } : { ...l, fontFamily: D, fontWeight: 700 })),
+          ...chip([cam[0] + 20, cam[1] - 84, 300, 62], '{{name}}', ref('primary'), CREAM, { id: 'name', name: 'Name' }).map((l, i) => (i === 0 ? { ...l, id: undefined, name: undefined, glow: glow(ref('primary'), { blur: 16, opacity: 0.45 }), bevel: softBevel } : { ...l, fontFamily: D, fontWeight: 700 })),
           // follower bubble
-          rect([40, 40, 440, 90], { fill: ref('bg'), radius: 45, shadow: softShadow }),
+          rect([40, 40, 440, 90], { fill: ref('bg'), radius: 45, shadow: softShadow, bevel: softBevel }),
           sheen([40, 40, 440, 90], { color: CREAM, strength: 0.22, intensity: 0.7, duration: 5000, delay: 600 }),
-          rect([54, 54, 62, 62], { fill: ref('primary'), radius: 31, animation: glowPulse({ intensity: 0.7, duration: 2400, delay: 300 }) }),
+          rect([54, 54, 62, 62], { fill: ref('primary'), radius: 31, glow: glow(ref('primary'), { blur: 16, opacity: 0.55 }), animation: glowPulse({ intensity: 0.7, duration: 2400, delay: 300 }) }),
           vec([69, 70, 32, 32], ICONS.heart, [0, 0, 24, 24], { fill: CREAM, animation: glowPulse({ intensity: 0.7, duration: 2400, delay: 300 }) }),
           text([132, 48, 320, 30], 'newest friend', { font: BODY, weight: 800, size: 20, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true }),
           widget([132, 78, 320, 40], 'label', { id: 'follow', name: 'Latest follower', font: D, weight: 700, size: 30, fill: ref('ink'), align: 'left', config: { text: '{{latestFollow}}' } }),
           // status + socials
-          rect([40, 990, 620, 60], { fill: ref('bg'), radius: 30, shadow: softShadow }),
+          rect([40, 990, 620, 60], { fill: ref('bg'), radius: 30, shadow: softShadow, bevel: softBevel }),
           vec([60, 1002, 36, 36], MUG, [0, 0, 100, 100], { fill: ref('primary'), fillRule: 'evenodd' }),
           text([108, 990, 200, 60], '{{status}}', { id: 'status', name: 'Status', font: BODY, weight: 800, size: 22, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           widget([320, 994, 320, 52], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 800, size: 22, fill: alpha('#5B3A29', 0.75), align: 'right', config: rotatorConfig(5000) }),
-          sparkle([cam[0] + cam[2] - 10, cam[1] + cam[3] - 30, 50, 50], ref('primary'), { animation: anim('pulse', { duration: 2400, loop: true, intensity: 1 }) }),
+          sparkle([cam[0] + cam[2] - 10, cam[1] + cam[3] - 30, 50, 50], ref('primary'), { glow: glow(ref('primary'), { blur: 16, opacity: 0.6 }), animation: anim('pulse', { duration: 2400, loop: true, intensity: 1 }) }),
         ],
         {
           label: '1080p canvas',
@@ -247,7 +256,7 @@ function webcam() {
           ...tape([cam[0] + cam[2] / 2 - 80, cam[1] - 44, 160, 44], -4),
           ...leaf([cam[0] - 120, cam[1] + cam[3] - 70, 120, 120], ref('accent'), -50),
           ...leaf([cam[0] - 96, cam[1] + cam[3] + 30, 90, 90], '#A9BF92', -10),
-          sparkle([cam[0] + cam[2] + 6, cam[1] - 40, 44, 44], ref('primary'), { animation: glowPulse({ intensity: 0.22, duration: 3600 }) }),
+          sparkle([cam[0] + cam[2] + 6, cam[1] - 40, 44, 44], ref('primary'), { glow: glow(ref('primary'), { blur: 14, opacity: 0.5 }), animation: glowPulse({ intensity: 0.22, duration: 3600 }) }),
         ],
         { label: '1080p canvas', platforms: ['obs', 'twitch', 'kick', 'youtube'], transparent: true, guides: [{ label: 'Webcam (4:3)', x: cam[0], y: cam[1], width: cam[2], height: cam[3], kind: 'webcam' }] },
       ),
@@ -272,13 +281,13 @@ function closing() {
     const x = cx - w / 2;
     const y = cy - h / 2;
     return [
-      rect([x, y, w, h], { fill: ref('bg'), radius: 48 * s, shadow: { color: '#2A1A1255', blur: 50, y: 18 }, animation: enter('scale-in', 0, { easing: 'spring' }) }),
+      rect([x, y, w, h], { fill: ref('bg'), radius: 48 * s, shadow: { color: '#2A1A1255', blur: 50, y: 18 }, bevel: softBevel, animation: enter('scale-in', 0, { easing: 'spring' }) }),
       sheen([x, y, w, h], { color: CREAM, strength: 0.18, intensity: 0.5, duration: 5600, delay: 1600 }),
       ...leaf([x - 50 * s, y - 50 * s, 150 * s, 150 * s], ref('accent'), -40).map((l) => ({ ...l, animation: enter('fade-in', 2) })),
       ...leaf([x + w - 100 * s, y + h - 90 * s, 150 * s, 150 * s], ref('accent'), 140).map((l) => ({ ...l, animation: enter('fade-in', 3) })),
-      image([cx - 90 * s, y + 40 * s, 180 * s, 180 * s], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('primary'), width: 6 * s }, animation: enter('scale-in', 1) }),
+      image([cx - 90 * s, y + 40 * s, 180 * s, 180 * s], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('primary'), width: 6 * s }, shadow: softShadow, animation: enter('scale-in', 1) }),
       text([x + 50 * s, y + 236 * s, w - 100 * s, 120 * s], '{{headline}}', { id: 'headline', name: 'Headline', font: D, weight: 700, size: 64 * s, lineHeight: 0.95, fill: ref('ink'), align: 'center', maxLines: 2, valign: 'middle', animation: enter('slide-up', 2) }),
-      rect([cx - 150 * s, y + 370 * s, 300 * s, 78 * s], { fill: ref('primary'), radius: 39 * s, animation: enter('scale-in', 3, { easing: 'spring' }) }),
+      rect([cx - 150 * s, y + 370 * s, 300 * s, 78 * s], { fill: ref('primary'), radius: 39 * s, glow: glow(ref('primary'), { blur: 20, opacity: 0.45 }), bevel: softBevel, animation: enter('scale-in', 3, { easing: 'spring' }) }),
       text([cx - 150 * s, y + 370 * s, 300 * s, 78 * s], '{{cta}}', { id: 'cta', name: 'Button', font: D, weight: 700, size: 36 * s, fill: CREAM, align: 'center', valign: 'middle', maxLines: 1, animation: enter('scale-in', 3, { easing: 'spring' }) }),
       text([x + 40 * s, y + 456 * s, w - 80 * s, 40 * s], '@{{handle}} · {{cta2}}', { id: 'sub', name: 'Small line', font: BODY, weight: 700, size: 22 * s, fill: alpha('#5B3A29', 0.75), align: 'center', maxLines: 1, valign: 'middle', animation: enter('fade-in', 4) }),
     ];
@@ -323,21 +332,22 @@ function banner() {
       h,
       [
         ...paper(w, h),
+        blob([-w * 0.1, -h * 0.35, w * 0.7, h * 1.5], ref('primary'), { strength: 0.16, opacity: 0.5 }),
         rect([cx + cw * 0.66, -h * 0.2, w, h * 1.4], { fill: ref('primary'), radius: 400 * u, opacity: 0.25 }),
         ...leaf([cx + cw - 300 * u, cy - 10 * u, 180 * u, 180 * u], ref('accent'), -30),
         ...leaf([cx + cw - 170 * u, cy + 70 * u, 140 * u, 140 * u], '#A9BF92', 30),
         ...leaf([cx + cw - 280 * u, cy + 170 * u, 120 * u, 120 * u], ref('accent'), -100),
-        image([cx + cw - 240 * u, cy + ch - 230 * u, 200 * u, 200 * u], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: CREAM, width: 8 * u } }),
+        image([cx + cw - 240 * u, cy + ch - 230 * u, 200 * u, 200 * u], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: CREAM, width: 8 * u }, shadow: softShadow }),
         text([cx, cy + 20 * u, cw * 0.6, 40 * u], 'hi, I’m', { font: BODY, weight: 800, size: 30 * u, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true }),
         text([cx - 4 * u, cy + 60 * u, cw * 0.66, 150 * u], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 140 * u, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
         text([cx, cy + 215 * u, cw * 0.6, 44 * u], '{{tagline}}', { id: 'tagline', name: 'Tagline', font: BODY, weight: 700, size: 32 * u, fill: alpha('#5B3A29', 0.8), maxLines: 1, valign: 'middle' }),
-        rect([cx, cy + 290 * u, cw * 0.52, 70 * u], { fill: ref('primary'), radius: 35 * u }),
+        rect([cx, cy + 290 * u, cw * 0.52, 70 * u], { fill: ref('primary'), radius: 35 * u, shadow: softShadow, bevel: softBevel }),
         sheen([cx, cy + 290 * u, cw * 0.52, 70 * u], { color: CREAM, strength: 0.2, intensity: 0.3, duration: 6400 }),
         vec([cx + 20 * u, cy + 305 * u, 40 * u, 40 * u], ICONS.clock, [0, 0, 24, 24], { fill: CREAM, fillRule: 'evenodd' }),
         text([cx + 72 * u, cy + 290 * u, cw * 0.52 - 96 * u, 70 * u], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 32 * u, fill: CREAM, maxLines: 1, valign: 'middle' }),
-        sparkle([cx + cw * 0.6, cy + 30 * u, 40 * u, 40 * u], ref('primary')),
+        sparkle([cx + cw * 0.6, cy + 30 * u, 40 * u, 40 * u], ref('primary'), { glow: glow(ref('primary'), { blur: 14, opacity: 0.55 }) }),
       ],
-      { label: s.label, platforms: s.platforms, background: ref('bg'), guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
+      { label: s.label, platforms: s.platforms, background: ref('bg'), ...DEPTH, guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
     );
   };
   return template({
@@ -374,11 +384,11 @@ function panels() {
         W,
         H,
         [
-          rect([4, 4, W - 8, H - 8], { fill: ref('bg'), radius: 46, stroke: { color: ref('primary'), width: 4, position: 'center' } }),
+          rect([4, 4, W - 8, H - 8], { fill: ref('bg'), radius: 46, stroke: { color: ref('primary'), width: 4, position: 'center' }, bevel: softBevel }),
           rect([16, 16, 68, 68], { fill: ref('accent'), radius: 34 }),
           ...panelIcons([32, 32, 36, 36], CREAM),
           text([100, 8, 200, H - 16], '{{title}}', { id: 'title', name: 'Title', font: D, weight: 700, size: 36, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
-          sparkle([W - 42, 14, 22, 22], ref('primary'), { animation: glowPulse({ intensity: 0.2, duration: 3400 }) }),
+          sparkle([W - 42, 14, 22, 22], ref('primary'), { glow: glow(ref('primary'), { blur: 10, opacity: 0.5 }), animation: glowPulse({ intensity: 0.2, duration: 3400 }) }),
         ],
         { label: 'Twitch panel', platforms: ['twitch'] },
       ),

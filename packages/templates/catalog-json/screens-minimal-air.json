@@ -222,6 +222,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#111111",
+        "intensity": 0.12,
+        "size": 0.55
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.15,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.3,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",

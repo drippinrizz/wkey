@@ -271,6 +271,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#1D2A3A",
+        "intensity": 0.09,
+        "size": 0.55
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.14,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.22,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -765,6 +779,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "innerShadow": {
+            "color": "#1D2A3A1F",
+            "blur": 16,
+            "x": 0,
+            "y": 3
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#F7F8FA",
@@ -1422,6 +1442,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#1D2A3A",
+        "intensity": 0.09,
+        "size": 0.55
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.14,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.22,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",

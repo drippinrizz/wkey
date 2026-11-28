@@ -109,6 +109,12 @@
             "easing": "ease-out",
             "intensity": 0.3
           },
+          "shadow": {
+            "color": "#11111118",
+            "blur": 28,
+            "x": 0,
+            "y": 10
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -316,6 +322,12 @@
             "loop": false,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "shadow": {
+            "color": "#11111118",
+            "blur": 28,
+            "x": 0,
+            "y": 10
           },
           "type": "shape",
           "shape": "rect",
@@ -531,6 +543,12 @@
             "loop": false,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "shadow": {
+            "color": "#11111118",
+            "blur": 28,
+            "x": 0,
+            "y": 10
           },
           "type": "shape",
           "shape": "rect",

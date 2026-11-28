@@ -102,6 +102,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000080",
+            "blur": 22,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#0B0B0Ce6",
@@ -124,6 +130,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.4
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {

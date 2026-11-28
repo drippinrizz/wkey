@@ -1,14 +1,16 @@
 /**
  * Rarity tiers — a collectible-loot layer over the catalog.
  *
- * A product's tier is derived from its kind and price:
+ * A product's tier is derived from its PRICE (priceCents, the DB source of truth), so the
+ * distribution forms a real pyramid instead of clustering on product kind (almost every paid
+ * product is a "pack", which previously made the whole shop read as Ultra Rare):
  *   Common     free (priceCents 0)
- *   Rare       a single paid drop — one template or one widget (~$6–9)
- *   Ultra Rare a loaded multi-piece set — template/asset packs, decks, media kits, documents ($16–32)
- *   Legendary  the full brand-kit bundle (kind 'bundle', typically $39+)
+ *   Rare       $1–12.99
+ *   Ultra Rare $13–38.99
+ *   Legendary  $39+  — the premium brand bundles only, kept scarce so the top badge means something
  *
  * A per-slug override map ({@link RARITY_OVERRIDES}) is consulted first, so any single
- * product can be hand-curated up or down regardless of its kind.
+ * product can be hand-curated up or down regardless of price.
  *
  * Pure and serializable (no server-only imports), so it is safe in both server and
  * client components. Presentation (colours, shimmer) lives in RarityBadge, not here.
@@ -28,20 +30,21 @@ export const RARITY_ORDER: readonly RarityTier[] = ['common', 'rare', 'ultra', '
 
 export const RARITY: Record<RarityTier, RarityMeta> = {
   common: { tier: 'common', label: 'Common', blurb: 'Free to grab and keep, no watermark.' },
-  rare: { tier: 'rare', label: 'Rare', blurb: 'A single, polished drop.' },
-  ultra: { tier: 'ultra', label: 'Ultra Rare', blurb: 'A loaded, multi-piece set.' },
-  legendary: { tier: 'legendary', label: 'Legendary', blurb: 'The complete brand arsenal.' },
+  rare: { tier: 'rare', label: 'Rare', blurb: 'An everyday drop.' },
+  ultra: { tier: 'ultra', label: 'Ultra Rare', blurb: 'A premium pick.' },
+  legendary: { tier: 'legendary', label: 'Legendary', blurb: 'Top-shelf — the rarest loot.' },
 };
 
 /**
- * Hand-curated per-slug overrides, consulted before the kind/price rules. Keyed by product
- * slug. Leave empty to derive every tier automatically; add an entry to pin a flagship drop.
+ * Hand-curated per-slug overrides, consulted before the price rules. Keyed by product slug.
+ * Leave empty to derive every tier automatically; add an entry to pin a flagship drop.
  * Example: `{ 'tactical-brand-kit': 'legendary' }`.
  */
 export const RARITY_OVERRIDES: Record<string, RarityTier> = {};
 
-/** Kinds that read as a loaded, multi-piece set. */
-const ULTRA_KINDS: ReadonlySet<string> = new Set(['template_pack', 'asset_pack', 'document']);
+/** Price bands (cents) between the paid tiers. Legendary is kept scarce so the top badge carries weight. */
+const ULTRA_MIN_CENTS = 1300; // $13.00
+const LEGENDARY_MIN_CENTS = 3900; // $39.00 — the premium brand bundles only
 
 export interface RarityInput {
   slug: string;
@@ -49,14 +52,14 @@ export interface RarityInput {
   priceCents: number;
 }
 
-/** Derive a product's rarity tier from its slug override, then its kind and price. */
+/** Derive a product's rarity tier from its slug override, then its price. */
 export function rarityOf(p: RarityInput): RarityTier {
   const override = RARITY_OVERRIDES[p.slug];
   if (override) return override;
   if (p.priceCents <= 0) return 'common';
-  if (p.kind === 'bundle') return 'legendary';
-  if (ULTRA_KINDS.has(p.kind)) return 'ultra';
-  return 'rare'; // a single paid template or widget
+  if (p.priceCents >= LEGENDARY_MIN_CENTS) return 'legendary';
+  if (p.priceCents >= ULTRA_MIN_CENTS) return 'ultra';
+  return 'rare';
 }
 
 export function rarityMetaOf(p: RarityInput): RarityMeta {

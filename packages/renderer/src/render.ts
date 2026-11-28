@@ -1,7 +1,17 @@
-import type { ImageLayer, Layer, PatternLayer, ResolvedArtboard, ShapeLayer, TextLayer, VectorLayer, WidgetLayer } from '@wkey/templates';
+import type { ImageLayer, Layer, PatternLayer, ResolvedArtboard, ShapeLayer, TextLayer, Texture, VectorLayer, Vignette, WidgetLayer } from '@wkey/templates';
 import { animationState, type AnimState } from './animation';
 import { cssFont, layoutText, measure, applyCase } from './text';
 import { widgetText } from './widgets';
+import {
+  defaultCreateCanvas,
+  drawArtboardTexture,
+  drawInnerEffects,
+  drawOuterGlow,
+  drawSurfaceTexture,
+  drawVignette,
+  seeded,
+  type Trace,
+} from './effects';
 import type { Ctx2D, RenderOptions } from './types';
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -45,9 +55,9 @@ export function makeFill(ctx: Ctx2D, fill: unknown, box: Box): string | CanvasGr
 
 /* ------------------------------------------------------------------ paths */
 
-function roundRectPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, r: number) {
+/** Appends a rounded-rect sub-path (no beginPath — composable into donut / clip paths). */
+function roundRectSub(ctx: Ctx2D, x: number, y: number, w: number, h: number, r: number) {
   const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-  ctx.beginPath();
   ctx.moveTo(x + rr, y);
   ctx.lineTo(x + w - rr, y);
   ctx.arcTo(x + w, y, x + w, y + rr, rr);
@@ -59,10 +69,14 @@ function roundRectPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, r
   ctx.arcTo(x, y, x + rr, y, rr);
   ctx.closePath();
 }
-
-function chamferPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, c: number) {
-  const cc = Math.max(0, Math.min(c, w / 2, h / 2));
+function roundRectPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
+  roundRectSub(ctx, x, y, w, h, r);
+}
+
+/** Appends a chamfered-rect (cut top-left / bottom-right) sub-path (no beginPath). */
+function chamferSub(ctx: Ctx2D, x: number, y: number, w: number, h: number, c: number) {
+  const cc = Math.max(0, Math.min(c, w / 2, h / 2));
   ctx.moveTo(x + cc, y);
   ctx.lineTo(x + w, y);
   ctx.lineTo(x + w, y + h - cc);
@@ -71,19 +85,22 @@ function chamferPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, c: 
   ctx.lineTo(x, y + cc);
   ctx.closePath();
 }
+function chamferPath(ctx: Ctx2D, x: number, y: number, w: number, h: number, c: number) {
+  ctx.beginPath();
+  chamferSub(ctx, x, y, w, h, c);
+}
 
-function maskPath(ctx: Ctx2D, mask: ImageLayer['mask'], w: number, h: number, radius: number) {
+/** Appends an image-mask silhouette sub-path (no beginPath — composable). */
+function traceMask(ctx: Ctx2D, mask: ImageLayer['mask'], w: number, h: number, radius: number) {
   switch (mask) {
     case 'circle':
-      ctx.beginPath();
       ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
       ctx.closePath();
       return;
     case 'rounded':
-      roundRectPath(ctx, 0, 0, w, h, radius || Math.min(w, h) * 0.08);
+      roundRectSub(ctx, 0, 0, w, h, radius || Math.min(w, h) * 0.08);
       return;
     case 'hexagon': {
-      ctx.beginPath();
       const inset = w * 0.25;
       ctx.moveTo(inset, 0);
       ctx.lineTo(w - inset, 0);
@@ -96,7 +113,6 @@ function maskPath(ctx: Ctx2D, mask: ImageLayer['mask'], w: number, h: number, ra
     }
     case 'slant': {
       const s = Math.min(w * 0.12, h * 0.5);
-      ctx.beginPath();
       ctx.moveTo(s, 0);
       ctx.lineTo(w, 0);
       ctx.lineTo(w - s, h);
@@ -105,11 +121,35 @@ function maskPath(ctx: Ctx2D, mask: ImageLayer['mask'], w: number, h: number, ra
       return;
     }
     default:
-      if (radius > 0) roundRectPath(ctx, 0, 0, w, h, radius);
-      else {
-        ctx.beginPath();
-        ctx.rect(0, 0, w, h);
-      }
+      if (radius > 0) roundRectSub(ctx, 0, 0, w, h, radius);
+      else ctx.rect(0, 0, w, h);
+  }
+}
+function maskPath(ctx: Ctx2D, mask: ImageLayer['mask'], w: number, h: number, radius: number) {
+  ctx.beginPath();
+  traceMask(ctx, mask, w, h, radius);
+}
+
+/** Appends a shape-layer silhouette sub-path (no beginPath). Returns false for open shapes (line). */
+function traceShape(ctx: Ctx2D, layer: ShapeLayer, w: number, h: number): boolean {
+  switch (layer.shape) {
+    case 'ellipse':
+      ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+      return true;
+    case 'polygon': {
+      const pts = layer.points ?? [];
+      if (!pts.length) return false;
+      pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h)));
+      ctx.closePath();
+      return true;
+    }
+    case 'line':
+      return false;
+    default:
+      if (layer.chamfer) chamferSub(ctx, 0, 0, w, h, layer.chamfer);
+      else if (layer.radius) roundRectSub(ctx, 0, 0, w, h, layer.radius);
+      else ctx.rect(0, 0, w, h);
+      return true;
   }
 }
 
@@ -297,6 +337,11 @@ function drawImage(ctx: Ctx2D, layer: ImageLayer, opts: RenderOptions) {
   const dx = (w - dw) * fx;
   const dy = (h - dh) * fy;
 
+  const trace: Trace = (c) => traceMask(c, layer.mask, w, h, layer.radius);
+
+  // outer glow behind the photo
+  if (layer.glow && !layer.glow.inset) drawOuterGlow(ctx, trace, layer.glow, scale);
+
   // shadow follows the mask silhouette: draw the mask filled with shadow first
   if (layer.shadow && layer.mask !== 'none') {
     ctx.save();
@@ -324,6 +369,10 @@ function drawImage(ctx: Ctx2D, layer: ImageLayer, opts: RenderOptions) {
   ctx.drawImage(img, dx, dy, dw, dh);
   ctx.restore();
 
+  // inner shadow / inner glow / bevel / grain, clipped to the mask and sitting on the photo
+  drawInnerEffects(ctx, trace, w, h, { innerShadow: layer.innerShadow, glow: layer.glow, bevel: layer.bevel }, scale);
+  if (layer.texture) drawSurfaceTexture(ctx, trace, w, h, layer.texture, opts);
+
   if (layer.stroke?.width) {
     ctx.save();
     maskPath(ctx, layer.mask, w, h, layer.radius);
@@ -332,33 +381,26 @@ function drawImage(ctx: Ctx2D, layer: ImageLayer, opts: RenderOptions) {
   }
 }
 
-function drawShape(ctx: Ctx2D, layer: ShapeLayer, scale: number) {
+function drawShape(ctx: Ctx2D, layer: ShapeLayer, opts: RenderOptions) {
+  const scale = opts.scale ?? 1;
   const w = layer.width;
   const h = layer.height;
   const box: Box = { x: 0, y: 0, width: w, height: h };
+  const closed = layer.shape !== 'line' && !(layer.shape === 'polygon' && !(layer.points?.length));
+  const trace: Trace = (c) => traceShape(c, layer, w, h);
+
+  // outer glow behind the fill (bloom spills out, real fill painted over it)
+  if (closed && layer.glow && !layer.glow.inset) drawOuterGlow(ctx, trace, layer.glow, scale);
+
   ctx.beginPath();
-  switch (layer.shape) {
-    case 'ellipse':
-      ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-      break;
-    case 'polygon': {
-      const pts = layer.points ?? [];
-      pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h)));
-      ctx.closePath();
-      break;
-    }
-    case 'line': {
-      const pts = layer.points ?? [
-        [0, 0.5],
-        [1, 0.5],
-      ];
-      pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h)));
-      break;
-    }
-    default:
-      if (layer.chamfer) chamferPath(ctx, 0, 0, w, h, layer.chamfer);
-      else if (layer.radius) roundRectPath(ctx, 0, 0, w, h, layer.radius);
-      else ctx.rect(0, 0, w, h);
+  if (layer.shape === 'line') {
+    const pts = layer.points ?? [
+      [0, 0.5],
+      [1, 0.5],
+    ];
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h)));
+  } else {
+    traceShape(ctx, layer, w, h);
   }
   const fill = layer.shape === 'line' ? null : makeFill(ctx, layer.fill, box);
   if (fill) {
@@ -374,6 +416,12 @@ function drawShape(ctx: Ctx2D, layer: ShapeLayer, scale: number) {
     if (layer.shape === 'line') ctx.lineCap = 'square';
     applyStroke(ctx, layer.stroke, box);
     ctx.restore();
+  }
+
+  // inner shadow / inner glow / bevel / grain, all on the closed surface
+  if (closed) {
+    drawInnerEffects(ctx, trace, w, h, { innerShadow: layer.innerShadow, glow: layer.glow, bevel: layer.bevel }, scale);
+    if (layer.texture) drawSurfaceTexture(ctx, trace, w, h, layer.texture, opts);
   }
 }
 
@@ -394,6 +442,22 @@ function drawVector(ctx: Ctx2D, layer: VectorLayer, scale: number) {
   ctx.translate(-vx, -vy);
   const box: Box = { x: vx, y: vy, width: vw, height: vh };
   const fill = makeFill(ctx, layer.fill, box);
+  // outer glow halo (neon frames / icons); drawn behind the real fill
+  if (fill && layer.glow && !layer.glow.inset && layer.glow.blur) {
+    const gc = typeof layer.glow.color === 'string' ? layer.glow.color : '#FFFFFF';
+    ctx.save();
+    ctx.globalAlpha *= layer.glow.opacity ?? 1;
+    ctx.shadowColor = gc;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = gc;
+    const passes = 1 + Math.round(layer.glow.spread ?? 0);
+    for (let i = 0; i < passes; i++) {
+      ctx.shadowBlur = layer.glow.blur * scale;
+      ctx.fill(path, layer.fillRule ?? 'nonzero');
+    }
+    ctx.restore();
+  }
   if (fill) {
     ctx.save();
     setShadow(ctx, layer.shadow, scale);
@@ -411,16 +475,6 @@ function drawVector(ctx: Ctx2D, layer: VectorLayer, scale: number) {
     }
   }
   ctx.restore();
-}
-
-function seeded(seed: number) {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return ((s >>> 0) % 100000) / 100000;
-  };
 }
 
 const MAX_PATTERN_CELLS = 150_000;
@@ -536,18 +590,6 @@ function drawPattern(ctx: Ctx2D, layer: PatternLayer, opts: RenderOptions) {
     }
   }
   ctx.restore();
-}
-
-function defaultCreateCanvas(w: number, h: number) {
-  const g = globalThis as { OffscreenCanvas?: new (w: number, h: number) => unknown; document?: { createElement(t: string): { width: number; height: number } } };
-  if (g.OffscreenCanvas) return new g.OffscreenCanvas(w, h);
-  if (g.document) {
-    const c = g.document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  return null;
 }
 
 function drawWidget(ctx: Ctx2D, layer: WidgetLayer, opts: RenderOptions) {
@@ -768,7 +810,7 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
           // marquee on decoration (scanline / stripe drift): draw a second copy one box-width over so it tiles seamlessly
           for (let copy = 0; copy < (anim.marquee ? 2 : 1); copy++) {
             if (copy) ctx.translate(layer.width, 0);
-            if (layer.type === 'shape') drawShape(ctx, layer, scale);
+            if (layer.type === 'shape') drawShape(ctx, layer, opts);
             else if (layer.type === 'vector') drawVector(ctx, layer, scale);
             else drawPattern(ctx, layer, opts);
           }
@@ -784,6 +826,11 @@ export function renderArtboard(ctx: Ctx2D, artboard: ResolvedArtboard, opts: Ren
     clearShadow(ctx);
     ctx.restore();
   }
+
+  // artboard-level light + texture, over everything (skipped on transparent exports so alpha stays clean)
+  const artboardEffects = !opts.transparentBackground && !artboard.transparent;
+  if (artboardEffects && artboard.vignette) drawVignette(ctx, artboard.width, artboard.height, artboard.vignette as Vignette);
+  if (artboardEffects && artboard.texture) drawArtboardTexture(ctx, artboard.width, artboard.height, artboard.texture as Texture, opts);
 
   if (opts.watermark) drawWatermark(ctx, artboard.width, artboard.height);
   ctx.restore();

@@ -2,8 +2,8 @@
  * Content calendars: a 1920×1080 month planner (weeks × days with movable content chips) and a
  * 1080×1920 weekly schedule story for Instagram / TikTok / X.
  */
-import { F, artboard, rect, ref, template, text, vec, type Obj } from '../kit';
-import { D, avatar, body, colorFields, heading, identityFields, kicker, label, type DocTheme } from './kit';
+import { F, artboard, innerShadow, rect, ref, template, text, vec, type Obj } from '../kit';
+import { D, avatar, boardDepth, body, colorFields, heading, identityFields, kicker, label, type DocTheme } from './kit';
 import { cozyLeaf } from './themes';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -71,7 +71,7 @@ function month(th: DocTheme): Obj {
       }),
       // day header
       ...DAYS.map((d, i) => label(th, [gx + i * cw + 16, gy - 44, cw - 32, 32], d, { size: 16, fill: i >= 5 ? th.primaryText : th.muted })),
-      rect([gx, gy, cw * 7, rh * 5], { fill: cozy ? '#FFF8EEB3' : th.dark ? '#FFFFFF08' : '#F7F8FA', radius: th.radius ? 16 : 0 }),
+      rect([gx, gy, cw * 7, rh * 5], { fill: cozy ? '#FFF8EEB3' : th.dark ? '#FFFFFF08' : '#F7F8FA', radius: th.radius ? 16 : 0, innerShadow: innerShadow(th.dark ? '#00000066' : '#1D2A3A1F', { blur: 16, y: 3 }) }),
       rect([gx + cw * 5, gy, cw * 2, rh * 5], { fill: th.dark ? '#FFFFFF08' : '#0000000A' }),
       vec([gx, gy, cw * 7 + 1.5, rh * 5 + 1.5], gridPath(gx, gy, 7, 5, cw, rh, 1.5), [0, 0, cw * 7 + 1.5, rh * 5 + 1.5], { fill: th.hair }),
       ...[0, 1, 2, 3, 4].map((r) => text([M, gy + r * rh + 14, gx - M - 16, 40], `Week ${r + 1}`, { id: `week${r + 1}`, name: `Week ${r + 1} label`, font: th.label, weight: th.labelWeight, size: 18, letterSpacing: th.labelTrack * 0.6, transform: 'uppercase', fill: th.muted, maxLines: 2, valign: 'top' })),
@@ -92,7 +92,7 @@ function month(th: DocTheme): Obj {
       label(th, [M, H - 52, 900, 28], '{{name}} · {{website}}', { size: 15 }),
       th.finish?.(W, H) ?? [],
     ],
-    { label: 'Month planner 16:9', platforms: ['pdf', 'x', 'discord'], background: ref('bg') },
+    { label: 'Month planner 16:9', platforms: ['pdf', 'x', 'discord'], background: ref('bg'), ...boardDepth(th) },
   );
 }
 
@@ -131,7 +131,7 @@ function week(th: DocTheme): Obj {
       body(th, [M, H - 200, W - M * 2, 70], '{{socials}}', { id: 'socials', name: 'Socials', size: 24, lineHeight: 1.4, maxLines: 2, fill: th.muted, align: 'center' }),
       th.finish?.(W, H) ?? [],
     ],
-    { label: 'Weekly story 9:16', platforms: ['instagram', 'tiktok', 'x'], background: ref('bg') },
+    { label: 'Weekly story 9:16', platforms: ['instagram', 'tiktok', 'x'], background: ref('bg'), ...boardDepth(th) },
   );
 }
 

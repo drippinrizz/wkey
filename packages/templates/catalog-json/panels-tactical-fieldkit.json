@@ -145,6 +145,20 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000088",
+            "blur": 14,
+            "x": 0,
+            "y": 6
+          },
+          "bevel": {
+            "intensity": 0.22,
+            "size": 0,
+            "angle": 135,
+            "light": "#E8E4D8",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -235,6 +249,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "innerShadow": {
+            "color": "#000000AA",
+            "blur": 10,
+            "x": 0,
+            "y": 3
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#00000040",

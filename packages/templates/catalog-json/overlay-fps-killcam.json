@@ -175,6 +175,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -212,6 +221,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -249,6 +267,20 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 20,
+            "x": 0,
+            "y": 7
+          },
+          "bevel": {
+            "intensity": 0.26,
+            "size": 0,
+            "angle": 135,
+            "light": "#2A2E33",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12eb",
@@ -291,6 +323,15 @@
             "loop": true,
             "easing": "ease-in-out",
             "intensity": 0.22
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "shape",
           "shape": "polygon",
@@ -361,6 +402,20 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 18,
+            "x": 0,
+            "y": 6
+          },
+          "bevel": {
+            "intensity": 0.28,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5A3A00",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -428,6 +483,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 18,
+            "x": 0,
+            "y": 6
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12e6",
@@ -463,6 +524,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -538,6 +608,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 18,
+            "x": 0,
+            "y": 6
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12e6",
@@ -573,6 +649,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -648,6 +733,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 18,
+            "x": 0,
+            "y": 6
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12e6",
@@ -714,6 +805,15 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {

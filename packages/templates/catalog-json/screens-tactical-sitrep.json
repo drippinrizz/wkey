@@ -238,6 +238,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#0C0E08",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.28,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -309,6 +323,42 @@
         },
         {
           "id": "d04",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.02,
+            "r": 0.72,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#E8E4D81f"
+              },
+              {
+                "offset": 0.6,
+                "color": "#E8E4D809"
+              },
+              {
+                "offset": 1,
+                "color": "#E8E4D800"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d05",
           "x": 1060,
           "y": 150,
           "width": 780,
@@ -340,7 +390,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 1140,
           "y": 230,
           "width": 620,
@@ -385,7 +435,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 1250,
           "y": 340,
           "width": 400,
@@ -409,7 +459,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 48,
           "y": 48,
           "width": 1824,
@@ -490,7 +540,7 @@
           }
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 1720,
           "y": 84,
           "width": 110,
@@ -517,7 +567,7 @@
           "skewX": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 96,
           "y": 128,
           "width": 1728,
@@ -547,7 +597,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 100,
           "y": 336,
           "width": 18,
@@ -670,7 +720,7 @@
           "skewX": 0
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 100,
           "y": 786,
           "width": 520,
@@ -681,6 +731,12 @@
           "visible": true,
           "visibleWhen": "showCountdown",
           "locked": true,
+          "innerShadow": {
+            "color": "#000000AA",
+            "blur": 16,
+            "x": 0,
+            "y": 5
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#00000055",
@@ -688,7 +744,7 @@
           "chamfer": 0
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 100,
           "y": 786,
           "width": 520,
@@ -713,7 +769,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 128,
           "y": 800,
           "width": 300,
@@ -780,7 +836,7 @@
           }
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 100,
           "y": 786,
           "width": 820,
@@ -791,6 +847,12 @@
           "visible": true,
           "visibleWhen": "showSchedule",
           "locked": true,
+          "innerShadow": {
+            "color": "#000000AA",
+            "blur": 16,
+            "x": 0,
+            "y": 5
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#00000055",
@@ -798,7 +860,7 @@
           "chamfer": 0
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 100,
           "y": 786,
           "width": 820,
@@ -823,7 +885,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 128,
           "y": 800,
           "width": 400,
@@ -886,7 +948,7 @@
           "skewX": 0
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 1188,
           "y": 870,
           "width": 640,
@@ -896,6 +958,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "innerShadow": {
+            "color": "#000000AA",
+            "blur": 14,
+            "x": 0,
+            "y": 4
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#00000066",
@@ -903,7 +971,7 @@
           "chamfer": 0
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 1188,
           "y": 870,
           "width": 8,
@@ -930,7 +998,7 @@
           "chamfer": 0
         },
         {
-          "id": "d19",
+          "id": "d20",
           "x": 1214,
           "y": 878,
           "width": 200,
@@ -990,7 +1058,7 @@
           }
         },
         {
-          "id": "d20",
+          "id": "d21",
           "x": 96,
           "y": 966,
           "width": 340,
@@ -1009,7 +1077,7 @@
           "chamfer": 0
         },
         {
-          "id": "d21",
+          "id": "d22",
           "x": 96,
           "y": 966,
           "width": 340,
@@ -1027,7 +1095,7 @@
           "seed": 1
         },
         {
-          "id": "d22",
+          "id": "d23",
           "x": 460,
           "y": 964,
           "width": 200,
@@ -1049,7 +1117,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d23",
+          "id": "d24",
           "x": 1288,
           "y": 960,
           "width": 540,

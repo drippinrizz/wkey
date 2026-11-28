@@ -119,6 +119,12 @@
             "x": 0,
             "y": 0
           },
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 18,
+            "x": 0,
+            "y": 5
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0A0614D9",
@@ -363,6 +369,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 12,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M0 0H60L100 100H40Z",
