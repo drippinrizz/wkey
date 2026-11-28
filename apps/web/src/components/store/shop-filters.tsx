@@ -3,7 +3,8 @@ import { STYLES, STYLE_MAP, type StyleKey } from '@wkey/templates';
 import type { Category } from '@/server/types';
 import { cn } from '@/lib/cn';
 import { Chevron } from './bits';
-import { KINDS, PRICES, SORTS, shopHref, activeFilterCount, kindLabel, categoryLabel, type ShopFilters } from './filters';
+import { RARITY, type RarityTier } from '@/lib/rarity';
+import { KINDS, PRICES, RARITIES, SORTS, shopHref, activeFilterCount, kindLabel, categoryLabel, type ShopFilters } from './filters';
 
 /**
  * Server-rendered shop filters. Every option is a plain link to a shareable URL (no client JS),
@@ -35,6 +36,21 @@ function Check({ on }: { on: boolean }) {
         </svg>
       )}
     </span>
+  );
+}
+
+/** Tiny tier gem for the rarity filter rows, reinforcing the colour language. */
+const RARITY_DOT: Record<RarityTier, string> = {
+  common: 'var(--color-mute)',
+  rare: 'var(--color-cobalt)',
+  ultra: 'var(--color-bubble)',
+  legendary: 'var(--color-acid)',
+};
+function RarityDot({ tier }: { tier: RarityTier }) {
+  return (
+    <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden className="shrink-0">
+      <path d="M5 0.4 9.6 5 5 9.6 0.4 5Z" fill={RARITY_DOT[tier]} />
+    </svg>
   );
 }
 
@@ -84,6 +100,20 @@ export function FilterGroups({ base, f }: { base: string; f: ShopFilters }) {
               <Opt href={shopHref(base, f, { price: on ? undefined : p.value })} active={on}>
                 <Check on={on} />
                 {p.label}
+              </Opt>
+            </li>
+          );
+        })}
+      </Group>
+      <Group title="Rarity">
+        {RARITIES.map((r) => {
+          const on = f.rarity === r.value;
+          return (
+            <li key={r.value}>
+              <Opt href={shopHref(base, f, { rarity: on ? undefined : r.value })} active={on}>
+                <Check on={on} />
+                <RarityDot tier={r.value} />
+                {r.label}
               </Opt>
             </li>
           );
@@ -155,6 +185,7 @@ export function ActiveChips({ base, f, ignoreCategory }: { base: string; f: Shop
   if (f.style) chips.push({ label: STYLE_MAP[f.style as StyleKey]?.name ?? f.style, href: shopHref(base, f, { style: undefined }) });
   if (f.kind) chips.push({ label: kindLabel(f.kind), href: shopHref(base, f, { kind: undefined }) });
   if (f.price) chips.push({ label: f.price === 'free' ? 'Free' : 'Paid', href: shopHref(base, f, { price: undefined }) });
+  if (f.rarity) chips.push({ label: RARITY[f.rarity].label, href: shopHref(base, f, { rarity: undefined }) });
   if (!chips.length) return null;
   const clear = shopHref(base, { sort: f.sort, category: ignoreCategory ? f.category : undefined });
   return (
@@ -188,6 +219,7 @@ export function SearchForm({ base, f }: { base: string; f: ShopFilters }) {
       {f.style && <input type="hidden" name="style" value={f.style} />}
       {f.kind && <input type="hidden" name="kind" value={f.kind} />}
       {f.price && <input type="hidden" name="price" value={f.price} />}
+      {f.rarity && <input type="hidden" name="rarity" value={f.rarity} />}
       {f.sort !== 'featured' && <input type="hidden" name="sort" value={f.sort} />}
       {base === '/shop' && f.category && <input type="hidden" name="category" value={f.category} />}
       <label htmlFor="shop-q" className="sr-only">

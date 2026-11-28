@@ -15,6 +15,8 @@ import { ProductGallery } from '@/components/store/product-gallery';
 import { BuyBox, ViewTracker } from '@/components/store/buy-box';
 import { Description } from '@/components/store/description';
 import { ProductGrid, toCardProduct, discountPercent } from '@/components/store/product-card';
+import { RarityBadge } from '@/components/store/rarity-badge';
+import { rarityMetaOf } from '@/lib/rarity';
 import { ProductImage } from '@/components/store/product-image';
 import { kindLabel, categoryLabel, platformLabel, inSentence } from '@/components/store/filters';
 import { fileRows } from '@/components/store/files';
@@ -132,6 +134,15 @@ export default async function ProductPage({ params }: Props) {
 
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-24">
+              {(() => {
+                const rarity = rarityMetaOf(p);
+                return (
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <RarityBadge tier={rarity.tier} size="md" />
+                    <span className="text-[13px] text-mute">{rarity.blurb}</span>
+                  </div>
+                );
+              })()}
               <h1 className="display text-[32px] sm:text-[40px]">{p.name}</h1>
               <p className="mt-2 text-[14px] text-mute">
                 {kindLabel(p.kind)}

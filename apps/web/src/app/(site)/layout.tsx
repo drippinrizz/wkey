@@ -1,6 +1,7 @@
 import { SiteHeader } from '@/components/site/header';
 import { SiteFooter } from '@/components/site/footer';
 import { GoogleAnalytics } from '@/components/site/google-analytics';
+import { WelcomeCrate } from '@/components/store/welcome-crate';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
+      <WelcomeCrate />
       <GoogleAnalytics />
     </>
   );

@@ -7,6 +7,7 @@ import { JsonLdScript } from '@/components/store/bits';
 import { ProductGrid, toCardProduct } from '@/components/store/product-card';
 import { CategoryTabs, FilterPanel, SortBar, ActiveChips, SearchForm } from '@/components/store/shop-filters';
 import { parseShopFilters, toProductQuery, activeFilterCount, shopHref } from '@/components/store/filters';
+import { filterByRarity } from '@/lib/rarity';
 import { products, storeCategories } from '@/components/store/queries';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -34,7 +35,7 @@ export default async function ShopPage({ searchParams }: Props) {
   const [list, all] = await Promise.all([products(toProductQuery(f)), products({ limit: 500 })]);
   const counts = new Map<string, number>();
   for (const p of all) if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
-  const cards = list.map(toCardProduct);
+  const cards = filterByRarity(list, f.rarity).map(toCardProduct);
 
   return (
     <Container className="pb-8 pt-10 sm:pt-14">
