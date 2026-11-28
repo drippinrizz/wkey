@@ -159,10 +159,6 @@ function ellipsize(text: string, font: PDFFont, size: number, maxWidth: number):
   return `${t.trimEnd()}…`;
 }
 
-function spaced(text: string): string {
-  return text.toUpperCase();
-}
-
 function addLink(doc: PDFDocument, page: PDFPage, x: number, y: number, w: number, h: number, uri: string) {
   const annot = doc.context.obj({
     Type: 'Annot',
@@ -237,19 +233,20 @@ class Builder {
     this.page.drawText(s, { x, y, size, font, color });
   }
 
-  label(str: string, x: number, y: number, color = this.t.muted) {
-    this.page.drawText(spaced(str), { x, y, size: 7.5, font: this.f.mono, color });
+  /** small sentence-case label (group titles, dates) */
+  label(str: string, x: number, y: number, color = this.t.muted, font = this.f.body) {
+    this.page.drawText(str, { x, y, size: 8.5, font, color });
   }
 
-  /** section rule + label; keeps at least `keep` points of content with the title (no orphaned headings) */
+  /** section rule + heading; keeps at least `keep` points of content with the title (no orphaned headings) */
   sectionTitle(title: string, sub?: string, keep = 64) {
-    if (!this.ensure(46 + keep)) return false;
+    if (!this.ensure(50 + keep)) return false;
     this.y -= 14;
     this.page.drawLine({ start: { x: M, y: this.y }, end: { x: W - M, y: this.y }, thickness: 0.6, color: this.t.line });
-    this.y -= 16;
-    this.label(title, M, this.y, this.t.accentText);
+    this.y -= 20;
+    this.page.drawText(title, { x: M, y: this.y, size: 13, font: this.f.display, color: this.t.fg });
     if (sub) {
-      const w = this.f.mono.widthOfTextAtSize(spaced(sub), 7.5);
+      const w = this.f.body.widthOfTextAtSize(sub, 8.5);
       this.label(sub, W - M - w, this.y);
     }
     this.y -= 16;
@@ -296,8 +293,6 @@ function header(b: Builder, img: PDFImage | null, compact = false) {
   if (t.headerBand) {
     b.page.drawRectangle({ x: 0, y: top - bandH, width: W, height: bandH, color: t.headerBand });
     b.page.drawRectangle({ x: 0, y: top - bandH - 4, width: W, height: 4, color: t.accent });
-  } else if (b.kit.layout === 'dark-editorial' && !compact) {
-    b.page.drawRectangle({ x: M, y: top - 30, width: 28, height: 4, color: t.accent });
   }
   const r = compact ? 34 : 50;
   const imgX = W - M - r;
@@ -308,7 +303,6 @@ function header(b: Builder, img: PDFImage | null, compact = false) {
   const on = t.headerBand ? t.onHeader : t.fg;
   const sub = t.headerMuted;
   let y = top - (compact ? 42 : 56);
-  b.label(compact ? 'Rate card' : 'Media kit', M, y + 14, t.headerBand ? t.accent : t.accentText);
   const name = t.displayUpper ? kit.displayName.toUpperCase() : kit.displayName;
   const size = fit(name, f.display, compact ? t.displaySize * 0.8 : t.displaySize, textRight - M, 16);
   y -= size * 0.82;
@@ -319,7 +313,10 @@ function header(b: Builder, img: PDFImage | null, compact = false) {
     b.text(meta, M, y, 10.5, f.bold, on, { maxWidth: textRight - M });
   }
   const where = [kit.location, kit.languages.length ? kit.languages.join(' / ') : ''].filter(Boolean).join('  ·  ');
-  if (where && !compact) {
+  if (compact) {
+    y -= 15;
+    b.text('Rate card', M, y, 9, f.body, sub, { maxWidth: textRight - M });
+  } else if (where) {
     y -= 15;
     b.text(where, M, y, 9, f.body, sub, { maxWidth: textRight - M });
   }
@@ -343,7 +340,7 @@ function platforms(b: Builder) {
       const x = M + j * (cw + gap);
       b.page.drawRectangle({ x, y: top - ch, width: cw, height: ch, color: t.panel, borderColor: t.line, borderWidth: 0.8 });
       b.page.drawRectangle({ x, y: top - 3, width: cw, height: 3, color: t.accent });
-      b.label(p.label, x + 10, top - 18, t.accentText);
+      b.label(p.label, x + 10, top - 18, t.fg, f.bold);
       if (p.handle) b.text(p.handle, x + 10, top - 32, 9.5, f.bold, t.fg, { maxWidth: cw - 20 });
       if (p.url) addLink(b.doc, b.page, x, top - ch, cw, ch, p.url);
       let sy = top - 44;
@@ -353,7 +350,7 @@ function platforms(b: Builder) {
         b.text(s.label, x + 10, sy - 3, 7.5, f.body, t.muted, { maxWidth: cw - 20 });
       }
       if (p.asOf) {
-        const s = `as of ${p.asOf}`;
+        const s = `As of ${p.asOf}`;
         b.page.drawText(s, { x: x + cw - 10 - f.body.widthOfTextAtSize(s, 7), y: top - ch + 7, size: 7, font: f.body, color: t.muted });
       }
     });
@@ -363,7 +360,7 @@ function platforms(b: Builder) {
 
 function bars(b: Builder, title: string, rows: { label: string; percent: number; display: string }[], x: number, top: number, w: number): number {
   const { t, f } = b;
-  b.label(title, x, top - 8);
+  b.label(title, x, top - 8, t.fg, f.bold);
   let y = top - 22;
   for (const r of rows) {
     b.text(r.label, x, y, 8.5, f.body, t.fg, { maxWidth: w - 40 });
@@ -380,7 +377,7 @@ function bars(b: Builder, title: string, rows: { label: string; percent: number;
 function audience(b: Builder) {
   const a = b.kit.audience;
   if (!a) return;
-  if (!b.sectionTitle('Audience', a.asOf ? `as of ${a.asOf}` : undefined)) return;
+  if (!b.sectionTitle('Audience', a.asOf ? `As of ${a.asOf}` : undefined)) return;
   const groups = [
     { title: 'Age', rows: a.age },
     { title: 'Gender', rows: a.gender },
@@ -398,7 +395,7 @@ function audience(b: Builder) {
   if (a.interests.length) {
     if (!b.ensure(30)) return;
     b.y -= 6;
-    b.label('Interests', M, b.y);
+    b.label('Interests', M, b.y, b.t.fg, b.f.bold);
     b.y -= 6;
     b.chips(a.interests);
   }
@@ -406,16 +403,16 @@ function audience(b: Builder) {
 
 function categories(b: Builder) {
   if (!b.kit.categories.length) return;
-  if (!b.sectionTitle('Content & games')) return;
+  if (!b.sectionTitle('Games and categories')) return;
   b.chips(b.kit.categories);
 }
 
 function partnerships(b: Builder) {
   const { kit, t, f } = b;
   if (!kit.partnerships.length) return;
-  if (!b.sectionTitle('Previous partnerships')) return;
+  if (!b.sectionTitle('Past partnerships')) return;
   for (const p of kit.partnerships) {
-    const detail = [p.campaign, p.deliverables].filter(Boolean).join(' — ');
+    const detail = [p.campaign, p.deliverables].filter(Boolean).join('. ');
     const col = 150;
     const lines = [...(detail ? wrap(detail, f.body, 9, W - M * 2 - col) : []), ...(p.outcome ? wrap(p.outcome, f.body, 9, W - M * 2 - col) : [])];
     const h = Math.max(20, 8 + lines.length * 13);
@@ -441,7 +438,7 @@ function rateTable(b: Builder, opts: { size?: number } = {}) {
   const size = opts.size ?? 9.5;
   if (!b.sectionTitle('Sponsorship rates', r.currency)) return;
   if (r.opportunities.length) {
-    b.label('Open to', M, b.y);
+    b.label('Open to', M, b.y, t.fg, f.bold);
     b.y -= 6;
     b.chips(r.opportunities);
     b.y -= 6;
@@ -478,16 +475,15 @@ function rateTable(b: Builder, opts: { size?: number } = {}) {
     for (let i = 0; i < r.packages.length; i += cols) {
       const row = r.packages.slice(i, i + cols);
       const body = row.map((p) => wrap([p.includes, p.notes].filter(Boolean).join('\n'), f.body, 8.5, cw - 20));
-      const ch = 58 + Math.max(0, ...body.map((x) => x.length)) * 11.5;
+      const ch = 46 + Math.max(0, ...body.map((x) => x.length)) * 11.5;
       if (!b.ensure(ch + gap)) return;
       const top = b.y;
       row.forEach((p, j) => {
         const x = M + j * (cw + gap);
         b.page.drawRectangle({ x, y: top - ch, width: cw, height: ch, color: t.panel, borderColor: t.line, borderWidth: 0.8 });
-        b.label('Package', x + 10, top - 16, t.accentText);
-        b.text(p.name, x + 10, top - 31, 11, f.bold, t.fg, { maxWidth: cw - 20 });
-        b.text(p.price, x + 10, top - 49, 14, f.display, t.fg, { maxWidth: cw - 20 });
-        let y = top - 63;
+        b.text(p.name, x + 10, top - 19, 11, f.bold, t.fg, { maxWidth: cw - 20 });
+        b.text(p.price, x + 10, top - 37, 14, f.display, t.fg, { maxWidth: cw - 20 });
+        let y = top - 51;
         for (const l of body[j]) {
           b.page.drawText(l, { x: x + 10, y, size: 8.5, font: f.body, color: t.muted });
           y -= 11.5;
@@ -536,7 +532,7 @@ function footers(b: Builder, kitUrl: string | null) {
   });
   if (b.truncated) {
     const last = b.pages[b.pages.length - 1];
-    const note = kitUrl ? `More details at ${kitUrl.replace(/^https?:\/\//, '')}` : 'Full details available on request';
+    const note = kitUrl ? `The rest of this kit is at ${kitUrl.replace(/^https?:\/\//, '')}` : 'Ask me for the rest of this kit.';
     last.drawText(note, { x: M, y: M + 6, size: 8, font: f.bold, color: t.accentText });
   }
 }
@@ -589,7 +585,7 @@ export async function renderKitPdf(input: KitPdfInput): Promise<Uint8Array> {
   const fonts: Fonts = { display, body, bold, mono };
   const img = await embedImage(doc, input.image);
 
-  const title = input.variant === 'rate-card' ? `${kit.displayName} — Rate card` : `${kit.displayName} — Media kit`;
+  const title = input.variant === 'rate-card' ? `Rate card for ${kit.displayName}` : `Media kit for ${kit.displayName}`;
   doc.setTitle(title);
   doc.setAuthor(kit.displayName);
   doc.setSubject(kit.provenance);
@@ -606,7 +602,7 @@ export async function renderKitPdf(input: KitPdfInput): Promise<Uint8Array> {
     if (kit.rates) rateTable(b, { size: kit.rates.items.length > 10 ? 8.5 : 9.5 });
     else {
       b.y -= 20;
-      b.paragraph('Rates available on request.', 11, theme.fg, fonts.bold);
+      b.paragraph('Rates on request.', 11, theme.fg, fonts.bold);
     }
     contact(b);
   } else {

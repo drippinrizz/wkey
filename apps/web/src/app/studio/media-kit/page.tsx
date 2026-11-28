@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUserPage } from '@/server/auth';
 import { listKits, MAX_KITS_PER_USER } from '@/server/media-kits';
-import { Badge, EmptyState } from '@/components/ui/primitives';
+import { Badge } from '@/components/ui/primitives';
 import { StudioBar } from '@/components/widgets/studio-bar';
 import { NewKitButton } from '@/components/media-kit/new-kit-button';
 import { LAYOUT_INFO } from '@/lib/media-kit/schema';
@@ -17,49 +17,59 @@ export default async function MediaKitsPage() {
 
   return (
     <div className="min-h-dvh bg-ink">
-      <StudioBar active="media-kit" crumbs={[{ label: 'Media kit' }]} />
+      <StudioBar active="media-kit" crumbs={[{ label: 'Media kits' }]} />
       <main className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-10 sm:px-6 lg:px-10">
-        <div className="flex flex-col gap-6 border-b border-line pb-10 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <div className="label">
-              <span className="text-acid">[ Business ]</span> Media kit + rate card
-            </div>
-            <h1 className="display mt-4 text-6xl sm:text-7xl">
-              Get <span className="text-acid">sponsored</span>
-            </h1>
-            <p className="mt-4 text-bone-2">
-              A media kit brands actually read: your platforms, audience, past partners and rates — as a shareable page and a clean PDF. Every number is yours to enter; nothing is estimated or filled in for you.
+            <h1 className="display text-[32px] sm:text-4xl">Media kits</h1>
+            <p className="mt-3 text-bone-2">
+              A media kit is a web page and a PDF you send to brands when you pitch a sponsorship. You type in every number yourself, and anything you leave blank stays off the kit.
             </p>
           </div>
-          <NewKitButton disabled={atLimit} />
+          {kits.length > 0 && <NewKitButton disabled={atLimit} />}
         </div>
 
-        <section className="mt-10" aria-labelledby="your-kits">
-          <h2 id="your-kits" className="label mb-4">
-            Your kits {kits.length > 0 && `· ${kits.length} / ${MAX_KITS_PER_USER}`}
-          </h2>
+        <section className="mt-12" aria-labelledby="your-kits">
           {kits.length === 0 ? (
-            <EmptyState title="No media kit yet" body="Start one — we’ll pull your name, handle, image and socials from your Brand Vault. You add the numbers." action={<NewKitButton label="Create my media kit" />} />
+            <div className="max-w-2xl rounded-[8px] bg-ink-2 px-6 py-8">
+              <h2 id="your-kits" className="text-lg font-semibold">
+                You don’t have a media kit yet
+              </h2>
+              <p className="mt-1 text-[14px] text-bone-2">We copy your name, handle, profile image and socials from your brand vault. You add your numbers and rates.</p>
+              <div className="mt-5">
+                <NewKitButton label="Make a media kit" />
+              </div>
+            </div>
           ) : (
-            <ul className="grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
-              {kits.map((k) => (
-                <li key={k.id} className="bg-ink">
-                  <Link href={`/studio/media-kit/${k.id}`} className="flex h-full flex-col gap-3 p-5 transition-colors hover:bg-ink-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="label">{LAYOUT_INFO[k.layout].name}</span>
-                      {k.published ? <Badge tone="acid">Published</Badge> : <Badge tone="outline">Draft</Badge>}
-                    </div>
-                    <div className="display text-3xl">{k.displayName || k.title || 'Untitled'}</div>
-                    <div className="mt-auto flex items-center justify-between gap-2 text-sm text-mute">
-                      <span className="truncate font-mono text-xs">/kit/{k.slug}</span>
-                      <span className="shrink-0 text-xs">Updated {formatDate(new Date(k.updatedAt))}</span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="mb-3 flex items-baseline justify-between gap-6">
+                <h2 id="your-kits" className="text-lg font-semibold">
+                  Your kits
+                </h2>
+                <span className="text-[14px] text-mute">
+                  {kits.length} of {MAX_KITS_PER_USER}
+                </span>
+              </div>
+              <ul className="border-t border-line">
+                {kits.map((k) => (
+                  <li key={k.id} className="border-b border-line">
+                    <Link href={`/studio/media-kit/${k.id}`} className="group flex flex-col gap-1 px-1 py-3.5 transition-colors hover:bg-ink-2 sm:flex-row sm:items-center sm:gap-6 sm:px-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span className="truncate font-semibold group-hover:underline group-hover:underline-offset-4">{k.title || k.displayName || 'Untitled kit'}</span>
+                        {k.published ? <Badge>Published</Badge> : <Badge tone="outline">Draft</Badge>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[14px] text-mute">
+                        <span className="sm:w-36">{LAYOUT_INFO[k.layout].name}</span>
+                        <span className="truncate font-mono text-[13px] sm:w-48">/kit/{k.slug}</span>
+                        <span className="sm:w-40 sm:text-right">Updated {formatDate(new Date(k.updatedAt))}</span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-          {atLimit && <p className="mt-3 text-sm text-warn">You’ve reached {MAX_KITS_PER_USER} kits. Delete one to start another.</p>}
+          {atLimit && <p className="mt-4 text-[14px] text-warn">You have {MAX_KITS_PER_USER} kits, which is the limit. Delete one to start another.</p>}
         </section>
       </main>
     </div>

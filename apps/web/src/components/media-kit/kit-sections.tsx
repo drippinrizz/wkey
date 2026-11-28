@@ -15,6 +15,7 @@ import {
 } from '@/lib/media-kit/schema';
 import { kitTheme, type KitBrandInput } from '@/lib/media-kit/theme';
 import { Section } from '@/components/widgets/controls';
+import { buttonClass } from '@/components/ui/button';
 import { AddButton, AreaField, FieldShell, ListField, RowCard, SelectField, StatField, TextField, move, type Issues } from './fields';
 
 type SetData = (fn: (d: MediaKitData) => MediaKitData) => void;
@@ -30,7 +31,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export function LayoutSection({ data, set, brand }: Props & { brand: KitBrandInput }) {
   return (
-    <Section index="01" title="Layout">
+    <Section title="Layout">
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Layout">
         {MEDIA_KIT_LAYOUTS.map((l: MediaKitLayout) => {
           const t = kitTheme(l, brand);
@@ -42,18 +43,18 @@ export function LayoutSection({ data, set, brand }: Props & { brand: KitBrandInp
               role="radio"
               aria-checked={active}
               onClick={() => set((d) => ({ ...d, layout: l }))}
-              className={cn('flex flex-col overflow-hidden rounded-xs border text-left transition-colors', active ? 'border-acid' : 'border-line hover:border-line-2')}
+              className={cn('flex flex-col overflow-hidden rounded-[6px] bg-ink-3 text-left transition-colors', active ? 'ring-2 ring-bone-2' : 'hover:bg-ink-4')}
             >
               <span className="flex h-16 flex-col justify-end gap-1 p-2" style={{ background: t.headerBand ?? t.bg }}>
                 <span className="block h-2 w-3/4" style={{ background: t.headerBand ? t.onHeader : t.fg }} />
                 <span className="block h-1 w-1/3" style={{ background: t.accent }} />
               </span>
-              <span className="p-2 font-mono text-[10px] uppercase leading-tight tracking-[0.1em] text-bone-2">{LAYOUT_INFO[l].name}</span>
+              <span className="px-2 py-1.5 text-[13px] leading-tight text-bone-2">{LAYOUT_INFO[l].name}</span>
             </button>
           );
         })}
       </div>
-      <p className="text-xs text-mute">{LAYOUT_INFO[data.layout].blurb} Colors come from your Brand Vault.</p>
+      <p className="text-[13px] text-mute">{LAYOUT_INFO[data.layout].blurb} The accent color comes from your brand vault.</p>
     </Section>
   );
 }
@@ -70,7 +71,7 @@ async function uploadImage(file: File): Promise<string> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ filename: file.name, contentType: file.type, bytes: file.size }),
   });
-  if (init.status === 404) throw new Error('Uploads aren’t available yet — use your Brand Vault avatar or logo for now.');
+  if (init.status === 404) throw new Error('Uploads aren’t available yet. Use the avatar or logo from your brand vault for now.');
   if (!init.ok) throw new Error(((await init.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message ?? 'Upload failed');
   const { assetId, uploadUrl } = (await init.json()) as { assetId: string; uploadUrl: string };
   const put = await fetch(uploadUrl, { method: 'PUT', headers: { 'content-type': file.type }, body: file });
@@ -89,7 +90,7 @@ export function IdentitySection({ data, set, issues, brandImages, imageUrl }: Pr
   const e = (k: string) => issues.get(`identity.${k}`);
 
   return (
-    <Section index="02" title="Identity">
+    <Section title="About you">
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Display name" value={id.displayName} maxLength={60} onChange={(displayName) => setId({ displayName })} error={e('displayName')} />
         <TextField label="Handle" value={id.handle} maxLength={40} placeholder="yourname" onChange={(handle) => setId({ handle: handle.replace(/^@/, '') })} error={e('handle')} />
@@ -99,35 +100,35 @@ export function IdentitySection({ data, set, issues, brandImages, imageUrl }: Pr
 
       <FieldShell label="Profile image" error={up.error ?? e('image')}>
         <div className="flex items-center gap-3">
-          <div className="checker grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-line">
+          <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-ink-3">
             {id.image && imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={imageUrl} alt="" className="size-full object-cover" />
             ) : (
-              <span className="label">{id.image ? '…' : 'None'}</span>
+              <span className="text-[13px] text-mute">{id.image ? '…' : 'None'}</span>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {brandImages.avatar && (
-              <button type="button" onClick={() => setId({ image: brandImages.avatar })} className="h-8 rounded-xs border border-line-2 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-2 hover:border-acid hover:text-acid">
-                Brand avatar
+              <button type="button" onClick={() => setId({ image: brandImages.avatar })} className={buttonClass('secondary', 'sm')}>
+                Use brand avatar
               </button>
             )}
             {brandImages.logo && (
-              <button type="button" onClick={() => setId({ image: brandImages.logo })} className="h-8 rounded-xs border border-line-2 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-2 hover:border-acid hover:text-acid">
-                Brand logo
+              <button type="button" onClick={() => setId({ image: brandImages.logo })} className={buttonClass('secondary', 'sm')}>
+                Use brand logo
               </button>
             )}
             <button
               type="button"
               disabled={up.busy}
               onClick={() => fileRef.current?.click()}
-              className="h-8 rounded-xs border border-line-2 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-2 hover:border-acid hover:text-acid disabled:opacity-40"
+              className={buttonClass('secondary', 'sm')}
             >
-              {up.busy ? 'Uploading…' : 'Upload'}
+              {up.busy ? 'Uploading…' : 'Upload image'}
             </button>
             {id.image && (
-              <button type="button" onClick={() => setId({ image: '' })} className="h-8 rounded-xs px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-mute hover:text-danger">
+              <button type="button" onClick={() => setId({ image: '' })} className={buttonClass('ghost', 'sm')}>
                 Remove
               </button>
             )}
@@ -169,9 +170,9 @@ export function PlatformsSection({ data, set, issues }: Props) {
   const setRow = (i: number, patch: Partial<MediaKitData['platforms'][number]>) => set((d) => ({ ...d, platforms: d.platforms.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const e = (i: number, k: string) => issues.get(`platforms.${i}.${k}`);
   return (
-    <Section index="03" title="Platforms">
-      <p className="text-xs text-mute">
-        Copy numbers from your own analytics dashboards. Leave anything blank you don’t want to show — blank fields never appear on the kit. Automatic imports need platform sign-in, which isn’t connected yet.
+    <Section title="Platforms">
+      <p className="text-[13px] text-mute">
+        Copy the numbers from your own analytics, such as Twitch Insights or YouTube Studio. Fields you leave blank don’t appear on the kit. There’s no automatic import yet.
       </p>
       {rows.map((p, i) => (
         <RowCard key={i} title={`${PLATFORM_LABEL[p.platform]}${p.handle ? ` · ${p.handle}` : ''}`} onRemove={() => set((d) => ({ ...d, platforms: d.platforms.filter((_, j) => j !== i) }))} onUp={i > 0 ? () => set((d) => ({ ...d, platforms: move(d.platforms, i, -1) })) : undefined} onDown={i < rows.length - 1 ? () => set((d) => ({ ...d, platforms: move(d.platforms, i, 1) })) : undefined}>
@@ -183,15 +184,15 @@ export function PlatformsSection({ data, set, issues }: Props) {
                 </option>
               ))}
             </SelectField>
-            <TextField label="Handle / channel" value={p.handle} maxLength={80} onChange={(handle) => setRow(i, { handle })} error={e(i, 'handle')} />
+            <TextField label="Handle or channel name" value={p.handle} maxLength={80} onChange={(handle) => setRow(i, { handle })} error={e(i, 'handle')} />
           </div>
           <TextField label="Link" value={p.url} placeholder="https://" maxLength={300} onChange={(url) => setRow(i, { url })} error={e(i, 'url')} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatField label="Followers" value={p.followers} onChange={(followers) => setRow(i, { followers })} error={e(i, 'followers')} />
             <StatField label="Avg live viewers" value={p.avgLiveViewers} onChange={(avgLiveViewers) => setRow(i, { avgLiveViewers })} error={e(i, 'avgLiveViewers')} />
-            <StatField label="Avg views / video" value={p.avgViewsPerVideo} onChange={(avgViewsPerVideo) => setRow(i, { avgViewsPerVideo })} error={e(i, 'avgViewsPerVideo')} />
-            <StatField label="Engagement" suffix="%" value={p.engagementRate} onChange={(engagementRate) => setRow(i, { engagementRate })} error={e(i, 'engagementRate')} />
-            <StatField label="Hours / month" value={p.hoursPerMonth} onChange={(hoursPerMonth) => setRow(i, { hoursPerMonth })} error={e(i, 'hoursPerMonth')} />
+            <StatField label="Avg views per video" value={p.avgViewsPerVideo} onChange={(avgViewsPerVideo) => setRow(i, { avgViewsPerVideo })} error={e(i, 'avgViewsPerVideo')} />
+            <StatField label="Engagement rate" suffix="%" value={p.engagementRate} onChange={(engagementRate) => setRow(i, { engagementRate })} error={e(i, 'engagementRate')} />
+            <StatField label="Hours streamed a month" value={p.hoursPerMonth} onChange={(hoursPerMonth) => setRow(i, { hoursPerMonth })} error={e(i, 'hoursPerMonth')} />
             <TextField label="As of" type="date" value={p.asOf} onChange={(asOf) => setRow(i, { asOf })} error={e(i, 'asOf')} />
           </div>
         </RowCard>
@@ -214,8 +215,8 @@ function PercentGrid({ title, labels, rows, onChange, error }: { title: string; 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <span className="label">{title}</span>
-        <span className={cn('label', total > 100.0001 ? 'text-danger' : total > 0 ? 'text-bone-2' : '')}>{total > 0 ? `${Number(total.toFixed(1))}% total` : ''}</span>
+        <span className="text-[13px] font-semibold text-bone">{title}</span>
+        <span className={cn('text-[13px] tabular-nums', total > 100.0001 ? 'text-danger' : total > 0 ? 'text-bone-2' : 'text-mute')}>{total > 0 ? `${Number(total.toFixed(1))}% total` : ''}</span>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {labels.map((l) => (
@@ -231,7 +232,7 @@ function PercentGrid({ title, labels, rows, onChange, error }: { title: string; 
           />
         ))}
       </div>
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span className="text-[13px] text-danger">{error}</span>}
     </div>
   );
 }
@@ -241,25 +242,25 @@ export function AudienceSection({ data, set, issues }: Props) {
   const setA = (patch: Partial<MediaKitData['audience']>) => set((d) => ({ ...d, audience: { ...d.audience, ...patch } }));
   const firstIssue = (prefix: string) => [...issues.entries()].find(([k]) => k === prefix || k.startsWith(`${prefix}.`))?.[1];
   return (
-    <Section index="04" title="Audience">
-      <p className="text-xs text-mute">From your platform analytics (e.g. YouTube Studio → Audience). Each group can’t exceed 100%.</p>
+    <Section title="Audience">
+      <p className="text-[13px] text-mute">Find these in your platform analytics, for example the Audience tab in YouTube Studio. Each group can add up to 100% at most.</p>
       <PercentGrid title="Age" labels={AGE_BRACKETS} rows={a.age} onChange={(age) => setA({ age: age as MediaKitData['audience']['age'] })} error={firstIssue('audience.age')} />
       <PercentGrid title="Gender" labels={GENDER_LABELS} rows={a.gender} onChange={(gender) => setA({ gender: gender as MediaKitData['audience']['gender'] })} error={firstIssue('audience.gender')} />
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <span className="label">Top countries</span>
-          <span className="label">{a.countries.length ? `${Number(a.countries.reduce((s, r) => s + (r.percent ?? 0), 0).toFixed(1))}% total` : ''}</span>
+          <span className="text-[13px] font-semibold text-bone">Top countries</span>
+          <span className="text-[13px] tabular-nums text-bone-2">{a.countries.length ? `${Number(a.countries.reduce((s, r) => s + (r.percent ?? 0), 0).toFixed(1))}% total` : ''}</span>
         </div>
         {a.countries.map((c, i) => (
           <div key={i} className="grid grid-cols-[1fr_110px_auto] items-end gap-2">
             <TextField label={`Country ${i + 1}`} value={c.label} maxLength={60} onChange={(label) => setA({ countries: a.countries.map((r, j) => (j === i ? { ...r, label } : r)) })} error={issues.get(`audience.countries.${i}.label`)} />
             <StatField label="Share" suffix="%" value={c.percent} onChange={(percent) => setA({ countries: a.countries.map((r, j) => (j === i ? { ...r, percent } : r)) })} error={issues.get(`audience.countries.${i}.percent`)} />
-            <button type="button" aria-label={`Remove country ${i + 1}`} onClick={() => setA({ countries: a.countries.filter((_, j) => j !== i) })} className="mb-1 grid size-8 place-items-center rounded-xs font-mono text-xs text-mute hover:bg-danger/10 hover:text-danger">
+            <button type="button" aria-label={`Remove country ${i + 1}`} onClick={() => setA({ countries: a.countries.filter((_, j) => j !== i) })} className="mb-1 grid size-8 place-items-center rounded-[6px] text-[16px] text-mute hover:bg-danger/10 hover:text-danger">
               ×
             </button>
           </div>
         ))}
-        {firstIssue('audience.countries') && !a.countries.some((_, i) => issues.has(`audience.countries.${i}.label`) || issues.has(`audience.countries.${i}.percent`)) && <span className="text-xs text-danger">{firstIssue('audience.countries')}</span>}
+        {firstIssue('audience.countries') && !a.countries.some((_, i) => issues.has(`audience.countries.${i}.label`) || issues.has(`audience.countries.${i}.percent`)) && <span className="text-[13px] text-danger">{firstIssue('audience.countries')}</span>}
         <AddButton disabled={a.countries.length >= 10} onClick={() => setA({ countries: [...a.countries, { label: '', percent: null }] })}>
           Add country
         </AddButton>
@@ -274,7 +275,7 @@ export function AudienceSection({ data, set, issues }: Props) {
 
 export function ContentSection({ data, set, issues }: Props) {
   return (
-    <Section index="05" title="Content & games">
+    <Section title="What you stream">
       <ListField label="Categories and games" value={data.categories} max={16} onChange={(categories) => set((d) => ({ ...d, categories }))} error={issues.get('categories')} placeholder="Valorant, Just Chatting, Coaching" />
     </Section>
   );
@@ -285,8 +286,8 @@ export function PartnershipsSection({ data, set, issues }: Props) {
   const setRow = (i: number, patch: Partial<MediaKitData['partnerships'][number]>) => set((d) => ({ ...d, partnerships: d.partnerships.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const e = (i: number, k: string) => issues.get(`partnerships.${i}.${k}`);
   return (
-    <Section index="06" title="Previous partnerships">
-      <p className="text-xs text-mute">Brand names as text only — no third-party logos. Only list work that actually happened.</p>
+    <Section title="Past partnerships">
+      <p className="text-[13px] text-mute">Brands are listed by name. Logos aren’t supported. Only include work you actually did.</p>
       {rows.map((p, i) => (
         <RowCard key={i} title={p.brand || `Partnership ${i + 1}`} onRemove={() => set((d) => ({ ...d, partnerships: d.partnerships.filter((_, j) => j !== i) }))} onUp={i > 0 ? () => set((d) => ({ ...d, partnerships: move(d.partnerships, i, -1) })) : undefined} onDown={i < rows.length - 1 ? () => set((d) => ({ ...d, partnerships: move(d.partnerships, i, 1) })) : undefined}>
           <div className="grid gap-3 sm:grid-cols-[1fr_100px]">
@@ -312,7 +313,7 @@ export function RatesSection({ data, set, issues }: Props) {
   const setR = (patch: Partial<MediaKitData['rates']>) => set((d) => ({ ...d, rates: { ...d.rates, ...patch } }));
   const e = (k: string) => issues.get(`rates.${k}`);
   return (
-    <Section index="07" title="Sponsorships & rate card">
+    <Section title="Rates">
       <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
         <SelectField label="Currency" value={r.currency} onChange={(v) => setR({ currency: v as MediaKitData['rates']['currency'] })}>
           {CURRENCIES.map((c) => (
@@ -336,9 +337,9 @@ export function RatesSection({ data, set, issues }: Props) {
               ))}
             </SelectField>
             <StatField label={`Price (${r.currency})`} value={it.price} onChange={(price) => setR({ items: r.items.map((x, j) => (j === i ? { ...x, price } : x)) })} error={e(`items.${i}.price`)} />
-            <label className="mb-2.5 flex items-center gap-2 text-xs text-bone-2">
-              <input type="checkbox" checked={it.from} onChange={(ev) => setR({ items: r.items.map((x, j) => (j === i ? { ...x, from: ev.target.checked } : x)) })} className="accent-[#C6FF3D]" />
-              From
+            <label className="mb-2.5 flex items-center gap-2 whitespace-nowrap text-[13px] text-bone-2">
+              <input type="checkbox" checked={it.from} onChange={(ev) => setR({ items: r.items.map((x, j) => (j === i ? { ...x, from: ev.target.checked } : x)) })} className="accent-[#d3d0c6]" />
+              Show “from”
             </label>
           </div>
           <TextField label="Notes" value={it.notes} maxLength={160} onChange={(notes) => setR({ items: r.items.map((x, j) => (j === i ? { ...x, notes } : x)) })} error={e(`items.${i}.notes`)} />
@@ -360,7 +361,7 @@ export function RatesSection({ data, set, issues }: Props) {
       <AddButton disabled={r.packages.length >= 6} onClick={() => setR({ packages: [...r.packages, { name: '', includes: '', price: null, notes: '' }] })}>
         Add package
       </AddButton>
-      <AreaField label="Terms" value={r.terms} rows={3} maxLength={500} onChange={(terms) => setR({ terms })} error={e('terms')} hint="Payment terms, usage rights, exclusivity" />
+      <AreaField label="Terms" value={r.terms} rows={3} maxLength={500} onChange={(terms) => setR({ terms })} error={e('terms')} hint="For example, when you get paid and how long the brand can reuse the content." />
     </Section>
   );
 }
@@ -368,10 +369,10 @@ export function RatesSection({ data, set, issues }: Props) {
 export function ContactSection({ data, set, issues }: Props) {
   const c = data.contact;
   return (
-    <Section index="08" title="Contact">
+    <Section title="Business contact">
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Business email" type="email" value={c.email} maxLength={200} onChange={(email) => set((d) => ({ ...d, contact: { ...d.contact, email } }))} error={issues.get('contact.email')} />
-        <TextField label="Business inquiries link" value={c.inquiriesUrl} placeholder="https://" maxLength={300} onChange={(inquiriesUrl) => set((d) => ({ ...d, contact: { ...d.contact, inquiriesUrl } }))} error={issues.get('contact.inquiriesUrl')} />
+        <TextField label="Inquiry form link" value={c.inquiriesUrl} placeholder="https://" maxLength={300} onChange={(inquiriesUrl) => set((d) => ({ ...d, contact: { ...d.contact, inquiriesUrl } }))} error={issues.get('contact.inquiriesUrl')} />
       </div>
     </Section>
   );
