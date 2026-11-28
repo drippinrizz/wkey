@@ -5,6 +5,7 @@ import { KIND_LABELS, resolveArtboard, type BrandProfile, type ProjectDocument, 
 import { createHistory, pushHistory, redoHistory, sealHistory, undoHistory } from '@/lib/studio/history';
 import { canDeleteLayer, deleteLayer, duplicateLayer, editedLayers, isUserLayerId, moveLayerBy, newLayerId, reorderLayer, setArtboard } from '@/lib/studio/doc-ops';
 import { ApiError, api, downscaleImage, errorMessage, getImage, uploadImage as uploadToCloud } from '@/lib/studio/client';
+import { exportPdf, triggerDownload } from '@/lib/studio/exporting';
 import { putLocalImage, readDraft, writeDraft } from '@/lib/studio/local-store';
 import { toolModeForKind, TOOL_MODE_LABEL } from '@/lib/studio/tools';
 import { track } from '@/lib/track';
@@ -16,6 +17,7 @@ import { LayersPanel } from './layers-panel';
 import { AddPanel } from './add-panel';
 import { PropertiesPanel } from './properties-panel';
 import { ExportMenu } from './export-menu';
+import { PageStrip } from './page-strip';
 import { Timeline } from './timeline';
 import { AiConcepts, ObsUrl, RealSizesModal, ScreenSetModal } from './tool-panels';
 import { Btn, Icon, IconBtn, MicroLabel, Modal, Section, Segmented, Spinner } from './ui';
@@ -313,7 +315,16 @@ export function Editor(props: EditorProps) {
   /* ---------------------------------------------------------------- render */
   const saveLabel: Record<SaveState, string> = { saved: 'Saved', dirty: 'Unsaved changes', saving: 'Saving…', error: 'Save failed — retrying', local: 'Draft on this device', 'local-full': 'Draft too large for this device' };
   const animated = artboard.durationMs > 0;
-  const live = preview && toolMode === 'stream-screen';
+  // widgets always tick in the editor (countdowns, rotators, loop animations); stream screens while previewing
+  const live = toolMode === 'widget' || (preview && toolMode === 'stream-screen');
+  const documentMode = toolMode === 'document';
+  const selectArtboard = (id: string) => {
+    if (id === doc.artboardId) return;
+    setSelectedId(null);
+    setEditingId(null);
+    setHist((h) => pushHistory(h, setArtboard(h.present, id)));
+    setFitSignal((s) => s + 1);
+  };
   const fieldsPanel = <FieldsPanel template={template} doc={doc} brand={brand} hasBrand={hasBrand} signedIn={signedIn} values={values} change={change} seal={seal} uploadImage={uploadImage} />;
   const layersPanel = <LayersPanel template={template} doc={doc} brand={resolveBrand} selectedId={selectedId} onSelect={(id) => { setSelectedId(id); if (id) setMobilePanel((m) => (m ? 'props' : m)); }} change={change} />;
   const addPanel = <AddPanel template={template} doc={doc} change={change} onAdded={setSelectedId} uploadImage={uploadImage} signedIn={signedIn} accent={String(values.accent ?? values.primary ?? brand.colors.primary)} />;
@@ -358,7 +369,7 @@ export function Editor(props: EditorProps) {
           <IconBtn icon="undo" label="Undo (⌘Z)" onClick={undo} disabled={!hist.past.length} data-testid="undo" />
           <IconBtn icon="redo" label="Redo (⇧⌘Z)" onClick={redo} disabled={!hist.future.length} data-testid="redo" />
         </div>
-        {template.artboards.length > 1 && (
+        {template.artboards.length > 1 && !documentMode && (
           <div className="ml-1 hidden w-[min(30vw,300px)] md:block" data-testid="artboard-switcher">
             <Segmented value={artboard.id} options={template.artboards.map((a) => ({ value: a.id, label: a.aspect || a.label, title: a.label }))} onChange={(id) => { setSelectedId(null); setHist((h) => pushHistory(h, setArtboard(h.present, id))); setFitSignal((s) => s + 1); }} />
           </div>
@@ -422,6 +433,7 @@ export function Editor(props: EditorProps) {
             setEditingId={setEditingId}
           />
           {animated && <Timeline durationMs={artboard.durationMs} time={time} setTime={setTime} />}
+          {documentMode && <PageStrip template={template} doc={doc} brand={resolveBrand} current={artboard.id} onSelect={selectArtboard} />}
           {!hydrated && <div className="absolute inset-0 grid place-items-center bg-ink/70"><Spinner className="text-acid" /></div>}
         </main>
 
@@ -493,6 +505,59 @@ export function Editor(props: EditorProps) {
   );
 }
 
+/* ------------------------------------------------------------------ document mode: pages + PDF */
+
+function DocumentPanel({ template, doc, signedIn, ensureSaved, needSignIn, onUnlock }: { template: Template; doc: ProjectDocument; signedIn: boolean; ensureSaved: () => Promise<string | null>; needSignIn: (r: string) => void; onUnlock: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [url, setUrl] = useState('');
+  const pages = template.artboards.length;
+  const current = template.artboards.findIndex((a) => a.id === doc.artboardId) + 1 || 1;
+  const run = async () => {
+    if (!signedIn) return needSignIn('Sign in to export a PDF. Free templates export without a watermark.');
+    setError('');
+    const id = await ensureSaved();
+    if (!id) return;
+    setBusy('Rendering');
+    try {
+      const r = await exportPdf(id, (s) => setBusy(s === 'queued' ? 'Queued' : 'Rendering'));
+      setUrl(r.downloadUrl!);
+      triggerDownload(r.downloadUrl!);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 402) onUnlock();
+      else setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const stats = template.fields.some((f) => /^stat\d+Value$/.test(f.key) || /price/i.test(f.key));
+  return (
+    <>
+      <Section title="Pages">
+        <p className="text-[11px] leading-snug text-mute">
+          Page {current} of {pages}. Pick a page in the strip under the canvas; double-click any text to edit it in place.
+        </p>
+        <Btn variant="primary" onClick={run} disabled={!!busy} data-testid="export-pdf-panel">
+          {busy ? <Spinner /> : <Icon name="pages" size={12} />} {busy ? `${busy} ${pages} pages…` : `Export PDF (all ${pages} pages)`}
+        </Btn>
+        {url && (
+          <a href={url} download className="text-[12px] text-bone-2 underline-offset-2 hover:underline">
+            Download again
+          </a>
+        )}
+        {error && <p className="text-[11px] text-danger" role="alert">{error}</p>}
+      </Section>
+      {stats && (
+        <Section title="Your numbers">
+          <p className="rounded-xs border border-line bg-ink-3 p-2.5 text-[11px] leading-snug text-bone-2">
+            Stats and prices start as placeholders (00K, $0,000). Fill them in under Fields → Content with the figures from your own dashboards, and keep the source line current.
+          </p>
+        </Section>
+      )}
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ right panel when nothing is selected */
 
 function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, needSignIn, openModal, ensureSaved, projectName, onUnlock }: { template: Template; doc: ProjectDocument; change: (d: ProjectDocument) => void; signedIn: boolean; toolMode: ReturnType<typeof toolModeForKind>; tier: 'free' | 'premium'; entitled: boolean; needSignIn: (r: string) => void; openModal: (m: 'sizes' | 'set') => void; ensureSaved: () => Promise<string | null>; projectName: string; onUnlock: () => void }) {
@@ -549,6 +614,13 @@ function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, 
           <ObsUrl kind="overlay" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get a live OBS URL.')} />
         </Section>
       )}
+      {toolMode === 'widget' && (
+        <Section title="Live in OBS">
+          <p className="text-[11px] leading-snug text-mute">Widgets run live here: countdowns tick, goals fill and loop animations play. Transparent areas show as a checkerboard.</p>
+          <ObsUrl kind="overlay" size={{ w: template.artboards[0].width, h: template.artboards[0].height }} guide="obs-widgets" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get a live OBS URL.')} />
+        </Section>
+      )}
+      {toolMode === 'document' && <DocumentPanel template={template} doc={doc} signedIn={signedIn} ensureSaved={ensureSaved} needSignIn={needSignIn} onUnlock={onUnlock} />}
       {toolMode === 'social' && (
         <Section title="Sizes">
           <p className="text-[11px] leading-snug text-mute">Each platform size is its own artboard. Dashed safe areas stay visible on every device. Export all sizes at once from the Export menu.</p>
