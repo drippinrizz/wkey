@@ -331,6 +331,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 1800,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "type": "vector",
           "path": "M0 0L27.6 0L61.33 45L27.6 90L0 90L33.73 45ZM69.33 0L96.93 0L130.67 45L96.93 90L69.33 90L103.07 45ZM138.67 0L166.27 0L200 45L166.27 90L138.67 90L172.4 45Z",
           "viewBox": [
@@ -355,6 +363,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "shadow": {
             "color": "#FFB020b3",
             "blur": 50,

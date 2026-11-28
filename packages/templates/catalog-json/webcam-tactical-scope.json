@@ -197,6 +197,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "scanline",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.4
+          },
           "type": "vector",
           "path": "M0 0h2v12h-2ZM10.76 6h2v6h-2ZM21.52 6h2v6h-2ZM32.28 6h2v6h-2ZM43.04 6h2v6h-2ZM53.8 6h2v6h-2ZM64.56 6h2v6h-2ZM75.32 6h2v6h-2ZM86.08 6h2v6h-2ZM96.84 6h2v6h-2ZM107.6 0h2v12h-2ZM118.36 6h2v6h-2ZM129.12 6h2v6h-2ZM139.88 6h2v6h-2ZM150.64 6h2v6h-2ZM161.4 6h2v6h-2ZM172.16 6h2v6h-2ZM182.92 6h2v6h-2ZM193.68 6h2v6h-2ZM204.44 6h2v6h-2ZM215.2 0h2v12h-2ZM225.96 6h2v6h-2ZM236.72 6h2v6h-2ZM247.48 6h2v6h-2ZM258.24 6h2v6h-2ZM269 6h2v6h-2ZM279.76 6h2v6h-2ZM290.52 6h2v6h-2ZM301.28 6h2v6h-2ZM312.04 6h2v6h-2ZM322.8 0h2v12h-2ZM333.56 6h2v6h-2ZM344.32 6h2v6h-2ZM355.08 6h2v6h-2ZM365.84 6h2v6h-2ZM376.6 6h2v6h-2ZM387.36 6h2v6h-2ZM398.12 6h2v6h-2ZM408.88 6h2v6h-2ZM419.64 6h2v6h-2ZM430.4 0h2v12h-2ZM441.16 6h2v6h-2ZM451.92 6h2v6h-2ZM462.68 6h2v6h-2ZM473.44 6h2v6h-2ZM484.2 6h2v6h-2ZM494.96 6h2v6h-2ZM505.72 6h2v6h-2ZM516.48 6h2v6h-2ZM527.24 6h2v6h-2ZM538 0h2v12h-2Z",
           "viewBox": [
@@ -253,6 +261,56 @@
           "id": "d07",
           "x": 1222,
           "y": 975,
+          "width": 430,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5200,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d08",
+          "x": 1222,
+          "y": 975,
           "width": 8,
           "height": 60,
           "rotation": 0,
@@ -260,6 +318,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -339,7 +405,7 @@
           }
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 1670,
           "y": 995,
           "width": 208,
@@ -358,7 +424,7 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 1670,
           "y": 995,
           "width": 208,

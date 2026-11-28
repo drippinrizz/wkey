@@ -341,6 +341,51 @@
         },
         {
           "id": "d05",
+          "x": 1140,
+          "y": 230,
+          "width": 620,
+          "height": 620,
+          "rotation": 0,
+          "opacity": 0.4,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "spin",
+            "duration": 5200,
+            "delay": 0,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M500 500L305.42 41.59A498 498 0 0 1 694.58 41.59Z",
+          "viewBox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0.12,
+                "color": "#00000000"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d06",
           "x": 1250,
           "y": 340,
           "width": 400,
@@ -364,7 +409,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 48,
           "y": 48,
           "width": 1824,
@@ -445,7 +490,7 @@
           }
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 1720,
           "y": 84,
           "width": 110,
@@ -472,7 +517,7 @@
           "skewX": 0
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 96,
           "y": 128,
           "width": 1728,
@@ -482,6 +527,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "scanline",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.4
+          },
           "type": "vector",
           "path": "M0 0h2v12h-2ZM17.98 6h2v6h-2ZM35.96 6h2v6h-2ZM53.94 6h2v6h-2ZM71.92 6h2v6h-2ZM89.9 6h2v6h-2ZM107.88 6h2v6h-2ZM125.85 6h2v6h-2ZM143.83 0h2v12h-2ZM161.81 6h2v6h-2ZM179.79 6h2v6h-2ZM197.77 6h2v6h-2ZM215.75 6h2v6h-2ZM233.73 6h2v6h-2ZM251.71 6h2v6h-2ZM269.69 6h2v6h-2ZM287.67 0h2v12h-2ZM305.65 6h2v6h-2ZM323.63 6h2v6h-2ZM341.6 6h2v6h-2ZM359.58 6h2v6h-2ZM377.56 6h2v6h-2ZM395.54 6h2v6h-2ZM413.52 6h2v6h-2ZM431.5 0h2v12h-2ZM449.48 6h2v6h-2ZM467.46 6h2v6h-2ZM485.44 6h2v6h-2ZM503.42 6h2v6h-2ZM521.4 6h2v6h-2ZM539.38 6h2v6h-2ZM557.35 6h2v6h-2ZM575.33 0h2v12h-2ZM593.31 6h2v6h-2ZM611.29 6h2v6h-2ZM629.27 6h2v6h-2ZM647.25 6h2v6h-2ZM665.23 6h2v6h-2ZM683.21 6h2v6h-2ZM701.19 6h2v6h-2ZM719.17 0h2v12h-2ZM737.15 6h2v6h-2ZM755.13 6h2v6h-2ZM773.1 6h2v6h-2ZM791.08 6h2v6h-2ZM809.06 6h2v6h-2ZM827.04 6h2v6h-2ZM845.02 6h2v6h-2ZM863 0h2v12h-2ZM880.98 6h2v6h-2ZM898.96 6h2v6h-2ZM916.94 6h2v6h-2ZM934.92 6h2v6h-2ZM952.9 6h2v6h-2ZM970.88 6h2v6h-2ZM988.85 6h2v6h-2ZM1006.83 0h2v12h-2ZM1024.81 6h2v6h-2ZM1042.79 6h2v6h-2ZM1060.77 6h2v6h-2ZM1078.75 6h2v6h-2ZM1096.73 6h2v6h-2ZM1114.71 6h2v6h-2ZM1132.69 6h2v6h-2ZM1150.67 0h2v12h-2ZM1168.65 6h2v6h-2ZM1186.63 6h2v6h-2ZM1204.6 6h2v6h-2ZM1222.58 6h2v6h-2ZM1240.56 6h2v6h-2ZM1258.54 6h2v6h-2ZM1276.52 6h2v6h-2ZM1294.5 0h2v12h-2ZM1312.48 6h2v6h-2ZM1330.46 6h2v6h-2ZM1348.44 6h2v6h-2ZM1366.42 6h2v6h-2ZM1384.4 6h2v6h-2ZM1402.38 6h2v6h-2ZM1420.35 6h2v6h-2ZM1438.33 0h2v12h-2ZM1456.31 6h2v6h-2ZM1474.29 6h2v6h-2ZM1492.27 6h2v6h-2ZM1510.25 6h2v6h-2ZM1528.23 6h2v6h-2ZM1546.21 6h2v6h-2ZM1564.19 6h2v6h-2ZM1582.17 0h2v12h-2ZM1600.15 6h2v6h-2ZM1618.13 6h2v6h-2ZM1636.1 6h2v6h-2ZM1654.08 6h2v6h-2ZM1672.06 6h2v6h-2ZM1690.04 6h2v6h-2ZM1708.02 6h2v6h-2ZM1726 0h2v12h-2Z",
           "viewBox": [
@@ -494,7 +547,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 100,
           "y": 336,
           "width": 18,
@@ -617,7 +670,7 @@
           "skewX": 0
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 100,
           "y": 786,
           "width": 520,
@@ -635,7 +688,7 @@
           "chamfer": 0
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 100,
           "y": 786,
           "width": 520,
@@ -660,7 +713,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 128,
           "y": 800,
           "width": 300,
@@ -727,7 +780,7 @@
           }
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 100,
           "y": 786,
           "width": 820,
@@ -745,7 +798,7 @@
           "chamfer": 0
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 100,
           "y": 786,
           "width": 820,
@@ -770,7 +823,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 128,
           "y": 800,
           "width": 400,
@@ -833,7 +886,7 @@
           "skewX": 0
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 1188,
           "y": 870,
           "width": 640,
@@ -850,7 +903,7 @@
           "chamfer": 0
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 1188,
           "y": 870,
           "width": 8,
@@ -860,6 +913,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -869,7 +930,7 @@
           "chamfer": 0
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 1214,
           "y": 878,
           "width": 200,
@@ -929,7 +990,7 @@
           }
         },
         {
-          "id": "d19",
+          "id": "d20",
           "x": 96,
           "y": 966,
           "width": 340,
@@ -948,7 +1009,7 @@
           "chamfer": 0
         },
         {
-          "id": "d20",
+          "id": "d21",
           "x": 96,
           "y": 966,
           "width": 340,
@@ -966,7 +1027,7 @@
           "seed": 1
         },
         {
-          "id": "d21",
+          "id": "d22",
           "x": 460,
           "y": 964,
           "width": 200,
@@ -988,7 +1049,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d22",
+          "id": "d23",
           "x": 1288,
           "y": 960,
           "width": 540,

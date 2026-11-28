@@ -242,6 +242,56 @@
           "id": "d05",
           "x": 24,
           "y": 584,
+          "width": 420,
+          "height": 58,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5200,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "x": 24,
+          "y": 584,
           "width": 8,
           "height": 58,
           "rotation": 0,
@@ -249,6 +299,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -328,7 +386,7 @@
           }
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 454,
           "y": 628,
           "width": 202,
@@ -347,7 +405,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 454,
           "y": 628,
           "width": 202,
@@ -365,7 +423,7 @@
           "seed": 1
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 40,
           "y": 40,
           "width": 520,
@@ -404,7 +462,7 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 40,
           "y": 40,
           "width": 6,
@@ -423,7 +481,7 @@
           "chamfer": 0
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 62,
           "y": 46,
           "width": 220,
@@ -481,7 +539,7 @@
           }
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 300,
           "y": 46,
           "width": 220,
@@ -539,7 +597,7 @@
           }
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 1400,
           "y": 1000,
           "width": 480,
@@ -578,7 +636,7 @@
           "chamfer": 0
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 1420,
           "y": 1012,
           "width": 40,
@@ -633,7 +691,7 @@
           }
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 1480,
           "y": 140,
           "width": 400,
@@ -651,7 +709,7 @@
           "chamfer": 0
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 1480,
           "y": 140,
           "width": 400,
@@ -676,7 +734,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 1500,
           "y": 152,
           "width": 360,
@@ -706,7 +764,7 @@
           "skewX": 0
         },
         {
-          "id": "d17",
+          "id": "d18",
           "x": 1860,
           "y": 300,
           "width": 20,
@@ -728,7 +786,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d18",
+          "id": "d19",
           "x": 1600,
           "y": 52,
           "width": 280,

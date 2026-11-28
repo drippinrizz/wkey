@@ -900,6 +900,56 @@
           "autoFit": true,
           "maxLines": 1,
           "skewX": 0
+        },
+        {
+          "id": "d19",
+          "x": 60,
+          "y": 40,
+          "width": 1800,
+          "height": 740,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 1600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF71CE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FF71CE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FF71CE24"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FF71CE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FF71CE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
         }
       ],
       "durationMs": 7000,
@@ -997,6 +1047,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 8000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,
@@ -1437,6 +1495,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 8000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "shadow": {
             "color": "#FF71CEcc",
             "blur": 60,

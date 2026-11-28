@@ -438,6 +438,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 8000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "vector",
           "path": "M46 200C47 150 50 110 58 60L62 60C56 110 54 150 54 200Z M60 58C40 40 20 40 2 54C22 34 44 34 60 50Z M60 56C66 30 84 18 100 18C82 26 70 38 62 58Z M60 56C48 30 30 20 10 22C32 14 52 24 62 52Z M62 58C80 46 96 50 100 66C88 54 76 54 62 62Z M60 58C52 70 50 86 54 100C46 86 46 68 58 56Z",
           "viewBox": [
@@ -460,6 +468,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
           "type": "vector",
           "path": "M46 200C47 150 50 110 58 60L62 60C56 110 54 150 54 200Z M60 58C40 40 20 40 2 54C22 34 44 34 60 50Z M60 56C66 30 84 18 100 18C82 26 70 38 62 58Z M60 56C48 30 30 20 10 22C32 14 52 24 62 52Z M62 58C80 46 96 50 100 66C88 54 76 54 62 62Z M60 58C52 70 50 86 54 100C46 86 46 68 58 56Z",
           "viewBox": [
@@ -959,6 +975,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 4000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "shadow": {
             "color": {
               "ref": "primary"

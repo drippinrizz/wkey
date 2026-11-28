@@ -106,6 +106,26 @@ export function reticle(b: Box, fill: Dyn<string>, o: Common = {}): Obj {
   return vec(b, reticlePath(), [0, 0, 1000, 1000], { fill, fillRule: 'evenodd', ...o });
 }
 
+/**
+ * Radar beam: a sector (pie wedge) spanning `spanDeg`, pointing up, in a square 1000×1000 box.
+ * Spin it (`anim('spin', { loop:true, easing:'linear' })`) for a rotating radar sweep. `fill` may be
+ * a gradient to fade the trailing edge.
+ */
+export function wedge(b: Box, fill: Dyn<string> | Obj, spanDeg = 42, o: Common = {}): Obj {
+  const R = 498;
+  const cx = 500;
+  const cy = 500;
+  const a0 = ((-spanDeg / 2) * Math.PI) / 180 - Math.PI / 2;
+  const a1 = ((spanDeg / 2) * Math.PI) / 180 - Math.PI / 2;
+  const x0 = cx + R * Math.cos(a0);
+  const y0 = cy + R * Math.sin(a0);
+  const x1 = cx + R * Math.cos(a1);
+  const y1 = cy + R * Math.sin(a1);
+  const large = spanDeg > 180 ? 1 : 0;
+  const d = `M${cx} ${cy}L${r(x0)} ${r(y0)}A${R} ${R} 0 ${large} 1 ${r(x1)} ${r(y1)}Z`;
+  return vec(b, d, [0, 0, 1000, 1000], { fill: fill as Dyn<string>, ...o });
+}
+
 /** A ring (annulus) vector in a square box. */
 export function ring(b: Box, fill: Dyn<string>, thickness: number, o: Common = {}): Obj {
   const R = b[2] / 2;

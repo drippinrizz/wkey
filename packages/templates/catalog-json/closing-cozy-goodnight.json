@@ -140,6 +140,56 @@
         },
         {
           "id": "d02",
+          "x": 991,
+          "y": 326,
+          "width": 738,
+          "height": 468,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5600,
+            "delay": 1600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFF8EE2e"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFF8EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
           "x": 946,
           "y": 281,
           "width": 135,
@@ -171,7 +221,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 946,
           "y": 281,
           "width": 135,
@@ -201,7 +251,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 1639,
           "y": 713,
           "width": 135,
@@ -233,7 +283,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 1639,
           "y": 713,
           "width": 135,
@@ -342,7 +392,7 @@
           "skewX": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 1225,
           "y": 659,
           "width": 270,
@@ -511,6 +561,56 @@
         },
         {
           "id": "d02",
+          "x": 68.50000000000006,
+          "y": 601,
+          "width": 942.9999999999999,
+          "height": 598,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5600,
+            "delay": 1600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFF8EE2e"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFF8EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
           "x": 11.000000000000064,
           "y": 543.5,
           "width": 172.5,
@@ -542,7 +642,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 11.000000000000064,
           "y": 543.5,
           "width": 172.5,
@@ -572,7 +672,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 896.5,
           "y": 1095.5,
           "width": 172.5,
@@ -604,7 +704,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 896.5,
           "y": 1095.5,
           "width": 172.5,
@@ -713,7 +813,7 @@
           "skewX": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 367.5,
           "y": 1026.5,
           "width": 345,
@@ -889,6 +989,56 @@
         },
         {
           "id": "d02",
+          "x": 88.99999999999994,
+          "y": 274,
+          "width": 902.0000000000001,
+          "height": 572,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5600,
+            "delay": 1600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFF8EE2e"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFF8EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
           "x": 33.999999999999936,
           "y": 219,
           "width": 165,
@@ -920,7 +1070,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 33.999999999999936,
           "y": 219,
           "width": 165,
@@ -950,7 +1100,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 881,
           "y": 747,
           "width": 165,
@@ -982,7 +1132,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 881,
           "y": 747,
           "width": 165,
@@ -1091,7 +1241,7 @@
           "skewX": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 375,
           "y": 681,
           "width": 330,

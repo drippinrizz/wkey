@@ -651,6 +651,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2000,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -705,6 +713,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -1010,6 +1026,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "scanline",
+            "duration": 2600,
+            "delay": 500,
+            "loop": true,
+            "easing": "linear",
+            "intensity": 0.55
+          },
           "type": "vector",
           "path": "M0 0h19.25v6h-19.25ZM25.25 0h19.25v6h-19.25ZM50.5 0h19.25v6h-19.25ZM75.75 0h19.25v6h-19.25ZM101 0h19.25v6h-19.25ZM126.25 0h19.25v6h-19.25ZM151.5 0h19.25v6h-19.25ZM176.75 0h19.25v6h-19.25ZM202 0h19.25v6h-19.25ZM227.25 0h19.25v6h-19.25ZM252.5 0h19.25v6h-19.25ZM277.75 0h19.25v6h-19.25ZM303 0h19.25v6h-19.25ZM328.25 0h19.25v6h-19.25ZM353.5 0h19.25v6h-19.25ZM378.75 0h19.25v6h-19.25ZM404 0h19.25v6h-19.25ZM429.25 0h19.25v6h-19.25ZM454.5 0h19.25v6h-19.25ZM479.75 0h19.25v6h-19.25ZM505 0h19.25v6h-19.25ZM530.25 0h19.25v6h-19.25ZM555.5 0h19.25v6h-19.25ZM580.75 0h19.25v6h-19.25Z",
           "viewBox": [

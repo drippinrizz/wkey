@@ -401,6 +401,14 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "animation": {
+            "preset": "glitch",
+            "duration": 3800,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.45
+          },
           "shadow": {
             "color": {
               "ref": "accent"
@@ -438,6 +446,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2800,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
           "shadow": {
             "color": {
               "ref": "primary"
@@ -597,6 +613,56 @@
           "height": 50,
           "rotation": 0,
           "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 4200,
+            "delay": 500,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#2EF2FF66"
+              },
+              {
+                "offset": 0.62,
+                "color": "#2EF2FF00"
+              },
+              {
+                "offset": 1,
+                "color": "#2EF2FF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d16",
+          "x": 60,
+          "y": 610,
+          "width": 290,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 1,
           "blend": "normal",
           "visible": true,
           "locked": true,
@@ -619,7 +685,7 @@
           "skewX": 0
         },
         {
-          "id": "d16",
+          "id": "d17",
           "x": 380,
           "y": 622,
           "width": 160,

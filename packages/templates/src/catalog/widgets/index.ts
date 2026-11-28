@@ -5,7 +5,7 @@
  * artboard size. Loop animations are kept subtle: shimmer, pulse, slow light sweeps.
  */
 import {
-  F, alpha, anim, artboard, brandField, ellipse, linear, pattern, poly, radial, rect, ref, styleFields, template, text, vec, widget,
+  F, alpha, anim, artboard, brandField, ellipse, linear, pattern, poly, radial, rect, ref, styleFields, sweepAnim, template, text, vec, widget,
   type Box, type Obj, type StyleKit,
 } from '../kit';
 import { brackets, chamferPts, hazard, pixelFrame, pixelSprite, segments, slantPts, SPRITES, ticks } from '../deco';
@@ -106,7 +106,7 @@ function cyberCountdown() {
     layers: [
       poly(plate, chamferPts(plate[2], plate[3], 28, ['tl', 'br']), { fill: '#0A0614D9', stroke: { color: ref('primary'), width: 3, position: 'center' }, shadow: { color: '#FF2E88', blur: 22 } }),
       pattern([44, 30, W - 88, H - 60], 'scanlines', { color: '#2EF2FF14', spacing: 5, size: 1.5 }),
-      rect([44, 30, 180, H - 60], { fill: linear(0, [0, '#2EF2FF00'], [0.5, '#2EF2FF2E'], [1, '#2EF2FF00']), animation: anim('marquee', { duration: 4200, loop: true, easing: 'linear' }) }),
+      rect([44, 30, 180, H - 60], { fill: linear(0, [0, '#2EF2FF00'], [0.5, '#2EF2FF2E'], [1, '#2EF2FF00']), animation: sweepAnim({ duration: 4200, intensity: 0.8 }) }),
       text([60, 48, 300, 34], '{{title}}', { id: 'title', name: 'Label', font: 'JetBrains Mono', weight: 700, size: 22, letterSpacing: 0.24, transform: 'uppercase', fill: ref('accent'), maxLines: 1, valign: 'middle', animation: anim('glitch', { duration: 3000, loop: true, intensity: 0.6 }) }),
       text([60, 112, 300, 34], '//@{{handle}}', { id: 'handle', name: 'Handle', font: 'JetBrains Mono', weight: 400, size: 20, fill: '#EAF6FF99', maxLines: 1, valign: 'middle' }),
       rect([60, 92, 120, 3], { fill: ref('primary') }),
@@ -195,7 +195,7 @@ function tacticalGoal() {
       ...hazard([20, 20, 120, 10], ref('accent'), '#1A1D16', 14),
       text([44, 40, 500, 26], 'OBJ-01 // @{{handle}}', { id: 'tag', name: 'Tag', font: 'JetBrains Mono', weight: 700, size: 15, letterSpacing: 0.18, fill: '#E8E4D899', maxLines: 1, valign: 'middle' }),
       widget([44, 70, W - 88, 76], 'goal-bar', { id: 'goal', name: 'Goal bar', font: D, size: 40, fill: ref('ink'), accent: ref('primary'), track: '#E8E4D81A', align: 'left', transform: 'uppercase', letterSpacing: 0.02, config: goalConfig(true) }),
-      rect([44, 70 + 76 - 26, 140, 26], { fill: linear(0, [0, '#C6FF3D00'], [0.5, '#FFFFFF55'], [1, '#C6FF3D00']), animation: anim('marquee', { duration: 2800, loop: true, easing: 'linear' }), opacity: 0.7 }),
+      rect([44, 70 + 76 - 26, 140, 26], { fill: linear(0, [0, '#C6FF3D00'], [0.5, '#FFFFFF55'], [1, '#C6FF3D00']), animation: sweepAnim({ duration: 3000, intensity: 0.7 }), opacity: 0.7 }),
       ticks([44, H - 30, W - 88, 8], '#E8E4D84D', 40, { every: 10 }),
     ],
   });
@@ -221,7 +221,7 @@ function fpsGoal() {
       poly([20, 24, 170, H - 48], slantPts(170, 28), { fill: ref('primary') }),
       text([46, 24, 130, H - 48], 'GOAL', { font: D, size: 34, fill: '#0D0F12', maxLines: 1, valign: 'middle', align: 'center', skewX: 10, locked: true }),
       widget([210, 38, W - 310, 84], 'goal-bar', { id: 'goal', name: 'Goal bar', font: 'Chakra Petch', weight: 700, size: 30, fill: ref('ink'), accent: ref('primary'), track: '#F2F2EE1F', align: 'left', transform: 'uppercase', config: goalConfig(true) }),
-      rect([210, 38 + 84 - 29, 90, 29], { fill: linear(0, [0, '#FFFFFF00'], [0.5, '#FFFFFF59'], [1, '#FFFFFF00']), animation: anim('marquee', { duration: 2200, loop: true, easing: 'linear' }) }),
+      rect([210, 38 + 84 - 29, 90, 29], { fill: linear(0, [0, '#FFFFFF00'], [0.5, '#FFFFFF59'], [1, '#FFFFFF00']), animation: sweepAnim({ duration: 2600, intensity: 0.8 }) }),
       rect([W - 64, 30, 6, H - 60], { fill: ref('accent'), animation: anim('blink', { duration: 1000, loop: true }) }),
     ],
   });

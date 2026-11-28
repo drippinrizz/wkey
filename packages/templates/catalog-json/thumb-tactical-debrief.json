@@ -372,6 +372,56 @@
         },
         {
           "id": "d08",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 300,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5400,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF4d"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d09",
           "x": 590,
           "y": 230,
           "width": 100,
@@ -381,6 +431,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -416,7 +474,7 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
           "x": 590,
           "y": 230,
           "width": 100,
@@ -426,6 +484,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2600,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.45
+          },
           "type": "text",
           "text": "VS",
           "fontFamily": {
@@ -603,7 +669,7 @@
           }
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 44,
           "y": 666,
           "width": 400,

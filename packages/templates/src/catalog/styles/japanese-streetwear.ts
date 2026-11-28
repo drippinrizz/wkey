@@ -8,8 +8,8 @@
  *   チャンネル登録 subscribe (channel) · 最新フォロワー latest follower · 初見 first playthrough · 新シーズン new season · 限定 limited
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, panelFields, panelIcons,
-  pattern, poly, rect, ref, rotatorConfig, screenFields, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, panelFields, panelIcons,
+  pattern, poly, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { barcode, ring, plus } from '../deco';
 
@@ -96,7 +96,7 @@ function thumb() {
           text([40, 470, 470, 90], '{{title2}}', { id: 'title2', name: 'Second line', font: D, size: 70, fill: ref('bg'), transform: 'uppercase', maxLines: 1, valign: 'middle', background: { fill: ref('primary'), paddingX: 0, paddingY: 6 } }),
           micro([40, 600, 470, 60], 'LIMITED STREAM SERIES / 限定配信', { size: 15 }),
           tate([1160, 70, 90, 520], '{{jp}}', { id: 'jp', name: 'Vertical Japanese', fill: ref('bg') }),
-          ...stamp([600, 470, 190, 190], '{{stamp}}', { blend: 'normal', opacity: 1 }).map((l, i) => (i === 1 ? { ...l, locked: false, id: 'stamp', name: 'Stamp', fill: ref('bg') } : { ...l, fill: ref('bg') })),
+          ...stamp([600, 470, 190, 190], '{{stamp}}', { blend: 'normal', opacity: 1 }).map((l, i) => (i === 1 ? { ...l, locked: false, id: 'stamp', name: 'Stamp', fill: ref('bg'), animation: glowPulse({ intensity: 0.2, duration: 3200 }) } : { ...l, fill: ref('bg'), animation: glowPulse({ intensity: 0.2, duration: 3200 }) })),
           plus([1220, 640, 26, 26], ref('bg'), 0.12),
         ],
         { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
@@ -144,6 +144,7 @@ function screens() {
           image([1240, 60, 620, 960], ref('photo'), { id: 'photo', name: 'Poster image', filters: { grayscale: 1, contrast: 1.3 } }),
           rect([1240, 60, 620, 960], { fill: ref('primary'), blend: 'multiply', opacity: 0.92 }),
           pattern([1240, 60, 620, 960], 'halftone', { color: alpha('#111111', 0.3), spacing: 18, size: 6 }),
+          sheen([1240, 60, 620, 960], { color: '#FFFFFF', strength: 0.25, intensity: 0.6, duration: 5200, delay: 200 }),
           tate([1690, 110, 130, 860], '{{jp}}', { id: 'jp', name: 'Japanese line', fill: ref('bg') }),
           ...rules([
             [60, 60, 1140, 4],
@@ -157,10 +158,10 @@ function screens() {
           text([60, 660, 900, 60], '{{subline}}', { id: 'subline', name: 'Subline', font: SANS, weight: 600, size: 34, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           widget([60, 730, 520, 120], 'countdown', { id: 'countdown', name: 'Countdown', font: JP, size: 110, fill: ref('primary'), align: 'left', config: countdownConfig('LIVE'), visibleWhen: 'showCountdown' }),
           text([60, 736, 1100, 100], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 66, fill: ref('bg'), maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule', background: { fill: ref('ink'), paddingX: 0, paddingY: 10 } }),
-          ...stamp([980, 640, 210, 210], '{{stampText}}'),
+          ...stamp([980, 640, 210, 210], '{{stampText}}').map((l) => ({ ...l, animation: glowPulse({ intensity: 0.55, duration: 2800, delay: 500 }) })),
           micro([60, 876, 160, 40], 'FOLLOW', { fill: ref('primary'), size: 20 }),
           widget([220, 872, 700, 48], 'rotator', { id: 'socials', name: 'Socials', font: SANS, weight: 800, size: 32, fill: ref('ink'), align: 'left', transform: 'uppercase', config: rotatorConfig(4000) }),
-          barcode([60, 940, 260, 50], ref('ink'), 13),
+          barcode([60, 940, 260, 50], ref('ink'), 13, { animation: anim('glitch', { duration: 2600, loop: true, intensity: 0.35 }) }),
           micro([360, 950, 840, 40], 'NO. 0427 — 東京 / TOKYO — ALL RIGHTS RESERVED', { size: 15, fill: alpha('#111111', 0.6) }),
           plus([1196, 1030, 30, 30], ref('ink'), 0.12),
         ],
@@ -196,16 +197,18 @@ function overlay() {
         H,
         [
           // offset shadow block, only the part outside the camera (overlays sit above the camera in OBS)
-          poly([cam[0] + 16, cam[1] + 16, cam[2] + 2, cam[3] + 2], [[(cam[2] - 14) / (cam[2] + 2), 0], [1, 0], [1, 1], [0, 1], [0, (cam[3] - 14) / (cam[3] + 2)], [(cam[2] - 14) / (cam[2] + 2), (cam[3] - 14) / (cam[3] + 2)]], { fill: ref('primary') }),
+          poly([cam[0] + 16, cam[1] + 16, cam[2] + 2, cam[3] + 2], [[(cam[2] - 14) / (cam[2] + 2), 0], [1, 0], [1, 1], [0, 1], [0, (cam[3] - 14) / (cam[3] + 2)], [(cam[2] - 14) / (cam[2] + 2), (cam[3] - 14) / (cam[3] + 2)]], { fill: ref('primary'), animation: glowPulse({ intensity: 0.7, duration: 3000, delay: 200 }) }),
           rect([cam[0] - 6, cam[1] - 6, cam[2] + 12, cam[3] + 12], { stroke: { color: ref('ink'), width: 6, position: 'center' } }),
           rect([cam[0] - 100, cam[1] - 6, 84, cam[3] + 12], { fill: ref('ink') }),
           tate([cam[0] - 92, cam[1] + 24, 68, 240], '配信中', { fill: ref('bg') }),
           rect([cam[0] - 6, cam[1] + cam[3] + 30, 380, 60], { fill: ref('bg'), stroke: { color: ref('ink'), width: 4, position: 'center' } }),
+          sheen([cam[0] - 6, cam[1] + cam[3] + 30, 380, 60], { color: '#FFFFFF', strength: 0.22, intensity: 0.8, duration: 4600, delay: 400 }),
           text([cam[0] + 14, cam[1] + cam[3] + 30, 340, 60], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 32, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           rect([cam[0] + 374, cam[1] + cam[3] + 30, 146, 60], { fill: ref('ink') }),
           text([cam[0] + 374, cam[1] + cam[3] + 30, 146, 60], 'LIVE', { font: D, size: 28, fill: ref('primary'), align: 'center', valign: 'middle', locked: true, animation: anim('blink', { duration: 1600, loop: true }) }),
           // follower + socials bottom-left
           rect([60, 960, 560, 80], { fill: ref('bg'), stroke: { color: ref('ink'), width: 4, position: 'center' } }),
+          sheen([60, 960, 560, 80], { color: '#FFFFFF', strength: 0.2, intensity: 0.75, duration: 5200, delay: 1000 }),
           rect([60, 960, 140, 80], { fill: ref('primary') }),
           text([60, 958, 140, 48], '最新', { font: JP, size: 36, fill: ref('bg'), align: 'center', valign: 'middle', locked: true }),
           micro([60, 1000, 140, 30], 'FOLLOWER', { fill: ref('bg'), align: 'center', size: 13 }),
@@ -257,6 +260,7 @@ function closing() {
       image([1580, 120, 220, 220], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', animation: enter('scale-in', 2) }),
       ...stamp([1440, 220, 150, 150], '登録').map((l) => ({ ...l, animation: enter('scale-in', 5, { easing: 'spring' }) })),
       text([1380, 900, 420, 80], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 56, fill: ref('bg'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, background: { fill: ref('primary'), paddingX: 0, paddingY: 8 }, animation: enter('slide-left', 4) }),
+      sheen([1380, 900, 420, 80], { color: '#FFFFFF', strength: 0.25, intensity: 0.5, duration: 5200, delay: 2200 }),
       micro([960, 920, 400, 40], '{{ctaJp}} / @{{handle}}', { animation: enter('fade-in', 5) }),
     ],
     {
@@ -286,7 +290,7 @@ function closing() {
         text([50, top + (v ? 440 : 290), w - (v ? 260 : 220), v ? 520 : 380], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: v ? 150 : 110, lineHeight: 0.95, fill: v ? ref('bg') : ref('ink'), transform: 'uppercase', maxLines: 4, valign: 'middle', animation: enter('slide-up', 1) }),
         text([60, top + (v ? 1020 : 700), 460, 90], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 56, fill: ref('bg'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, background: { fill: ref('ink'), paddingX: 0, paddingY: 8 }, animation: enter('scale-in', 2) }),
         micro([60, top + (v ? 1130 : 810), w - 260, 40], '{{ctaJp}} / @{{handle}}', { size: 22, animation: enter('fade-in', 3) }),
-        ...stamp([v ? 560 : 560, top + (v ? 980 : 660), 170, 170], '登録'),
+        ...stamp([v ? 560 : 560, top + (v ? 980 : 660), 170, 170], '登録').map((l) => ({ ...l, animation: glowPulse({ intensity: 0.5, duration: 2800, delay: 1500 }) })),
       ],
       { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
     );
@@ -330,6 +334,7 @@ function banner() {
         ...paper(w, h),
         image([cx + cw - pw, 0, id === 'youtube' ? w - (cx + cw - pw) : pw, h], ref('photo'), { id: 'photo', name: 'Poster image', filters: { grayscale: 1, contrast: 1.3 } }),
         rect([cx + cw - pw, 0, id === 'youtube' ? w - (cx + cw - pw) : pw, h], { fill: ref('primary'), blend: 'multiply', opacity: 0.92 }),
+        sheen([cx + cw - pw, 0, id === 'youtube' ? w - (cx + cw - pw) : pw, h], { color: '#FFFFFF', strength: 0.22, intensity: 0.3, duration: 6400 }),
         tate([cx + cw - 110 * u, cy + 20 * u, 90 * u, ch - 40 * u], '{{jp}}', { id: 'jp', name: 'Vertical Japanese', fill: ref('bg') }),
         rect([cx, cy, cw - pw - 30 * u, 4 * u], { fill: ref('ink') }),
         micro([cx, cy + 14 * u, cw * 0.5, 30 * u], '@{{handle}} / STREAMS', { size: 20 * u }),
@@ -380,6 +385,7 @@ function panels() {
         [
           rect([0, 0, W, H], { fill: ref('bg') }),
           rect([0, 0, 88, H], { fill: ref('primary') }),
+          sheen([0, 0, 88, H], { color: '#FFFFFF', strength: 0.18, intensity: 0.2, duration: 6000 }),
           ...panelIcons([24, 30, 40, 40], ref('bg')),
           text([104, 12, 200, 54], '{{title}}', { id: 'title', name: 'Title', font: D, size: 38, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           text([106, 64, 200, 26], '{{jpTitle}}', { id: 'jpTitle', name: 'Japanese subtitle', font: JP, size: 16, fill: ref('primary'), maxLines: 1, valign: 'middle' }),

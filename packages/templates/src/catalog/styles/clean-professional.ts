@@ -3,8 +3,8 @@
  * White and slate surfaces, navy type, cobalt primary, warm coral accent. Inter Tight + Space Grotesk.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear, panelFields, panelIcons,
-  pattern, rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields, panelIcons,
+  pattern, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 
 export const kit: StyleKit = {
@@ -61,6 +61,7 @@ function thumb() {
           pattern([0, 0, W, H], 'dots', { color: '#1D2A3A14', spacing: 28, size: 1.6 }),
           card([680, 60, 560, 600], { radius: 28 }),
           image([696, 76, 528, 568], ref('photo'), { id: 'photo', name: 'Photo', mask: 'rounded', radius: 20 }),
+          sheen([696, 76, 528, 568], { color: '#FFFFFF', strength: 0.22, band: 0.1, intensity: 0.4, duration: 6000, delay: 400 }),
           image([740, 150, 470, 494], ref('cutout'), { id: 'cutout', name: 'Cutout', fit: 'contain', focusY: 1, shadow: { color: '#1D2A3A55', blur: 30, y: 10 } }),
           rect([1060, 40, 160, 160], { fill: ref('accent'), radius: 80, shadow: soft }),
           text([1060, 58, 160, 90], '{{badge}}', { id: 'badge', name: 'Badge number', font: D, weight: 800, size: 84, fill: '#FFFFFF', align: 'center', valign: 'middle', maxLines: 1 }),
@@ -116,7 +117,8 @@ function screens() {
           rect([0, 0, W, H], { fill: SLATE }),
           rect([1260, 0, 660, H], { fill: ref('ink') }),
           pattern([1260, 0, 660, H], 'dots', { color: '#FFFFFF12', spacing: 30, size: 1.6 }),
-          rect([1260, 0, 660, 8], { fill: ref('primary') }),
+          sheen([1260, 0, 660, H], { color: '#FFFFFF', strength: 0.16, intensity: 0.45, duration: 6000, delay: 400 }),
+          rect([1260, 0, 660, 8], { fill: ref('primary'), animation: glowPulse({ intensity: 0.4, duration: 3200 }) }),
           image([96, 84, 64, 64], ref('logo'), { id: 'logo', name: 'Logo', fit: 'contain' }),
           text([176, 80, 700, 40], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 30, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           label([176, 120, 700, 28], 'LIVE ON @{{handle}}', { fill: ref('primary') }),
@@ -176,8 +178,9 @@ function overlay() {
         H,
         [
           rect([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { radius: 22, stroke: { color: '#FFFFFF', width: 8, position: 'center' }, shadow: soft }),
+          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.2, band: 0.1, intensity: 0.5, duration: 5200, delay: 300 }),
           rect([cam[0], cam[1] + cam[3] + 16, cam[2], 92], { fill: '#FFFFFF', radius: 16, shadow: soft }),
-          rect([cam[0] + 20, cam[1] + cam[3] + 36, 8, 52], { fill: ref('primary'), radius: 4 }),
+          rect([cam[0] + 20, cam[1] + cam[3] + 36, 8, 52], { fill: ref('primary'), radius: 4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
           text([cam[0] + 44, cam[1] + cam[3] + 26, cam[2] - 64, 44], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 32, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           text([cam[0] + 44, cam[1] + cam[3] + 66, cam[2] - 64, 30], '{{role}}', { id: 'role', name: 'Title line', font: BODY, weight: 500, size: 20, fill: MUTED, maxLines: 1, valign: 'middle' }),
           // follower toast
@@ -237,6 +240,7 @@ function closing() {
       rect([96, 340, 800, 450], { radius: 18, stroke: { color: '#FFFFFFB3', width: 3, position: 'center', dash: [14, 10] }, animation: enter('fade-in', 2) }),
       rect([960, 340, 800, 450], { radius: 18, stroke: { color: '#FFFFFFB3', width: 3, position: 'center', dash: [14, 10] }, animation: enter('fade-in', 3) }),
       ...cardBlock(96, 846, 1664, 1, 3),
+      sheen([96, 846, 1664, 170], { color: '#1D2A3A', blend: 'multiply', strength: 0.1, band: 0.12, intensity: 0.3, duration: 6000, delay: 1800 }),
     ],
     {
       label: CLOSING_SIZES.landscape.label,
@@ -258,6 +262,7 @@ function closing() {
       [
         text([60, v ? 980 : 560, w - 120, 200], '{{headline}}', { id: 'headline', name: 'Headline', font: D, weight: 800, size: 96, lineHeight: 1, letterSpacing: -0.03, fill: '#FFFFFF', align: 'center', maxLines: 2, valign: 'bottom', shadow: { color: '#0000004D', blur: 24, y: 4 }, animation: enter('slide-up', 0) }),
         ...cardBlock(60, v ? 1210 : 800, w - 120, 0.95, 1),
+        sheen([60, v ? 1210 : 800, w - 120, 162], { color: '#1D2A3A', blend: 'multiply', strength: 0.1, band: 0.12, intensity: 0.3, duration: 6000, delay: 1800 }),
       ],
       { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, transparent: true, durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
     );

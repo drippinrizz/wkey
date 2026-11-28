@@ -3,10 +3,18 @@
  * Olive-black field, bone type, acid primary, signal-orange accent. Bebas Neue display + JetBrains Mono labels.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear, panelFields,
-  panelIcons, pattern, poly, radial, rect, ref, rotatorConfig, screenFields, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields,
+  panelIcons, pattern, poly, radial, rect, ref, rotatorConfig, scanlineAnim, screenFields, sheen, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
-import { brackets, chevrons, hazard, reticle, ticks, barcode, chamferPts, segments } from '../deco';
+import { brackets, chevrons, hazard, reticle, ticks, barcode, chamferPts, segments, wedge } from '../deco';
+
+/** A rotating radar beam that sweeps around a reticle centre. `b` is the square reticle box. */
+function radarBeam(b: Box, o: { opacity?: number; duration?: number } = {}): Obj {
+  return wedge(b, linear(90, [0.12, '#00000000'], [1, ref('primary')]), 46, {
+    opacity: o.opacity ?? 0.42,
+    animation: anim('spin', { duration: o.duration ?? 5200, loop: true, easing: 'linear' }),
+  });
+}
 
 export const kit: StyleKit = {
   key: 'tactical',
@@ -69,7 +77,7 @@ function thumbBreach() {
           rect([0, 0, W, H], { fill: linear(0, [0.28, ref('bg')], [0.62, '#00000000']) }),
           rect([0, 0, W, H], { fill: linear(90, [0.6, '#00000000'], [1, '#000000B0']) }),
           ...field(W, H, 40),
-          reticle([640, 40, 640, 640], ref('primary'), { opacity: 0.22 }),
+          reticle([640, 40, 640, 640], ref('primary'), { opacity: 0.22, animation: anim('spin', { duration: 60000, loop: true, easing: 'linear' }) }),
           image([660, 36, 640, 704], ref('photo'), { id: 'photo', name: 'Cutout photo', fit: 'contain', focusY: 1, shadow: { color: '#000000AA', blur: 40, x: -10 } }),
           brackets([648, 48, 600, 560], ref('primary'), 56, 6),
           label([680, 64, 300, 24], 'REC ● CAM 02', { fill: ref('primary'), size: 16 }),
@@ -145,8 +153,9 @@ function thumbDebrief() {
           poly([624, 0, 32, 720], [[0.6, 0], [1, 0], [0.4, 1], [0, 1]], { fill: ref('accent') }),
           brackets([24, 24, 572, 672], ref('ink'), 44, 4, { opacity: 0.7 }),
           brackets([684, 24, 572, 672], ref('ink'), 44, 4, { opacity: 0.7 }),
-          poly([590, 230, 100, 100], chamferPts(100, 100, 18, ['tl', 'br']), { fill: ref('bg') }),
-          text([590, 230, 100, 100], 'VS', { font: D, size: 64, fill: ref('primary'), align: 'center', valign: 'middle', locked: true, maxLines: 1 }),
+          sheen([0, 0, W, 300], { color: '#FFFFFF', strength: 0.3, intensity: 0.5, duration: 5400, delay: 600 }),
+          poly([590, 230, 100, 100], chamferPts(100, 100, 18, ['tl', 'br']), { fill: ref('bg'), animation: glowPulse({ intensity: 0.45, duration: 2600 }) }),
+          text([590, 230, 100, 100], 'VS', { font: D, size: 64, fill: ref('primary'), align: 'center', valign: 'middle', locked: true, maxLines: 1, animation: glowPulse({ intensity: 0.45, duration: 2600 }) }),
           text([62, 44, 400, 60], '{{leftLabel}}', { id: 'leftLabel', name: 'Left label', font: D, size: 56, fill: ref('bg'), transform: 'uppercase', maxLines: 1, background: { fill: ref('ink'), paddingX: 14, paddingY: 0 } }),
           text([726, 44, 400, 60], '{{rightLabel}}', { id: 'rightLabel', name: 'Right label', font: D, size: 56, fill: ref('bg'), transform: 'uppercase', maxLines: 1, background: { fill: ref('primary'), paddingX: 14, paddingY: 0 } }),
           text([40, 380, 1000, 260], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 150, lineHeight: 0.88, fill: ref('ink'), transform: 'uppercase', valign: 'bottom', maxLines: 2, shadow: { color: '#000000', blur: 24, y: 6 } }),
@@ -194,13 +203,14 @@ function streamScreens() {
         [
           ...field(W, H, 60),
           reticle([1060, 150, 780, 780], ref('primary'), { opacity: 0.16, animation: anim('spin', { duration: 60000, loop: true, easing: 'linear' }) }),
+          radarBeam([1140, 230, 620, 620], { opacity: 0.4, duration: 5200 }),
           reticle([1250, 340, 400, 400], ref('ink'), { opacity: 0.08 }),
           brackets([48, 48, W - 96, H - 96], ref('ink'), 70, 4, { opacity: 0.55 }),
           // top bar
           label([96, 84, 640, 28], 'SIG // @{{handle}} // CH 01', { fill: ref('ink'), size: 20, locked: false, id: 'topLeft', name: 'Top label' }),
           widget([1424, 78, 280, 40], 'clock', { id: 'clock', name: 'Clock', font: MONO, size: 24, weight: 700, fill: ref('ink'), align: 'right', config: { format: '12h' } }),
           label([1720, 84, 110, 28], 'LOCAL', { size: 16, align: 'right' }),
-          ticks([96, 128, 1728, 12], LINE, 96, { every: 8 }),
+          ticks([96, 128, 1728, 12], LINE, 96, { every: 8, animation: scanlineAnim({ intensity: 0.4, duration: 2600 }) }),
           // status
           rect([100, 336, 18, 18], { fill: ref('accent'), animation: anim('blink', { duration: 1200, loop: true }) }),
           text([132, 326, 900, 40], '{{code}}', { id: 'code', name: 'Status line', font: MONO, weight: 700, size: 30, fill: ref('primary'), letterSpacing: 0.14, maxLines: 1, transform: 'uppercase' }),
@@ -218,7 +228,7 @@ function streamScreens() {
           text([128, 836, 770, 84], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 72, fill: ref('ink'), maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule' }),
           // socials
           rect([1188, 870, 640, 72], { fill: '#00000066' }),
-          rect([1188, 870, 8, 72], { fill: ref('primary') }),
+          rect([1188, 870, 8, 72], { fill: ref('primary'), animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
           label([1214, 878, 200, 20], 'COMMS', { size: 14, fill: ref('primary') }),
           widget([1214, 898, 590, 40], 'rotator', { id: 'socials', name: 'Socials', font: MONO, size: 28, weight: 700, fill: ref('ink'), align: 'left', transform: 'uppercase', letterSpacing: 0.06, config: rotatorConfig(4000) }),
           // bottom furniture
@@ -266,7 +276,8 @@ function overlay() {
           label([cam[0] + 14, cam[1] + 10, 200, 22], 'CAM 01 ●', { fill: ref('primary'), size: 16 }),
           // name plate (above cam)
           poly([cam[0] - 16, cam[1] - 92, 420, 58], chamferPts(420, 58, 16, ['tr']), { fill: ref('bg') }),
-          rect([cam[0] - 16, cam[1] - 92, 8, 58], { fill: ref('primary') }),
+          sheen([cam[0] - 16, cam[1] - 92, 420, 58], { color: '#FFFFFF', strength: 0.22, intensity: 0.55, duration: 5200, delay: 400 }),
+          rect([cam[0] - 16, cam[1] - 92, 8, 58], { fill: ref('primary'), animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
           text([cam[0] + 8, cam[1] - 90, 300, 54], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 48, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           text([cam[0] + 300, cam[1] - 82, 92, 38], '{{role}}', { id: 'role', name: 'Role tag', font: MONO, weight: 700, size: 18, fill: ref('bg'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', background: { fill: ref('accent'), paddingX: 8, paddingY: 4 } }),
           // socials strip under the plate
@@ -329,9 +340,10 @@ function webcam() {
           brackets([cam[0] - 18, cam[1] - 18, cam[2] + 36, cam[3] + 36], ref('primary'), 60, 6),
           label([cam[0] + 16, cam[1] + 12, 160, 20], 'CAM ● 1080', { size: 14, fill: ref('primary') }),
           label([cam[0] + cam[2] - 176, cam[1] + 12, 160, 20], 'ISO 800', { size: 14, align: 'right' }),
-          ticks([cam[0] + 40, cam[1] + cam[3] - 26, cam[2] - 80, 12], '#E8E4D855', 50, { every: 10 }),
+          ticks([cam[0] + 40, cam[1] + cam[3] - 26, cam[2] - 80, 12], '#E8E4D855', 50, { every: 10, animation: scanlineAnim({ intensity: 0.4, duration: 2600 }) }),
           poly([cam[0] - 18, cam[1] + cam[3] + 26, 430, 60], chamferPts(430, 60, 16, ['tr']), { fill: ref('bg') }),
-          rect([cam[0] - 18, cam[1] + cam[3] + 26, 8, 60], { fill: ref('primary') }),
+          sheen([cam[0] - 18, cam[1] + cam[3] + 26, 430, 60], { color: '#FFFFFF', strength: 0.22, intensity: 0.55, duration: 5200, delay: 400 }),
+          rect([cam[0] - 18, cam[1] + cam[3] + 26, 8, 60], { fill: ref('primary'), animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
           text([cam[0] + 6, cam[1] + cam[3] + 28, 270, 56], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 50, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           text([cam[0] + 284, cam[1] + cam[3] + 38, 120, 36], '{{tag}}', { id: 'tag', name: 'Tag', font: MONO, weight: 700, size: 16, fill: ref('bg'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, background: { fill: ref('accent'), paddingX: 8, paddingY: 6 } }),
           ...hazard([cam[0] + 430, cam[1] + cam[3] + 46, cam[2] - 412, 20], ref('accent'), '#1A1D16', 22),
@@ -380,6 +392,7 @@ function closing() {
       text([1100, 140, 380, 70], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 64, fill: ref('bg'), align: 'right', valign: 'middle', transform: 'uppercase', maxLines: 1, background: { fill: ref('primary'), paddingX: 18, paddingY: 2 }, animation: enter('slide-left', 4) }),
       text([1100, 232, 380, 36], '{{cta2}}', { id: 'cta2', name: 'Secondary line', font: MONO, weight: 700, size: 22, fill: ref('ink'), align: 'right', transform: 'uppercase', letterSpacing: 0.1, maxLines: 1, animation: enter('fade-in', 5) }),
       ...hazard([96, 948, 420, 16], ref('accent'), '#1A1D16', 22).map((l) => ({ ...l, animation: enter('slide-right', 5) })),
+      sheen([40, 40, 1840, 1000], { color: '#FFFFFF', strength: 0.16, intensity: 0.5, duration: 6000, delay: 1800 }),
       ticks([1280, 940, 480, 24], LINE, 40, { every: 10 }),
     ],
     {
@@ -422,7 +435,7 @@ function closing() {
       image([90, 110, 260, 260], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'hexagon', animation: enter('scale-in', 0) }),
       label([390, 150, 600, 30], 'DEBRIEF // @{{handle}}', { fill: ref('primary'), size: 24, animation: enter('fade-in', 1) }),
       text([386, 190, 620, 150], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: 120, lineHeight: 0.9, fill: ref('ink'), transform: 'uppercase', maxLines: 2, valign: 'top', animation: enter('slide-left', 1) }),
-      reticle([290, 380, 500, 500], ref('primary'), { opacity: 0.12 }),
+      reticle([290, 380, 500, 500], ref('primary'), { opacity: 0.12, animation: anim('spin', { duration: 60000, loop: true, easing: 'linear' }) }),
       text([90, 520, 900, 220], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 220, fill: ref('primary'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('scale-in', 2) }),
       text([90, 760, 900, 44], '{{cta2}}', { id: 'cta2', name: 'Secondary line', font: MONO, weight: 700, size: 30, fill: ref('ink'), align: 'center', transform: 'uppercase', letterSpacing: 0.1, maxLines: 1, animation: enter('fade-in', 3) }),
       ...hazard([90, 920, 900, 18], ref('accent'), '#1A1D16', 24),
@@ -460,8 +473,9 @@ function banner() {
       [
         ...field(w, h, Math.round(48 * u)),
         text([0, cy - ch * 0.9, w, ch * 2.8], '{{name}}', { font: D, size: ch * 2.6, fill: '#E8E4D808', align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, locked: true, name: 'Ghost name' }),
-        reticle([cx + cw - ch * 1.05, cy - ch * 0.2, ch * 1.4, ch * 1.4], ref('primary'), { opacity: 0.16 }),
+        reticle([cx + cw - ch * 1.05, cy - ch * 0.2, ch * 1.4, ch * 1.4], ref('primary'), { opacity: 0.16, animation: anim('spin', { duration: 60000, loop: true, easing: 'linear' }) }),
         brackets([cx, cy, cw, ch], ref('ink'), 50 * u, 4 * u, { opacity: 0.5 }),
+        sheen([cx, cy, cw, ch], { color: '#FFFFFF', strength: 0.16, intensity: 0.3, duration: 6400 }),
         label([cx + 30 * u, cy + 26 * u, cw * 0.6, 24 * u], 'SIG // @{{handle}}', { fill: ref('primary'), size: 20 * u }),
         text([cx + 26 * u, cy + 60 * u, cw * 0.66, 170 * u], '{{name}}', { id: 'name', name: 'Name', font: D, size: 170 * u, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle' }),
         text([cx + 30 * u, cy + 236 * u, cw * 0.62, 40 * u], '{{tagline}}', { id: 'tagline', name: 'Tagline', font: MONO, weight: 400, size: 24 * u, fill: BONE_DIM, maxLines: 1 }),
@@ -512,7 +526,7 @@ function panels() {
         [
           poly([0, 0, W, H], chamferPts(W, H, 14, ['tr', 'bl']), { fill: ref('bg') }),
           pattern([0, 0, W, H], 'grid', { color: '#E8E4D80F', spacing: 16 }),
-          rect([0, 14, 6, H - 28], { fill: ref('primary') }),
+          rect([0, 14, 6, H - 28], { fill: ref('primary'), animation: glowPulse({ intensity: 0.3, duration: 3200 }) }),
           rect([22, 22, 56, 56], { fill: '#00000040' }),
           brackets([22, 22, 56, 56], ref('primary'), 12, 2),
           ...panelIcons([34, 34, 32, 32], ref('primary')),

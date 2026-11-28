@@ -3,8 +3,8 @@
  * Ink-black page, bone type, acid primary used sparingly, champagne accent. Fraunces + DM Serif Display, Inter Tight, JetBrains Mono folios.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear,
-  pattern, rect, ref, rotatorConfig, screenFields, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, driftAnim, enter, image, linear,
+  pattern, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
 
 export const kit: StyleKit = {
@@ -59,6 +59,7 @@ function thumbCover() {
           image([560, 110, 640, 610], ref('photo'), { id: 'photo', name: 'Photo', fit: 'contain', focusY: 1, filters: { grayscale: 1, contrast: 1.1 } }),
           rect([0, 0, W, H], { fill: linear(90, [0.45, '#00000000'], [1, '#000000D9']) }),
           text([30, 0, 1220, 220], '{{masthead}}', { id: 'masthead', name: 'Masthead', font: D, weight: 900, size: 210, letterSpacing: -0.04, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle' }),
+          sheen([30, 0, 1220, 220], { color: '#FFFFFF', strength: 0.14, band: 0.1, intensity: 0.35, duration: 6500, delay: 600 }),
           hair([48, 220, 1184, 1]),
           folio([48, 228, 500, 30], 'No. {{issue}} — Winter Issue', { locked: false, id: 'folio', name: 'Folio' }),
           folio([732, 228, 500, 30], '@{{handle}}', { align: 'right' }),
@@ -106,6 +107,7 @@ function thumbFeature() {
           text([56, 460, 560, 200], '{{title}}', { id: 'title', name: 'Headline', font: D, weight: 400, italic: true, size: 62, lineHeight: 1.0, fill: ref('ink'), maxLines: 3, valign: 'bottom' }),
           rect([680, 96, 520, 480], { stroke: { color: HAIR, width: 1, position: 'center' } }),
           image([696, 112, 488, 448], ref('photo'), { id: 'photo', name: 'Photo', filters: { grayscale: 1, contrast: 1.25 } }),
+          sheen([680, 96, 520, 480], { color: '#FFFFFF', strength: 0.16, band: 0.1, intensity: 0.35, duration: 6200, delay: 500 }),
           rect([696, 112, 10, 448], { fill: ref('primary') }),
           text([680, 590, 520, 36], '{{caption}}', { id: 'caption', name: 'Caption', font: D, weight: 400, italic: true, size: 24, fill: DIM, maxLines: 1, valign: 'middle' }),
           grain(W, H),
@@ -158,7 +160,8 @@ function screens() {
           widget([1260, 92, 580, 36], 'clock', { id: 'clock', name: 'Clock', font: MONO, weight: 400, size: 18, fill: DIM, align: 'right', letterSpacing: 0.14, config: { format: '12h' } }),
           text([84, 300, 1100, 46], '{{section}}', { id: 'section', name: 'Section label', font: D, weight: 400, italic: true, size: 40, fill: ref('accent'), maxLines: 1, valign: 'middle' }),
           text([76, 350, 1140, 340], '{{headline}}', { id: 'headline', name: 'Headline', font: D, weight: 900, size: 190, lineHeight: 0.92, letterSpacing: -0.03, fill: ref('ink'), maxLines: 2, valign: 'top' }),
-          rect([84, 730, 80, 4], { fill: ref('primary') }),
+          sheen([76, 320, 1140, 420], { color: '#FFFFFF', strength: 0.12, band: 0.1, intensity: 0.45, duration: 6500, delay: 500 }),
+          rect([84, 730, 80, 4], { fill: ref('primary'), animation: driftAnim({ intensity: 0.12, duration: 12000 }) }),
           text([84, 760, 1060, 100], '{{subline}}', { id: 'subline', name: 'Subline', font: BODY, weight: 400, size: 34, lineHeight: 1.35, fill: DIM, maxLines: 2, valign: 'top' }),
           // right column
           folio([1280, 300, 520, 30], 'Begins in', { visibleWhen: 'showCountdown' }),
@@ -206,7 +209,8 @@ function overlay() {
         H,
         [
           rect([cam[0] - 12, cam[1] - 12, cam[2] + 24, cam[3] + 24], { stroke: { color: ref('ink'), width: 1.5, position: 'center' } }),
-          rect([cam[0] - 12, cam[1] - 12, 6, 70], { fill: ref('primary') }),
+          sheen([cam[0], cam[1], cam[2], cam[3]], { color: '#FFFFFF', strength: 0.18, band: 0.1, intensity: 0.5, duration: 5200, delay: 300 }),
+          rect([cam[0] - 12, cam[1] - 12, 6, 70], { fill: ref('primary'), animation: driftAnim({ intensity: 0.14, duration: 10000 }) }),
           rect([cam[0] - 12, cam[1] + cam[3] + 12, cam[2] + 24, 84], { fill: alpha('#0B0B0C', 0.9) }),
           text([cam[0] + 8, cam[1] + cam[3] + 20, cam[2] - 16, 44], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 34, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
           text([cam[0] + 8, cam[1] + cam[3] + 62, cam[2] - 16, 28], 'Fig. 1 — {{caption}}', { id: 'caption', name: 'Caption', font: D, weight: 400, italic: true, size: 20, fill: DIM, maxLines: 1, valign: 'middle' }),
@@ -263,6 +267,7 @@ function closing() {
       rect([1480, 190, 80, 3], { fill: ref('primary'), animation: enter('slide-left', 4) }),
       hair([96, 940, 1728, 1]),
       text([96, 952, 1300, 50], '{{cta2}}', { id: 'cta2', name: 'Small line', font: D, weight: 400, italic: true, size: 30, fill: DIM, maxLines: 1, valign: 'middle', animation: enter('fade-in', 5) }),
+      sheen([90, 130, 1300, 700], { color: '#FFFFFF', strength: 0.1, band: 0.1, intensity: 0.3, duration: 6500, delay: 1800 }),
       grain(1920, 1080),
     ],
     {
@@ -293,6 +298,7 @@ function closing() {
         text([240, top + (v ? 690 : 460), 600, 70], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, weight: 700, size: 60, fill: ref('primary'), maxLines: 1, valign: 'middle', animation: enter('fade-in', 2) }),
         text([240, top + (v ? 760 : 530), w - 300, 60], '{{cta2}}', { id: 'cta2', name: 'Small line', font: D, weight: 400, italic: true, size: 28, lineHeight: 1.1, fill: DIM, maxLines: 2, valign: 'top', animation: enter('fade-in', 3) }),
         hair([60, top + (v ? 880 : 650), w - 120, 1]),
+        sheen([60, top, w - 120, v ? 900 : 700], { color: '#FFFFFF', strength: 0.1, band: 0.1, intensity: 0.3, duration: 6500, delay: 1800 }),
         grain(w, h),
       ],
       { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
@@ -330,6 +336,7 @@ function banner() {
         folio([cx, cy + 18 * u, cw * 0.6, 30 * u], 'Est. 2026 — @{{handle}}', { size: 16 * u }),
         folio([cx + cw * 0.4, cy + 18 * u, cw * 0.6, 30 * u], '{{schedule}}', { size: 16 * u, align: 'right', locked: false, id: 'schedule', name: 'Schedule', fill: ref('primary') }),
         text([cx - 6 * u, cy + 60 * u, cw, 210 * u], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 900, size: 220 * u, letterSpacing: -0.04, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
+        sheen([cx, cy + 60 * u, cw, 210 * u], { color: '#FFFFFF', strength: 0.1, band: 0.12, intensity: 0.25, duration: 6800, delay: 600 }),
         hair([cx, cy + 290 * u, cw, Math.max(1, u)]),
         text([cx, cy + 306 * u, cw * 0.8, 50 * u], '{{tagline}}', { id: 'tagline', name: 'Tagline', font: D, weight: 400, italic: true, size: 34 * u, fill: DIM, maxLines: 1, valign: 'middle' }),
         grain(w, h),

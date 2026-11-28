@@ -166,6 +166,56 @@ export const anim = (preset: string, o: { duration?: number; delay?: number; loo
 export const enter = (preset: string, i: number, o: { duration?: number; base?: number; step?: number; intensity?: number; easing?: string } = {}) =>
   anim(preset, { duration: o.duration ?? 700, delay: (o.base ?? 150) + i * (o.step ?? 140), easing: o.easing ?? 'ease-out', intensity: o.intensity ?? 0.3 });
 
+/* ------------------------------------------------------------------ premium loop motion
+ *
+ * Ambient loops that give paid templates their "it moves" feel. Attach to accents, frames and
+ * decoration — never body copy. Scale `intensity` by the template's value so motion reads like
+ * rarity: free/cheap stay quiet (~0.2–0.3), mid tiers ~0.4–0.6, top packs/overlays ~0.7–1.0.
+ * All settle to rest under prefers-reduced-motion (the renderer returns the static frame).
+ */
+
+/** A light band that crosses a layer then dwells — premium sheen. Pair with `sheen()` or any gradient. */
+export const sweepAnim = (o: { duration?: number; delay?: number; intensity?: number; easing?: string } = {}): Obj =>
+  anim('sweep', { duration: o.duration ?? 4600, delay: o.delay ?? 0, loop: true, easing: o.easing ?? 'ease-in-out', intensity: o.intensity ?? 0.5 });
+
+/** Slow 2D orbit for scenery / neon decor — the calm, expensive-looking drift. */
+export const driftAnim = (o: { duration?: number; delay?: number; intensity?: number } = {}): Obj =>
+  anim('drift', { duration: o.duration ?? 9000, delay: o.delay ?? 0, loop: true, easing: 'ease-in-out', intensity: o.intensity ?? 0.5 });
+
+/** Breathing scale + alpha for glowing badges / dots. Give the layer a glow shadow for the full effect. */
+export const glowPulse = (o: { duration?: number; delay?: number; intensity?: number } = {}): Obj =>
+  anim('pulse-glow', { duration: o.duration ?? 2600, delay: o.delay ?? 0, loop: true, easing: 'ease-in-out', intensity: o.intensity ?? 0.6 });
+
+/** CRT brightness flicker with a hair of roll — for scanline / HUD decor. */
+export const scanlineAnim = (o: { duration?: number; delay?: number; intensity?: number } = {}): Obj =>
+  anim('scanline', { duration: o.duration ?? 2400, delay: o.delay ?? 0, loop: true, easing: 'linear', intensity: o.intensity ?? 0.5 });
+
+/**
+ * A decorative light-sweep band: a transparent → highlight → transparent gradient that sweeps
+ * across `b` on a `screen` blend (so it glows over dark surfaces). One-liner premium polish.
+ */
+export function sheen(
+  b: Box,
+  o: { color?: string; angle?: number; strength?: number; band?: number; duration?: number; delay?: number; intensity?: number; blend?: string; opacity?: number } = {},
+): Obj {
+  const color = o.color ?? '#FFFFFF';
+  const band = o.band ?? 0.12;
+  const s = Math.max(0, Math.min(1, o.strength ?? 0.5));
+  return rect(b, {
+    fill: linear(
+      o.angle ?? 20,
+      [0, alpha(color, 0)],
+      [Math.max(0, 0.5 - band), alpha(color, 0)],
+      [0.5, alpha(color, s)],
+      [Math.min(1, 0.5 + band), alpha(color, 0)],
+      [1, alpha(color, 0)],
+    ),
+    blend: o.blend ?? 'screen',
+    ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+    animation: sweepAnim({ duration: o.duration, delay: o.delay, intensity: o.intensity }),
+  });
+}
+
 /* ------------------------------------------------------------------ fields */
 
 type FieldGroup = 'content' | 'brand' | 'style' | 'media' | 'widget';

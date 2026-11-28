@@ -187,6 +187,56 @@
           "chamfer": 0
         },
         {
+          "id": "d03",
+          "x": 779.2,
+          "y": 0,
+          "width": 380.8,
+          "height": 480,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "jp",
           "name": "Vertical Japanese",
           "x": 1050,
@@ -216,7 +266,7 @@
           "skewX": 0
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 40,
           "y": 40,
           "width": 709.2,
@@ -235,7 +285,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 40,
           "y": 54,
           "width": 560,
@@ -366,7 +416,7 @@
           }
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 569.2,
           "y": 270,
           "width": 160,
@@ -390,7 +440,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "name": "Stamp",
           "x": 591.6,
           "y": 292.4,
@@ -420,7 +470,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 40,
           "y": 436,
           "width": 709.2,
@@ -525,6 +575,56 @@
           "chamfer": 0
         },
         {
+          "id": "d03",
+          "x": 1527.3600000000001,
+          "y": 0,
+          "width": 1032.6399999999999,
+          "height": 1440,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "jp",
           "name": "Vertical Japanese",
           "x": 1936.675,
@@ -554,7 +654,7 @@
           "skewX": 0
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 507,
           "y": 508,
           "width": 988.635,
@@ -573,7 +673,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 507,
           "y": 522.805,
           "width": 773,
@@ -704,7 +804,7 @@
           }
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 1305.285,
           "y": 751.225,
           "width": 169.20000000000002,
@@ -728,7 +828,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "name": "Stamp",
           "x": 1328.9730000000002,
           "y": 774.913,
@@ -758,7 +858,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 507,
           "y": 926.77,
           "width": 988.635,
@@ -880,6 +980,56 @@
           "chamfer": 0
         },
         {
+          "id": "d03",
+          "x": 1092.8,
+          "y": 0,
+          "width": 367.20000000000005,
+          "height": 500,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6400,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.3
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "jp",
           "name": "Vertical Japanese",
           "x": 1344.5,
@@ -909,7 +1059,7 @@
           "skewX": 0
         },
         {
-          "id": "d03",
+          "id": "d04",
           "x": 380,
           "y": 40,
           "width": 681.3,
@@ -928,7 +1078,7 @@
           "chamfer": 0
         },
         {
-          "id": "d04",
+          "id": "d05",
           "x": 380,
           "y": 54.7,
           "width": 540,
@@ -1059,7 +1209,7 @@
           }
         },
         {
-          "id": "d05",
+          "id": "d06",
           "x": 872.3,
           "y": 281.5,
           "width": 168,
@@ -1083,7 +1233,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "name": "Stamp",
           "x": 895.8199999999999,
           "y": 305.02,
@@ -1113,7 +1263,7 @@
           "skewX": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 380,
           "y": 455.8,
           "width": 681.3,

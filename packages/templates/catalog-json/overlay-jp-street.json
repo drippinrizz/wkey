@@ -107,6 +107,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3000,
+            "delay": 200,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.7
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {
@@ -238,6 +246,56 @@
           "chamfer": 0
         },
         {
+          "id": "d06",
+          "x": 1330,
+          "y": 382,
+          "width": 380,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 4600,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.8
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
           "id": "handle",
           "name": "Handle",
           "x": 1350,
@@ -270,7 +328,7 @@
           "skewX": 0
         },
         {
-          "id": "d06",
+          "id": "d07",
           "x": 1710,
           "y": 382,
           "width": 146,
@@ -289,7 +347,7 @@
           "chamfer": 0
         },
         {
-          "id": "d07",
+          "id": "d08",
           "x": 1710,
           "y": 382,
           "width": 146,
@@ -327,7 +385,7 @@
           "skewX": 0
         },
         {
-          "id": "d08",
+          "id": "d09",
           "x": 60,
           "y": 960,
           "width": 560,
@@ -353,7 +411,57 @@
           "chamfer": 0
         },
         {
-          "id": "d09",
+          "id": "d10",
+          "x": 60,
+          "y": 960,
+          "width": 560,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5200,
+            "delay": 1000,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.75
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF33"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d11",
           "x": 60,
           "y": 960,
           "width": 140,
@@ -372,7 +480,7 @@
           "chamfer": 0
         },
         {
-          "id": "d10",
+          "id": "d12",
           "x": 60,
           "y": 958,
           "width": 140,
@@ -400,7 +508,7 @@
           "skewX": 0
         },
         {
-          "id": "d11",
+          "id": "d13",
           "x": 60,
           "y": 1000,
           "width": 140,

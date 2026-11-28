@@ -214,6 +214,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "vector",
           "path": "M50 0C82 18 94 58 52 100C50 70 50 40 50 0Z M48 0C16 18 6 58 48 100C50 70 50 40 48 0Z",
           "viewBox": [
@@ -238,6 +246,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
           "type": "vector",
           "path": "M49 6L51 6L51 96L49 96Z",
           "viewBox": [
@@ -325,6 +341,56 @@
         },
         {
           "id": "d10",
+          "x": 40,
+          "y": 40,
+          "width": 440,
+          "height": 90,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 5000,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.7
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFF8EE38"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFF8EE00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFF8EE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d11",
           "x": 54,
           "y": 54,
           "width": 62,
@@ -334,6 +400,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2400,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.7
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -343,7 +417,7 @@
           "chamfer": 0
         },
         {
-          "id": "d11",
+          "id": "d12",
           "x": 69,
           "y": 70,
           "width": 32,
@@ -353,6 +427,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 2400,
+            "delay": 300,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.7
+          },
           "type": "vector",
           "path": "M12 21l-1.4-1.3C5.4 15 2 12 2 8.3C2 5.3 4.3 3 7.3 3c1.7 0 3.4.8 4.7 2.1C13.3 3.8 15 3 16.7 3C19.7 3 22 5.3 22 8.3c0 3.7-3.4 6.7-8.6 11.4Z",
           "viewBox": [
@@ -365,7 +447,7 @@
           "fillRule": "nonzero"
         },
         {
-          "id": "d12",
+          "id": "d13",
           "x": 132,
           "y": 48,
           "width": 320,
@@ -423,7 +505,7 @@
           }
         },
         {
-          "id": "d13",
+          "id": "d14",
           "x": 40,
           "y": 990,
           "width": 620,
@@ -448,7 +530,7 @@
           "chamfer": 0
         },
         {
-          "id": "d14",
+          "id": "d15",
           "x": 60,
           "y": 1002,
           "width": 36,
@@ -531,7 +613,7 @@
           }
         },
         {
-          "id": "d15",
+          "id": "d16",
           "x": 1870,
           "y": 965,
           "width": 50,

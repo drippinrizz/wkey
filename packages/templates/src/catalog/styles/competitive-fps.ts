@@ -3,8 +3,8 @@
  * Gunmetal field, white type, red primary, amber accent. Russo One display (slanted) + Chakra Petch.
  */
 import {
-  F, GUIDES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, linear, panelFields, panelIcons,
-  pattern, poly, radial, rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields, panelIcons,
+  pattern, poly, radial, rect, ref, rotatorConfig, scanlineAnim, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { chamferPts, slantPts, chevrons, frame, segments, ticks } from '../deco';
 
@@ -96,10 +96,11 @@ function thumbClutch() {
           image([700, 40, 620, 680], ref('photo'), { id: 'photo', name: 'Cutout photo', fit: 'contain', focusY: 1, shadow: { color: alpha('#FF3B3B', 0.9), blur: 60 } }),
           text([40, 60, 700, 300], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 300, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'bottom', stroke: { color: ref('bg'), width: 6 }, shadow: { color: '#000000CC', blur: 0, x: 12, y: 12 } }),
           plate([24, 370, 700, 140], ref('primary')),
+          sheen([24, 370, 700, 140], { color: '#FFFFFF', strength: 0.32, intensity: 0.5, duration: 3200 }),
           text([60, 376, 640, 128], '{{title2}}', { id: 'title2', name: 'Second line', font: D, size: 120, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           ...feedRow(40, 548, 420, '{{handle}}', '{{feed1}}'),
           ...feedRow(40, 600, 420, '{{handle}}', '{{feed2}}'),
-          chevrons([1110, 52, 120, 40], ref('accent'), 3),
+          chevrons([1110, 52, 120, 40], ref('accent'), 3, { animation: glowPulse({ intensity: 0.5, duration: 2000 }) }),
         ],
         { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
       ),
@@ -138,8 +139,8 @@ function thumbRank() {
           rect([0, 0, W, H], { fill: radial(0.3, 0.45, 0.5, [0, '#FFFFFF14'], [1, '#00000000']) }),
           vec([180, 140, 220, 264], emblemPath(1), [0, 0, 100, 120], { fill: '#8C8C86', fillRule: 'evenodd' }),
           tag([140, 420, 300, 40], '{{fromLabel}}', { fill: '#8C8C86', size: 30, align: 'center', locked: false, id: 'fromLabel', name: 'From' }),
-          chevrons([540, 230, 200, 90], ref('ink'), 3, { opacity: 0.9 }),
-          vec([840, 90, 300, 360], emblemPath(3), [0, 0, 100, 120], { fill: ref('accent'), fillRule: 'evenodd', shadow: { color: alpha('#FFB020', 0.7), blur: 50 } }),
+          chevrons([540, 230, 200, 90], ref('ink'), 3, { opacity: 0.9, animation: glowPulse({ intensity: 0.45, duration: 1800, delay: 400 }) }),
+          vec([840, 90, 300, 360], emblemPath(3), [0, 0, 100, 120], { fill: ref('accent'), fillRule: 'evenodd', shadow: { color: alpha('#FFB020', 0.7), blur: 50 }, animation: glowPulse({ intensity: 0.5, duration: 2400 }) }),
           tag([840, 460, 300, 44], '{{toLabel}}', { fill: ref('ink'), size: 36, align: 'center', locked: false, id: 'toLabel', name: 'To' }),
           plate([20, 548, 1020, 140], ref('bg')),
           text([60, 552, 950, 132], '{{title}}', { id: 'title', name: 'Headline', font: D, size: 104, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
@@ -198,10 +199,10 @@ function screens() {
           tag([96, 330, 700, 40], '{{subline}}', { locked: false, id: 'subline', name: 'Subline', size: 26, fill: DIM, letterSpacing: 0.06, maxLines: 1 }),
           text([80, 380, 1500, 260], '{{headline}}', { id: 'headline', name: 'Headline', font: D, size: 230, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle', shadow: { color: '#000000', blur: 0, x: 10, y: 10 } }),
           rect([96, 664, 220, 10], { fill: ref('primary') }),
-          rect([326, 664, 60, 10], { fill: ref('accent') }),
+          rect([326, 664, 60, 10], { fill: ref('accent'), animation: glowPulse({ intensity: 0.6, duration: 2000, delay: 300 }) }),
           // countdown / schedule plate
           plate([80, 740, 760, 170], alpha('#0D0F12', 0.92)),
-          poly([80, 740, 60, 170], slantPts(60, 51), { fill: ref('primary') }),
+          poly([80, 740, 60, 170], slantPts(60, 51), { fill: ref('primary'), animation: glowPulse({ intensity: 0.6, duration: 2400 }) }),
           text([170, 752, 600, 40], '{{status}}', { id: 'status', name: 'Status label', font: BODY, weight: 700, size: 26, fill: ref('primary'), letterSpacing: 0.2, maxLines: 1, valign: 'middle', transform: 'uppercase' }),
           widget([160, 792, 620, 110], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 104, fill: ref('ink'), align: 'left', config: countdownConfig('LIVE'), visibleWhen: 'showCountdown' }),
           text([170, 800, 640, 96], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 58, fill: ref('ink'), skewX: SKEW, maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule' }),
@@ -212,7 +213,7 @@ function screens() {
           vec([1268, 936, 28, 28], ICONS.play, [0, 0, 24, 24], { fill: ref('primary') }),
           widget([1310, 922, 500, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, size: 28, weight: 700, fill: ref('ink'), align: 'left', transform: 'uppercase', letterSpacing: 0.06, config: rotatorConfig(4000) }),
           tag([80, 990, 900, 30], 'SERVER NA-EAST   ·   TICK 128   ·   PING 12MS', { size: 16, fill: '#F2F2EE55' }),
-          segments([1240, 1000, 600, 6], '#F2F2EE22', 24, 6),
+          segments([1240, 1000, 600, 6], '#F2F2EE22', 24, 6, { animation: scanlineAnim({ intensity: 0.55, duration: 2600, delay: 500 }) }),
         ],
         { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
       ),
@@ -256,7 +257,7 @@ function overlay() {
           poly([cam[0] + cam[2] - 110, cam[1] + cam[3] + 2, 120, 8], slantPts(120, 6), { fill: ref('primary') }),
           // name plate
           plate([cam[0] + 20, cam[1] - 70, 400, 52], alpha('#0D0F12', 0.92)),
-          poly([cam[0] + 20, cam[1] - 70, 40, 52], slantPts(40, 15), { fill: ref('primary') }),
+          poly([cam[0] + 20, cam[1] - 70, 40, 52], slantPts(40, 15), { fill: ref('primary'), animation: glowPulse({ intensity: 0.22, duration: 3200 }) }),
           text([cam[0] + 70, cam[1] - 70, 330, 52], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 34, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           plate([cam[0] + 400, cam[1] - 70, 160, 52], ref('accent')),
           text([cam[0] + 420, cam[1] - 70, 120, 52], '{{record}}', { id: 'record', name: 'Record', font: BODY, weight: 700, size: 22, fill: ref('bg'), align: 'center', valign: 'middle', maxLines: 1 }),
@@ -309,12 +310,13 @@ function webcam() {
         H,
         [
           poly([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], chamferPts(cam[2] + 16, cam[3] + 16, 30, ['tr', 'bl']), { fill: '#00000000', stroke: { color: ref('primary'), width: 5 } }),
-          poly([cam[0] + cam[2] - 150, cam[1] - 20, 170, 12], slantPts(170, 8), { fill: ref('ink') }),
-          poly([cam[0] - 20, cam[1] + cam[3] + 8, 140, 12], slantPts(140, 8), { fill: ref('ink') }),
+          poly([cam[0] + cam[2] - 150, cam[1] - 20, 170, 12], slantPts(170, 8), { fill: ref('ink'), animation: glowPulse({ intensity: 0.8, duration: 1800 }) }),
+          poly([cam[0] - 20, cam[1] + cam[3] + 8, 140, 12], slantPts(140, 8), { fill: ref('ink'), animation: glowPulse({ intensity: 0.8, duration: 2000, delay: 450 }) }),
           plate([cam[0] + 40, cam[1] + cam[3] + 30, 380, 56], alpha('#0D0F12', 0.94)),
-          poly([cam[0] + 40, cam[1] + cam[3] + 30, 44, 56], slantPts(44, 17), { fill: ref('primary') }),
+          sheen([cam[0] + 40, cam[1] + cam[3] + 30, 380, 56], { color: '#FFFFFF', strength: 0.3, intensity: 0.85, duration: 2600 }),
+          poly([cam[0] + 40, cam[1] + cam[3] + 30, 44, 56], slantPts(44, 17), { fill: ref('primary'), animation: glowPulse({ intensity: 0.9, duration: 2200, delay: 200 }) }),
           text([cam[0] + 96, cam[1] + cam[3] + 30, 300, 56], '{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 36, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
-          plate([cam[0] + 400, cam[1] + cam[3] + 30, 160, 56], ref('primary'), { visibleWhen: 'showTimer' }),
+          plate([cam[0] + 400, cam[1] + cam[3] + 30, 160, 56], ref('primary'), { visibleWhen: 'showTimer', animation: glowPulse({ intensity: 0.75, duration: 2800, delay: 600 }) }),
           widget([cam[0] + 420, cam[1] + cam[3] + 32, 124, 52], 'session-timer', { id: 'timer', name: 'Session timer', font: D, size: 26, fill: ref('ink'), align: 'center', config: { format: 'hh:mm:ss' }, visibleWhen: 'showTimer' }),
         ],
         { label: '1080p canvas', platforms: ['obs', 'twitch', 'kick'], transparent: true, guides: [{ label: 'Webcam', x: cam[0], y: cam[1], width: cam[2], height: cam[3], kind: 'webcam' }] },
@@ -353,6 +355,7 @@ function closing() {
       text([1150, 120, 330, 80], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 50, fill: ref('ink'), skewX: SKEW, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('slide-left', 3) }),
       tag([1100, 214, 400, 34], '@{{handle}}', { fill: ref('ink'), size: 24, align: 'right', animation: enter('fade-in', 4) }),
       tag([96, 940, 1000, 40], '{{cta2}}', { fill: DIM, size: 24, animation: enter('fade-in', 5) }),
+      sheen([0, 0, 1920, 1080], { color: '#FFFFFF', strength: 0.16, intensity: 0.5, duration: 5200, delay: 1600 }),
     ],
     {
       label: CLOSING_SIZES.landscape.label,
@@ -381,6 +384,7 @@ function closing() {
         plate([w / 2 - 300, top + (v ? 680 : 590), 600, 110], ref('primary'), { animation: enter('scale-in', 2) }),
         text([w / 2 - 260, top + (v ? 680 : 590), 520, 110], '{{cta}}', { id: 'cta', name: 'Call to action', font: D, size: 70, fill: ref('ink'), skewX: SKEW, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, animation: enter('scale-in', 2) }),
         tag([60, top + (v ? 810 : 720), w - 120, 44], '@{{handle}}  ·  {{cta2}}', { fill: DIM, size: 26, align: 'center', animation: enter('fade-in', 3) }),
+        sheen([0, 0, w, h], { color: '#FFFFFF', strength: 0.14, intensity: 0.5, duration: 5600, delay: 1800 }),
       ],
       {
         label: CLOSING_SIZES[id].label,
@@ -424,7 +428,7 @@ function panels() {
         [
           poly([0, 8, W, H - 16], slantPts(W, 18), { fill: ref('bg') }),
           pattern([0, 8, W, H - 16], 'diagonal', { color: '#FFFFFF08', spacing: 8, size: 1 }),
-          poly([4, 8, 70, H - 16], slantPts(70, 18), { fill: ref('primary') }),
+          poly([4, 8, 70, H - 16], slantPts(70, 18), { fill: ref('primary'), animation: glowPulse({ intensity: 0.22, duration: 3400 }) }),
           ...panelIcons([24, 32, 36, 36], ref('ink')),
           text([94, 8, 200, H - 16], '{{title}}', { id: 'title', name: 'Title', font: D, size: 38, fill: ref('ink'), skewX: SKEW, transform: 'uppercase', maxLines: 1, valign: 'middle' }),
           poly([240, H - 14, 70, 6], slantPts(70, 4), { fill: ref('accent') }),

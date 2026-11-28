@@ -186,6 +186,56 @@
         },
         {
           "id": "d03",
+          "x": 0,
+          "y": 0,
+          "width": 88,
+          "height": 100,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "sweep",
+            "duration": 6000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 20,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.38,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 0.5,
+                "color": "#FFFFFF2e"
+              },
+              {
+                "offset": 0.62,
+                "color": "#FFFFFF00"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
           "name": "Icon ABOUT",
           "x": 24,
           "y": 30,
@@ -211,7 +261,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d04",
+          "id": "d05",
           "name": "Icon SCHEDULE",
           "x": 24,
           "y": 30,
@@ -237,7 +287,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d05",
+          "id": "d06",
           "name": "Icon RULES",
           "x": 24,
           "y": 30,
@@ -263,7 +313,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d06",
+          "id": "d07",
           "name": "Icon DONATE",
           "x": 24,
           "y": 30,
@@ -289,7 +339,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d07",
+          "id": "d08",
           "name": "Icon SETUP",
           "x": 24,
           "y": 30,
@@ -315,7 +365,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d08",
+          "id": "d09",
           "name": "Icon DISCORD",
           "x": 24,
           "y": 30,
@@ -341,7 +391,7 @@
           "fillRule": "evenodd"
         },
         {
-          "id": "d09",
+          "id": "d10",
           "name": "Icon SPONSORS",
           "x": 24,
           "y": 30,
@@ -429,7 +479,7 @@
           "skewX": 0
         },
         {
-          "id": "d10",
+          "id": "d11",
           "x": 0,
           "y": 96,
           "width": 320,

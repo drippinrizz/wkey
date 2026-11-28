@@ -3,8 +3,8 @@
  * Oat-paper field, cocoa type, apricot primary, sage accent. Fredoka display + Nunito body.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, image, panelFields, panelIcons,
-  pattern, radial, rect, ref, rotatorConfig, screenFields, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, driftAnim, enter, glowPulse, image, panelFields, panelIcons,
+  pattern, radial, rect, ref, rotatorConfig, screenFields, sheen, styleFields, template, text, vec, widget, ICONS, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { sparkle } from '../deco';
 
@@ -79,10 +79,10 @@ function thumb() {
           ...leaf([560, 600, 90, 90], '#A9BF92', 20),
           text([64, 120, 520, 330], '{{title}}', { id: 'title', name: 'Headline', font: D, weight: 700, size: 92, lineHeight: 1.0, fill: ref('ink'), maxLines: 4, valign: 'bottom' }),
           ...chip([64, 478, 250, 80], '{{highlight}}', ref('primary'), '#FFFFFF', { id: 'highlight', name: 'Highlight' }).map((l, i) => (i === 0 ? { ...l, id: undefined, name: undefined } : l)),
-          rect([1050, 470, 190, 190], { fill: ref('accent'), radius: 95, rotation: -12, shadow: softShadow }),
-          text([1062, 520, 166, 90], '{{sticker}}', { id: 'sticker', name: 'Sticker', font: D, weight: 700, size: 40, lineHeight: 0.95, fill: CREAM, align: 'center', valign: 'middle', maxLines: 2, rotation: -12 }),
-          sparkle([90, 60, 46, 46], ref('primary')),
-          sparkle([150, 90, 26, 26], ref('accent')),
+          rect([1050, 470, 190, 190], { fill: ref('accent'), radius: 95, rotation: -12, shadow: softShadow, animation: glowPulse({ intensity: 0.45, duration: 3000 }) }),
+          text([1062, 520, 166, 90], '{{sticker}}', { id: 'sticker', name: 'Sticker', font: D, weight: 700, size: 40, lineHeight: 0.95, fill: CREAM, align: 'center', valign: 'middle', maxLines: 2, rotation: -12, animation: glowPulse({ intensity: 0.45, duration: 3000 }) }),
+          sparkle([90, 60, 46, 46], ref('primary'), { animation: anim('float', { duration: 5000, loop: true, intensity: 0.45 }) }),
+          sparkle([150, 90, 26, 26], ref('accent'), { animation: glowPulse({ intensity: 0.5, duration: 3200, delay: 400 }) }),
         ],
         { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
       ),
@@ -130,6 +130,7 @@ function screens() {
           rect(card, { fill: ref('bg'), radius: 48, shadow: { color: '#2A1A1266', blur: 60, y: 20 } }),
           rect([card[0] + 20, card[1] + 20, card[2] - 40, card[3] - 40], { radius: 34, stroke: { color: alpha('#5B3A29', 0.25), width: 3, position: 'center', dash: [2, 12] } }),
           pattern(card, 'noise', { color: '#8A6A50', size: 1.5, seed: 5, opacity: 0.07 }),
+          sheen(card, { color: CREAM, strength: 0.2, intensity: 0.55, duration: 5200, delay: 500 }),
           ...leaf([card[0] - 70, card[1] - 60, 170, 170], ref('accent'), -40),
           ...leaf([card[0] + 30, card[1] - 80, 120, 120], '#A9BF92', 10),
           ...leaf([card[0] + card[2] - 120, card[1] + card[3] - 90, 170, 170], ref('accent'), 140),
@@ -143,11 +144,11 @@ function screens() {
           text([card[0] + 160, card[1] + 470, 680, 110], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 50, fill: CREAM, align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
           // socials
           rect([660, 930, 600, 70], { fill: CREAM, radius: 35, shadow: softShadow }),
-          vec([690, 948, 34, 34], ICONS.heart, [0, 0, 24, 24], { fill: ref('primary') }),
+          vec([690, 948, 34, 34], ICONS.heart, [0, 0, 24, 24], { fill: ref('primary'), animation: glowPulse({ intensity: 0.55, duration: 2800 }) }),
           widget([740, 936, 500, 58], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 800, size: 28, fill: ref('ink'), align: 'left', config: rotatorConfig(4000) }),
-          sparkle([300, 240, 60, 60], CREAM, { animation: anim('float', { duration: 4000, loop: true, intensity: 0.6 }) }),
-          sparkle([1560, 420, 44, 44], CREAM, { animation: anim('float', { duration: 5000, delay: 800, loop: true, intensity: 0.6 }) }),
-          sparkle([1620, 760, 30, 30], ref('primary'), { animation: anim('float', { duration: 4500, delay: 300, loop: true, intensity: 0.6 }) }),
+          sparkle([300, 240, 60, 60], CREAM, { animation: anim('float', { duration: 4000, loop: true, intensity: 0.7 }) }),
+          sparkle([1560, 420, 44, 44], CREAM, { animation: anim('float', { duration: 5000, delay: 800, loop: true, intensity: 0.7 }) }),
+          sparkle([1620, 760, 30, 30], ref('primary'), { animation: anim('float', { duration: 4500, delay: 300, loop: true, intensity: 0.7 }) }),
         ],
         { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
       ),
@@ -184,12 +185,13 @@ function overlay() {
           rect([cam[0] - 12, cam[1] - 12, cam[2] + 24, cam[3] + 24], { radius: 40, stroke: { color: ref('bg'), width: 14, position: 'center' }, shadow: softShadow }),
           ...tape([cam[0] - 40, cam[1] - 30, 140, 40], -18),
           ...tape([cam[0] + cam[2] - 90, cam[1] - 26, 130, 40], 14, '#BFD3A9'),
-          ...leaf([cam[0] - 80, cam[1] + cam[3] - 90, 120, 120], ref('accent'), -60),
+          ...leaf([cam[0] - 80, cam[1] + cam[3] - 90, 120, 120], ref('accent'), -60).map((l) => ({ ...l, animation: driftAnim({ intensity: 0.6, duration: 9000 }) })),
           ...chip([cam[0] + 20, cam[1] - 84, 300, 62], '{{name}}', ref('primary'), CREAM, { id: 'name', name: 'Name' }).map((l, i) => (i === 0 ? { ...l, id: undefined, name: undefined } : { ...l, fontFamily: D, fontWeight: 700 })),
           // follower bubble
           rect([40, 40, 440, 90], { fill: ref('bg'), radius: 45, shadow: softShadow }),
-          rect([54, 54, 62, 62], { fill: ref('primary'), radius: 31 }),
-          vec([69, 70, 32, 32], ICONS.heart, [0, 0, 24, 24], { fill: CREAM }),
+          sheen([40, 40, 440, 90], { color: CREAM, strength: 0.22, intensity: 0.7, duration: 5000, delay: 600 }),
+          rect([54, 54, 62, 62], { fill: ref('primary'), radius: 31, animation: glowPulse({ intensity: 0.7, duration: 2400, delay: 300 }) }),
+          vec([69, 70, 32, 32], ICONS.heart, [0, 0, 24, 24], { fill: CREAM, animation: glowPulse({ intensity: 0.7, duration: 2400, delay: 300 }) }),
           text([132, 48, 320, 30], 'newest friend', { font: BODY, weight: 800, size: 20, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true }),
           widget([132, 78, 320, 40], 'label', { id: 'follow', name: 'Latest follower', font: D, weight: 700, size: 30, fill: ref('ink'), align: 'left', config: { text: '{{latestFollow}}' } }),
           // status + socials
@@ -245,7 +247,7 @@ function webcam() {
           ...tape([cam[0] + cam[2] / 2 - 80, cam[1] - 44, 160, 44], -4),
           ...leaf([cam[0] - 120, cam[1] + cam[3] - 70, 120, 120], ref('accent'), -50),
           ...leaf([cam[0] - 96, cam[1] + cam[3] + 30, 90, 90], '#A9BF92', -10),
-          sparkle([cam[0] + cam[2] + 6, cam[1] - 40, 44, 44], ref('primary')),
+          sparkle([cam[0] + cam[2] + 6, cam[1] - 40, 44, 44], ref('primary'), { animation: glowPulse({ intensity: 0.22, duration: 3600 }) }),
         ],
         { label: '1080p canvas', platforms: ['obs', 'twitch', 'kick', 'youtube'], transparent: true, guides: [{ label: 'Webcam (4:3)', x: cam[0], y: cam[1], width: cam[2], height: cam[3], kind: 'webcam' }] },
       ),
@@ -271,6 +273,7 @@ function closing() {
     const y = cy - h / 2;
     return [
       rect([x, y, w, h], { fill: ref('bg'), radius: 48 * s, shadow: { color: '#2A1A1255', blur: 50, y: 18 }, animation: enter('scale-in', 0, { easing: 'spring' }) }),
+      sheen([x, y, w, h], { color: CREAM, strength: 0.18, intensity: 0.5, duration: 5600, delay: 1600 }),
       ...leaf([x - 50 * s, y - 50 * s, 150 * s, 150 * s], ref('accent'), -40).map((l) => ({ ...l, animation: enter('fade-in', 2) })),
       ...leaf([x + w - 100 * s, y + h - 90 * s, 150 * s, 150 * s], ref('accent'), 140).map((l) => ({ ...l, animation: enter('fade-in', 3) })),
       image([cx - 90 * s, y + 40 * s, 180 * s, 180 * s], ref('avatar'), { id: 'avatar', name: 'Avatar', mask: 'circle', stroke: { color: ref('primary'), width: 6 * s }, animation: enter('scale-in', 1) }),
@@ -329,6 +332,7 @@ function banner() {
         text([cx - 4 * u, cy + 60 * u, cw * 0.66, 150 * u], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 140 * u, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
         text([cx, cy + 215 * u, cw * 0.6, 44 * u], '{{tagline}}', { id: 'tagline', name: 'Tagline', font: BODY, weight: 700, size: 32 * u, fill: alpha('#5B3A29', 0.8), maxLines: 1, valign: 'middle' }),
         rect([cx, cy + 290 * u, cw * 0.52, 70 * u], { fill: ref('primary'), radius: 35 * u }),
+        sheen([cx, cy + 290 * u, cw * 0.52, 70 * u], { color: CREAM, strength: 0.2, intensity: 0.3, duration: 6400 }),
         vec([cx + 20 * u, cy + 305 * u, 40 * u, 40 * u], ICONS.clock, [0, 0, 24, 24], { fill: CREAM, fillRule: 'evenodd' }),
         text([cx + 72 * u, cy + 290 * u, cw * 0.52 - 96 * u, 70 * u], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 32 * u, fill: CREAM, maxLines: 1, valign: 'middle' }),
         sparkle([cx + cw * 0.6, cy + 30 * u, 40 * u, 40 * u], ref('primary')),
@@ -374,7 +378,7 @@ function panels() {
           rect([16, 16, 68, 68], { fill: ref('accent'), radius: 34 }),
           ...panelIcons([32, 32, 36, 36], CREAM),
           text([100, 8, 200, H - 16], '{{title}}', { id: 'title', name: 'Title', font: D, weight: 700, size: 36, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
-          sparkle([W - 42, 14, 22, 22], ref('primary')),
+          sparkle([W - 42, 14, 22, 22], ref('primary'), { animation: glowPulse({ intensity: 0.2, duration: 3400 }) }),
         ],
         { label: 'Twitch panel', platforms: ['twitch'] },
       ),

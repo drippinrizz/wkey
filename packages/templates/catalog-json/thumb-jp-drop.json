@@ -474,6 +474,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
           "type": "vector",
           "path": "M0 95a95 95 0 1 0 190 0a95 95 0 1 0 -190 0Z M13.3 95a81.7 81.7 0 1 1 163.4 0a81.7 81.7 0 1 1 -163.4 0Z",
           "viewBox": [
@@ -499,6 +507,14 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3200,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.2
+          },
           "type": "text",
           "text": "{{stamp}}",
           "fontFamily": "Dela Gothic One",
