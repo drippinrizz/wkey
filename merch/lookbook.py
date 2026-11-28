@@ -184,6 +184,8 @@ PRODUCTS = [
     ("Be right back hoodie", "The BRB screen as a hoodie. Under the back collar it says what the screen footer says.",
      pair(hoodie(BLACK, art("brb-front", 300, 505, 400)), hoodie(BLACK, art("brb-back", 410, 300, 180), back=True)),
      [("brb-front.png", "chest, 11 in wide"), ("brb-back.png", "back neck, 3.5 in")], "stage-a"),
+    ("Online hoodie", "Black hoodie with a green status dot and Online across the chest. Pairs with the Offline beanie.",
+     hoodie(BLACK, art("online-front", 320, 500, 360)), [("online-front.png", "chest, 10 in wide")], "stage-b"),
     ("Starting soon tee", "Bone tee with the Starting Soon screen, countdown card included.",
      tee(BONE, art("starting-soon", 300, 230, 400)), [("starting-soon.png", "front, 11 in wide")], "stage-b"),
     ("Offline beanie", "Black rib beanie. Grey status dot and Offline, embroidered on the cuff.",
@@ -233,7 +235,7 @@ body {{ background: var(--ink); color: var(--bone); font: 16px/1.55 var(--sans);
 h1 {{ font: 800 clamp(34px, 5vw, 56px)/1.02 var(--sans); letter-spacing: -0.035em; margin: 0 0 14px; text-wrap: balance; }}
 .lede {{ margin: 0; color: var(--bone-2); max-width: 56ch; font-size: 17px; }}
 h2 {{ font: 800 28px/1.1 var(--sans); letter-spacing: -0.02em; margin: 56px 0 20px; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 40px 20px; }}
+.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 40px 24px; }}
 .card {{ min-width: 0; display: grid; gap: 6px; align-content: start; }}
 .stage {{ aspect-ratio: 1 / 1; border-radius: 6px; display: grid; place-items: center; padding: 20px; max-width: 100%; overflow: hidden; }}
 .stage-a {{ background: #e8e5dc; }} .stage-b {{ background: #d9d5c9; }}
@@ -257,7 +259,7 @@ h3 {{ font: 600 18px/1.3 var(--sans); margin: 10px 0 0; }}
   <header class="top">
     <div>
       <h1>WKeyClub merch</h1>
-      <p class="lede">Eight pieces for streamers, using the site's logo, colors and type. The keycap is rendered from the same 3D model as the logo on the site. The text pieces are the stream screens people already buy here: Be right back, Starting soon and Offline.</p>
+      <p class="lede">Nine pieces for streamers, using the site's logo, colors and type. The keycap is rendered from the same 3D model as the logo on the site. The text pieces are the stream screens people already buy here: Be right back, Starting soon, Online and Offline.</p>
     </div>
     <img src="{img('wordmark-bone', 1100)[0]}" alt="KEYCLUB wordmark with the W keycap">
   </header>

@@ -6,7 +6,7 @@ ink `#111110`, bone `#F3F1EA` and acid green `#C6FF3D`. The keycap uses the same
 model as the site's logo (`apps/web/src/components/brand/keycap-model.ts`), so renders
 match what visitors see.
 
-The text pieces use the stream screens the site sells: Be right back, Starting soon and
+The text pieces use the stream screens the site sells: Be right back, Starting soon, Online and
 Offline. They follow `docs/DESIGN.md`: sentence case, no puns, no em dashes.
 
 Open `lookbook/index.html` for the mockups.
@@ -18,6 +18,7 @@ Open `lookbook/index.html` for the mockups.
 | Logo hoodie | Neon green hoodie (match to #C6FF3D) | `wordmark-ink.png` | chest, 11 in |
 | Logo tee | Black heavyweight tee | `wordmark-bone.png` | chest, 11 in |
 | Be right back hoodie | Black hoodie | `brb-front.png`, `brb-back.png` | chest 11 in; back neck 3.5 in |
+| Online hoodie | Black hoodie | `online-front.png` | chest, 10 in |
 | Starting soon tee | Ivory/bone tee | `starting-soon.png` | front, 11 in |
 | Offline beanie | Black cuffed beanie | `offline-beanie.png` | cuff, 4 in embroidery |
 | Keycap cap | Black dad hat | `hat-keycap.png` | front, 2.25 in embroidery |

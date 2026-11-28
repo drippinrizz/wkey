@@ -70,6 +70,12 @@ export const DESIGNS = [
       const F = 230; ctx.fillStyle = C.mute; ctx.beginPath(); ctx.arc(F * 0.32, h * 0.52, F * 0.2, 0, 7); ctx.fill();
       setType(ctx, 800, F, -0.03); ctx.fillStyle = C.bone; ctx.fillText('Offline', F * 0.72, h * 0.52 + F * 0.36);
     } },
+  { id: 'online-front', w: 3000, h: 980, note: 'Online, with a green status dot. Black hoodie, chest, 10 in.',
+    draw: (ctx, w, h) => {
+      const F = Math.floor(w / (0.68 + width(ctx, 'Online', 800, 100, -0.035) / 100) * 0.99);
+      ctx.fillStyle = C.acid; ctx.beginPath(); ctx.arc(F * 0.3, h * 0.5, F * 0.19, 0, 7); ctx.fill();
+      setType(ctx, 800, F, -0.035); ctx.fillStyle = C.bone; ctx.fillText('Online', F * 0.68, h * 0.5 + F * 0.36);
+    } },
   { id: 'hat-keycap', w: 1200, h: 1200, note: 'Flat keycap for cap embroidery, 2.25 in, 3 thread colors.',
     draw: (ctx, w) => flatKeycap(ctx, 30, 30, w - 60) },
   { id: 'keycap-cream', w: 3000, h: 3000, note: 'The logo keycap, 3D. Product shot and large prints.',
