@@ -1,15 +1,20 @@
-name: Deploy to FTP
+name: Deploy legacy W Key game to FTP
 
+# The original W Key Club game lives in apps/web/public/play and is still what the
+# Namecheap host serves. The new WKeyClub platform (apps/web) is a Next.js app and
+# deploys to a Node host instead — see docs/SETUP.md.
 on:
   push:
     branches: [ main ]
+    paths: [ 'apps/web/public/play/**', '.github/workflows/deploy.yml' ]
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Deploy to Namecheap FTP
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
@@ -17,12 +22,7 @@ jobs:
         username: admin@wkeyclub.com
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: public_html/
-        local-dir: ./
+        local-dir: ./apps/web/public/play/
         protocol: ftp
         port: 21
         dangerous-clean-slate: true
-        exclude: |
-          **/.git*
-          **/.git*/**
-          **/node_modules/**
-          **/.github/** 
