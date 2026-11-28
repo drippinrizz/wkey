@@ -162,7 +162,10 @@ export async function createSource(userId: string, input: CreateSourceInput): Pr
     let config: WidgetConfig;
     if (input.config) {
       if (input.config.type !== undefined && input.config.type !== input.widgetType) throw badRequest('config.type does not match widgetType');
-      const parsed = WidgetConfig.safeParse({ ...input.config, type: input.widgetType });
+      // partial config: fill from the type's defaults (incl. its default style), then validate
+      const base = defaultWidgetConfig(input.widgetType, await brandDefaults(userId, input.widgetType));
+      const style = { ...base.style, ...((input.config.style as object | undefined) ?? {}) };
+      const parsed = WidgetConfig.safeParse({ ...base, ...input.config, style, type: input.widgetType });
       if (!parsed.success) throw badRequest('Invalid widget config', z.flattenError(parsed.error));
       config = parsed.data;
     } else {
