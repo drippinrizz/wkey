@@ -128,7 +128,7 @@ export function evaluatePromo(
   const discountCents = Math.max(0, Math.min(raw, eligibleSubtotal));
   const perLine = allocateDiscount(eligible, discountCents);
   const what = promo.kind === 'percent' ? `${promo.amount}% off` : `${formatCents(promo.amount)} off`;
-  return { ok: true, discountCents, perLine, message: `${code} applied — ${what}${restrict ? ' eligible items' : ''}.` };
+  return { ok: true, discountCents, perLine, message: `${code} applied: ${what}${restrict ? ' eligible items' : ''}.` };
 }
 
 export async function findPromo(code: string): Promise<PromoRow | null> {

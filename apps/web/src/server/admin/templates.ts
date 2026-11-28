@@ -186,7 +186,7 @@ export function decideTemplateSave(
       return {
         kind: 'reject',
         code: 'version_bump_required',
-        message: `v${current.version} is already published and immutable — bump "version" to ${current.version + 1} to publish changes`,
+        message: `v${current.version} is already published and immutable. Bump "version" to ${current.version + 1} to publish changes`,
         currentVersion: current.version,
       };
     }
@@ -199,7 +199,7 @@ export function decideTemplateSave(
       return {
         kind: 'reject',
         code: 'version_bump_required',
-        message: `v${current.version} is live — drafts of a live template must use version ${current.version + 1} or higher`,
+        message: `v${current.version} is live. Drafts of a live template must use version ${current.version + 1} or higher`,
         currentVersion: current.version,
       };
     }
@@ -216,7 +216,7 @@ export async function saveTemplate(definition: unknown, opts: { action: 'draft' 
   const [current] = await sql<{ version: number; status: string; published_at: Date | null; definition: unknown; sort: number }[]>`
     select version, status, published_at, definition, sort from templates where id = ${template.id}`;
   if (opts.createOnly && current) {
-    throw new HttpError(409, 'id_taken', `A template with id "${template.id}" already exists — open it to edit, or change the id`, { fieldErrors: { id: ['already exists'] } });
+    throw new HttpError(409, 'id_taken', `A template with id "${template.id}" already exists. Open it to edit, or change the id`, { fieldErrors: { id: ['already exists'] } });
   }
   const currentNorm = current ? { version: current.version, status: current.status, publishedAt: current.published_at, definition: normalize(current.definition) } : null;
   const decision = decideTemplateSave({ version: template.version, definition: template }, currentNorm, opts.action);
@@ -233,7 +233,7 @@ export async function saveTemplate(definition: unknown, opts: { action: 'draft' 
   if (current && current.published_at) {
     const [hist] = await sql<{ definition: unknown }[]>`select definition from template_versions where template_id = ${template.id} and version = ${template.version} and version <= ${current.version}`;
     if (hist && !sameDefinition(normalize(hist.definition), template)) {
-      throw new HttpError(409, 'version_bump_required', `v${template.version} already exists in the published history — use a higher version`, { currentVersion: current.version });
+      throw new HttpError(409, 'version_bump_required', `v${template.version} already exists in the published history. Use a higher version`, { currentVersion: current.version });
     }
   }
   // (pending drafts with an even higher version stay pending)

@@ -83,7 +83,7 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
       }
       if (session.amount_total !== order.total_cents || (session.currency ?? '').toLowerCase() !== order.currency.toLowerCase()) {
         if (pi) await sql`update orders set stripe_payment_intent_id = ${pi} where id = ${order.id}`;
-        console.error('[stripe] amount mismatch — order NOT fulfilled', { orderId: order.id, expected: order.total_cents, got: session.amount_total, currency: session.currency });
+        console.error('[stripe] amount mismatch. Order NOT fulfilled', { orderId: order.id, expected: order.total_cents, got: session.amount_total, currency: session.currency });
         return {
           status: 'flagged',
           reason: `amount_mismatch: order ${order.id} expects ${order.total_cents} ${order.currency}, session paid ${session.amount_total} ${session.currency}`,
@@ -114,7 +114,7 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
       if (!order) return { status: 'ignored', reason: `no order for payment_intent ${pi}` };
       if (!charge.refunded) {
         // partial refund: keep access, leave a trace for the admin
-        return { status: 'flagged', reason: `partial refund ${charge.amount_refunded}/${charge.amount} on order ${order.id} — access kept`, orderId: order.id };
+        return { status: 'flagged', reason: `partial refund ${charge.amount_refunded}/${charge.amount} on order ${order.id}. Access kept`, orderId: order.id };
       }
       const res = await refundOrder(order.id);
       return { status: 'processed', action: res.changed ? `refunded (revoked ${res.revoked})` : 'already_refunded', orderId: order.id };

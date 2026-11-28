@@ -272,7 +272,7 @@ export async function deleteProduct(id: string): Promise<void> {
   const [use] = await sql<{ items: number; ents: number }[]>`
     select (select count(*) from order_items where product_id = ${id})::int as items,
            (select count(*) from entitlements where product_id = ${id})::int as ents`;
-  if (use.items || use.ents) throw new HttpError(409, 'conflict', 'This product has orders or entitlements — archive it instead');
+  if (use.items || use.ents) throw new HttpError(409, 'conflict', 'This product has orders or entitlements. Archive it instead');
   const files = await listProductFiles(id);
   const res = await sql`delete from products where id = ${id}`;
   if (!res.count) throw notFound('Product');
@@ -315,7 +315,7 @@ export async function completeFileUpload(productId: string, ticket: string): Pro
   const t = verifyToken<{ pid: string; fid: string; key: string; fn: string; ct: string }>(ticket, TICKET_PURPOSE);
   if (!t || t.pid !== productId) throw badRequest('Upload ticket invalid or expired');
   const head = await storage().head(t.key);
-  if (!head) throw badRequest('Upload not found in storage — the PUT did not complete');
+  if (!head) throw badRequest('Upload not found in storage. The PUT did not complete');
   const [row] = await sql<{ id: string; filename: string; mime: string; bytes: string; version: number; storage_key: string; created_at: Date }[]>`
     insert into product_files (id, product_id, storage_key, filename, mime, bytes, version)
     values (${t.fid}, ${productId}, ${t.key}, ${t.fn}, ${head.contentType ?? t.ct}, ${head.bytes},

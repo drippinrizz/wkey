@@ -19,7 +19,7 @@ export const POST = withApi(async (req) => {
     return json({ ok: true, redirect: '/cart?canceled=1' });
   }
   if (order.status !== 'pending' && order.status !== 'fulfilled') {
-    throw new HttpError(409, 'order_closed', `This order is ${order.status} — start a new checkout from your cart.`);
+    throw new HttpError(409, 'order_closed', `This order is ${order.status}. Start a new checkout from your cart.`);
   }
   await fulfillOrder(orderId, { provider: 'dev' });
   return json({ ok: true, redirect: `/checkout/success?order=${orderId}` });

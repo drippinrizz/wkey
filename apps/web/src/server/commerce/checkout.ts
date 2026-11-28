@@ -60,7 +60,7 @@ export async function createCheckout(
   }
   const lines = payableLines(q);
   if (!q.lines.length) throw badRequest('Your cart is empty');
-  if (!lines.length) throw new HttpError(409, 'already_owned', 'You already own everything in your cart — find it in your library.');
+  if (!lines.length) throw new HttpError(409, 'already_owned', 'You already own everything in your cart. Find it in your library.');
   if (q.promo && !q.promo.applied) throw new HttpError(400, 'promo_invalid', q.promo.message, { promo: q.promo });
   if (q.totalCents > 0 && q.totalCents < MIN_CHARGE_CENTS) {
     throw badRequest(`Order totals between $0.01 and ${formatCents(MIN_CHARGE_CENTS)} can't be charged. Add an item or remove the code.`);

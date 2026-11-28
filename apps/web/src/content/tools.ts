@@ -284,7 +284,7 @@ export const TOOLS: ToolContent[] = [
       { title: 'Media kit, résumé and calendar', body: 'One-page media kits, a creator résumé and a content calendar with a weekly schedule story.' },
     ],
     steps: [
-      { title: 'Pick a template', body: 'The rate card and content calendar are free. Premium decks come in the Clean Professional, Dark Editorial, Minimalist and Tactical styles.' },
+      { title: 'Pick a template', body: 'The rate card and content calendar are free. Paid decks come in clean professional, dark editorial, minimalist and tactical styles.' },
       { title: 'Add your numbers', body: 'Followers, average viewers, audience shares and prices from your own dashboards. Add partner logos only for brands you’ve worked with.' },
       { title: 'Download the PDF', body: 'Every page is rendered at print resolution into one PDF. Single pages download as PNG or JPG.' },
     ],

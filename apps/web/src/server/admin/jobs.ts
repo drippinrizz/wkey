@@ -102,11 +102,11 @@ export async function requeueJob(id: string): Promise<{ id: string; attempts: nu
   const [job] = await sql<{ status: string; attempts: number }[]>`select status, attempts from export_jobs where id = ${id}`;
   if (!job) throw notFound('Export job');
   if (job.status !== 'failed' && job.status !== 'canceled') throw new HttpError(409, 'conflict', `Only failed or canceled jobs can be requeued (this one is ${job.status})`);
-  if (job.attempts >= MAX_ADMIN_REQUEUES) throw new HttpError(409, 'conflict', `Job already attempted ${job.attempts} times — investigate the failure instead`);
+  if (job.attempts >= MAX_ADMIN_REQUEUES) throw new HttpError(409, 'conflict', `Job already attempted ${job.attempts} times. Investigate the failure instead`);
   const [row] = await sql<{ id: string; attempts: number }[]>`
     update export_jobs set status = 'queued', attempts = attempts + 1, error = null, started_at = null, finished_at = null
     where id = ${id} and status in ('failed', 'canceled') returning id, attempts`;
-  if (!row) throw new HttpError(409, 'conflict', 'Job changed while requeueing — refresh');
+  if (!row) throw new HttpError(409, 'conflict', 'Job changed while requeueing. Refresh');
   return row;
 }
 

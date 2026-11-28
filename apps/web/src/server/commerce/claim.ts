@@ -12,7 +12,7 @@ import { fulfillInTx, trackFulfilment } from './fulfill';
 export async function claimFreeProduct(user: { id: string; email: string | null }, slug: string): Promise<{ orderId: string | null; alreadyOwned: boolean }> {
   const product = await getProductBySlug(slug.trim().toLowerCase());
   if (!product) throw notFound('Product');
-  if (product.priceCents !== 0) throw new HttpError(402, 'payment_required', `${product.name} isn't free — add it to your cart to buy it.`);
+  if (product.priceCents !== 0) throw new HttpError(402, 'payment_required', `${product.name} isn't free. Add it to your cart to buy it.`);
   if (await ownsProduct(user.id, product.id)) return { orderId: null, alreadyOwned: true };
 
   const result = await sql.begin(async (tx) => {

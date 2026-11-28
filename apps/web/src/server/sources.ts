@@ -191,7 +191,7 @@ export async function createSource(userId: string, input: CreateSourceInput): Pr
   if (!project) throw notFound('Project');
   // Going live in OBS is "using" the template: premium designs must be unlocked first (preview stays free in the studio).
   if (!(await canUseTemplate(userId, project.template_id))) {
-    throw new HttpError(402, 'payment_required', 'Unlock this template to use it live in OBS — preview and editing stay free.');
+    throw new HttpError(402, 'payment_required', 'Unlock this template to use it live in OBS. Preview and editing stay free.');
   }
 
   const result = await sql.begin(async (tx) => {

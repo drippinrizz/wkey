@@ -13,7 +13,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
     on conflict (key, window_start) do update set count = rate_limits.count + 1
     returning count`;
   if (row.count > limit) {
-    throw new HttpError(429, 'rate_limited', 'Too many requests — slow down a little', { retryAfterSeconds: windowSeconds });
+    throw new HttpError(429, 'rate_limited', 'Too many requests. Slow down a little', { retryAfterSeconds: windowSeconds });
   }
   // opportunistic cleanup of old windows (~1% of calls)
   if (Math.random() < 0.01) void sql`delete from rate_limits where window_start < now() - interval '2 days'`.catch(() => {});

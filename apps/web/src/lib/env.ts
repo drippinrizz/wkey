@@ -53,7 +53,7 @@ export function serverEnv(): ServerEnv {
     if (authMode === 'dev') missing.push('NEXT_PUBLIC_SUPABASE_URL/NEXT_PUBLIC_SUPABASE_ANON_KEY');
     if (paymentsMode === 'dev') missing.push('STRIPE_SECRET_KEY');
     if (storageMode === 'local') missing.push('R2_*');
-    if (missing.length) console.error(`[env] production is missing: ${missing.join(', ')} — related features are disabled`);
+    if (missing.length) console.error(`[env] production is missing: ${missing.join(', ')}. Related features are disabled`);
   }
 
   if (e.STRIPE_SECRET_KEY?.startsWith('sk_live_') && e.STRIPE_ALLOW_LIVE !== 'true') {
