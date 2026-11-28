@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Logo } from './logo';
 import { getUser } from '@/server/auth';
+import { getBalance } from '@/server/credits';
 import { CartButton, MobileMenu, HeaderFrame } from './header-client';
 
 export const NAV = [
@@ -14,6 +15,7 @@ export const NAV = [
 
 export async function SiteHeader() {
   const user = await getUser().catch(() => null);
+  const credits = user ? await getBalance(user.id).catch(() => null) : null;
   return (
     <HeaderFrame>
       <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
@@ -35,6 +37,17 @@ export async function SiteHeader() {
               </Link>
               <Link href="/library" className="hidden px-3 text-[14px] font-medium text-bone-2 hover:text-bone sm:block">
                 Library
+              </Link>
+              <Link
+                href="/credits"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-ink-3 px-3 text-[13px] font-semibold tabular-nums text-bone-2 hover:bg-ink-4 hover:text-bone"
+                aria-label={`${credits ?? 0} AI credits`}
+                data-testid="header-credits"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden className="text-acid">
+                  <path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z" />
+                </svg>
+                {(credits ?? 0).toLocaleString('en-US')}
               </Link>
               {user.role === 'admin' && (
                 <Link href="/admin" className="hidden px-2 text-[14px] font-medium text-bone-2 hover:text-bone sm:block">

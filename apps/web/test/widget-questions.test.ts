@@ -1,7 +1,9 @@
 import { describe, it, expect, afterAll, vi } from 'vitest';
 import { sql } from '@/server/db';
 import { createSource } from '@/server/sources';
-import { questionsForSource, normalizeQuestions, topicKey, QUESTIONS_FEATURE, promptsModel } from '@/server/widgets/questions';
+import { questionsForSource, normalizeQuestions, topicKey, QUESTIONS_FEATURE, promptsModel, NO_CREDITS_RETRY_S } from '@/server/widgets/questions';
+import { getBalance, grantCredits } from '@/server/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
 import { makeUser } from './studio-helpers';
 
 type ParseArgs = Record<string, unknown> & { output_config: { effort: string; format: unknown }; model: string };
@@ -25,8 +27,9 @@ const GOOD = {
   parsed_output: { questions: QUESTIONS },
 };
 
-async function makePromptSource(tag: string, config: Record<string, unknown> = {}) {
+async function makePromptSource(tag: string, config: Record<string, unknown> = {}, credits = 50) {
   const user = await makeUser(tag);
+  if (credits > 0) await grantCredits(user.id, credits, `test-${user.id}`);
   const created = await createSource(user.id, { kind: 'widget', widgetType: 'chat-prompts', config });
   return { user, created };
 }
@@ -60,10 +63,29 @@ describe('chat question generation', () => {
       select model from ai_usage where user_id = ${user.id} and feature = ${QUESTIONS_FEATURE}`;
     expect(usage).toMatchObject({ model: 'claude-haiku-5-5' });
 
-    // a second call inside the TTL serves the cached batch without calling the model
+    // one batch costs the owner credits
+    expect(await getBalance(user.id)).toBe(50 - CREDIT_COSTS.chat_prompts);
+
+    // a second call inside the TTL serves the cached batch without calling the model or charging
     const again = await questionsForSource(created.token, { client });
     expect(again!.items).toEqual(QUESTIONS);
     expect(parse).toHaveBeenCalledTimes(1);
+    expect(await getBalance(user.id)).toBe(50 - CREDIT_COSTS.chat_prompts);
+  });
+
+  it('without credits: no model call, backup questions, and it retries soon so a top-up takes effect', async () => {
+    const { user, created } = await makePromptSource('q-broke', { topic: 'gaming' }, 0);
+    const { client, parse } = mockClient(GOOD);
+    const out = await questionsForSource(created.token, { client });
+    expect(out).toEqual({ items: [], refreshInSeconds: NO_CREDITS_RETRY_S });
+    expect(parse).not.toHaveBeenCalled();
+
+    // the owner buys credits; the very next check generates (no waiting out a TTL)
+    await grantCredits(user.id, 5, `test-topup-${user.id}`);
+    const after = await questionsForSource(created.token, { client });
+    expect(after!.items).toEqual(QUESTIONS);
+    expect(parse).toHaveBeenCalledTimes(1);
+    expect(await getBalance(user.id)).toBe(5 - CREDIT_COSTS.chat_prompts);
   });
 
   it('regenerates when the topic changes (fingerprint mismatch)', async () => {
@@ -83,11 +105,12 @@ describe('chat question generation', () => {
   });
 
   it('returns the stale batch instead of failing when the model returns junk', async () => {
-    const { created } = await makePromptSource('q3');
+    const { user, created } = await makePromptSource('q3');
     const { client } = mockClient({ model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: {}, parsed_output: { questions: ['x'] } });
     const out = await questionsForSource(created.token, { client });
     expect(out).not.toBeNull();
     expect(out!.items).toEqual([]); // nothing usable yet → page uses the authored fallbacks
+    expect(await getBalance(user.id)).toBe(50); // failed batch refunded
   });
 
   it('is null for non-prompt sources and unknown tokens', async () => {

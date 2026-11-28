@@ -22,6 +22,7 @@ import { Timeline } from './timeline';
 import { AiGenerate, ObsUrl, RealSizesModal, ScreenSetModal } from './tool-panels';
 import { Btn, Hint, Icon, IconBtn, Modal, Section, Segmented, Spinner } from './ui';
 import { cn } from '@/lib/cn';
+import { CREDIT_COSTS } from '@/lib/credits';
 
 export interface UnlockProduct {
   slug: string;
@@ -638,6 +639,16 @@ function ToolPanel({ template, doc, change, signedIn, toolMode, tier, entitled, 
         <Section title="OBS browser source">
           <Hint>Widgets run live here: countdowns tick, goals fill and loop animations play. Transparent areas show as a checkerboard.</Hint>
           <ObsUrl kind="overlay" size={{ w: template.artboards[0].width, h: template.artboards[0].height }} guide="obs-widgets" ensureSaved={ensureSaved} projectName={projectName} signedIn={signedIn} onNeedSignIn={() => needSignIn('Sign in to get an OBS URL.')} />
+        </Section>
+      )}
+      {template.artboards.some((ab) => ab.layers.some((l) => l.type === 'widget' && l.widget === 'prompt')) && (
+        <Section title="AI chat questions">
+          <Hint>
+            While you’re live, AI writes fresh questions for your chat. Each batch of 12 uses {CREDIT_COSTS.chat_prompts} AI credit, about 12 an hour. Without credits, the questions you wrote in the design show instead.
+          </Hint>
+          <Link href="/credits" target="_blank" className="self-start text-[13px] text-bone-2 underline underline-offset-2 hover:text-bone" data-testid="prompt-credits-link">
+            Get AI credits
+          </Link>
         </Section>
       )}
       {toolMode === 'document' && <DocumentPanel template={template} doc={doc} signedIn={signedIn} ensureSaved={ensureSaved} needSignIn={needSignIn} onUnlock={onUnlock} />}

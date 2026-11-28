@@ -25,7 +25,7 @@ export function MobileMenu({ nav, signedIn }: { nav: { href: string; label: stri
       {open && (
         <div className="fixed inset-x-0 top-16 z-50 border-b border-line bg-ink px-4 pb-8 pt-4">
           <nav className="flex flex-col" onClick={() => setOpen(false)}>
-            {[...nav, ...(signedIn ? [{ href: '/brand', label: 'Brand vault' }, { href: '/library', label: 'Library' }, { href: '/account', label: 'Account' }] : [{ href: '/login', label: 'Sign in' }])].map((n) => (
+            {[...nav, ...(signedIn ? [{ href: '/brand', label: 'Brand vault' }, { href: '/library', label: 'Library' }, { href: '/credits', label: 'AI credits' }, { href: '/account', label: 'Account' }] : [{ href: '/login', label: 'Sign in' }])].map((n) => (
               <Link key={n.href} href={n.href} className="border-b border-line py-4 text-2xl font-bold hover:text-bone-2">
                 {n.label}
               </Link>

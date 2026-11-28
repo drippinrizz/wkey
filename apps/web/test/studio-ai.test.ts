@@ -3,7 +3,16 @@ import { sql } from '@/server/db';
 import { HttpError } from '@/server/http';
 import { serverEnv } from '@/lib/env';
 import { thumbnailConcepts, thumbnailFill, FillBody, clearConceptCache, estimateCostMicros, normalizeConcepts, AI_FEATURE, FILL_FEATURE } from '@/server/studio/ai';
-import { makeUser } from './studio-helpers';
+import { getBalance, grantCredits } from '@/server/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
+import { makeUser as makeBareUser } from './studio-helpers';
+
+/** A user with AI credits (AI features are paid). */
+async function makeUser(tag: string, credits = 100) {
+  const user = await makeBareUser(tag);
+  if (credits > 0) await grantCredits(user.id, credits, `test-${user.id}`);
+  return user;
+}
 
 type ParseArgs = Record<string, unknown> & { output_config: { effort: string; format: unknown }; max_tokens: number; model: string };
 
@@ -53,25 +62,40 @@ describe('AI thumbnail concepts', () => {
     expect(usage).toMatchObject({ model: 'claude-opus-5-5', input_tokens: 400, output_tokens: 300 });
     expect(Number(usage.cost_micros)).toBe(estimateCostMicros('claude-opus-5-5', 400, 300));
 
+    expect(out.balance).toBe(100 - CREDIT_COSTS.thumbnail_concepts);
     const again = await thumbnailConcepts(user.id, { topic: 'No-hit run of a soulslike final boss', tone: 'dramatic' }, { client });
     expect(again.cached).toBe(true);
     expect(parse).toHaveBeenCalledTimes(1);
+    expect(await getBalance(user.id)).toBe(100 - CREDIT_COSTS.thumbnail_concepts); // a repeat is free
+
+    // another user asking the same thing gets their own (charged) run, not someone else's cache
+    const other = await makeUser('ai-other');
+    const theirs = await thumbnailConcepts(other.id, { topic: 'no-hit run of a soulslike final boss', tone: 'dramatic' }, { client });
+    expect(theirs.cached).toBe(false);
+    expect(await getBalance(other.id)).toBe(100 - CREDIT_COSTS.thumbnail_concepts);
   });
 
-  it('handles refusals without returning content', async () => {
+  it('handles refusals without returning content, and refunds the credits', async () => {
     const user = await makeUser('ai-refuse');
     const { client } = mockClient({ ...GOOD, stop_reason: 'refusal', parsed_output: null, stop_details: { type: 'refusal', category: null } });
     await expect(thumbnailConcepts(user.id, { topic: 'something refused' }, { client })).rejects.toMatchObject({ status: 422, code: 'refused' });
+    expect(await getBalance(user.id)).toBe(100);
+    const ledger = await sql<{ reason: string }[]>`select reason from credit_ledger where user_id = ${user.id} order by id`;
+    expect(ledger.map((l) => l.reason)).toEqual(['grant', 'spend', 'refund']);
   });
 
-  it('enforces the per-user daily cap', async () => {
-    const user = await makeUser('ai-quota');
-    const limit = serverEnv().aiDailyLimit;
-    for (let i = 0; i < limit; i++) await sql`insert into ai_usage (user_id, feature, model) values (${user.id}, ${AI_FEATURE}, 'claude-opus-5-5')`;
+  it('is paid: no credits → 402 and the model is never called', async () => {
+    const user = await makeUser('ai-broke', 0);
     const { client, parse } = mockClient(GOOD);
-    const err = await thumbnailConcepts(user.id, { topic: 'quota test video' }, { client }).catch((e) => e);
+    const err = await thumbnailConcepts(user.id, { topic: 'paywall test video' }, { client }).catch((e) => e);
     expect(err).toBeInstanceOf(HttpError);
-    expect(err.status).toBe(429);
+    expect(err).toMatchObject({ status: 402, code: 'insufficient_credits', details: { needed: CREDIT_COSTS.thumbnail_concepts, balance: 0 } });
+    expect(parse).not.toHaveBeenCalled();
+
+    // a balance below the price is not enough either, and is left untouched
+    await grantCredits(user.id, CREDIT_COSTS.thumbnail_concepts - 1, `test-low-${user.id}`);
+    await expect(thumbnailConcepts(user.id, { topic: 'paywall test video' }, { client })).rejects.toMatchObject({ status: 402 });
+    expect(await getBalance(user.id)).toBe(CREDIT_COSTS.thumbnail_concepts - 1);
     expect(parse).not.toHaveBeenCalled();
   });
 
@@ -113,19 +137,24 @@ describe('AI thumbnail concepts', () => {
 
     const [usage] = await sql<{ input_tokens: number }[]>`select input_tokens from ai_usage where user_id = ${user.id} and feature = ${FILL_FEATURE}`;
     expect(usage.input_tokens).toBe(400);
+    expect(out.balance).toBe(100 - CREDIT_COSTS.thumbnail_fill);
     const again = await thumbnailFill(user.id, { topic: 'No-hit soulslike final boss', fields }, { client });
     expect(again.cached).toBe(true);
     expect(parse).toHaveBeenCalledTimes(1);
+    expect(await getBalance(user.id)).toBe(100 - CREDIT_COSTS.thumbnail_fill);
   });
 
-  it('shares the daily cap with concepts for full generation', async () => {
-    const user = await makeUser('ai-fill-quota');
-    const limit = serverEnv().aiDailyLimit;
-    for (let i = 0; i < limit; i++) await sql`insert into ai_usage (user_id, feature, model) values (${user.id}, ${AI_FEATURE}, 'claude-opus-5-5')`;
-    const { client, parse } = mockClient(GOOD);
-    const err = await thumbnailFill(user.id, { topic: 'quota test video', fields: [{ key: 'title', label: 'Title', type: 'text' }] }, { client }).catch((e) => e);
-    expect(err.status).toBe(429);
-    expect(parse).not.toHaveBeenCalled();
+  it('full generation is paid, and refunds when the AI returns nothing usable', async () => {
+    const fields = [{ key: 'title', label: 'Title', type: 'text' as const }];
+    const broke = await makeUser('ai-fill-broke', 0);
+    const { client: c1, parse: p1 } = mockClient(GOOD);
+    await expect(thumbnailFill(broke.id, { topic: 'paywall test video', fields }, { client: c1 })).rejects.toMatchObject({ status: 402, code: 'insufficient_credits' });
+    expect(p1).not.toHaveBeenCalled();
+
+    const user = await makeUser('ai-fill-junk');
+    const { client } = mockClient({ ...GOOD, parsed_output: { variants: [{ hook: 'x', values: [{ key: 'nope', value: 'x' }] }] } });
+    await expect(thumbnailFill(user.id, { topic: 'junk output video', fields }, { client })).rejects.toMatchObject({ status: 502, code: 'bad_output' });
+    expect(await getBalance(user.id)).toBe(100);
   });
 
   it('rejects malformed field briefs', () => {

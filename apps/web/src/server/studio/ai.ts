@@ -4,15 +4,18 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { sql } from '@/server/db';
 import { serverEnv } from '@/lib/env';
-import { rateLimit, dailyCount } from '@/server/rate-limit';
+import { rateLimit } from '@/server/rate-limit';
+import { getBalance, withCredits } from '@/server/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
 import { track } from '@/server/analytics';
 import { sha256 } from '@/server/crypto';
 import { HttpError } from '@/server/http';
 
 /**
- * AI thumbnail concepts (text only). Cost controls: sign-in required, per-minute rate limit,
- * per-user daily cap (AI_DAILY_LIMIT_PER_USER), short-lived cache of identical requests,
- * every call recorded in ai_usage with tokens + estimated cost. No key → 501 (feature hidden).
+ * AI thumbnail features. Paid with AI credits (server/credits.ts): credits are taken before the model
+ * runs and refunded when the call fails. Also: sign-in required, per-minute rate limit, site-wide daily
+ * cost ceiling, a short per-user cache (a repeat of the same request is free), every model call recorded
+ * in ai_usage with tokens + estimated cost. No key → 501 (feature hidden).
  */
 export const ConceptsBody = z.object({
   topic: z.string().trim().min(3, 'Describe the video in a few words').max(300),
@@ -100,24 +103,30 @@ export function normalizeConcepts(raw: z.infer<typeof ModelOutput>): ThumbnailCo
 type ParseClient = Pick<Anthropic, 'beta'>;
 let sharedClient: Anthropic | null = null;
 
-export async function thumbnailConcepts(userId: string, input: ConceptsInput, deps: { client?: ParseClient } = {}): Promise<{ concepts: ThumbnailConcept[]; cached: boolean }> {
+/** Platform-wide daily cost ceiling, independent of how many accounts exist or how many credits they hold. */
+async function assertSiteBudget() {
+  const [{ cost }] = await sql<{ cost: string }[]>`select coalesce(sum(cost_micros), 0)::bigint as cost from ai_usage where created_at > now() - interval '1 day'`;
+  if (Number(cost) >= serverEnv().aiGlobalDailyBudgetMicros) {
+    throw new HttpError(503, 'ai_budget', 'AI has reached today’s limit for this site. Try again tomorrow. You weren’t charged.');
+  }
+}
+
+export async function thumbnailConcepts(userId: string, input: ConceptsInput, deps: { client?: ParseClient } = {}): Promise<{ concepts: ThumbnailConcept[]; cached: boolean; balance: number }> {
   const env = serverEnv();
   if (!deps.client && !env.anthropicApiKey) throw new HttpError(501, 'not_configured', 'AI concepts are not available on this server');
   await rateLimit(`ai:${userId}`, 6, 60);
 
   const model = aiModel();
-  const key = sha256(JSON.stringify([model, input.topic.toLowerCase(), input.game?.toLowerCase() ?? '', input.tone ?? '']));
+  const key = sha256(JSON.stringify([userId, model, input.topic.toLowerCase(), input.game?.toLowerCase() ?? '', input.tone ?? '']));
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { concepts: hit.concepts, cached: true };
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { concepts: hit.concepts, cached: true, balance: await getBalance(userId) };
 
-  const used = await dailyCount('ai_usage', userId);
-  if (used >= env.aiDailyLimit) throw new HttpError(429, 'quota_exceeded', `You’ve used today’s ${env.aiDailyLimit} AI concept runs. More tomorrow.`, { limit: env.aiDailyLimit });
-  // platform-wide daily budget (cost ceiling independent of how many accounts exist)
-  const [{ cost }] = await sql<{ cost: string }[]>`select coalesce(sum(cost_micros), 0)::bigint as cost from ai_usage where created_at > now() - interval '1 day'`;
-  if (Number(cost) >= env.aiGlobalDailyBudgetMicros) {
-    throw new HttpError(503, 'ai_budget', 'AI concepts have reached today’s limit for this site. Try again tomorrow.');
-  }
+  await assertSiteBudget();
+  return withCredits(userId, CREDIT_COSTS.thumbnail_concepts, AI_FEATURE, async (spend) => ({ ...(await runConcepts(userId, input, model, key, deps)), balance: spend.balance }));
+}
 
+async function runConcepts(userId: string, input: ConceptsInput, model: string, key: string, deps: { client?: ParseClient }): Promise<{ concepts: ThumbnailConcept[]; cached: boolean }> {
+  const env = serverEnv();
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 45_000 }));
   const description = [`Video: ${input.topic}`, input.game ? `Game: ${input.game}` : null, input.tone ? `Tone: ${input.tone}` : null].filter(Boolean).join('\n');
 
@@ -170,8 +179,7 @@ export function clearConceptCache() {
 /**
  * One-click thumbnail generation: the client sends the template's fillable fields (text, color,
  * select) and the model writes a coherent set of values for every one of them, as 3 variants.
- * Shares the concepts feature's guards: sign-in, rate limit, per-user daily cap across all AI
- * features, platform daily budget, usage recording, short cache, 501 without a key.
+ * Same guards and credit charging as concepts.
  */
 export const FillBody = z.object({
   topic: z.string().trim().min(3, 'Describe the video in a few words').max(300),
@@ -268,23 +276,22 @@ function fieldBrief(f: FillField): string {
   return `- ${f.key} (${bits.join('; ')})`;
 }
 
-export async function thumbnailFill(userId: string, input: FillInput, deps: { client?: ParseClient } = {}): Promise<{ variants: FillVariant[]; cached: boolean }> {
+export async function thumbnailFill(userId: string, input: FillInput, deps: { client?: ParseClient } = {}): Promise<{ variants: FillVariant[]; cached: boolean; balance: number }> {
   const env = serverEnv();
   if (!deps.client && !env.anthropicApiKey) throw new HttpError(501, 'not_configured', 'AI generation is not available on this server');
   await rateLimit(`ai:${userId}`, 6, 60);
 
   const model = aiModel();
-  const key = sha256(JSON.stringify([model, 'fill', input.topic.toLowerCase(), input.game?.toLowerCase() ?? '', input.tone ?? '', input.fields]));
+  const key = sha256(JSON.stringify([userId, model, 'fill', input.topic.toLowerCase(), input.game?.toLowerCase() ?? '', input.tone ?? '', input.fields]));
   const hit = fillCache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { variants: hit.variants, cached: true };
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { variants: hit.variants, cached: true, balance: await getBalance(userId) };
 
-  const used = await dailyCount('ai_usage', userId);
-  if (used >= env.aiDailyLimit) throw new HttpError(429, 'quota_exceeded', `You’ve used today’s ${env.aiDailyLimit} AI runs. More tomorrow.`, { limit: env.aiDailyLimit });
-  const [{ cost }] = await sql<{ cost: string }[]>`select coalesce(sum(cost_micros), 0)::bigint as cost from ai_usage where created_at > now() - interval '1 day'`;
-  if (Number(cost) >= env.aiGlobalDailyBudgetMicros) {
-    throw new HttpError(503, 'ai_budget', 'AI generation has reached today’s limit for this site. Try again tomorrow.');
-  }
+  await assertSiteBudget();
+  return withCredits(userId, CREDIT_COSTS.thumbnail_fill, FILL_FEATURE, async (spend) => ({ ...(await runFill(userId, input, model, key, deps)), balance: spend.balance }));
+}
 
+async function runFill(userId: string, input: FillInput, model: string, key: string, deps: { client?: ParseClient }): Promise<{ variants: FillVariant[]; cached: boolean }> {
+  const env = serverEnv();
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 45_000 }));
   const description = [
     `Video: ${input.topic}`,

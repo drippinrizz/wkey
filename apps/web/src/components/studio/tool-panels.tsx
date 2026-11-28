@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { STREAM_SCREEN_TYPES, getArtboard, type BrandProfile, type ProjectDocument, type Template } from '@wkey/templates';
 import { aiFillFields, applyFillVariant, screenField, screenForceFields, setFieldValue } from '@/lib/studio/doc-ops';
@@ -9,6 +9,7 @@ import { ArtboardPreview } from './artboard-preview';
 import { sentenceCase } from '@/lib/studio/tools';
 import { Btn, Hint, Icon, Label, Modal, Row, SelectBox, Spinner, TextInput, capitalize } from './ui';
 import { cn } from '@/lib/cn';
+import { CREDIT_COSTS } from '@/lib/credits';
 
 /* ------------------------------------------------------------------ AI thumbnail generator */
 
@@ -23,16 +24,29 @@ export function AiGenerate({ template, doc, change, signedIn, onNeedSignIn }: { 
   const [topic, setTopic] = useState('');
   const [game, setGame] = useState('');
   const [tone, setTone] = useState('');
-  const [state, setState] = useState<'idle' | 'busy' | 'error' | 'unavailable'>('idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'error' | 'broke' | 'unavailable'>('idle');
   const [msg, setMsg] = useState('');
   const [variants, setVariants] = useState<FillVariant[]>([]);
   const [applied, setApplied] = useState(-1);
   const [pickColors, setPickColors] = useState(true);
+  const [balance, setBalance] = useState<number | null>(null);
+  const cost = CREDIT_COSTS.thumbnail_fill;
   const titleKey = titleFieldKey(template);
   const fields = aiFillFields(template, { colors: pickColors });
   const hasColors = template.fields.some((f) => f.type === 'color');
   const fieldType = new Map(fields.map((f) => [f.key, f.type]));
   const fieldLabel = new Map(fields.map((f) => [f.key, f.label]));
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    api<{ balance: number }>('/api/credits')
+      .then((r) => live && setBalance(r.balance))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [signedIn]);
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,14 +55,20 @@ export function AiGenerate({ template, doc, change, signedIn, onNeedSignIn }: { 
     setMsg('');
     setApplied(-1);
     try {
-      const r = await api<{ variants: FillVariant[] }>('/api/ai/thumbnail-fill', { method: 'POST', json: { topic, game: game || undefined, tone: tone || undefined, fields } });
+      const r = await api<{ variants: FillVariant[]; balance: number }>('/api/ai/thumbnail-fill', { method: 'POST', json: { topic, game: game || undefined, tone: tone || undefined, fields } });
       setVariants(r.variants);
+      setBalance(r.balance);
       setState('idle');
     } catch (err) {
       if (err instanceof ApiError && err.status === 501) setState('unavailable');
-      else {
+      else if (err instanceof ApiError && err.code === 'insufficient_credits') {
+        setState('broke');
+        setMsg(err.message);
+        const b = (err.details as { balance?: number } | undefined)?.balance;
+        if (typeof b === 'number') setBalance(b);
+      } else {
         setState('error');
-        setMsg(errorMessage(err));
+        setMsg(`${errorMessage(err)} You weren’t charged.`);
       }
     }
   };
@@ -85,10 +105,28 @@ export function AiGenerate({ template, doc, change, signedIn, onNeedSignIn }: { 
           </label>
         )}
         <Btn type="submit" variant="bone" disabled={state === 'busy' || topic.trim().length < 3} data-testid="ai-generate">
-          {state === 'busy' && <Spinner />} {state === 'busy' ? 'Designing…' : 'Generate thumbnail'}
+          {state === 'busy' && <Spinner />} {state === 'busy' ? 'Designing…' : `Generate thumbnail · ${cost} credits`}
         </Btn>
+        {signedIn && balance !== null && (
+          <div className="flex items-center justify-between text-[12px] text-mute" data-testid="ai-balance">
+            <span>
+              You have <span className="tabular-nums text-bone-2">{balance.toLocaleString('en-US')}</span> credits
+            </span>
+            <Link href="/credits" target="_blank" className="text-bone-2 underline underline-offset-2 hover:text-bone">
+              Buy credits
+            </Link>
+          </div>
+        )}
       </form>
       {state === 'error' && <p className="text-[12px] text-danger">{msg}</p>}
+      {state === 'broke' && (
+        <div className="rounded-[6px] bg-ink-3 p-3 text-[12px] leading-snug text-bone-2" role="alert" data-testid="ai-no-credits">
+          <p>{msg}</p>
+          <Link href="/credits" target="_blank" className="mt-2 inline-flex h-7 items-center rounded-[5px] bg-acid px-2.5 text-[12px] font-semibold text-acid-ink hover:bg-acid-2">
+            Buy credits
+          </Link>
+        </div>
+      )}
       {variants.map((v, i) => {
         const title = (titleKey && v.values[titleKey]) || Object.entries(v.values).find(([k]) => fieldType.get(k) === 'text' || fieldType.get(k) === 'longtext')?.[1] || '';
         const colors = Object.entries(v.values).filter(([k]) => fieldType.get(k) === 'color');
@@ -124,7 +162,7 @@ export function AiGenerate({ template, doc, change, signedIn, onNeedSignIn }: { 
           </div>
         );
       })}
-      <Hint>Every design fills the whole template — texts, colors and styles. It won’t make up numbers about your channel, and you can edit anything after.</Hint>
+      <Hint>Every run gives 3 designs that fill the whole template — texts, colors and styles. It won’t make up numbers about your channel, and you can edit anything after. If a run fails, the credits come back.</Hint>
     </div>
   );
 }

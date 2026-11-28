@@ -7,6 +7,7 @@ import { parseTemplate, newProjectDocument, resolveArtboard } from '@wkey/templa
 import { registerNodeFonts, renderToBuffer } from '@wkey/renderer/node';
 import { sql } from '@/server/db';
 import { thumbnailFill, clearConceptCache } from '@/server/studio/ai';
+import { grantCredits } from '@/server/credits';
 import { aiFillFields, applyFillVariant } from '@/lib/studio/doc-ops';
 import { makeUser } from './studio-helpers';
 
@@ -24,6 +25,7 @@ describe.skipIf(!KEY)('LIVE AI thumbnail fill', () => {
     const tpl = parseTemplate(JSON.parse(readFileSync(path.resolve(__dirname, '../../../packages/templates/catalog-json/thumb-tactical-breach.json'), 'utf8')));
     const fields = aiFillFields(tpl);
     const user = await makeUser('live-ai');
+    await grantCredits(user.id, 100, `live-smoke-${user.id}`);
     const client = new Anthropic({ apiKey: KEY, maxRetries: 1, timeout: 60_000 });
     const t0 = Date.now();
     const { variants } = await thumbnailFill(user.id, { topic: 'I tried to win a ranked match using only a pistol after two years off', tone: 'hype', fields }, { client });

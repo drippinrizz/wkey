@@ -13,6 +13,8 @@ import { canUseTemplate } from '@/server/entitlements';
 import { track } from '@/server/analytics';
 import { LiveData, PROMPT_TOPICS, SourceConfigEnvelope } from '@/lib/widgets/schema';
 import { TOKEN_RE } from '@/server/sources';
+import { refundCredits, trySpendCredits } from '@/server/credits';
+import { CREDIT_COSTS } from '@/lib/credits';
 
 /**
  * AI chat questions for hosted sources ("ask chat something" widgets and templates with a `prompt` layer).
@@ -20,7 +22,8 @@ import { TOKEN_RE } from '@/server/sources';
  * The hosted OBS page asks GET /api/s/[token]/questions for a batch while the source is live. Batches are
  * generated at most once per TTL per source (an atomic claim on live.questionsAt stops stampedes), cost is
  * attributed to the source owner in ai_usage, and the same global daily budget as other AI features applies.
- * No API key, budget reached, or the model failing all degrade to the template's authored fallback questions.
+ * Each fresh batch costs the owner AI credits (refunded if generation fails).
+ * No API key, no credits, budget reached, or the model failing all degrade to the authored fallback questions.
  */
 
 export const QUESTIONS_FEATURE = 'chat_prompts';
@@ -30,6 +33,8 @@ const MIN_TTL_S = 5 * 60;
 const MAX_TTL_S = 30 * 60;
 /** per-owner ceiling on generation runs per day (an 8h stream at the minimum TTL is ~96) */
 const OWNER_DAILY_LIMIT = 300;
+/** how soon an out-of-credits source asks again */
+export const NO_CREDITS_RETRY_S = 300;
 
 export interface PromptTopicSpec {
   /** one of PROMPT_TOPICS values, or 'custom' */
@@ -231,9 +236,23 @@ export async function questionsForSource(token: string, deps: { client?: ParseCl
     returning id`;
   if (!claimed.length) return stale;
 
+  // each fresh batch costs the owner credits; without them the stream keeps its backup questions and
+  // the claim is released so a top-up takes effect at the next check instead of after a full TTL
+  const spend = await trySpendCredits(row.user_id, CREDIT_COSTS.chat_prompts, QUESTIONS_FEATURE);
+  if (!spend) {
+    await sql`update browser_sources set config = config #- '{live,questionsAt}' where id = ${row.id}`;
+    return { ...stale, refreshInSeconds: NO_CREDITS_RETRY_S };
+  }
+
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 30_000 }));
-  const result = await generate(spec, client);
-  if (!result) return stale;
+  const result = await generate(spec, client).catch(async (e) => {
+    await refundCredits(spend);
+    throw e;
+  });
+  if (!result) {
+    await refundCredits(spend);
+    return stale;
+  }
 
   await sql`insert into ai_usage (user_id, feature, model, input_tokens, output_tokens, cost_micros)
     values (${row.user_id}, ${QUESTIONS_FEATURE}, ${result.model}, ${result.inputTokens}, ${result.outputTokens},

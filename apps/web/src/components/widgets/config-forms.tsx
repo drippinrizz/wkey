@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Field, Input, Select, Textarea } from '@/components/ui/primitives';
 import { PROMPT_TOPICS, type ConfigOf, type WidgetConfig } from '@/lib/widgets/schema';
+import { CREDIT_COSTS } from '@/lib/credits';
 import { COMMON_TIME_ZONES, allTimeZones } from '@/lib/widgets/time';
 import { NumberInput, Segmented, Toggle } from './controls';
 
@@ -252,7 +253,17 @@ function SessionForm({ cfg, set }: { cfg: ConfigOf<'session-timer'>; set: Patch<
 function PromptsForm({ cfg, set }: { cfg: ConfigOf<'chat-prompts'>; set: Patch<ConfigOf<'chat-prompts'>> }) {
   return (
     <>
-      <Field label="Topic" hint="AI writes fresh questions on this topic while the source is live in OBS.">
+      <Field
+        label="Topic"
+        hint={
+          <>
+            AI writes fresh questions on this topic while the source is live in OBS. Each batch of 12 costs {CREDIT_COSTS.chat_prompts} AI credit (about {Math.round((3600 / Math.min(1800, Math.max(300, cfg.intervalSec * 12))) * CREDIT_COSTS.chat_prompts)} an hour at this speed). Without credits, your backup questions show instead.{' '}
+            <a href="/credits" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-bone">
+              Get credits
+            </a>
+          </>
+        }
+      >
         <Select value={cfg.topic} onChange={(e) => set({ topic: e.target.value as ConfigOf<'chat-prompts'>['topic'] })} aria-label="Topic">
           {PROMPT_TOPICS.map((t) => (
             <option key={t.value} value={t.value}>

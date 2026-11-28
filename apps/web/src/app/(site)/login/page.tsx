@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="lg:col-span-5 lg:pt-4">
         <h1 className="display text-[32px] sm:text-[40px]">Sign in or create an account</h1>
         <p className="mt-4 max-w-md text-[16px] text-bone-2">
-          Your account keeps your brand vault, saved projects, purchases and OBS links in one place. An account is free. You only pay for templates you buy.
+          Your account keeps your brand vault, saved projects, purchases and OBS links in one place. An account is free. You only pay for templates and AI credits you buy.
         </p>
         <p className="mt-4 max-w-md text-[14px] text-mute">You don&apos;t need an account to try the tools. You need one to save a project or download an export.</p>
       </div>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { requireUserPage } from '@/server/auth';
 import { getProfile } from '@/server/commerce/account';
 import { listOrdersForUser, type OrderView } from '@/server/commerce/orders';
+import { getBalance } from '@/server/credits';
 import { Container, EmptyState } from '@/components/ui/primitives';
 import { Button, ButtonLink, buttonClass } from '@/components/ui/button';
 import { ProfileForm } from '@/components/account/profile-form';
@@ -79,7 +80,7 @@ function OrderCard({ o }: { o: OrderView }) {
 
 export default async function AccountPage() {
   const user = await requireUserPage('/account');
-  const [profile, orders] = await Promise.all([getProfile(user.id), listOrdersForUser(user.id)]);
+  const [profile, orders, credits] = await Promise.all([getProfile(user.id), listOrdersForUser(user.id), getBalance(user.id)]);
   const completed = orders.filter((o) => o.status === 'fulfilled');
   const spent = completed.reduce((a, o) => a + o.totalCents, 0);
   const email = profile?.email ?? user.email;
@@ -95,6 +96,9 @@ export default async function AccountPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/credits" variant="secondary">
+            AI credits: {credits.toLocaleString('en-US')}
+          </ButtonLink>
           <ButtonLink href="/library" variant="secondary">
             Go to your library
           </ButtonLink>

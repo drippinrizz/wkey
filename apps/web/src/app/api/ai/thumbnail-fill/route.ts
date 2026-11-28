@@ -7,6 +7,6 @@ export const maxDuration = 60;
 export const POST = withApi(async (req) => {
   const user = await requireUser();
   const body = await parseJson(req, FillBody, 16384);
-  const { variants } = await thumbnailFill(user.id, body);
-  return json({ variants });
+  const { variants, balance } = await thumbnailFill(user.id, body);
+  return json({ variants, balance });
 });
