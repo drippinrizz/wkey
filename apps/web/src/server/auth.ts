@@ -19,8 +19,9 @@ export interface SessionUser {
 export const DEV_SESSION_COOKIE = 'wk_dev_session';
 const SESSION_DAYS = 30;
 
-async function loadProfile(id: string, email: string | null, meta: { name?: string; avatar?: string } = {}): Promise<SessionUser> {
-  const adminByEnv = !!email && serverEnv().adminEmails.includes(email.toLowerCase());
+async function loadProfile(id: string, email: string | null, meta: { name?: string; avatar?: string; emailVerified?: boolean } = {}): Promise<SessionUser> {
+  // ADMIN_EMAILS only promotes a *verified* address (an unconfirmed sign-up must never become admin)
+  const adminByEnv = !!email && meta.emailVerified !== false && serverEnv().adminEmails.includes(email.toLowerCase());
   const [row] = await sql<{ id: string; email: string | null; role: 'customer' | 'admin'; display_name: string | null; avatar_url: string | null }[]>`
     insert into profiles (id, email, display_name, avatar_url, role)
     values (${id}, ${email}, ${meta.name ?? null}, ${meta.avatar ?? null}, ${adminByEnv ? 'admin' : 'customer'})
@@ -42,7 +43,7 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return null;
     const m = data.user.user_metadata ?? {};
-    return loadProfile(data.user.id, data.user.email ?? null, { name: m.full_name ?? m.name, avatar: m.avatar_url });
+    return loadProfile(data.user.id, data.user.email ?? null, { name: m.full_name ?? m.name, avatar: m.avatar_url, emailVerified: !!data.user.email_confirmed_at });
   }
   if (!devAdaptersAllowed()) return null;
   const tok = verifyToken<{ uid: string; email: string }>(store.get(DEV_SESSION_COOKIE)?.value, 'dev-session');

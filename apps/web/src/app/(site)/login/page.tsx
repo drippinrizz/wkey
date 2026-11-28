@@ -3,17 +3,14 @@ import { redirect } from 'next/navigation';
 import { Container } from '@/components/ui/primitives';
 import { getUser } from '@/server/auth';
 import { serverEnv } from '@/lib/env';
+import { safeNextPath } from '@/lib/site';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false } };
 
-function safeNext(next?: string) {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/account';
-}
-
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
-  const next = safeNext(sp.next);
+  const next = safeNextPath(sp.next);
   if (await getUser()) redirect(next);
   const mode = serverEnv().authMode;
   return (

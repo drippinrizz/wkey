@@ -9,22 +9,29 @@ import type { TemplateRow } from './types';
  */
 const memo = new Map<string, Template>();
 
-export async function getTemplate(id: string, version?: number): Promise<Template | null> {
-  const key = `${id}@${version ?? 'latest'}`;
-  if (version && memo.has(key)) return memo.get(key)!;
-  let def: unknown;
-  if (version) {
+/**
+ * Load a template definition. With `version`, older *published* versions are served from
+ * template_versions (pinned projects keep rendering) — but never a version newer than the live one:
+ * pending admin drafts are stored as higher versions and must stay private (`includePending` for admin tools).
+ */
+export async function getTemplate(id: string, version?: number, opts: { includePending?: boolean } = {}): Promise<Template | null> {
+  const [live] = await sql<{ version: number; definition: unknown }[]>`select version, definition from templates where id = ${id} and status <> 'archived'`;
+  if (version && (opts.includePending || (live && version < live.version))) {
+    const key = `${id}@${version}`;
+    if (!opts.includePending && memo.has(key)) return memo.get(key)!;
     const [row] = await sql<{ definition: unknown }[]>`select definition from template_versions where template_id = ${id} and version = ${version}`;
-    def = row?.definition;
+    if (row) {
+      const tpl = parseTemplate(row.definition);
+      if (!opts.includePending) memo.set(key, tpl);
+      return tpl;
+    }
   }
-  if (!def) {
-    const [row] = await sql<{ definition: unknown }[]>`select definition from templates where id = ${id} and status <> 'archived'`;
-    def = row?.definition;
+  if (!live) {
+    // archived templates still render for projects pinned to them
+    const [archived] = await sql<{ definition: unknown }[]>`select definition from templates where id = ${id}`;
+    return archived ? parseTemplate(archived.definition) : null;
   }
-  if (!def) return null;
-  const tpl = parseTemplate(def);
-  if (version) memo.set(key, tpl);
-  return tpl;
+  return parseTemplate(live.definition);
 }
 
 export async function listTemplates(opts: { kind?: string; style?: string; includeDrafts?: boolean } = {}): Promise<TemplateRow[]> {

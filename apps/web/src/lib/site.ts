@@ -17,3 +17,20 @@ export function formatPrice(cents: number, currency = 'usd') {
   if (cents === 0) return 'Free';
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase(), minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 }
+
+/**
+ * Validate a post-login `next` target: same-origin absolute path only. Rejects protocol-relative
+ * (`//x`), backslash (`/\\x`), control characters and anything that resolves to another origin.
+ */
+export function safeNextPath(next: string | null | undefined, fallback = '/account'): string {
+  if (!next || typeof next !== 'string' || !next.startsWith('/') || next.length > 1000) return fallback;
+  if (/[\\\u0000-\u001f\u007f]/.test(next) || next.startsWith('//')) return fallback;
+  try {
+    const base = 'https://wkeyclub.invalid';
+    const u = new URL(next, base);
+    if (u.origin !== base) return fallback;
+    return `${u.pathname}${u.search}${u.hash}`;
+  } catch {
+    return fallback;
+  }
+}

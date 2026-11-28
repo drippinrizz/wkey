@@ -31,6 +31,16 @@ export const CheckoutBody = CartBody.extend({
 });
 export type CheckoutBody = z.infer<typeof CheckoutBody>;
 
+async function supersedePendingOrders(userId: string) {
+  const rows = await sql<{ id: string; stripe_checkout_session_id: string | null; provider: string }[]>`
+    update orders set status = 'expired' where user_id = ${userId} and status = 'pending'
+    returning id, stripe_checkout_session_id, provider`;
+  const stripeSessions = rows.filter((r) => r.provider === 'stripe' && r.stripe_checkout_session_id);
+  if (!stripeSessions.length) return;
+  const payments = paymentsAdapter();
+  for (const r of stripeSessions) await payments.expireSession?.(r.stripe_checkout_session_id!).catch(() => {});
+}
+
 export type CheckoutResult = { kind: 'redirect'; url: string; orderId: string } | { kind: 'fulfilled'; orderId: string };
 
 /**
@@ -41,6 +51,9 @@ export async function createCheckout(
   input: { user: { id: string; email: string | null }; items: string[]; promoCode?: string | null; attribution?: Record<string, string | undefined> },
   deps: { payments?: PaymentsAdapter } = {},
 ): Promise<CheckoutResult> {
+  // One open checkout per user: supersede earlier pending orders (and their Stripe sessions) so the same
+  // promo or product can't be paid through several parallel checkouts.
+  await supersedePendingOrders(input.user.id);
   const q = await quote({ slugs: input.items, promoCode: input.promoCode, userId: input.user.id });
   if (q.unavailable.length) {
     throw new HttpError(409, 'unavailable', 'Some items in your cart are no longer available. Remove them and try again.', { unavailable: q.unavailable });

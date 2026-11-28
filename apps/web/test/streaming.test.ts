@@ -233,6 +233,11 @@ describe('sources: ownership, rotation, public payload', () => {
     const [p] = await sql<{ id: string }[]>`insert into projects (user_id, template_id, template_version, tool, name, document) values (${owner}, ${tplId}, 1, 'overlay-builder', 'Overlay', ${sql.json(doc as never)}) returning id`;
     // someone else's project is refused
     await expect(createSource(other, { kind: 'overlay', projectId: p.id })).rejects.toMatchObject({ status: 404 });
+    // premium template the owner hasn't unlocked: can't go live in OBS
+    await expect(createSource(owner, { kind: 'overlay', projectId: p.id })).rejects.toMatchObject({ status: 402 });
+    const [prod] = await sql<{ id: string }[]>`insert into products (slug, name, kind, price_cents, status) values (${`e-src-prod-${run}`}, 'Src pack', 'template', 900, 'published') returning id`;
+    await sql`insert into product_templates (product_id, template_id) values (${prod.id}, ${tplId})`;
+    await sql`insert into entitlements (user_id, product_id, source) values (${owner}, ${prod.id}, 'grant')`;
     const a = await createSource(owner, { kind: 'overlay', projectId: p.id });
     const b = await createSource(owner, { kind: 'overlay', projectId: p.id });
     expect(a.created).toBe(true);
@@ -245,7 +250,7 @@ describe('sources: ownership, rotation, public payload', () => {
     const payload = pub!.payload;
     if (payload.kind === 'widget') throw new Error('expected overlay');
     expect(payload.template.id).toBe(tplId);
-    expect(payload.watermark).toBe(true); // premium, owner not entitled
+    expect(payload.watermark).toBe(false); // premium, owner entitled
     expect(Object.keys(payload.assets)).toEqual([`asset://${assetId}`]);
     const json = JSON.stringify(payload);
     expect(json).not.toContain(owner); // storage keys (users/<uid>/…) never leave the server
@@ -263,5 +268,9 @@ describe('sources: ownership, rotation, public payload', () => {
     await sql`update projects set document = ${sql.json(evil as never)} where id = ${p.id}`;
     const pub2 = await getPublicSource(a.token);
     expect(pub2!.payload.kind !== 'widget' && pub2!.payload.assets).toEqual({});
+
+    // access revoked (refund) → the hosted source goes blank
+    await sql`update entitlements set revoked_at = now() where user_id = ${owner} and product_id = ${prod.id}`;
+    expect(await getPublicSource(a.token)).toBeNull();
   });
 });

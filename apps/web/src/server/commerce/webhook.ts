@@ -90,6 +90,10 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
           orderId: order.id,
         };
       }
+      if (order.status === 'refunded') {
+        // late/duplicate completion after a refund: acknowledge (no Stripe retry storm) and leave it for the admin
+        return { status: 'flagged', reason: `order ${order.id} already refunded; completion event not applied`, orderId: order.id };
+      }
       const res = await fulfillOrder(order.id, { provider: 'stripe', paymentIntentId: pi });
       return { status: 'processed', action: res.fulfilled ? 'fulfilled' : 'already_fulfilled', orderId: order.id };
     }

@@ -22,8 +22,8 @@ export interface StorageAdapter {
   delete(key: string): Promise<void>;
   /** time-limited download URL; `filename` sets Content-Disposition */
   downloadUrl(key: string, opts?: { ttlSeconds?: number; filename?: string; inline?: boolean }): Promise<string>;
-  /** time-limited direct-upload URL (PUT) */
-  uploadUrl(key: string, contentType: string, ttlSeconds?: number): Promise<string>;
+  /** time-limited direct-upload URL (PUT). `contentLength` (when given) is signed: the upload must be exactly that size. */
+  uploadUrl(key: string, contentType: string, ttlSeconds?: number, opts?: { contentLength?: number }): Promise<string>;
 }
 
 const DEFAULT_TTL = 60 * 10;
@@ -75,8 +75,12 @@ class R2Storage implements StorageAdapter {
       { expiresIn: opts.ttlSeconds ?? DEFAULT_TTL },
     );
   }
-  async uploadUrl(key: string, contentType: string, ttlSeconds = DEFAULT_TTL) {
-    return getSignedUrl(this.client, new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: contentType }), { expiresIn: ttlSeconds });
+  async uploadUrl(key: string, contentType: string, ttlSeconds = DEFAULT_TTL, opts: { contentLength?: number } = {}) {
+    return getSignedUrl(
+      this.client,
+      new PutObjectCommand({ Bucket: this.bucket, Key: key, ContentType: contentType, ContentLength: opts.contentLength }),
+      { expiresIn: ttlSeconds, signableHeaders: opts.contentLength ? new Set(['content-length', 'content-type']) : undefined },
+    );
   }
 }
 
@@ -122,8 +126,8 @@ class LocalStorage implements StorageAdapter {
     const t = signToken({ k: key, op: 'get', f: opts.filename, i: opts.inline ? 1 : 0 }, 'storage', opts.ttlSeconds ?? DEFAULT_TTL);
     return `${serverEnv().siteUrl}/api/storage/${key}?t=${encodeURIComponent(t)}`;
   }
-  async uploadUrl(key: string, contentType: string, ttlSeconds = DEFAULT_TTL) {
-    const t = signToken({ k: key, op: 'put', ct: contentType }, 'storage', ttlSeconds);
+  async uploadUrl(key: string, contentType: string, ttlSeconds = DEFAULT_TTL, opts: { contentLength?: number } = {}) {
+    const t = signToken({ k: key, op: 'put', ct: contentType, len: opts.contentLength }, 'storage', ttlSeconds);
     return `${serverEnv().siteUrl}/api/storage/${key}?t=${encodeURIComponent(t)}`;
   }
 }
@@ -132,13 +136,17 @@ let instance: StorageAdapter | null = null;
 export function storage(): StorageAdapter {
   if (instance) return instance;
   const env = serverEnv();
+  if (env.storageMode === 'local' && env.isProd) {
+    // local disk is a development stand-in; on serverless hosts it is ephemeral and unsafe
+    throw new Error('Object storage is not configured: set R2_* environment variables');
+  }
   instance = env.storageMode === 'r2' ? new R2Storage(env.r2!) : new LocalStorage();
   return instance;
 }
 
 /** Verify a local signed URL token (used by /api/storage/*). */
 export function verifyLocalStorageToken(token: string | null, key: string, op: 'get' | 'put') {
-  const data = verifyToken<{ k: string; op: string; f?: string; i?: number; ct?: string }>(token, 'storage');
+  const data = verifyToken<{ k: string; op: string; f?: string; i?: number; ct?: string; len?: number }>(token, 'storage');
   if (!data || data.k !== key || data.op !== op) return null;
   return data;
 }

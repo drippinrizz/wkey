@@ -90,7 +90,7 @@ async function itemsFor(orderIds: string[]): Promise<ItemRow[]> {
 
 /** Owner-scoped order read. Returns null for unknown ids AND for other users' orders (no existence leak). */
 export async function getOrderForUser(orderId: string, userId: string): Promise<OrderView | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) return null;
   const [o] = await sql<JoinedRow[]>`
     select o.*, pc.code::text as promo_code from orders o left join promo_codes pc on pc.id = o.promo_code_id
     where o.id = ${orderId} and o.user_id = ${userId}`;

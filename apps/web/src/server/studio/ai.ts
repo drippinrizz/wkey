@@ -110,6 +110,11 @@ export async function thumbnailConcepts(userId: string, input: ConceptsInput, de
 
   const used = await dailyCount('ai_usage', userId);
   if (used >= env.aiDailyLimit) throw new HttpError(429, 'quota_exceeded', `You’ve used today’s ${env.aiDailyLimit} AI concept runs. More tomorrow.`, { limit: env.aiDailyLimit });
+  // platform-wide daily budget (cost ceiling independent of how many accounts exist)
+  const [{ cost }] = await sql<{ cost: string }[]>`select coalesce(sum(cost_micros), 0)::bigint as cost from ai_usage where created_at > now() - interval '1 day'`;
+  if (Number(cost) >= env.aiGlobalDailyBudgetMicros) {
+    throw new HttpError(503, 'ai_budget', 'AI concepts are resting for today — try again tomorrow.');
+  }
 
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: 45_000 }));
   const description = [`Video: ${input.topic}`, input.game ? `Game: ${input.game}` : null, input.tone ? `Tone: ${input.tone}` : null].filter(Boolean).join('\n');

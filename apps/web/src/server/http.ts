@@ -2,6 +2,7 @@ import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { serverEnv } from '@/lib/env';
+import { readTextCapped } from './body';
 
 /** Throw from anywhere in server code; withApi() turns it into a JSON response. */
 export class HttpError extends Error {
@@ -28,13 +29,12 @@ export function json<T>(data: T, init?: ResponseInit) {
 export async function parseJson<T extends z.ZodTypeAny>(req: Request, schema: T, maxBytes = 512 * 1024): Promise<z.infer<T>> {
   const len = Number(req.headers.get('content-length') || 0);
   if (len > maxBytes) throw new HttpError(413, 'too_large', 'Request body too large');
+  const text = await readTextCapped(req, maxBytes);
+  if (text === null) throw new HttpError(413, 'too_large', 'Request body too large');
   let body: unknown;
   try {
-    const text = await req.text();
-    if (text.length > maxBytes) throw new HttpError(413, 'too_large', 'Request body too large');
     body = text ? JSON.parse(text) : {};
-  } catch (e) {
-    if (e instanceof HttpError) throw e;
+  } catch {
     throw badRequest('Invalid JSON');
   }
   const parsed = schema.safeParse(body);
@@ -82,6 +82,19 @@ export function withApi<C = unknown>(handler: Handler<C>, opts: { crossOrigin?: 
   };
 }
 
+/**
+ * Client IP for rate limiting. Prefer headers set by the hosting platform (Vercel / proxies overwrite
+ * these); otherwise take the RIGHT-most X-Forwarded-For entry — the one appended by our own proxy —
+ * because the left-most entries are client-controlled and trivially spoofed.
+ */
 export function clientIp(req: Request): string {
-  return (req.headers.get('x-forwarded-for')?.split(',')[0] ?? req.headers.get('x-real-ip') ?? 'local').trim();
+  const h = req.headers;
+  const platform = h.get('x-vercel-forwarded-for') ?? h.get('cf-connecting-ip') ?? h.get('x-real-ip');
+  if (platform) return platform.split(',')[0].trim();
+  const xff = h.get('x-forwarded-for');
+  if (xff) {
+    const parts = xff.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return 'local';
 }

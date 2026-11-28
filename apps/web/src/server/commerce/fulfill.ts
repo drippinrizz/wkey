@@ -49,7 +49,11 @@ export async function fulfillInTx(tx: Tx, orderId: string, opts: FulfillOpts): P
         revoked_at = null`;
   }
   if (order.promo_code_id) {
-    await tx`update promo_codes set redemptions = redemptions + 1 where id = ${order.promo_code_id}`;
+    // never exceed max_redemptions (concurrent checkouts): the paid order is still honoured, the overflow is logged
+    const bumped = await tx`
+      update promo_codes set redemptions = redemptions + 1
+      where id = ${order.promo_code_id} and (max_redemptions is null or redemptions < max_redemptions) returning id`;
+    if (!bumped.length) console.warn('[fulfil] promo over its redemption limit (concurrent checkout)', { orderId, promo: order.promo_code_id });
   }
   return { order: updated, fulfilled: true, granted: productIds, slugs: items.map((i) => i.slug) };
 }
@@ -85,8 +89,14 @@ export async function refundOrder(orderId: string): Promise<{ revoked: number; c
     if (!order) throw notFound('Order');
     if (order.status === 'refunded') return { revoked: 0, changed: false };
     await tx`update orders set status = 'refunded', refunded_at = now() where id = ${orderId}`;
+    // revoke what this order granted — unless another paid order by the same user also covers the product
     const revoked = await tx`
-      update entitlements set revoked_at = now() where order_id = ${orderId} and revoked_at is null returning id`;
+      update entitlements e set revoked_at = now()
+      where e.order_id = ${orderId} and e.revoked_at is null
+        and not exists (
+          select 1 from order_items oi join orders o on o.id = oi.order_id
+          where oi.product_id = e.product_id and o.user_id = e.user_id and o.id <> ${orderId} and o.status in ('paid', 'fulfilled'))
+      returning id`;
     return { revoked: revoked.length, changed: true };
   });
 }

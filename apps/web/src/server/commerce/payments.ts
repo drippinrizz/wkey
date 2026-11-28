@@ -28,6 +28,8 @@ export interface CheckoutSessionInput {
 export interface PaymentsAdapter {
   provider: 'stripe' | 'dev';
   createSession(input: CheckoutSessionInput): Promise<{ url: string; sessionId: string | null }>;
+  /** Best-effort: close an open hosted checkout so it can no longer be paid. */
+  expireSession?(sessionId: string): Promise<void>;
 }
 
 /** Checkout Sessions must expire at least 30 minutes after creation; a small buffer avoids clock-skew rejections. */
@@ -89,6 +91,9 @@ export const stripeAdapter: PaymentsAdapter = {
     const session = await stripeClient().checkout.sessions.create(params, { idempotencyKey: `checkout-${input.orderId}` });
     if (!session.url) throw new Error('Stripe returned a session without a URL');
     return { url: session.url, sessionId: session.id };
+  },
+  async expireSession(sessionId) {
+    await stripeClient().checkout.sessions.expire(sessionId);
   },
 };
 

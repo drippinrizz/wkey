@@ -186,9 +186,13 @@ export async function createSource(userId: string, input: CreateSourceInput): Pr
   }
 
   // overlay / screen: one source per project (idempotent)
-  const [project] = await sql<{ id: string; name: string }[]>`
-    select id, name from projects where id = ${input.projectId} and user_id = ${userId} and deleted_at is null`;
+  const [project] = await sql<{ id: string; name: string; template_id: string }[]>`
+    select id, name, template_id from projects where id = ${input.projectId} and user_id = ${userId} and deleted_at is null`;
   if (!project) throw notFound('Project');
+  // Going live in OBS is "using" the template: premium designs must be unlocked first (preview stays free in the studio).
+  if (!(await canUseTemplate(userId, project.template_id))) {
+    throw new HttpError(402, 'payment_required', 'Unlock this template to use it live in OBS — preview and editing stay free.');
+  }
 
   const result = await sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(hashtext(${`src:${userId}:${project.id}`}))`;
@@ -385,6 +389,8 @@ export async function getPublicSource(token: string): Promise<PublicSourceResult
     if (!template) return null;
     const brand = await getBrand(row.user_id);
     const [assets, entitled] = await Promise.all([signedAssetMap(row.user_id, row.token, template, doc.data, brand), canUseTemplate(row.user_id, template.id)]);
+    // access lost (e.g. refunded) → the source goes blank rather than serving the premium design
+    if (!entitled) return null;
     assetKeys = Object.values(assets).sort();
     const projectUpdated = project.updated_at.toISOString();
     payload = {

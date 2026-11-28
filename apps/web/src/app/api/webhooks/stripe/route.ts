@@ -1,13 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { HttpError } from '@/server/http';
 import { handleStripeEvent, verifyStripeEvent } from '@/server/commerce/webhook';
+import { readTextCapped } from '@/server/body';
+
+/** Stripe events are a few KB; anything far larger is not from Stripe. */
+const MAX_WEBHOOK_BYTES = 1024 * 1024;
 
 /**
  * Stripe webhook — cross-origin by nature, authenticated by signature (not Origin), so it is a plain
  * handler rather than withApi(). Reads the RAW body: verification fails on re-serialized JSON.
  */
 export async function POST(req: NextRequest) {
-  const raw = await req.text();
+  const raw = await readTextCapped(req, MAX_WEBHOOK_BYTES);
+  if (raw === null) return NextResponse.json({ error: { code: 'too_large', message: 'Payload too large' } }, { status: 413 });
   let event;
   try {
     event = verifyStripeEvent(raw, req.headers.get('stripe-signature'));

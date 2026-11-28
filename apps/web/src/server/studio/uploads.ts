@@ -32,6 +32,15 @@ export async function storageUsed(userId: string): Promise<number> {
   return Number(total ?? 0);
 }
 
+/** Pending reservations that were never completed are released after an hour (object + row). */
+async function sweepStalePending(userId: string) {
+  const stale = await sql<{ id: string; storage_key: string }[]>`
+    update user_assets set status = 'deleted', bytes = 0
+    where user_id = ${userId} and status = 'pending' and created_at < now() - interval '1 hour'
+    returning id, storage_key`;
+  for (const a of stale) await storage().delete(a.storage_key).catch(() => {});
+}
+
 async function assertQuota(userId: string, adding: number) {
   const used = await storageUsed(userId);
   if (used + adding > USER_STORAGE_QUOTA_BYTES) {
@@ -46,13 +55,15 @@ function safeName(filename: string) {
 /** Step 1: reserve an asset row + presigned PUT URL. The storage key never derives from the filename. */
 export async function createUpload(userId: string, body: z.infer<typeof UploadBody>): Promise<{ assetId: string; uploadUrl: string }> {
   await rateLimit(`uploads:${userId}`, 30, 60);
+  await sweepStalePending(userId);
   await assertQuota(userId, body.bytes);
   const [{ id }] = await sql<{ id: string }[]>`select gen_random_uuid() as id`;
   const key = `users/${userId}/uploads/${id}.${extForMime(body.contentType)}`;
   await sql`
     insert into user_assets (id, user_id, kind, status, storage_key, filename, mime, bytes, meta)
     values (${id}, ${userId}, ${body.purpose}, 'pending', ${key}, ${safeName(body.filename)}, ${body.contentType}, ${body.bytes}, ${sql.json({ declaredBytes: body.bytes } as never)})`;
-  const uploadUrl = await storage().uploadUrl(key, body.contentType, 600);
+  // size is signed into the URL: the client must upload exactly the declared bytes (quota is honest)
+  const uploadUrl = await storage().uploadUrl(key, body.contentType, 300, { contentLength: body.bytes });
   return { assetId: id, uploadUrl };
 }
 
@@ -98,7 +109,12 @@ export async function completeUpload(userId: string, assetId: string): Promise<U
   if (!buf) throw badRequest('Upload not received yet');
   const result = await inspectImage(buf, asset.mime);
   if ('problem' in result) return reject(result.problem);
-  await sql`update user_assets set status = 'ready', bytes = ${buf.length}, width = ${result.width}, height = ${result.height} where id = ${asset.id}`;
+  // Move the validated bytes to a final key that has no outstanding upload URL, so the object can't be
+  // replaced after validation (the presigned PUT stays valid for its TTL).
+  const finalKey = asset.storage_key.replace('/uploads/', '/assets/');
+  await s.put(finalKey, buf, asset.mime);
+  await sql`update user_assets set status = 'ready', storage_key = ${finalKey}, bytes = ${buf.length}, width = ${result.width}, height = ${result.height} where id = ${asset.id}`;
+  await s.delete(asset.storage_key).catch(() => {});
   return { assetId: asset.id, url: `asset://${asset.id}`, width: result.width, height: result.height };
 }
 

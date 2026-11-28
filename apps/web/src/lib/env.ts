@@ -21,6 +21,8 @@ export interface ServerEnv {
   r2?: { accountId: string; accessKeyId: string; secretAccessKey: string; bucket: string };
   anthropicApiKey?: string;
   aiDailyLimit: number;
+  /** platform-wide AI spend ceiling per rolling day, in micro-dollars */
+  aiGlobalDailyBudgetMicros: number;
   removeBgApiKey?: string;
   chatClipThat?: { apiBase: string; sharedSecret: string };
 }
@@ -30,11 +32,17 @@ let cached: ServerEnv | null = null;
 export function serverEnv(): ServerEnv {
   if (cached) return cached;
   const e = process.env;
-  const isProd = e.NODE_ENV === 'production' && e.WKEY_ALLOW_DEV_ADAPTERS !== 'true';
   const siteUrl = (e.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  // The override exists only to run a production *build* locally (QA). It is ignored for any public URL.
+  const localSite = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(siteUrl);
+  if (e.NODE_ENV === 'production' && e.WKEY_ALLOW_DEV_ADAPTERS === 'true' && !localSite) {
+    console.error('[env] WKEY_ALLOW_DEV_ADAPTERS is ignored: NEXT_PUBLIC_SITE_URL is not localhost');
+  }
+  const isProd = e.NODE_ENV === 'production' && !(e.WKEY_ALLOW_DEV_ADAPTERS === 'true' && localSite);
   const appSecret = e.APP_SECRET || '';
-  if (appSecret.length < 32) {
-    if (isProd) throw new Error('APP_SECRET must be at least 32 characters');
+  if (appSecret.length < 32 && e.NODE_ENV === 'production') {
+    // never fall back to a well-known secret in any production build (session cookies / signed URLs)
+    throw new Error('APP_SECRET must be at least 32 characters');
   }
   const authMode = e.NEXT_PUBLIC_SUPABASE_URL && e.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'supabase' : 'dev';
   const paymentsMode = e.STRIPE_SECRET_KEY ? 'stripe' : 'dev';
@@ -68,6 +76,7 @@ export function serverEnv(): ServerEnv {
     r2: storageMode === 'r2' ? { accountId: e.R2_ACCOUNT_ID!, accessKeyId: e.R2_ACCESS_KEY_ID!, secretAccessKey: e.R2_SECRET_ACCESS_KEY!, bucket: e.R2_BUCKET! } : undefined,
     anthropicApiKey: e.ANTHROPIC_API_KEY || undefined,
     aiDailyLimit: parseInt(e.AI_DAILY_LIMIT_PER_USER || '20', 10),
+    aiGlobalDailyBudgetMicros: Math.round(parseFloat(e.AI_GLOBAL_DAILY_BUDGET_USD || '10') * 1_000_000),
     removeBgApiKey: e.REMOVE_BG_API_KEY || undefined,
     chatClipThat: e.CHATCLIPTHAT_API_BASE && e.CHATCLIPTHAT_SHARED_SECRET ? { apiBase: e.CHATCLIPTHAT_API_BASE, sharedSecret: e.CHATCLIPTHAT_SHARED_SECRET } : undefined,
   };

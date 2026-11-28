@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Panel } from '@/components/ui/primitives';
 import { supabaseBrowser } from '@/lib/supabase-browser';
+import { safeNextPath } from '@/lib/site';
 
 export function LoginForm({ mode, next, error }: { mode: 'supabase' | 'dev'; next: string; error?: string }) {
   const [email, setEmail] = useState('');
@@ -28,7 +29,7 @@ export function LoginForm({ mode, next, error }: { mode: 'supabase' | 'dev'; nex
     if (mode === 'dev') {
       const res = await fetch('/api/auth/dev', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
       if (res.ok) {
-        location.href = next;
+        location.href = safeNextPath(next);
         return;
       }
       setState('error');

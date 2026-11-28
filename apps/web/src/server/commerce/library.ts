@@ -148,7 +148,7 @@ export async function recentExports(userId: string, limit = 12): Promise<Library
 
 /** Signed download for a product file — requires an active entitlement to the file's product (directly or via bundle). */
 export async function productFileDownloadUrl(userId: string, fileId: string): Promise<string> {
-  if (!/^[0-9a-f-]{36}$/i.test(fileId)) throw notFound('File');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(fileId)) throw notFound('File');
   const [file] = await sql<{ product_id: string; storage_key: string; filename: string }[]>`
     select product_id, storage_key, filename from product_files where id = ${fileId}`;
   if (!file) throw notFound('File');

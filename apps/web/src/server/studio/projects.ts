@@ -70,6 +70,8 @@ export function validateDocument(input: unknown, template: Template): ProjectDoc
   if (!parsed.success) throw badRequest('Invalid project document', z.flattenError(parsed.error));
   const doc = parsed.data;
   if (doc.templateId !== template.id) throw badRequest('Document belongs to a different template');
+  // pin to the version actually loaded (a client can't pin itself to an unpublished draft version)
+  if (doc.templateVersion > template.version) doc.templateVersion = template.version;
   if (!template.artboards.some((a) => a.id === doc.artboardId)) doc.artboardId = template.artboards[0].id;
   for (const abId of Object.keys(doc.artboards)) {
     if (!template.artboards.some((a) => a.id === abId)) delete doc.artboards[abId];
