@@ -152,7 +152,7 @@ export function PropertiesPanel(p: PropertiesProps) {
           <ColorField label="Pattern color" value={String(res.color)} onChange={(c) => set({ color: c })} onCommit={seal} swatches={swatches} />
         </Section>
       )}
-      {(can('shadow') || can('animation')) && <EffectsProps {...p} raw={raw} res={res} can={can} set={set} hint={hint} swatches={swatches} />}
+      {(can('shadow') || can('innerShadow') || can('glow') || can('bevel') || can('texture') || can('animation')) && <EffectsProps {...p} raw={raw} res={res} can={can} set={set} hint={hint} swatches={swatches} />}
       {locked && <Hint className="p-4">This layer is part of the design and can’t be edited.</Hint>}
     </div>
   );
@@ -369,10 +369,14 @@ function ImageProps({ template, doc, change, seal, raw, res, can, set, hint, swa
 
 function EffectsProps({ template, raw, res, can, set, seal, swatches }: Sub) {
   const shadow = res.shadow as Any | undefined;
+  const innerShadow = res.innerShadow as Any | undefined;
+  const glow = res.glow as Any | undefined;
+  const bevel = res.bevel as Any | undefined;
+  const texture = res.texture as Any | undefined;
   const anim = res.animation as Any | undefined;
   const animated = template.artboards.some((a) => a.durationMs > 0) || !!raw.animation;
   return (
-    <Section title="Effects" defaultOpen={!!shadow}>
+    <Section title="Effects" defaultOpen={!!(shadow || innerShadow || glow || bevel || texture)}>
       {can('shadow') && (
         <>
           <InlineRow label="Shadow">
@@ -392,6 +396,126 @@ function EffectsProps({ template, raw, res, can, set, seal, swatches }: Sub) {
                   <NumField title="Shadow Y offset" value={Number(shadow.y ?? 0)} onChange={(v) => set({ shadow: { ...shadow, y: v } })} />
                 </Row>
               </div>
+            </>
+          )}
+        </>
+      )}
+      {can('innerShadow') && (
+        <>
+          <InlineRow label="Inner shadow">
+            <Switch label="Inner shadow" checked={!!innerShadow} onChange={(b) => set({ innerShadow: b ? { color: '#000000', blur: 16, x: 0, y: 6 } : undefined })} />
+          </InlineRow>
+          {innerShadow && (
+            <>
+              <ColorField label="Inner shadow" value={typeof innerShadow.color === 'string' ? innerShadow.color : '#000000'} onChange={(c) => set({ innerShadow: { ...innerShadow, color: c } }, 'innerShadow.color')} onCommit={seal} swatches={swatches} />
+              <div className="grid grid-cols-3 gap-1.5">
+                <Row label="Blur">
+                  <NumField title="Inner shadow blur" value={Number(innerShadow.blur ?? 0)} min={0} max={200} onChange={(v) => set({ innerShadow: { ...innerShadow, blur: v } })} />
+                </Row>
+                <Row label="X offset">
+                  <NumField title="Inner shadow X offset" value={Number(innerShadow.x ?? 0)} onChange={(v) => set({ innerShadow: { ...innerShadow, x: v } })} />
+                </Row>
+                <Row label="Y offset">
+                  <NumField title="Inner shadow Y offset" value={Number(innerShadow.y ?? 0)} onChange={(v) => set({ innerShadow: { ...innerShadow, y: v } })} />
+                </Row>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      {can('glow') && (
+        <>
+          <InlineRow label="Glow">
+            <Switch label="Glow" checked={!!glow} onChange={(b) => set({ glow: b ? { color: swatches[0]?.color ?? '#C6FF3D', blur: 16, spread: 0, inset: false, opacity: 1 } : undefined })} />
+          </InlineRow>
+          {glow && (
+            <>
+              <ColorField label="Glow" value={typeof glow.color === 'string' ? glow.color : '#C6FF3D'} onChange={(c) => set({ glow: { ...glow, color: c } }, 'glow.color')} onCommit={seal} swatches={swatches} />
+              <div className="grid grid-cols-2 gap-1.5">
+                <Row label="Blur">
+                  <NumField title="Glow blur" value={Number(glow.blur ?? 16)} min={0} max={200} onChange={(v) => set({ glow: { ...glow, blur: v } })} />
+                </Row>
+                <Row label="Spread">
+                  <NumField title="Glow spread" value={Number(glow.spread ?? 0)} min={0} max={3} step={1} onChange={(v) => set({ glow: { ...glow, spread: v } })} />
+                </Row>
+              </div>
+              <Row label="Opacity" hint={<Value>{Math.round(Number(glow.opacity ?? 1) * 100)}%</Value>}>
+                <Slider label="Glow opacity" value={Number(glow.opacity ?? 1)} min={0} max={1} onChange={(v) => set({ glow: { ...glow, opacity: v } })} onCommit={seal} />
+              </Row>
+              <InlineRow label="Inset (inner glow)">
+                <Switch label="Inset glow" checked={!!glow.inset} onChange={(b) => set({ glow: { ...glow, inset: b } })} />
+              </InlineRow>
+            </>
+          )}
+        </>
+      )}
+      {can('bevel') && (
+        <>
+          <InlineRow label="Bevel">
+            <Switch label="Bevel" checked={!!bevel} onChange={(b) => set({ bevel: b ? { intensity: 0.4, size: 0, angle: 135, light: '#ffffff', shadow: '#000000', inset: false } : undefined })} />
+          </InlineRow>
+          {bevel && (
+            <>
+              <Row label="Intensity" hint={<Value>{Math.round(Number(bevel.intensity ?? 0.4) * 100)}%</Value>}>
+                <Slider label="Bevel intensity" value={Number(bevel.intensity ?? 0.4)} min={0} max={1} onChange={(v) => set({ bevel: { ...bevel, intensity: v } })} onCommit={seal} />
+              </Row>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Row label="Size">
+                  <NumField title="Bevel size (0 = auto)" value={Number(bevel.size ?? 0)} min={0} max={400} onChange={(v) => set({ bevel: { ...bevel, size: v } })} />
+                </Row>
+                <Row label="Light angle">
+                  <NumField title="Bevel light angle" value={Number(bevel.angle ?? 135)} suffix="°" onChange={(v) => set({ bevel: { ...bevel, angle: v } })} />
+                </Row>
+              </div>
+              <ColorField label="Light" value={typeof bevel.light === 'string' ? bevel.light : '#ffffff'} onChange={(c) => set({ bevel: { ...bevel, light: c } }, 'bevel.light')} onCommit={seal} swatches={swatches} />
+              <ColorField label="Shade" value={typeof bevel.shadow === 'string' ? bevel.shadow : '#000000'} onChange={(c) => set({ bevel: { ...bevel, shadow: c } }, 'bevel.shadow')} onCommit={seal} swatches={swatches} />
+              <InlineRow label="Inset (pressed)">
+                <Switch label="Inset bevel" checked={!!bevel.inset} onChange={(b) => set({ bevel: { ...bevel, inset: b } })} />
+              </InlineRow>
+            </>
+          )}
+        </>
+      )}
+      {can('texture') && (
+        <>
+          <InlineRow label="Texture">
+            <Switch label="Texture" checked={!!texture} onChange={(b) => set({ texture: b ? { type: 'grain', intensity: 0.5, scale: 1, color: '#000000', blend: 'overlay', opacity: 1, seed: 1 } : undefined })} />
+          </InlineRow>
+          {texture && (
+            <>
+              <Row label="Type">
+                <SelectBox value={String(texture.type ?? 'grain')} onChange={(e) => set({ texture: { ...texture, type: e.target.value } })} aria-label="Texture type">
+                  {['grain', 'noise', 'speckle'].map((t) => (
+                    <option key={t} value={t}>
+                      {capitalize(t)}
+                    </option>
+                  ))}
+                </SelectBox>
+              </Row>
+              <Row label="Intensity" hint={<Value>{Math.round(Number(texture.intensity ?? 0.5) * 100)}%</Value>}>
+                <Slider label="Texture intensity" value={Number(texture.intensity ?? 0.5)} min={0} max={1} onChange={(v) => set({ texture: { ...texture, intensity: v } })} onCommit={seal} />
+              </Row>
+              <ColorField label="Texture" value={typeof texture.color === 'string' ? texture.color : '#000000'} onChange={(c) => set({ texture: { ...texture, color: c } }, 'texture.color')} onCommit={seal} swatches={swatches} />
+              <div className="grid grid-cols-2 gap-1.5">
+                <Row label="Scale">
+                  <NumField title="Texture scale" value={Number(texture.scale ?? 1)} min={0.25} max={8} step={0.25} onChange={(v) => set({ texture: { ...texture, scale: v } })} />
+                </Row>
+                <Row label="Seed">
+                  <NumField title="Texture seed" value={Number(texture.seed ?? 1)} min={0} step={1} onChange={(v) => set({ texture: { ...texture, seed: v } })} />
+                </Row>
+              </div>
+              <Row label="Blend mode">
+                <SelectBox value={String(texture.blend ?? 'overlay')} onChange={(e) => set({ texture: { ...texture, blend: e.target.value } })} aria-label="Texture blend mode">
+                  {BlendMode.options.map((b) => (
+                    <option key={b} value={b}>
+                      {capitalize(b)}
+                    </option>
+                  ))}
+                </SelectBox>
+              </Row>
+              <Row label="Opacity" hint={<Value>{Math.round(Number(texture.opacity ?? 1) * 100)}%</Value>}>
+                <Slider label="Texture opacity" value={Number(texture.opacity ?? 1)} min={0} max={1} onChange={(v) => set({ texture: { ...texture, opacity: v } })} onCommit={seal} />
+              </Row>
             </>
           )}
         </>
