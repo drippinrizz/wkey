@@ -133,6 +133,7 @@ export async function recentExports(userId: string, limit = 12): Promise<Library
     select id, storage_key, filename, mime, bytes, width, height, created_at from user_assets
     where user_id = ${userId} and kind = 'export' and status = 'ready'
     order by created_at desc limit ${limit}`;
+  if (!rows.length) return [];
   const s = storage();
   return Promise.all(
     rows.map(async (r) => {
