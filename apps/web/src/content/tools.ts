@@ -263,11 +263,72 @@ export const TOOLS: ToolContent[] = [
         q: 'What happens if someone gets my widget URL?',
         a: 'They could view the widget, nothing more. If a URL leaks, rotate it in WKeyClub: the old link stops working immediately and you paste the new one into OBS.',
       },
-      { q: 'Do the widgets cost anything?', a: 'Basic widgets are free. Premium widget styles are sold individually or in packs.' },
+      { q: 'Do the widgets cost anything?', a: 'The widget builder and two styled templates (a countdown and a goal bar) are free. Premium widget styles are sold individually, in style packs or as one bundle.' },
+      {
+        q: 'What is the difference between a widget and a widget template?',
+        a: 'The widget builder makes a plain countdown, goal, ticker or rotator. Widget templates wrap the same live widgets in a designed frame that matches an overlay style. Open one, then use Get OBS URL in the studio.',
+      },
     ],
     category: 'widgets',
     guides: ['obs-widgets', 'obs-browser-source', 'streamlabs'],
     accent: 'acid',
+  },
+  {
+    slug: 'sponsorship-deck',
+    tool: 'business',
+    kinds: ['pitch-deck', 'rate-card', 'media-kit', 'resume', 'content-calendar', 'report'],
+    name: 'Sponsorship Deck & Rate Card Maker',
+    makes: 'Sponsorship decks, rate cards, proposals, media kits and reports as PDF',
+    metaTitle: 'Twitch Sponsorship Deck & Streamer Rate Card Maker (PDF Templates)',
+    metaDescription:
+      'Make a Twitch sponsorship deck, streamer rate card, media kit, brand proposal or campaign report in your browser. Designed templates with your Brand Vault applied. Export one multi-page PDF.',
+    eyebrow: 'Free tool · Business',
+    h1: ['Twitch sponsorship deck', 'and rate card maker'],
+    intro:
+      'Pick a deck, rate card or proposal, type in your own numbers and prices, and export one PDF to attach to your pitch email. Every stat starts as a placeholder, so nothing goes to a brand that you did not write.',
+    cta: { href: '/studio/new?tool=business', label: 'Make a sponsorship deck' },
+    whatYouGet: [
+      { title: 'Sponsorship pitch decks', body: 'Seven or eight 1920×1080 slides: cover, about, audience, content, partners, packages, rates and contact.' },
+      { title: 'Rate cards', body: 'A 4:5 card for DMs and socials plus a US Letter page, with six deliverables and your prices.' },
+      { title: 'Proposals and reports', body: 'A three-page collaboration proposal for after the first call, and a four-slide report for after the campaign.' },
+      { title: 'Media kit, résumé, calendar', body: 'One-page media kits, a creator résumé and a content calendar with a weekly schedule story.' },
+    ],
+    steps: [
+      { title: 'Pick a template', body: 'Free rate card and content calendar, premium decks in Clean Professional, Dark Editorial, Minimalist and Tactical styles.' },
+      { title: 'Add your numbers', body: 'Followers, average viewers, audience shares and prices from your own dashboards. Partner logos only for brands you have worked with.' },
+      { title: 'Export the PDF', body: 'One click renders every page at print resolution into a single PDF. Single pages export as PNG or JPG.' },
+    ],
+    specs: [
+      { label: 'Slides', value: '1920 × 1080, 4 to 8 per deck or report' },
+      { label: 'Pages', value: 'US Letter 1275 × 1650 (8.5 × 11 in at 150 dpi)' },
+      { label: 'Formats', value: 'Multi-page PDF, PNG, JPG' },
+      { label: 'Price', value: 'Rate card and calendar free. Decks from $24.' },
+    ],
+    faq: [
+      {
+        q: 'What should a Twitch sponsorship deck include?',
+        a: 'A cover with your name and handle, a short about section, audience numbers with their source, the kind of content you make, brands you have worked with, packages with starting prices and a clear way to reach you. Our decks follow that order across seven or eight slides.',
+      },
+      {
+        q: 'Do the templates come with example stats?',
+        a: 'No. Every stat, price and result starts as a placeholder such as 00K or $0,000. You type the figures from your Twitch, YouTube or TikTok analytics, and a source line under the numbers tells brands where they come from.',
+      },
+      {
+        q: 'How do I export the deck as a PDF?',
+        a: 'Open Export and choose Export PDF. The server renders every slide or page at print resolution and returns one PDF file. It counts as a single export toward your daily limit.',
+      },
+      {
+        q: 'What is the difference between this and the media kit builder?',
+        a: 'The media kit builder makes a structured kit with a hosted link. These templates are designed documents you edit freely on a canvas, for creators who want a deck or a styled PDF to attach to emails.',
+      },
+      {
+        q: 'Can I change the colors and fonts?',
+        a: 'Yes. Your Brand Vault fills in your name, handle, logo, avatar, colors and contact details, and you can edit any text on any page.',
+      },
+    ],
+    category: 'business',
+    guides: [],
+    accent: 'cobalt',
   },
   {
     slug: 'media-kit',
