@@ -53,7 +53,7 @@ export function ExportMenu({ template, doc, brand, toolMode, signedIn, ensureSav
     for (const a of targets) {
       setBusy(a.label);
       try {
-        const r = await serverExport({ projectId: id, artboardId: a.id, format, scale: Math.round(scaleFor(a.height) * 100) / 100 }, (s) => setBusy(`${a.label} · ${s}`));
+        const r = await serverExport({ projectId: id, artboardId: a.id, format, scale: Math.round(scaleFor(a.height) * 10000) / 10000 }, (s) => setBusy(`${a.label} · ${s}`));
         setDone((d) => [...d, { label: `${a.label} · ${r.width}×${r.height}`, url: r.downloadUrl! }]);
         triggerDownload(r.downloadUrl!);
       } catch (e) {

@@ -16,6 +16,12 @@ export function brandIsEmpty(brand: BrandProfile): boolean {
   return JSON.stringify(brand) === JSON.stringify(EMPTY_BRAND);
 }
 
+/** Whether the user has ever saved a Brand Vault (an unsaved vault must not override template palettes). */
+export async function hasSavedBrand(userId: string): Promise<boolean> {
+  const rows = await sql`select 1 from brand_profiles where user_id = ${userId} and is_default`;
+  return rows.length > 0;
+}
+
 /** Published templates used for Brand Vault live previews (one per kit kind). */
 export async function brandPreviewTemplates(limit = 4): Promise<unknown[]> {
   const rows = await sql<{ definition: unknown }[]>`

@@ -73,17 +73,17 @@ export function FieldsPanel(props: FieldsPanelProps) {
   );
 }
 
-function FieldControl({ field, template, doc, brand, signedIn, values, change, seal, uploadImage }: FieldsPanelProps & { field: Field }) {
+function FieldControl({ field, template, doc, brand, hasBrand, signedIn, values, change, seal, uploadImage }: FieldsPanelProps & { field: Field }) {
   const v = values[field.key];
   const userSet = doc.fields && field.key in doc.fields;
-  const fromBrand = !userSet && doc.brandSync && signedIn && field.bind && brandValue(brand, field.bind) !== undefined;
+  const fromBrand = !userSet && doc.brandSync && signedIn && hasBrand && field.bind && brandValue(brand, field.bind) !== undefined;
   const set = (value: unknown, coalesce = true) => change(setFieldValue(template, doc, field.key, value), coalesce ? `field:${field.key}` : undefined);
   const hint = (
     <span className="flex items-center gap-1">
       {fromBrand && <span className="rounded-[2px] bg-acid/15 px-1 font-mono text-[9px] uppercase tracking-[0.1em] text-acid">Brand</span>}
       {userSet && (
         <button type="button" onClick={() => change(resetField(doc, field.key))} className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute hover:text-acid" title={field.bind && doc.brandSync ? 'Reset to brand value' : 'Reset to template default'}>
-          {field.bind && doc.brandSync && signedIn ? 'Reset to brand' : 'Reset'}
+          {field.bind && doc.brandSync && signedIn && hasBrand ? 'Reset to brand' : 'Reset'}
         </button>
       )}
     </span>

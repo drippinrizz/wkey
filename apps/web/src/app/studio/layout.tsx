@@ -5,9 +5,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: '#121214', width: 'device-width', initialScale: 1, maximumScale: 1 };
+export const viewport: Viewport = { themeColor: '#121214', width: 'device-width', initialScale: 1 };
 
-/** Full-screen creative tools: no site header/footer. */
+/**
+ * Full-screen shell for all /studio/** tools (no site header/footer). Chrome-less on purpose:
+ * each tool renders its own top bar, and pages that scroll (widgets, media kit) keep scrolling.
+ */
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  return <div className="h-dvh overflow-hidden bg-ink">{children}</div>;
+  return <div className="min-h-dvh bg-ink">{children}</div>;
 }

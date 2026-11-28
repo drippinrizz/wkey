@@ -72,7 +72,7 @@ export function Editor(props: EditorProps) {
   const [saveError, setSaveError] = useState('');
   const [hydrated, setHydrated] = useState(mode === 'cloud');
 
-  const resolveBrand = signedIn && doc.brandSync ? brand : null;
+  const resolveBrand = signedIn && hasBrand && doc.brandSync ? brand : null;
   const watermark = tier === 'premium' && !entitled;
   const artboard = template.artboards.find((a) => a.id === doc.artboardId) ?? template.artboards[0];
   const values = useMemo(() => resolveArtboard(template, doc, resolveBrand).values, [template, doc, resolveBrand]);

@@ -3,7 +3,7 @@
  * Browser-side studio utilities: JSON API calls, font loading, image resolution
  * (asset:// → signed URL, local:// → IndexedDB, static paths direct) and uploads.
  */
-import { collectFonts, collectImageSources, fontFaceCss, nearestWeight, resolveArtboard, type ProjectDocument, type ResolvedArtboard, type Template, type BrandProfile, type ResolveOptions } from '@wkey/templates';
+import { collectImageSources, fontFaceCss, nearestWeight, resolveArtboard, type ProjectDocument, type ResolvedArtboard, type Template, type BrandProfile, type ResolveOptions } from '@wkey/templates';
 import { renderArtboard, type RenderOptions } from '@wkey/renderer';
 import { getLocalImage } from './local-store';
 
@@ -46,21 +46,25 @@ export function ensureFontFaces() {
 }
 
 const fontLoads = new Map<string, Promise<unknown>>();
+
+/** CSS font specs (with style + weight) an artboard needs. Used for both loading and checking. */
+export function fontSpecs(artboard: ResolvedArtboard): string[] {
+  const wanted = new Set<string>(['700 32px "JetBrains Mono"']);
+  for (const l of artboard.layers) {
+    if ((l.type === 'text' || l.type === 'widget') && typeof l.fontFamily === 'string') {
+      const w = nearestWeight(l.fontFamily, l.fontWeight ?? (l.type === 'widget' ? 700 : 400));
+      wanted.add(`${l.type === 'text' && l.italic ? 'italic ' : ''}${w} 32px "${l.fontFamily}"`);
+    }
+  }
+  return [...wanted].sort();
+}
+
 /** Load every family/weight used by a resolved artboard. Resolves when ready (or failed). */
 export function loadArtboardFonts(artboard: ResolvedArtboard): Promise<void> {
   ensureFontFaces();
   if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
-  const wanted = new Set<string>();
-  for (const l of artboard.layers) {
-    if ((l.type === 'text' || l.type === 'widget') && typeof l.fontFamily === 'string') {
-      const w = nearestWeight(l.fontFamily, l.fontWeight ?? 400);
-      wanted.add(`${l.type === 'text' && l.italic ? 'italic ' : ''}${w} 32px "${l.fontFamily}"`);
-    }
-  }
-  for (const fam of collectFonts(artboard)) wanted.add(`400 32px "${fam}"`);
-  wanted.add('700 32px "JetBrains Mono"');
   return Promise.all(
-    [...wanted].map((spec) => {
+    fontSpecs(artboard).map((spec) => {
       let p = fontLoads.get(spec);
       if (!p) {
         p = document.fonts.load(spec).catch(() => null);
@@ -73,7 +77,13 @@ export function loadArtboardFonts(artboard: ResolvedArtboard): Promise<void> {
 
 export function fontsReadySync(artboard: ResolvedArtboard): boolean {
   if (typeof document === 'undefined' || !document.fonts) return true;
-  return artboard.layers.every((l) => (l.type !== 'text' && l.type !== 'widget') || typeof l.fontFamily !== 'string' || document.fonts.check(`${nearestWeight(l.fontFamily, l.fontWeight ?? 400)} 32px "${l.fontFamily}"`));
+  return fontSpecs(artboard).every((spec) => {
+    try {
+      return document.fonts.check(spec);
+    } catch {
+      return true;
+    }
+  });
 }
 
 /* ------------------------------------------------------------------ images */

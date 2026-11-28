@@ -5,6 +5,7 @@ import { requireUserPage } from '@/server/auth';
 import { getBrand } from '@/server/brand';
 import { listProjects } from '@/server/studio/projects';
 import { loadStudioTemplate } from '@/server/studio/common';
+import { hasSavedBrand } from '@/server/studio/pages';
 import { Container } from '@/components/ui/primitives';
 import { ProjectsGrid } from '@/components/studio/projects-grid';
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: 'Projects', robots: { index: false } 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ kit?: string }> }) {
   const user = await requireUserPage('/projects');
   const sp = await searchParams;
-  const [projects, brand] = await Promise.all([listProjects(user.id), getBrand(user.id)]);
+  const [projects, brand, saved] = await Promise.all([listProjects(user.id), getBrand(user.id), hasSavedBrand(user.id)]);
   const templates: Record<string, Template> = {};
   const keys = [...new Set(projects.map((p) => `${p.templateId}@${p.document.templateVersion || p.templateVersion}`))];
   await Promise.all(
@@ -38,7 +39,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           <Link href="/tools" className="inline-flex h-10 items-center rounded-xs bg-acid px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">New project</Link>
         </div>
       </div>
-      <ProjectsGrid initial={cards} templates={templates} brand={brand} highlightKit={sp.kit === '1'} />
+      <ProjectsGrid initial={cards} templates={templates} brand={saved ? brand : null} highlightKit={sp.kit === '1'} />
     </Container>
   );
 }

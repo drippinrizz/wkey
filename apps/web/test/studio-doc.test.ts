@@ -103,6 +103,11 @@ describe('document mutation helpers', () => {
     expect(d.fields.headline).toBeUndefined();
     expect(resolveArtboard(screen, d, null).values.headline).toBe('BE RIGHT BACK');
     expect(setFieldValue(screen, d, 'nope', 1)).toBe(d);
+    // a value typed while on BRB is cleared when switching away (previous option's preset keys)
+    d = setFieldValue(screen, d, 'headline', 'BACK IN 5');
+    d = setFieldValue(screen, d, 'screen', 'starting');
+    expect(d.fields.headline).toBeUndefined();
+    expect(resolveArtboard(screen, d, null).values.headline).toBe('STARTING SOON');
     d = setFieldValue(screen, d, 'headline', 'X');
     expect(resetField(d, 'headline').fields.headline).toBeUndefined();
     const f = screenField(screen)!;

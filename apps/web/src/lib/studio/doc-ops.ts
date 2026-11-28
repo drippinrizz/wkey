@@ -208,15 +208,19 @@ export function renameLayer(template: Template, doc: ProjectDocument, artboardId
 
 /**
  * Set a field value. Choosing a select option that carries `optionPresets` clears user values for
- * the preset-controlled fields, so e.g. switching the stream screen to "BRB" applies its headline.
+ * every field the previous and the new option's presets control, so e.g. switching the stream
+ * screen to "BRB" applies its headline and a BRB headline never sticks on "Starting Soon".
  */
 export function setFieldValue(template: Template, doc: ProjectDocument, key: string, value: unknown): ProjectDocument {
   const field = template.fields.find((f) => f.key === key);
   if (!field) return doc;
   const next = clone(doc);
+  const previous = doc.fields?.[key] ?? field.default;
   next.fields = { ...(next.fields ?? {}), [key]: value };
-  if (field.type === 'select' && field.optionPresets && typeof value === 'string') {
-    for (const k of Object.keys(field.optionPresets[value] ?? {})) delete next.fields[k];
+  if (field.type === 'select' && field.optionPresets && previous !== value) {
+    const controlled = new Set([...Object.keys(field.optionPresets[String(previous)] ?? {}), ...Object.keys(field.optionPresets[String(value)] ?? {})]);
+    controlled.delete(key);
+    for (const k of controlled) delete next.fields[k];
   }
   return next;
 }

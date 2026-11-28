@@ -41,6 +41,10 @@ export interface ExportJobInput {
   templateVersion: number;
   brand: BrandProfile | null;
   forceFields?: Record<string, unknown>;
+  /** label for the output file, e.g. the stream-screen option ('brb') */
+  variant?: string;
+  /** exact scale (export_jobs.scale is numeric(4,2); 720/1080 must not become 0.67) */
+  scale?: number;
   /** render time (ms) for animated templates; omitted = settled final frame */
   time?: number;
 }
@@ -191,7 +195,7 @@ export async function processClaimedJob(deps: ExportDeps, job: ExportJobRow): Pr
     const brand = input.brand ? BrandProfileSchema.parse(input.brand) : null;
     const resolved = resolveArtboard(template, doc, brand, { artboardId: job.artboard_id, forceFields: input.forceFields });
     const format = (['png', 'jpg', 'webp'].includes(job.format) ? job.format : 'png') as RasterFormat;
-    const scale = Math.max(0.1, Math.min(Number(job.scale) || 1, template.maxExportScale));
+    const scale = Math.max(0.1, Math.min(Number(input.scale ?? job.scale) || 1, template.maxExportScale));
     const out = await withTimeout(
       renderToBuffer(resolved, { format, scale, time: input.time, watermark: false, showPlaceholders: false, loadImageBytes: makeImageLoader(deps, job.user_id) }),
       RENDER_TIMEOUT_MS,
@@ -199,7 +203,7 @@ export async function processClaimedJob(deps: ExportDeps, job: ExportJobRow): Pr
     const ext = format;
     const key = `users/${job.user_id}/exports/${job.id}.${ext}`;
     await deps.storage.put(key, out.buffer, MIME[format]);
-    const filename = `${template.id}-${resolved.artboardId}${input.forceFields && typeof Object.values(input.forceFields).at(-1) === 'string' ? '-' + String(Object.values(input.forceFields).at(-1)) : ''}@${scale}x.${ext}`.replace(/[^\w.@-]+/g, '-');
+    const filename = `${template.id}-${resolved.artboardId}${input.variant ? `-${input.variant}` : ''}-${Math.round(resolved.width * scale)}x${Math.round(resolved.height * scale)}.${ext}`.replace(/[^\w.-]+/g, '-');
     const [asset] = await sql<{ id: string }[]>`
       insert into user_assets (user_id, kind, status, storage_key, filename, mime, bytes, width, height, meta)
       values (${job.user_id}, 'export', 'ready', ${key}, ${filename}, ${MIME[format]}, ${out.buffer.length}, ${out.width}, ${out.height}, ${sql.json({ jobId: job.id, templateId: template.id } as never)})

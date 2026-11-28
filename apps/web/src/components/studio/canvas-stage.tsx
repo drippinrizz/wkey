@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getArtboard, resolveArtboard, type BrandProfile, type Layer, type ProjectDocument, type ResolvedArtboard, type Template, type TextLayer } from '@wkey/templates';
 import { hitTest, layerAabb, layoutText, renderArtboard, toLocalPoint } from '@wkey/renderer';
-import { fontsReadySync, imagesFor, loadArtboardFonts } from '@/lib/studio/client';
+import { fontSpecs, fontsReadySync, imagesFor, loadArtboardFonts } from '@/lib/studio/client';
 import { boundTextField, editedLayers, layerCan, patchLayer, setFieldValue, setLayerBox } from '@/lib/studio/doc-ops';
 import { cn } from '@/lib/cn';
 
@@ -54,6 +54,9 @@ export function CanvasStage(props: StageProps) {
   const [snapLines, setSnapLines] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
   const drag = useRef<Drag | null>(null);
   const [tick, setTick] = useState(0);
+  // countdown widgets without a target count down from when the editor opened (like the OBS source)
+  const loadedAt = useRef(Date.now());
+  const awaitedFonts = useRef(new Set<string>());
 
   const artboard = getArtboard(template, doc.artboardId);
   const resolved: ResolvedArtboard = useMemo(() => resolveArtboard(template, doc, brand, { artboardId: artboard.id }), [template, doc, brand, artboard.id]);
@@ -104,7 +107,14 @@ export function CanvasStage(props: StageProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (!fontsReadySync(resolved)) void loadArtboardFonts(resolved).then(() => setRedraw((r) => r + 1));
+    // await each distinct font set once (a face that never loads must not cause a redraw loop)
+    if (!fontsReadySync(resolved)) {
+      const key = fontSpecs(resolved).join('|');
+      if (!awaitedFonts.current.has(key)) {
+        awaitedFonts.current.add(key);
+        void loadArtboardFonts(resolved).then(() => setRedraw((r) => r + 1));
+      }
+    }
     const images = imagesFor(resolved, () => setRedraw((r) => r + 1));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     let scale = zoom * dpr;
@@ -121,6 +131,7 @@ export function CanvasStage(props: StageProps) {
         scale,
         images,
         time: live ? performance.now() : time,
+        data: { loadedAt: loadedAt.current },
         watermark,
         showPlaceholders: !preview,
         hideLayerIds: editingId ? new Set([editingId]) : undefined,

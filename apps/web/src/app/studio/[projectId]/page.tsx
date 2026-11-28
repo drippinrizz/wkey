@@ -3,7 +3,7 @@ import { getBrand } from '@/server/brand';
 import { HttpError } from '@/server/http';
 import { getProject } from '@/server/studio/projects';
 import { loadStudioTemplate, templateAccess } from '@/server/studio/common';
-import { brandIsEmpty } from '@/server/studio/pages';
+import { hasSavedBrand } from '@/server/studio/pages';
 import { Editor } from '@/components/studio/editor';
 import { StudioMissing } from '@/components/studio/missing';
 
@@ -26,7 +26,7 @@ export default async function ProjectEditorPage({ params }: { params: Params }) 
   if (!project) return <StudioMissing title="Project not found" body="It may have been deleted, or it belongs to another account." />;
   const st = await loadStudioTemplate(project.templateId, { version: project.document.templateVersion || project.templateVersion, user, allowArchived: true });
   if (!st) return <StudioMissing title="Template unavailable" body="The template behind this project was removed. Your other projects are unaffected." />;
-  const [brand, access] = await Promise.all([getBrand(user.id), templateAccess(user.id, st.template.id, st.tier)]);
+  const [brand, saved, access] = await Promise.all([getBrand(user.id), hasSavedBrand(user.id), templateAccess(user.id, st.template.id, st.tier)]);
   return (
     <Editor
       mode="cloud"
@@ -38,7 +38,7 @@ export default async function ProjectEditorPage({ params }: { params: Params }) 
       entitled={access.entitled}
       unlockProducts={access.unlockProducts}
       brand={brand}
-      hasBrand={!brandIsEmpty(brand)}
+      hasBrand={saved}
       signedIn
       signInHref={`/login?next=${encodeURIComponent(`/studio/${project.id}`)}`}
     />

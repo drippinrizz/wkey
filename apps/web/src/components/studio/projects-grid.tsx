@@ -30,7 +30,7 @@ function ago(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function ProjectsGrid({ initial, templates, brand, highlightKit }: { initial: ProjectCard[]; templates: Record<string, Template>; brand: BrandProfile; highlightKit?: boolean }) {
+export function ProjectsGrid({ initial, templates, brand, highlightKit }: { initial: ProjectCard[]; templates: Record<string, Template>; brand: BrandProfile | null; highlightKit?: boolean }) {
   const [projects, setProjects] = useState(initial);
   const [filter, setFilter] = useState<string>('all');
   const [renaming, setRenaming] = useState<string | null>(null);

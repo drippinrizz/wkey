@@ -117,6 +117,7 @@ export function AiConcepts({ template, doc, change, signedIn, onNeedSignIn }: { 
 export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn }: { kind: 'overlay' | 'screen'; ensureSaved: () => Promise<string | null>; projectName: string; signedIn: boolean; onNeedSignIn: () => void }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'soon' | 'error'>('idle');
   const [url, setUrl] = useState('');
+  const [sourceId, setSourceId] = useState('');
   const [msg, setMsg] = useState('');
   const [copied, setCopied] = useState(false);
   const go = async () => {
@@ -127,6 +128,7 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
       if (!projectId) return setState('idle');
       const r = await api<{ id: string; token: string; url: string }>('/api/sources', { method: 'POST', json: { kind, projectId, name: projectName.slice(0, 80) || 'Stream source', config: {} } });
       setUrl(r.url);
+      setSourceId(r.id);
       setState('done');
     } catch (e) {
       if (e instanceof ApiError && (e.status === 404 || e.status === 405)) setState('soon');
@@ -153,6 +155,11 @@ export function ObsUrl({ kind, ensureSaved, projectName, signedIn, onNeedSignIn 
             </Btn>
           </div>
           <p className="text-[10.5px] leading-snug text-mute">OBS → Sources → + → Browser. Paste the URL, set {kind === 'overlay' ? '1920×1080' : 'the canvas size'}. Edits here update live.</p>
+          {sourceId && (
+            <Link href={`/studio/widgets/${sourceId}`} className="font-mono text-[10px] uppercase tracking-[0.1em] text-acid hover:underline">
+              Manage source →
+            </Link>
+          )}
         </>
       ) : (
         <Btn onClick={go} disabled={state === 'busy'} data-testid="get-obs-url">

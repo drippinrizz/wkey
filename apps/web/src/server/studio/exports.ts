@@ -13,6 +13,7 @@ import { HttpError, badRequest, notFound } from '@/server/http';
 import type { SessionUser } from '@/server/auth';
 import { assertUuid, loadStudioTemplate, publicDir, unlockProductsFor } from './common';
 import { getProject } from './projects';
+import { hasSavedBrand } from './pages';
 import { claimJob, jobImageSources, processClaimedJob, refusedImageSources, type ExportDeps, type ExportJobInput, type ExportJobRow } from './export-core';
 
 /** Exports per rolling 24h for an account (cost control). Tune here. */
@@ -96,8 +97,8 @@ export async function requestExport(user: SessionUser, body: z.infer<typeof Expo
   const artboard = getArtboard(template, body.artboardId ?? project.document.artboardId);
   if (body.artboardId && artboard.id !== body.artboardId) throw badRequest('Unknown artboard');
   const scale = Math.min(body.scale ?? 1, template.maxExportScale);
-  const brand = project.document.brandSync ? await getBrand(user.id) : null;
-  const input: ExportJobInput = { document: project.document, templateVersion: template.version, brand, forceFields: forceFieldsFor(template, body.forceSelect) };
+  const brand = project.document.brandSync && (await hasSavedBrand(user.id)) ? await getBrand(user.id) : null;
+  const input: ExportJobInput = { document: project.document, templateVersion: template.version, brand, forceFields: forceFieldsFor(template, body.forceSelect), variant: body.forceSelect?.value.replace(/[^\w-]+/g, '').slice(0, 40), scale };
 
   // SSRF / ownership: refuse the whole job if any image is foreign or external (never fetched)
   const refused = await refusedImageSources(sql, user.id, jobImageSources(template, input, artboard.id));
