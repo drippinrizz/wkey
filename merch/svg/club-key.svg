@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000" width="1000" height="1000"><g>
+  
+  <rect x="60" y="60" width="880" height="880" rx="149.60000000000002" fill="#D6CDB6" stroke="#15131C" stroke-width="30.800000000000004"/>
+  <line x1="121.60000000000001" y1="878.4" x2="187.60000000000002" y2="711.2" stroke="#15131C" stroke-width="21.560000000000002" stroke-linecap="round"/>
+  <line x1="878.4" y1="878.4" x2="812.4000000000001" y2="711.2" stroke="#15131C" stroke-width="21.560000000000002" stroke-linecap="round"/>
+  <rect x="156.8" y="108.4" width="686.4" height="633.6" rx="105.6" fill="#F3EEDF" stroke="#15131C" stroke-width="24.640000000000004"/>
+  <text x="500" y="444.2080000000001" text-anchor="middle" dominant-baseline="central" font-family="Archivo Black" font-size="404.8" fill="#15131C">W</text>
+  <text x="500" y="693.6" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="44" fill="#15131C" opacity="0.45">wKeyClub</text>
+</g></svg>

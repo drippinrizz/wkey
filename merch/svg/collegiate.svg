@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs><path id="arc" d="M 100,400 Q 600,170 1100,400"/></defs>
+  <text font-family="Graduate" font-size="168" fill="#7B5CE0" stroke="#15131C" stroke-width="10" paint-order="stroke" text-anchor="middle" letter-spacing="6"><textPath href="#arc" xlink:href="#arc" startOffset="50%">W KEY CLUB</textPath></text>
+  <text x="600" y="610" text-anchor="middle" font-family="Graduate" font-size="230" fill="#15131C">W</text>
+  <text x="250" y="590" text-anchor="middle" font-family="Graduate" font-size="64" fill="#15131C">EST.</text>
+  <text x="950" y="590" text-anchor="middle" font-family="Graduate" font-size="64" fill="#15131C">2025</text>
+  <text x="600" y="760" text-anchor="middle" font-family="Graduate" font-size="62" fill="#15131C" letter-spacing="8">DEPT. OF REPETITION</text></svg>
