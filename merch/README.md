@@ -1,57 +1,61 @@
-# W Key Club merch
+# W Key Club: Members' Collection
 
-Drop 001: 7 pieces built on the site's hero art, a stone-white W keycap glowing in
-a sunlit sky (`w.png`). The keycap is a real 3D render (three.js), and the sky, sun
-rays, clouds and colored specks are painted procedurally. Everything stays sharp at
-full print size, unlike the 500 px site image.
+The merch treats W Key Club as a members' club with a football-kit side, not a
+game shirt. The game shows up only as in-jokes for players:
 
-The sky comes in three versions that match the site's themes:
+- the Auto Click power-up is the kit's shirt sponsor
+- every achievement tier is a kit back (name plus W count as the number)
+- "press W to continue" is printed under the back collar
+- the product is a real custom W keycap
 
-- **day**: the teal and gold sky from `w.png`
-- **dusk**: the site's `#667eea → #764ba2` gradient
-- **night**: the dark theme's `#2d1b4e → #1a1a2e`, with stars
+Club colors: green `#1E3A2F`, bone `#EFE7D6`, and the site's purple `#5B4BB7` for
+the away kit. Type: Libre Caslon (club), Big Shoulders Display (kit). All artwork is
+one color, so the same files work for embroidery, screen print and DTG.
 
-Open `lookbook/index.html` to see each piece on its product.
+Open `lookbook/index.html` for the mockups.
+
+## Lineup
+
+| Piece | Blank | Files |
+| --- | --- | --- |
+| Members Cap | Unstructured dad hat, forest green | `cap-cream.png`: front, 2.25 in embroidery |
+| Crest Tee | Heavyweight tee (e.g. Comfort Colors 1717), bone | `crest-green.png`: left chest 3.5 in; `nape-green.png`: back neck 3 in |
+| Home Kit | Sports tee with contrast V-neck, or an AOP jersey, green | `kit-front-cream.png`: center chest 10 in; `kit-back-<tier>.png`: back 11 in |
+| Away Kit (drop 2) | Same, in purple | `kit-front-cream.png` + `kit-back-apotheosis.png` |
+| Club Hoodie | Heavyweight hoodie, forest green | `wordmark-cream.png`: chest 4 in embroidery |
+| The W Key | Custom keycap (Fourthwall offers these) | `keycap-legend-green.png`; product shots `keycap-cream.png`, `keycap-green.png` |
+
+There are 13 kit backs, one per achievement, from `kit-back-lil-dub.png` (5) to
+`kit-back-apotheosis.png` (1M). Sell them as variants of the Home Kit. Cream
+versions of the crest and nape files are included for dark garments.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `print/` | **Upload these.** Garment prints are transparent 300 DPI PNGs. The poster and mug are full-bleed JPEGs. |
-| `scene/scene.js` | The renderer: 3D keycap, sky, rays, clouds, palettes. |
-| `scene/designs.js` | Each product's layout, text and size. Edit this to change a design. |
-| `build.mjs` | Renders `print/`. Run `node build.mjs` for everything or `node build.mjs poster` for one piece. |
-| `preview.mjs` | Quick low-res render: `node preview.mjs heaven-tee 0.33` writes to `preview/`. |
-| `lookbook.py` | Rebuilds `lookbook/` from `print/` (needs Pillow). |
-| `fonts/` | Archivo Black, Instrument Serif, Space Mono. All SIL Open Font License, so fine for merch. |
+| `print/` | Upload these. Transparent PNGs at 300 DPI. |
+| `svg/` | Vector sources (needs the fonts in `fonts/`). |
+| `club/designs.mjs` | All club artwork as code: crest, marks, kit type, tiers. |
+| `club/build.mjs` | Renders `club/designs.mjs` to `print/` and `svg/`. |
+| `build.mjs`, `scene/` | Renders the 3D keycap product shots. |
+| `lookbook.py` | Builds `lookbook/` (needs Pillow). |
+| `fonts/` | Libre Caslon Text, Big Shoulders Display and others. All SIL Open Font License. |
 
-Setup: `cd merch && npm install`. This needs Node 18+ and Playwright with Chromium.
+Rebuild everything:
 
-## Lineup
-
-| Piece | Product | Placement | File |
-| --- | --- | --- | --- |
-| Heaven Window Tee | White tee | Front, 12 x 16 in | `heaven-tee.png` |
-| Shrine of the Key Hoodie | Black hoodie | Back, 12 x 16 in | `shrine-hoodie.png` |
-| Glow Key | Any tee or hoodie (hoodie chest) | Left chest, 3.5 in | `glow-key.png` |
-| Apotheosis Tee | Black tee | Front, 12 x 16 in | `apotheosis-tee.png` |
-| Ascension Poster | Matte poster | 18 x 24 in (200 DPI) | `poster.jpg` |
-| Morning W Mug | 11 oz mug | Full wrap, 9 x 3.5 in | `mug.jpg` |
-| Sky Badge Sticker | Vinyl sticker | 3 in circle; the white ring is the cut line | `sticker.png` |
+```sh
+cd merch && npm install
+node club/build.mjs && node build.mjs && python3 lookbook.py
+```
 
 ## Fulfillment
 
-- **Fastest: Fourthwall.** A free hosted shop with print-on-demand built in. They
-  print, ship, take payment and handle returns. No inventory and no upfront cost.
-- **More control: Printful**, connected to Shopify, when you want the store on your
-  own domain.
-
-Check each product's print template for exact dimensions, especially the mug wrap,
-and scale the files to fit. Order one sample of everything before announcing:
-soft gradients and glows on fabric need a real-world check.
+Fourthwall is the fastest route: a free hosted store with print-on-demand, and it
+makes custom keycaps. Use Printful with Shopify if you want the store on your own
+domain. Order a sample of everything before announcing.
 
 ## Heads-up on deploys
 
 `.github/workflows/deploy.yml` uploads the whole repo to `public_html/` when `main`
-changes. Merged as-is, this folder (about 50 MB of print files) would go live at
-`wkeyclub.com/merch/`. Add `**/merch/**` to the workflow's `exclude:` list first.
+changes. Add `**/merch/**` to its `exclude:` list before merging, or this folder goes
+live at `wkeyclub.com/merch/`.

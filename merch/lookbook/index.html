@@ -1,167 +1,143 @@
-<title>W Key Club Merch</title>
+<title>W Key Club Members</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
 <style>
-/* Layout: a sky hero carrying the poster, then product cards, then the launch plan. */
+/* Layout: club-letterhead hero with the crest, product cards in pairs, tier ladder, launch notes. */
 :root {
-  --bg: #F3F5F2; --fg: #10262b; --muted: #4f6266; --line: #d9e0dd; --surface: #ffffff;
-  --stage-light: #e6ebe8; --stage-dark: #262331; --stage-mid: #dfe6e2;
-  --accent: #1d6f78; --sky-a: #1d5f6c; --sky-b: #79b9b0; --sun: #fff4c9;
-  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --body: 'Inter', system-ui, sans-serif;
-  --mono: 'Space Mono', ui-monospace, monospace;
+  --bg: #F1EBDD; --fg: #1E3A2F; --muted: #5b6b62; --line: #d8cfbb; --surface: #F8F4EA;
+  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #5B4BB7;
+  --serif: 'Libre Caslon Text', Georgia, serif; --body: 'Inter', system-ui, sans-serif;
+  --ath: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121019; --fg: #EEEAF6; --muted: #a69fbc; --line: #2b2737; --surface: #1a1722;
-  --stage-light: #2a2735; --stage-dark: #211e2b; --stage-mid: #24212f;
-  --accent: #a995ff; --sky-a: #2d1b4e; --sky-b: #667eea; --sun: #e9dcff; color-scheme: dark } }
+  --bg: #15231d; --fg: #EFE7D6; --muted: #a8b3a9; --line: #2c3f36; --surface: #1a2b24;
+  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #a89bff; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #121019; --fg: #EEEAF6; --muted: #a69fbc; --line: #2b2737; --surface: #1a1722;
-  --stage-light: #2a2735; --stage-dark: #211e2b; --stage-mid: #24212f;
-  --accent: #a995ff; --sky-a: #2d1b4e; --sky-b: #667eea; --sun: #e9dcff; color-scheme: dark }
-body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
-.hero { background: radial-gradient(circle at 70% 45%, var(--sun) 0%, transparent 45%), linear-gradient(160deg, var(--sky-a), var(--sky-b));
-  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 48px); padding-bottom: 48px; }
+  --bg: #15231d; --fg: #EFE7D6; --muted: #a8b3a9; --line: #2c3f36; --surface: #1a2b24;
+  --bone: #E9E1CF; --sand: #DDD3BD; --accent: #a89bff; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
-.hero .copy { color: #fffdf3; min-width: 0; }
-.eyebrow { font: 700 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; margin: 0 0 10px; opacity: .85; }
-h1 { font: 400 clamp(48px, 8vw, 96px)/.95 var(--serif); margin: 0 0 16px; text-wrap: balance; }
-h1 em { font-style: italic; }
-.lede { max-width: 52ch; margin: 0; font-size: 16px; opacity: .92; }
-.hero img { width: 100%; max-width: 420px; justify-self: center; box-shadow: 0 30px 60px rgba(0,0,0,.3); }
-main.wrap { padding-block: 8px 80px; }
-h2 { font: 700 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
-h2 span { color: var(--muted); font-weight: 400; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.stage { aspect-ratio: 10 / 11; padding: 18px; max-width: 100%; }
-.stage.light { background: var(--stage-light); } .stage.dark { background: var(--stage-dark); } .stage.mid { background: var(--stage-mid); }
-.stage svg { width: 100%; height: 100%; display: block; }
-.info { padding: 16px 18px 18px; display: grid; gap: 8px; }
-h3 { font: 400 28px/1.05 var(--serif); margin: 0; }
-.note { margin: 0; color: var(--muted); }
-dl { margin: 6px 0 0; display: grid; gap: 4px; font-size: 13px; }
-dl div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; }
-dt { color: var(--muted); font: 400 11px/1.9 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-code { font: 12px var(--mono); }
-.px { display: block; color: var(--muted); font: 11px var(--mono); }
-.plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
-.plan section { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; min-width: 0; }
-.plan h4 { font: 400 26px/1.1 var(--serif); margin: 0 0 8px; }
-.plan p, .plan li { color: var(--muted); margin: 0; }
-.plan ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-.plan strong { color: var(--fg); font-weight: 600; }
-@media (max-width: 720px) { .hero .wrap { grid-template-columns: 1fr; } .hero img { max-width: 300px; } }
+header.wrap { padding-block: 56px 40px; display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; border-bottom: 1px solid var(--line); }
+.crest { width: 100%; }
+.crest.dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .crest.light { display: none; } :root:not([data-theme="light"]) .crest.dark { display: block; } }
+:root[data-theme="dark"] .crest.light { display: none; } :root[data-theme="dark"] .crest.dark { display: block; }
+.eyebrow { font: 600 12px var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h1 { font: 400 clamp(40px, 6vw, 72px)/1.02 var(--serif); margin: 0 0 16px; letter-spacing: -.01em; text-wrap: balance; }
+.lede { max-width: 60ch; margin: 0; color: var(--muted); font-size: 16px; }
+main.wrap { padding-block: 40px 80px; display: grid; gap: 56px; }
+h2 { font: 600 12px var(--body); letter-spacing: .22em; text-transform: uppercase; margin: 0 0 18px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 24px; }
+.card { background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+.stage { aspect-ratio: 16 / 11; display: grid; place-items: center; padding: 24px; max-width: 100%; }
+.stage-bone { background: var(--bone); } .stage-sand { background: var(--sand); }
+.stage > svg { height: 100%; width: auto; max-width: 100%; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; height: 100%; }
+.pair svg { width: 100%; height: 100%; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; width: 100%; align-items: center; }
+.keys img { width: 100%; }
+.info { padding: 18px 22px 22px; display: grid; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h3 { font: 400 28px/1.1 var(--serif); margin: 0; }
+.drop { font: 600 11px var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.info p { margin: 0; color: var(--muted); max-width: 62ch; }
+.info .files { font: 12px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); opacity: .85; }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.tiers li { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.tiers .n { font: 900 40px/1 var(--ath); }
+.tiers .t { font: 800 15px var(--ath); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tiers li:last-child { background: var(--accent); color: #fff; grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px; } .tiers li:last-child .t { color: #fff; opacity: .85; }
+.note { color: var(--muted); margin: 12px 0 0; max-width: 70ch; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.cols section { border-top: 2px solid var(--fg); padding-top: 14px; min-width: 0; }
+.cols h4 { font: 400 24px/1.15 var(--serif); margin: 0 0 8px; }
+.cols p, .cols li { color: var(--muted); margin: 0; }
+.cols ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+@media (max-width: 640px) { header.wrap { grid-template-columns: 1fr; } .crest { width: 140px; } }
 </style>
-<header class="hero"><div class="wrap">
-  <div class="copy">
-    <p class="eyebrow">Drop 001 · 7 pieces · print-ready</p>
-    <h1>W Key Club <em>merch</em></h1>
-    <p class="lede">Every piece uses the art from the site: the stone-white W keycap floating in a sunlit sky. The key is a 3D render, so it stays sharp at full print size. The skies come in three versions, matching the site's default, gradient and dark themes.</p>
+<header class="wrap">
+  <div><img class="crest light" src="img/crest-green.webp" alt="W Key Club crest"><img class="crest dark" src="img/crest-cream.webp" alt=""></div>
+  <div>
+    <p class="eyebrow">Members' Collection · Drop 1</p>
+    <h1>W Key Club, est. MMXXV</h1>
+    <p class="lede">The site is called a club, so the merch dresses like one: a crest, club colors and a football kit. The game shows up only as in-jokes for people who play: the power-up as the shirt sponsor, achievement tiers as kit numbers, and “press W to continue” under the collar.</p>
   </div>
-  <img src="img/poster.webp" alt="Poster: the W keycap glowing in a teal sky above clouds, with W KEY CLUB at the top">
-</div></header>
+</header>
 <main class="wrap">
-<h2>The lineup<span>7 pieces</span></h2>
-<div class="grid"><article class="card">
-  <div class="stage light"><svg viewBox="0 0 1000 1100" role="img"><path d="M330 40 Q500 110 670 40 L860 110 L990 330 L840 400 L800 340 L800 1060 Q500 1080 200 1060 L200 340 L160 400 L10 330 L140 110 Z" fill="#F7F6F2" stroke="#d8d6cf" stroke-width="6" stroke-linejoin="round"/><path d="M330 40 Q500 150 670 40" fill="none" stroke="#d8d6cf" stroke-width="14" stroke-linecap="round"/><image href="img/heaven-tee.webp" x="275" y="165" width="450" height="600" preserveAspectRatio="xMidYMin meet"/></svg></div>
+  <section>
+    <h2>The collection</h2>
+    <div class="grid"><article class="card">
+  <div class="stage stage-bone"><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side1" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><g transform="translate(0 160)"><clipPath id="cc1"><path d="M170 560 C170 250 330 130 500 130 C670 130 830 250 830 560 Z"/></clipPath><path d="M170 560 C170 250 330 130 500 130 C670 130 830 250 830 560 Z" fill="#1E3A2F"/><g clip-path="url(#cc1)"><ellipse cx="300" cy="420" rx="160" ry="260" fill="#fff" opacity=".07" filter="url(#soft1)"/><ellipse cx="800" cy="460" rx="120" ry="260" fill="#000" opacity=".25" filter="url(#soft1)"/></g><path d="M500 132 L500 560 M500 132 C380 200 320 380 300 560 M500 132 C620 200 680 380 700 560" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="4"/><circle cx="500" cy="138" r="22" fill="#1E3A2F" stroke="#000" stroke-opacity=".3" stroke-width="4"/><circle cx="370" cy="262" r="8" fill="#000" opacity=".35"/><circle cx="630" cy="262" r="8" fill="#000" opacity=".35"/><image href="img/cap-cream.webp" x="420" y="270" width="160" height="160.0"/><path d="M120 560 C260 520 740 520 880 560 C905 640 780 728 500 736 C220 728 95 640 120 560 Z" fill="#1E3A2F"/><path d="M120 560 C260 520 740 520 880 560 C905 640 780 728 500 736 C220 728 95 640 120 560 Z" fill="#000" opacity=".18"/><path d="M150 585 C300 550 700 550 850 585 M175 615 C320 585 680 585 825 615" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3" stroke-dasharray="9 7"/></g></svg></div>
   <div class="info">
-    <h3>Heaven Window Tee</h3>
-    <p class="note">The site's hero art, framed as an arched window.</p>
-    <dl>
-      <div><dt>Product</dt><dd>White tee</dd></div>
-      <div><dt>Placement</dt><dd>Front, 12 × 16 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/heaven-tee.png</code><span class="px">3600 × 4800 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>Members Cap</h3><span class="drop">Drop 1</span></div>
+    <p>Unstructured dad hat, club green. The keycap mark is embroidered in bone thread, with nothing else on it.</p>
+    <p class="files">cap-cream.png · front, 2.25 in embroidery</p>
   </div>
 </article><article class="card">
-  <div class="stage dark"><svg viewBox="0 0 1000 1100" role="img"><path d="M330 40 Q500 110 670 40 L860 110 L960 900 L860 925 L800 390 L800 1060 Q500 1080 200 1060 L200 390 L140 925 L40 900 L140 110 Z" fill="#1c1a22" stroke="#34303e" stroke-width="6" stroke-linejoin="round"/><path d="M320 60 Q500 -10 680 60 Q700 230 500 260 Q300 230 320 60 Z" fill="#1c1a22" stroke="#34303e" stroke-width="6"/><image href="img/shrine-hoodie.webp" x="280" y="250" width="440" height="587" preserveAspectRatio="xMidYMin meet"/></svg></div>
+  <div class="stage stage-sand"><div class="pair"><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side2" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g2"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#EFE7D6"/><path d="M330 54 C380 150 620 150 670 54 C620 70 380 70 330 54 Z" fill="#000" opacity=".25"/><g clip-path="url(#g2)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side2)" opacity="1"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.05" filter="url(#soft2)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.045000000000000005" filter="url(#soft2)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.25" filter="url(#soft2)"/></g><path d="M330 54 C380 150 620 150 670 54" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><image href="img/crest-green.webp" x="586" y="222" width="128" height="128.0"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side3" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g3"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#EFE7D6"/><g clip-path="url(#g3)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side3)" opacity="1"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.05" filter="url(#soft3)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.045000000000000005" filter="url(#soft3)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.25" filter="url(#soft3)"/></g><path d="M312 52 C400 92 600 92 688 52" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><image href="img/nape-green.webp" x="420" y="112" width="160" height="22.4"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg></div></div>
   <div class="info">
-    <h3>Shrine of the Key Hoodie</h3>
-    <p class="note">Dusk sky in the site's purple gradient. Back print, Glow Key on the chest.</p>
-    <dl>
-      <div><dt>Product</dt><dd>Black hoodie</dd></div>
-      <div><dt>Placement</dt><dd>Back, 12 × 16 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/shrine-hoodie.png</code><span class="px">3600 × 4800 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>Crest Tee</h3><span class="drop">Drop 1</span></div>
+    <p>Heavyweight bone tee. A small crest on the chest, and “press W to continue” under the back collar.</p>
+    <p class="files">crest-green.png · left chest 3.5 in<br>nape-green.png · back neck 3 in</p>
   </div>
 </article><article class="card">
-  <div class="stage dark"><svg viewBox="0 0 1000 1100" role="img"><path d="M330 40 Q500 110 670 40 L860 110 L990 330 L840 400 L800 340 L800 1060 Q500 1080 200 1060 L200 340 L160 400 L10 330 L140 110 Z" fill="#1c1a22" stroke="#34303e" stroke-width="6" stroke-linejoin="round"/><path d="M330 40 Q500 150 670 40" fill="none" stroke="#34303e" stroke-width="14" stroke-linecap="round"/><image href="img/apotheosis-tee.webp" x="275" y="165" width="450" height="600" preserveAspectRatio="xMidYMin meet"/></svg></div>
+  <div class="stage stage-bone"><div class="pair"><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side4" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g4"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#1E3A2F"/><path d="M352 58 L500 214 L648 58 C600 72 400 72 352 58 Z" fill="#000" opacity=".28"/><g clip-path="url(#g4)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side4)" opacity="1.6"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.11" filter="url(#soft4)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.099" filter="url(#soft4)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.06" filter="url(#soft4)"/></g><path d="M330 54 C380 150 620 150 670 54" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><path d="M352 58 L500 214 L648 58" fill="none" stroke="#EFE7D6" stroke-width="26" stroke-linejoin="round"/><path d="M14 314 L178 376" stroke="#EFE7D6" stroke-width="16"/><path d="M986 314 L822 376" stroke="#EFE7D6" stroke-width="16"/><image href="img/crest-cream.webp" x="604" y="205" width="96" height="96.0"/><image href="img/kit-front-cream.webp" x="300" y="300" width="400" height="152.6"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side5" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g5"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#1E3A2F"/><g clip-path="url(#g5)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side5)" opacity="1.6"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.11" filter="url(#soft5)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.099" filter="url(#soft5)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.06" filter="url(#soft5)"/></g><path d="M312 52 C400 92 600 92 688 52" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><path d="M312 52 C400 92 600 92 688 52" fill="none" stroke="#EFE7D6" stroke-width="22"/><path d="M14 314 L178 376" stroke="#EFE7D6" stroke-width="16"/><path d="M986 314 L822 376" stroke="#EFE7D6" stroke-width="16"/><image href="img/kit-back-looped-up.webp" x="290" y="150" width="420" height="358.2"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg></div></div>
   <div class="info">
-    <h3>Apotheosis Tee</h3>
-    <p class="note">The 1,000,000 W achievement under the dark theme's night sky.</p>
-    <dl>
-      <div><dt>Product</dt><dd>Black tee</dd></div>
-      <div><dt>Placement</dt><dd>Front, 12 × 16 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/apotheosis-tee.png</code><span class="px">3600 × 4800 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>Home Kit</h3><span class="drop">Drop 1</span></div>
+    <p>Football-shirt cut in club green. The sponsor is the in-game power-up. The back carries your tier.</p>
+    <p class="files">kit-front-cream.png · center chest 10 in<br>kit-back-*.png · back 11 in (13 tiers)</p>
   </div>
 </article><article class="card">
-  <div class="stage dark"><svg viewBox="0 0 1000 1100" role="img"><path d="M330 40 Q500 110 670 40 L860 110 L990 330 L840 400 L800 340 L800 1060 Q500 1080 200 1060 L200 340 L160 400 L10 330 L140 110 Z" fill="#1c1a22" stroke="#34303e" stroke-width="6" stroke-linejoin="round"/><path d="M330 40 Q500 150 670 40" fill="none" stroke="#34303e" stroke-width="14" stroke-linecap="round"/><image href="img/glow-key.webp" x="560" y="200" width="170" height="170" preserveAspectRatio="xMidYMin meet"/></svg></div>
+  <div class="stage stage-sand"><div class="pair"><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side6" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g6"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#5B4BB7"/><path d="M352 58 L500 214 L648 58 C600 72 400 72 352 58 Z" fill="#000" opacity=".28"/><g clip-path="url(#g6)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side6)" opacity="1.6"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.11" filter="url(#soft6)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.099" filter="url(#soft6)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.06" filter="url(#soft6)"/></g><path d="M330 54 C380 150 620 150 670 54" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><path d="M352 58 L500 214 L648 58" fill="none" stroke="#EFE7D6" stroke-width="26" stroke-linejoin="round"/><path d="M14 314 L178 376" stroke="#EFE7D6" stroke-width="16"/><path d="M986 314 L822 376" stroke="#EFE7D6" stroke-width="16"/><image href="img/crest-cream.webp" x="604" y="205" width="96" height="96.0"/><image href="img/kit-front-cream.webp" x="300" y="300" width="400" height="152.6"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side7" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft7" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g7"><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z"/></clipPath><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="#5B4BB7"/><g clip-path="url(#g7)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side7)" opacity="1.6"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.11" filter="url(#soft7)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.099" filter="url(#soft7)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.06" filter="url(#soft7)"/></g><path d="M312 52 C400 92 600 92 688 52" fill="none" stroke="#00000033" stroke-width="20" stroke-linecap="round"/><path d="M10 314 L178 376 M990 314 L822 376 M198 1056 L802 1056" stroke="#00000033" stroke-width="3" stroke-dasharray="10 8"/><path d="M312 52 C400 92 600 92 688 52" fill="none" stroke="#EFE7D6" stroke-width="22"/><path d="M14 314 L178 376" stroke="#EFE7D6" stroke-width="16"/><path d="M986 314 L822 376" stroke="#EFE7D6" stroke-width="16"/><image href="img/kit-back-apotheosis.webp" x="290" y="150" width="420" height="409.8"/><path d="M312 52 C360 70 420 80 500 80 C580 80 640 70 688 52 L868 118 C905 132 930 160 945 196 L1000 340 L832 402 L800 330 L806 1060 C806 1080 795 1090 770 1092 L230 1092 C205 1090 194 1080 194 1060 L200 330 L168 402 L0 340 L55 196 C70 160 95 132 132 118 Z" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></svg></div></div>
   <div class="info">
-    <h3>Glow Key</h3>
-    <p class="note">The key and its halo on its own. Small enough for a chest print.</p>
-    <dl>
-      <div><dt>Product</dt><dd>Any tee or hoodie</dd></div>
-      <div><dt>Placement</dt><dd>Left chest, 3.5 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/glow-key.png</code><span class="px">1500 × 1500 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>Away Kit</h3><span class="drop">Drop 2</span></div>
+    <p>The same kit in the site's purple. Only for people who reached the top: Apotheosis, 1M.</p>
+    <p class="files">kit-back-apotheosis.png · back 11 in</p>
   </div>
 </article><article class="card">
-  <div class="stage mid"><svg viewBox="0 0 1000 1100" role="img"><rect x="170" y="60" width="660" height="880" fill="#1b1a20"/><image href="img/poster.webp" x="195" y="85" width="610" height="830" preserveAspectRatio="xMidYMid slice"/><rect x="170" y="60" width="660" height="880" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/></svg></div>
+  <div class="stage stage-bone"><svg viewBox="0 0 1000 1120" role="img"><defs><linearGradient id="side8" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><filter id="soft8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter></defs><clipPath id="g8"><path d="M300 80 C360 92 430 100 500 100 C570 100 640 92 700 80 L870 140 C930 160 952 200 958 250 L990 940 L868 958 L815 430 L812 990 L188 990 L185 430 L132 958 L10 940 L42 250 C48 200 70 160 130 140 Z"/></clipPath><path d="M300 84 C290 -20 710 -20 700 84 C680 150 600 175 500 178 C400 175 320 150 300 84 Z" fill="#1E3A2F"/><path d="M300 84 C290 -20 710 -20 700 84" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="4"/><path d="M300 80 C360 92 430 100 500 100 C570 100 640 92 700 80 L870 140 C930 160 952 200 958 250 L990 940 L868 958 L815 430 L812 990 L188 990 L185 430 L132 958 L10 940 L42 250 C48 200 70 160 130 140 Z" fill="#1E3A2F"/><g clip-path="url(#g8)"><rect x="0" y="0" width="1000" height="1120" fill="url(#side8)" opacity="1.6"/><ellipse cx="250" cy="520" rx="60" ry="300" fill="#000" opacity="0.11" filter="url(#soft8)"/><ellipse cx="760" cy="600" rx="50" ry="320" fill="#000" opacity="0.099" filter="url(#soft8)"/><ellipse cx="520" cy="900" rx="260" ry="40" fill="#fff" opacity="0.06" filter="url(#soft8)"/><rect x="180" y="990" width="640" height="0" fill="#000"/></g><path d="M318 86 C340 200 430 250 500 262 C570 250 660 200 682 86 C640 150 560 175 500 178 C440 175 360 150 318 86 Z" fill="#000" opacity=".35"/><path d="M318 86 C340 200 430 250 500 262 M682 86 C660 200 570 250 500 262" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="5"/><path d="M462 240 L452 440 M538 240 L548 440" stroke="#EFE7D6" stroke-width="9" stroke-linecap="round"/><rect x="444" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/><rect x="540" y="436" width="16" height="34" rx="4" fill="#cfc7b4"/><path d="M300 700 L700 700 L760 950 L240 950 Z" fill="#000" opacity=".12"/><path d="M300 700 L700 700 L760 950 L240 950 Z" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="4"/><path d="M188 990 L812 990 L812 1070 C812 1080 805 1086 795 1086 L205 1086 C195 1086 188 1080 188 1070 Z" fill="#1E3A2F"/><path d="M188 990 L812 990 L812 1070 C812 1080 805 1086 795 1086 L205 1086 C195 1086 188 1080 188 1070 Z" fill="#000" opacity=".18"/><path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="#1E3A2F"/><path d="M10 940 L132 958 L136 1040 L18 1030 Z M990 940 L868 958 L864 1040 L982 1030 Z" fill="#000" opacity=".2"/><image href="img/wordmark-cream.webp" x="350" y="520" width="300" height="55.7"/><path d="M300 80 C360 92 430 100 500 100 C570 100 640 92 700 80 L870 140 C930 160 952 200 958 250 L990 940 L868 958 L815 430 L812 990 L188 990 L185 430 L132 958 L10 940 L42 250 C48 200 70 160 130 140 Z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3"/></svg></div>
   <div class="info">
-    <h3>Ascension Poster</h3>
-    <p class="note">Full-bleed sky, the same scene as the site.</p>
-    <dl>
-      <div><dt>Product</dt><dd>Matte poster</dd></div>
-      <div><dt>Placement</dt><dd>18 × 24 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/poster.jpg</code><span class="px">3600 × 4800 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>Club Hoodie</h3><span class="drop">Drop 1</span></div>
+    <p>Heavyweight green hoodie with a small embroidered wordmark. Reads as a club, not a game.</p>
+    <p class="files">wordmark-cream.png · chest 4 in embroidery</p>
   </div>
 </article><article class="card">
-  <div class="stage mid"><svg viewBox="0 0 1000 1100" role="img"><defs><clipPath id="mugc"><rect x="200" y="300" width="520" height="560" rx="26"/></clipPath><linearGradient id="mugs" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs><path d="M716 400 C860 400 870 700 716 720" fill="none" stroke="#eeece6" stroke-width="58"/><path d="M716 400 C860 400 870 700 716 720" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="58"/><rect x="200" y="300" width="520" height="560" rx="26" fill="#f4f2ec"/><g clip-path="url(#mugc)"><image href="img/mug.webp" x="-260" y="300" width="1440" height="560" preserveAspectRatio="none"/></g><rect x="200" y="300" width="520" height="560" rx="26" fill="url(#mugs)"/><ellipse cx="460" cy="302" rx="258" ry="22" fill="#e2dfd6"/></svg></div>
+  <div class="stage stage-sand"><div class="keys"><img src="img/keycap-cream.webp" alt=""><img src="img/keycap-green.webp" alt=""></div></div>
   <div class="info">
-    <h3>Morning W Mug</h3>
-    <p class="note">Wraparound sky with “one more W.” on the far side.</p>
-    <dl>
-      <div><dt>Product</dt><dd>11 oz ceramic mug</dd></div>
-      <div><dt>Placement</dt><dd>Full wrap, 9 × 3.5 in</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/mug.jpg</code><span class="px">2700 × 1050 px</span></dd></div>
-    </dl>
-  </div>
-</article><article class="card">
-  <div class="stage mid"><svg viewBox="0 0 1000 1100" role="img"><g transform="rotate(-8 500 550)"><circle cx="508" cy="566" r="300" fill="#000" fill-opacity=".18"/><image href="img/sticker.webp" x="200" y="250" width="600" height="600"/></g></svg></div>
-  <div class="info">
-    <h3>Sky Badge Sticker</h3>
-    <p class="note">The white ring is the cut line.</p>
-    <dl>
-      <div><dt>Product</dt><dd>Vinyl sticker</dd></div>
-      <div><dt>Placement</dt><dd>3 in circle</dd></div>
-      <div><dt>Print file</dt><dd><code>merch/print/sticker.png</code><span class="px">1200 × 1200 px</span></dd></div>
-    </dl>
+    <div class="row"><h3>The W Key</h3><span class="drop">Drop 1</span></div>
+    <p>A real, custom W keycap in bone and green. Put the club on your keyboard.</p>
+    <p class="files">keycap-legend-green.png · keycap legend</p>
   </div>
 </article></div>
-
-<h2>Getting it live<span>fulfillment</span></h2>
-<div class="plan">
-  <section>
-    <h4>Fastest: Fourthwall</h4>
-    <p>A free hosted shop with print-on-demand built in. They print, ship, take payment and handle returns, with no inventory and no upfront cost. Link it from wkeyclub.com and the Discord.</p>
   </section>
   <section>
-    <h4>More control: Printful</h4>
-    <p>The same no-inventory model, with a wider catalog. Connect it to Shopify when you want the store on your own domain.</p>
+    <h2>Pick your tier</h2>
+    <ul class="tiers"><li><span class="n">5</span><span class="t">Lil Dub</span></li><li><span class="n">25</span><span class="t">Warming Wup</span></li><li><span class="n">100</span><span class="t">Lowercase Legend</span></li><li><span class="n">250</span><span class="t">Wpression Session</span></li><li><span class="n">500</span><span class="t">Looped Up</span></li><li><span class="n">1000</span><span class="t">1000 WAILS</span></li><li><span class="n">10K</span><span class="t">The Woke W</span></li><li><span class="n">25K</span><span class="t">The Whispering W</span></li><li><span class="n">50K</span><span class="t">Wanderer</span></li><li><span class="n">100K</span><span class="t">Wreflection Eternal</span></li><li><span class="n">250K</span><span class="t">Devotee</span></li><li><span class="n">500K</span><span class="t">Shrine Of The Key</span></li><li><span class="n">1M</span><span class="t">Apotheosis</span></li></ul>
+    <p class="note">Every achievement in the game is a kit back: name on top, W count as the number. There is one print file per tier. Sell them as variants of the Home Kit, and keep the purple Away Kit for Apotheosis only.</p>
   </section>
-  <section>
-    <h4>Launch steps</h4>
-    <ol>
-      <li>Pick blanks: <strong>Bella+Canvas 3001</strong> tees, a <strong>Cotton Heritage</strong> or <strong>Gildan 18500</strong> hoodie.</li>
-      <li>Upload each file from <code>merch/print/</code> at the placement on its card.</li>
-      <li>Order one sample of each before announcing. Gradients need a real-world check on fabric.</li>
-    </ol>
+  <section class="cols">
+    <section>
+      <h4>What we borrowed</h4>
+      <ul>
+        <li>A real fashion genre instead of game art. Devolver did an athletic club, FlyQuest did Von Dutch, and G2 did Umbro football kits.</li>
+        <li>Small marks on good blanks. 100 Thieves aimed for pieces that don't read as gaming merch.</li>
+        <li>In-jokes that only players catch, the way Fangamer works.</li>
+        <li>Limited drops. Drop 1 first, Away Kit later.</li>
+      </ul>
+    </section>
+    <section>
+      <h4>Blanks</h4>
+      <ul>
+        <li>Tee: Comfort Colors 1717 or another heavyweight, in bone.</li>
+        <li>Hoodie: Cotton Heritage or Independent heavyweight, in forest.</li>
+        <li>Kit: a polyester sports tee with a contrast V-neck, or a cut-and-sew all-over-print jersey.</li>
+        <li>Cap: an unstructured dad hat, forest green.</li>
+      </ul>
+    </section>
+    <section>
+      <h4>Getting it live</h4>
+      <p>Fourthwall is the fastest route: a free hosted store with print-on-demand that also makes custom keycaps. Use Printful with Shopify if you want the store on wkeyclub.com. Order a sample of everything before announcing.</p>
+    </section>
   </section>
-</div>
 </main>

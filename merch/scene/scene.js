@@ -11,6 +11,11 @@ const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export const PALETTES = {
+  // Neutral product-shot lighting.
+  studio: {
+    sky: ['#e9e4d8', '#e9e4d8', '#e9e4d8', '#ffffff'], sun: '#ffffff', glow: '#fff4e2', ray: '255,255,255',
+    cloud: '#fff', cloudShade: '#ddd', cloudRim: '255,255,255', specks: ['#fff'], hemi: ['#ffffff', '#b9b2a2'],
+  },
   // Matches w.png: teal sky, golden sun behind the key, cream clouds.
   day: {
     sky: ['#1d5f6c', '#2f8590', '#79b9b0', '#f3e7b4'],
@@ -97,10 +102,10 @@ function stoneTexture() {
   return t;
 }
 
-function legendTexture(letter, color) {
+function legendTexture(letter, color, font) {
   const c = canvas(1024, 1024), x = c.getContext('2d');
   x.fillStyle = color;
-  x.font = '600px "Archivo Black"';
+  x.font = font ?? '600px "Archivo Black"';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(letter, 512, 540);
   const t = new THREE.CanvasTexture(c);
@@ -121,7 +126,7 @@ export function renderKeycap(px, pal, o = {}) {
   const bump = stoneTexture();
   const mat = new THREE.MeshPhysicalMaterial({
     color: o.capColor ?? '#e2dac8', roughness: 0.7, bumpMap: bump, bumpScale: 1.2,
-    clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color(pal.glow),
+    clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: o.sheen ?? 0.3, sheenColor: new THREE.Color(pal.glow),
   });
   const key = new THREE.Group();
   const cap = new THREE.Mesh(keycapGeometry(), mat);
@@ -137,7 +142,7 @@ export function renderKeycap(px, pal, o = {}) {
     lp.setY(i, 0.42 - 0.05 * Math.max(0, 1 - r2) + 0.03);
   }
   const legend = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({
-    map: legendTexture(o.letter ?? 'W', o.legendColor ?? '#26252b'), transparent: true, roughness: 0.8,
+    map: legendTexture(o.letter ?? 'W', o.legendColor ?? '#26252b', o.legendFont), transparent: true, roughness: 0.8,
     polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false,
   }));
   key.add(legend);
@@ -150,7 +155,7 @@ export function renderKeycap(px, pal, o = {}) {
   const fill = new THREE.DirectionalLight('#fff6e6', 1.6); fill.position.set(-3, 4, 4); scene.add(fill);
 
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
-  cam.position.set(0, 2.4, 5.4); cam.lookAt(0, 0.05, 0);
+  cam.position.set(0, 2.4, 5.4).multiplyScalar(o.dist ?? 1); cam.lookAt(0, 0.05, 0);
   r.render(scene, cam);
   const out = canvas(px, px);
   out.getContext('2d').drawImage(r.domElement, 0, 0);
