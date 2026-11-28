@@ -369,4 +369,71 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: SELECT ALL (name first) */
+
+function screensSelectAll() {
+  const W = 1920;
+  const H = 1080;
+  const sel: Box = [176, 288, 1600, 404];
+  return template({
+    id: 'screens-paint-selectall',
+    name: 'Select All',
+    kind: 'stream-screen',
+    style: 'paint',
+    description: 'Six screens in a paint-program window with your name set large in the centre as a crude outlined drawing inside a dashed selection box, a small line above and below, a countdown dialog and rotating socials in the status bar.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'ms paint'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'stream starting soon', subline: 'loading pixels, please wait' },
+        brb: { headline: 'be right back', subline: 'window minimized, back soon' },
+        intermission: { headline: 'intermission', subline: 'stretching the canvas, hold on' },
+        'just-chatting': { headline: 'just chatting', subline: 'type something in the chat box' },
+        ending: { headline: 'thanks for watching', subline: 'saving changes before we close' },
+        offline: { headline: 'offline', subline: 'this window opens again soon:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...windowChrome([24, 24, W - 48, H - 48], '{{name}}_FINAL_final2.bmp - paint'),
+          text([44, 68, 900, 34], 'File   Edit   View   Image   Colors   Help', { font: MICRO, size: 26, fill: INK, valign: 'middle', maxLines: 1, locked: true }),
+          rect([32, 104, W - 64, H - 206], { fill: ref('bg'), stroke: { color: CHROME_DARK, width: 2, position: 'center' } }),
+          // toolbar
+          rect([44, 118, 96, 300], { fill: CHROME, stroke: { color: INK, width: 2, position: 'center' } }),
+          ...[0, 1, 2, 3, 4, 5].map((i) => rect([54 + (i % 2) * 40, 128 + Math.floor(i / 2) * 40, 36, 36], { fill: i === 0 ? CHROME_DARK : '#E8E8E8', stroke: { color: INK, width: 2, position: 'center' } })),
+          ...spray([1220, 150, 540, 320], alpha('#F7D308', 0.75), 4),
+          ...spray([200, 600, 380, 240], alpha('#2653E8', 0.35), 9),
+          crudeSun([1640, 128, 150, 150], YELLOW, { animation: anim('spin', { duration: 28000, loop: true, easing: 'linear' }) }),
+          text([300, 172, 1320, 64], '{{headline}}', { id: 'headline', name: 'Top line', font: BODY, weight: 700, size: 46, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle' }),
+          text([sel[0], sel[1] - 40, 420, 32], 'selection: 1600 x 404', { font: MICRO, size: 26, fill: CHROME_DARK, valign: 'middle', maxLines: 1, locked: true }),
+          // the name, selected
+          ...marquee(sel),
+          text([sel[0] + 24, sel[1] + 14, sel[2] - 48, sel[3] - 28], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 700, size: 320, lineHeight: 0.95, fill: ref('primary'), stroke: { color: INK, width: 8 }, shadow: hard(alpha('#2653E8', 0.9), 16), align: 'center', maxLines: 1, valign: 'middle', autoFit: true }),
+          pixelSprite([sel[0] + sel[2] - 6, sel[1] + sel[3] - 6, 44, 62], SPRITES.arrow, INK, { animation: anim('float', { duration: 3600, loop: true, intensity: 0.3 }) }),
+          text([360, 722, 1200, 52], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, weight: 700, size: 36, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle' }),
+          // countdown dialog
+          ...windowChrome([W / 2 - 200, 798, 400, 162], 'see you soon', { visibleWhen: 'showCountdown' }),
+          widget([W / 2 - 180, 846, 360, 100], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 700, size: 76, fill: ref('ink'), align: 'center', config: countdownConfig('LIVE NOW'), visibleWhen: 'showCountdown' }),
+          // schedule dialog
+          ...windowChrome([W / 2 - 400, 798, 800, 162], 'schedule.txt', { visibleWhen: 'showSchedule' }),
+          text([W / 2 - 370, 846, 740, 100], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 700, size: 48, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
+          // status bar with socials
+          rect([32, H - 94, W - 64, 46], { fill: CHROME, stroke: { color: INK, width: 2, position: 'center' } }),
+          ...paletteStrip([44, H - 86, 320, 30]),
+          widget([400, H - 90, 900, 40], 'rotator', { id: 'socials', name: 'Socials', font: MICRO, size: 30, fill: INK, align: 'left', config: rotatorConfig(4000) }),
+          text([W - 340, H - 90, 280, 40], '1920x1080px', { font: MICRO, size: 26, fill: INK, align: 'right', valign: 'middle', maxLines: 1, locked: true }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: CHROME },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels(), screensSelectAll()];

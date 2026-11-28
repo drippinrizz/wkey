@@ -550,4 +550,71 @@ function panels() {
   });
 }
 
-export const templates = [thumbBreach(), thumbDebrief(), streamScreens(), overlay(), webcam(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: CALLSIGN (name first) */
+
+function screensCallsign() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-tactical-callsign',
+    name: 'Callsign',
+    kind: 'stream-screen',
+    style: 'tactical',
+    description: 'Six screens with your name set large in the centre as a stencil callsign inside HUD brackets, a small status line above and below, a countdown and rotating socials.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'hud'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'STATUS // STAGING', subline: 'Gear check in progress. Deploying shortly.' },
+        brb: { headline: 'STATUS // HOLD', subline: 'Holding position. Back in a few.' },
+        intermission: { headline: 'STATUS // RESUPPLY', subline: 'Short break between rounds.' },
+        'just-chatting': { headline: 'STATUS // COMMS OPEN', subline: 'Channel is open. Talk to me in chat.' },
+        ending: { headline: 'STATUS // EXFIL', subline: 'Mission complete. Thanks for running it with me.' },
+        offline: { headline: 'STATUS // DARK', subline: 'Next deployment' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...field(W, H, 60),
+          reticle([610, 190, 700, 700], ref('primary'), { opacity: 0.08, animation: anim('spin', { duration: 60000, loop: true, easing: 'linear' }) }),
+          radarBeam([680, 260, 560, 560], { opacity: 0.16, duration: 6400 }),
+          // top furniture
+          label([96, 84, 700, 28], 'ID // CALLSIGN // CH 01', { fill: ref('ink'), size: 20 }),
+          label([1124, 84, 700, 28], 'SECTOR 07  ·  SIGNAL OK', { size: 18, align: 'right' }),
+          ticks([96, 128, 1728, 12], LINE, 96, { every: 8, animation: scanlineAnim({ intensity: 0.4, duration: 2600 }) }),
+          // top line
+          rect([W / 2 - 9, 236, 18, 18], { fill: ref('accent'), animation: anim('blink', { duration: 1200, loop: true }) }),
+          text([260, 270, 1400, 44], '{{headline}}', { id: 'headline', name: 'Top line', font: MONO, weight: 700, size: 30, fill: ref('primary'), letterSpacing: 0.16, transform: 'uppercase', align: 'center', maxLines: 1, valign: 'middle' }),
+          // the callsign
+          brackets([72, 336, 1776, 420], ref('ink'), 64, 4, { opacity: 0.55 }),
+          label([104, 350, 300, 22], 'OPERATOR', { size: 14, fill: ref('primary') }),
+          label([1516, 350, 300, 22], 'VERIFIED', { size: 14, align: 'right' }),
+          text([110, 366, 1700, 360], '{{name}}', { id: 'name', name: 'Name', font: D, size: 340, lineHeight: 0.9, fill: ref('ink'), letterSpacing: 0.02, transform: 'uppercase', align: 'center', maxLines: 1, valign: 'middle', autoFit: true, shadow: { color: '#000000AA', blur: 30, y: 10 } }),
+          rect([W / 2 - 150, 774, 230, 8], { fill: ref('primary') }),
+          rect([W / 2 + 90, 774, 60, 8], { fill: ref('accent'), animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
+          text([260, 796, 1400, 44], '{{subline}}', { id: 'subline', name: 'Bottom line', font: MONO, weight: 400, size: 28, fill: BONE_DIM, align: 'center', maxLines: 1, valign: 'middle' }),
+          // countdown
+          brackets([740, 856, 440, 92], ref('primary'), 22, 3, { visibleWhen: 'showCountdown' }),
+          widget([760, 862, 400, 80], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 76, fill: ref('ink'), align: 'center', letterSpacing: 0.04, config: countdownConfig('GOING LIVE'), visibleWhen: 'showCountdown' }),
+          // schedule
+          brackets([440, 856, 1040, 92], ref('primary'), 22, 3, { visibleWhen: 'showSchedule' }),
+          text([470, 862, 980, 80], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 54, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule' }),
+          // socials + bottom furniture
+          ...hazard([96, 986, 300, 16], ref('accent'), '#1A1D16', 22),
+          widget([560, 974, 800, 40], 'rotator', { id: 'socials', name: 'Socials', font: MONO, size: 24, weight: 700, fill: ref('ink'), align: 'center', transform: 'uppercase', letterSpacing: 0.06, config: rotatorConfig(4000) }),
+          ...hazard([1524, 986, 300, 16], ref('accent'), '#1A1D16', 22),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumbBreach(), thumbDebrief(), streamScreens(), overlay(), webcam(), closing(), banner(), panels(), screensCallsign()];

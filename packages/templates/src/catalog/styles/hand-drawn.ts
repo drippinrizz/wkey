@@ -389,4 +389,69 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), webcam(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: FAN SIGN (name first) */
+
+function screensFanSign() {
+  const W = 1920;
+  const H = 1080;
+  const sign: Box = [120, 236, 1680, 452];
+  const tilt = -1.5;
+  return template({
+    id: 'screens-drawn-fansign',
+    name: 'Fan Sign',
+    kind: 'stream-screen',
+    style: 'hand-drawn',
+    description: 'Six screens with your name set large in the centre in crayon handwriting on a paper sign held up by two cheering stick figures, a small line above and below, a crayon-framed countdown and rotating socials.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'crayon'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'starting soon!!', subline: 'grab a juice box and find a seat' },
+        brb: { headline: 'we’ll be back!', subline: 'went to sharpen my crayons' },
+        intermission: { headline: 'snack break!', subline: 'back in five-ish minutes' },
+        'just-chatting': { headline: 'just chatting!', subline: 'draw with me or just hang out' },
+        ending: { headline: 'that’s the end!', subline: 'thanks for coming to my show and tell' },
+        offline: { headline: 'gone home!', subline: 'come back for the next one:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...grain(W, H),
+          sun([1700, 36, 170, 170], SUNY, { animation: anim('spin', { duration: 26000, loop: true, easing: 'linear' }) }),
+          scribble([70, 90, 150, 22], alpha('#4C9A62', 0.6), 7, { rotation: -8 }),
+          text([360, 140, 1200, 80], '{{headline}}', { id: 'headline', name: 'Top line', font: D, size: 60, fill: ref('accent'), align: 'center', maxLines: 1, valign: 'middle', rotation: -1 }),
+          // the sign
+          scrap(sign, '#FDF6E6', 4, { rotation: tilt }),
+          crayonFrame([sign[0] + 24, sign[1] + 24, sign[2] - 48, sign[3] - 48], alpha('#E2574C', 0.5), 8, 31, { rotation: tilt }),
+          text([sign[0] + 60, sign[1] + 40, sign[2] - 120, 330], '{{name}}', { id: 'name', name: 'Name', font: D, size: 320, lineHeight: 0.95, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true, rotation: tilt }),
+          scribble([W / 2 - 420, sign[1] + 362, 840, 34], ref('primary'), 16, { rotation: tilt }),
+          // stick figures holding it up
+          stick([170, 640, 160, 224], ref('ink'), 'cheer', { animation: anim('float', { duration: 3800, loop: true, intensity: 0.25 }) }),
+          stick([1590, 628, 160, 224], ref('ink'), 'cheer', { animation: anim('float', { duration: 4300, loop: true, intensity: 0.25 }) }),
+          text([40, 866, 300, 56], 'yay!!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: -8 }),
+          text([1580, 856, 300, 56], 'woo!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: 6 }),
+          text([360, 712, 1200, 56], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, size: 40, fill: alpha('#3A3330', 0.85), align: 'center', maxLines: 1, valign: 'middle' }),
+          // countdown / schedule
+          crayonFrame([W / 2 - 200, 786, 400, 122], ref('accent'), 9, 21, { visibleWhen: 'showCountdown' }),
+          widget([W / 2 - 180, 800, 360, 94], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 76, fill: ref('ink'), align: 'center', config: countdownConfig('go time!'), visibleWhen: 'showCountdown' }),
+          scrap([W / 2 - 400, 790, 800, 112], PAPER_RED, 7, { visibleWhen: 'showSchedule' }),
+          text([W / 2 - 360, 796, 720, 100], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 50, fill: '#FFF9EC', align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
+          // socials strip
+          scrap([620, 950, 680, 84], PAPER_GREEN, 12),
+          vec([664, 972, 40, 40], ICONS.chat, [0, 0, 24, 24], { fill: ref('ink'), fillRule: 'evenodd' }),
+          widget([724, 961, 540, 62], 'rotator', { id: 'socials', name: 'Socials', font: BODY, size: 30, fill: ref('ink'), align: 'left', config: rotatorConfig(4200) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), webcam(), closing(), banner(), panels(), screensFanSign()];

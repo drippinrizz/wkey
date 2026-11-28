@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { Container } from '@/components/ui/primitives';
 import { MerchBag, MerchPicker } from '@/components/merch/picker';
 import { merchProduct } from '@/server/merch';
-import { pageMetadata, clampDescription } from '@/lib/seo';
+import { pageMetadata, clampDescription, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { JsonLdScript } from '@/components/store/bits';
 
 export const revalidate = 300;
 
@@ -16,7 +17,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await merchProduct(slug);
   if (!p) return {};
-  return pageMetadata({ title: p.name, description: clampDescription(plain(p.description)), path: `/merch/${p.slug}` });
+  const img = p.images[0];
+  return pageMetadata({
+    title: p.name,
+    description: clampDescription(plain(p.description)),
+    path: `/merch/${p.slug}`,
+    image: img ? { url: img.url, width: img.width, height: img.height, alt: p.name } : null,
+  });
 }
 
 export default async function MerchProductPage({ params }: Props) {
@@ -26,6 +33,25 @@ export default async function MerchProductPage({ params }: Props) {
 
   return (
     <Container className="pb-16 pt-8">
+      <JsonLdScript
+        data={[
+          productJsonLd({
+            name: p.name,
+            slug: p.slug,
+            path: `/merch/${p.slug}`,
+            description: plain(p.description) || p.name,
+            priceCents: Math.round(p.priceFrom * 100),
+            currency: p.currency,
+            images: p.images.map((i) => i.url),
+            category: 'Apparel',
+          }),
+          breadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Merch', path: '/merch' },
+            { name: p.name, path: `/merch/${p.slug}` },
+          ]),
+        ]}
+      />
       <Link href="/merch" className="text-[14px] text-bone-2 hover:text-bone">
         Merch
       </Link>
