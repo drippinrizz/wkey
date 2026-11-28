@@ -7,6 +7,8 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   twitter: '@wkeyclub',
   sister: { name: 'ChatClipThat', url: 'https://chatclipthat.com' },
+  /** The hosted Fourthwall shop. /merch falls back to it until FW_STOREFRONT_TOKEN is set. */
+  merch: { name: 'Merch', url: (process.env.NEXT_PUBLIC_MERCH_URL || 'https://wkeyclub-shop.fourthwall.com').replace(/\/$/, '') },
 } as const;
 
 export function absoluteUrl(path = '/') {

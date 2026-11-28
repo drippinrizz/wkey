@@ -8,6 +8,7 @@ export const NAV = [
   { href: '/tools', label: 'Free tools' },
   { href: '/shop/creator-branding', label: 'Brand kits' },
   { href: '/guides', label: 'OBS guides' },
+  { href: '/merch', label: 'Merch' },
 ];
 
 export async function SiteHeader() {

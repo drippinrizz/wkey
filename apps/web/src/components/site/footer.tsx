@@ -12,6 +12,7 @@ const COLS = [
       ['Media kits and sponsorship', '/shop/business'],
       ['OBS widgets', '/shop/widgets'],
       ['Free templates', '/shop?price=free'],
+      ['Merch', '/merch'],
     ],
   },
   {
