@@ -68,7 +68,7 @@ export async function segmentPerson(img: HTMLImageElement): Promise<Blob> {
   }
   mask.close();
   result.close?.();
-  if (kept < w * h * 0.01) throw new Error('No person found — this works best on people / webcam shots');
+  if (kept < w * h * 0.01) throw new Error('No person found. Background removal works on photos of people, like webcam shots.');
   ctx.putImageData(data, 0, 0);
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
   if (!blob) throw new Error('Could not encode the cut-out');

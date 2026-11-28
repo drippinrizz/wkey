@@ -12,7 +12,7 @@ type SP = Promise<{ template?: string; tool?: string }>;
 export async function generateMetadata({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const st = typeof sp.template === 'string' ? await loadStudioTemplate(sp.template).catch(() => null) : null;
-  return { title: st ? `${st.template.name} — free editor` : 'Editor' };
+  return { title: st ? `Edit ${st.template.name}` : 'Editor' };
 }
 
 /**

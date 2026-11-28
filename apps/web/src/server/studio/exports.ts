@@ -75,7 +75,7 @@ export interface ExportStatus {
 
 async function statusOf(job: Pick<ExportJobRow, 'id' | 'status' | 'error' | 'output_asset_id' | 'user_id'>): Promise<ExportStatus> {
   const out: ExportStatus = { jobId: job.id, status: job.status };
-  if (job.status === 'failed') out.error = 'Export failed — try again, or contact support if it keeps happening.';
+  if (job.status === 'failed') out.error = 'Export failed. Try again, and contact support if it keeps happening.';
   if (job.status === 'succeeded' && job.output_asset_id) {
     const [asset] = await sql<{ storage_key: string; filename: string | null; width: number | null; height: number | null }[]>`
       select storage_key, filename, width, height from user_assets where id = ${job.output_asset_id} and user_id = ${job.user_id}`;

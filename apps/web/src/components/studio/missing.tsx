@@ -1,16 +1,21 @@
 import Link from 'next/link';
 import { KeycapMark } from '@/components/site/logo';
+import { buttonClass } from '@/components/ui/button';
 
 export function StudioMissing({ title, body }: { title: string; body: string }) {
   return (
-    <div className="grid-bg grid h-dvh place-items-center px-6 text-center">
-      <div className="flex max-w-md flex-col items-center gap-5">
-        <KeycapMark size={40} />
-        <h1 className="display text-5xl">{title}</h1>
-        <p className="text-sm text-mute">{body}</p>
-        <div className="flex gap-2">
-          <Link href="/tools" className="inline-flex h-9 items-center rounded-xs bg-acid px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">Browse tools</Link>
-          <Link href="/projects" className="inline-flex h-9 items-center rounded-xs border border-line-2 px-4 font-mono text-[11px] uppercase tracking-[0.12em] hover:border-bone">My projects</Link>
+    <div className="grid h-dvh place-items-center bg-ink px-6 text-center">
+      <div className="flex max-w-md flex-col items-center gap-4">
+        <KeycapMark size={36} />
+        <h1 className="display text-[32px] sm:text-4xl">{title}</h1>
+        <p className="text-bone-2">{body}</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          <Link href="/tools" className={buttonClass('primary')}>
+            Browse free tools
+          </Link>
+          <Link href="/projects" className={buttonClass('secondary')}>
+            Your projects
+          </Link>
         </div>
       </div>
     </div>

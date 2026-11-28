@@ -264,17 +264,18 @@ export function CanvasStage(props: StageProps) {
   const boxStyle = (l: Layer) => ({ left: l.x * zoom, top: l.y * zoom, width: l.width * zoom, height: l.height * zoom, transform: `rotate(${l.rotation || 0}deg)` });
 
   return (
-    <div ref={viewport} className="relative min-h-0 flex-1 overflow-auto bg-[#08080a] [background-image:radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:16px_16px]" data-testid="stage-viewport">
+    <div ref={viewport} className="relative min-h-0 flex-1 overflow-auto bg-ink" data-testid="stage-viewport">
       <div className="grid min-h-full min-w-full place-items-center p-6 sm:p-9" style={{ width: 'max-content', height: 'max-content' }}>
-        <div className="relative shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]" style={{ width: W * zoom, height: H * zoom }}>
+        {/* hairline edge so dark artboards don't melt into the dark canvas */}
+        <div className="relative shadow-[0_0_0_1px_rgb(255_255_255/0.06)]" style={{ width: W * zoom, height: H * zoom }}>
           <div className={cn('absolute inset-0', resolved.transparent && 'checker')} />
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" style={{ width: W * zoom, height: H * zoom }} data-testid="stage-canvas" />
           {/* guides */}
           {showGuides && !preview && (
             <div className="pointer-events-none absolute inset-0">
               {artboard.guides.map((g, i) => (
-                <div key={i} className={cn('absolute border border-dashed', g.kind === 'webcam' ? 'border-cobalt' : g.kind === 'chat' ? 'border-bubble' : g.kind === 'obscured' ? 'border-signal' : 'border-acid/70')} style={{ left: g.x * zoom, top: g.y * zoom, width: g.width * zoom, height: g.height * zoom }}>
-                  <span className={cn('absolute left-0 top-0 -translate-y-full px-1 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em]', g.kind === 'webcam' ? 'bg-cobalt text-bone' : g.kind === 'chat' ? 'bg-bubble text-ink' : g.kind === 'obscured' ? 'bg-signal text-ink' : 'bg-acid text-ink')}>{g.label}</span>
+                <div key={i} className={cn('absolute border border-dashed', g.kind === 'webcam' ? 'border-cobalt' : g.kind === 'chat' ? 'border-bubble' : g.kind === 'obscured' ? 'border-signal' : 'border-bone-2/70')} style={{ left: g.x * zoom, top: g.y * zoom, width: g.width * zoom, height: g.height * zoom }}>
+                  <span className={cn('absolute left-0 top-0 -translate-y-full whitespace-nowrap rounded-t-[3px] px-1.5 py-0.5 text-[11px] font-medium leading-4', g.kind === 'webcam' ? 'bg-cobalt text-bone' : g.kind === 'chat' ? 'bg-bubble text-ink' : g.kind === 'obscured' ? 'bg-signal text-ink' : 'bg-bone-2 text-ink')}>{g.label}</span>
                 </div>
               ))}
             </div>
@@ -315,7 +316,7 @@ export function CanvasStage(props: StageProps) {
                     <span onPointerDown={(e) => startHandle(e, 'rotate')} data-testid="handle-rotate" title="Rotate (shift = 15°)" className="pointer-events-auto absolute left-1/2 -top-7 size-3 -translate-x-1/2 cursor-grab rounded-full border border-acid bg-ink" />
                   </>
                 )}
-                <span className="absolute -bottom-5 left-0 whitespace-nowrap bg-acid px-1 font-mono text-[9px] leading-4 text-ink">
+                <span className="absolute -bottom-6 left-0 whitespace-nowrap rounded-[4px] bg-ink-4 px-1.5 font-mono text-[11px] leading-5 text-bone-2">
                   {Math.round(sel.width)} × {Math.round(sel.height)}
                   {sel.rotation ? ` · ${Math.round(sel.rotation)}°` : ''}
                 </span>

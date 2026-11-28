@@ -69,8 +69,8 @@ export function ArtboardPreview({
 
   return (
     <div className={cn('relative overflow-hidden', ab.transparent && 'checker', className)} style={{ aspectRatio: `${ab.width} / ${ab.height}` }}>
-      <canvas ref={ref} role="img" aria-label={label ?? `${template.name} preview`} className={cn('block h-full w-full transition-opacity duration-300', state === 'ready' ? 'opacity-100' : 'opacity-0')} />
-      {state !== 'ready' && <div className={cn('absolute inset-0', state === 'error' ? 'grid place-items-center font-mono text-[10px] uppercase text-mute' : 'animate-pulse bg-ink-3')}>{state === 'error' ? 'Preview unavailable' : null}</div>}
+      <canvas ref={ref} role="img" aria-label={label ?? `${template.name} preview`} className={cn('block h-full w-full', state === 'ready' ? 'opacity-100' : 'opacity-0')} />
+      {state !== 'ready' && <div className={cn('absolute inset-0', state === 'error' ? 'grid place-items-center bg-ink-3 text-[12px] text-mute' : 'bg-ink-3')}>{state === 'error' ? 'Preview unavailable' : null}</div>}
     </div>
   );
 }

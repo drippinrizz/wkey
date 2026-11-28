@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { IconBtn, MicroLabel } from './ui';
+import { IconBtn } from './ui';
+import { cn } from '@/lib/cn';
 
 /** Play / pause / scrub the artboard's animation timeline. `undefined` time = settled final frame. */
 export function Timeline({ durationMs, time, setTime }: { durationMs: number; time: number | undefined; setTime: (t: number | undefined) => void }) {
@@ -26,7 +27,7 @@ export function Timeline({ durationMs, time, setTime }: { durationMs: number; ti
   }, [playing, durationMs]);
   const t = time ?? durationMs;
   return (
-    <div className="flex h-11 shrink-0 items-center gap-3 border-t border-line bg-ink-2 px-3" data-testid="timeline">
+    <div className="flex h-12 shrink-0 items-center gap-3 border-t border-line bg-ink-2 px-3" data-testid="timeline">
       <IconBtn
         icon={playing ? 'pause' : 'play'}
         label={playing ? 'Pause' : 'Play'}
@@ -47,14 +48,20 @@ export function Timeline({ durationMs, time, setTime }: { durationMs: number; ti
           setTime(parseFloat(e.target.value));
         }}
         aria-label="Scrub timeline"
-        className="h-4 min-w-0 flex-1 cursor-pointer accent-[#C6FF3D]"
+        className="h-4 min-w-0 flex-1 cursor-pointer accent-[#d3d0c6]"
         data-testid="timeline-scrub"
       />
-      <span className="w-24 text-right font-mono text-[11px] tabular-nums text-bone-2">
+      <span className="w-28 text-right font-mono text-[12px] tabular-nums text-bone-2">
         {(t / 1000).toFixed(2)}s / {(durationMs / 1000).toFixed(1)}s
       </span>
-      <button type="button" onClick={() => (setPlaying(false), setTime(undefined))} className="hidden sm:block" title="Show the final (export) frame">
-        <MicroLabel className={time === undefined ? 'text-acid' : 'hover:text-bone'}>Final frame</MicroLabel>
+      <button
+        type="button"
+        onClick={() => (setPlaying(false), setTime(undefined))}
+        aria-pressed={time === undefined}
+        className={cn('hidden h-8 rounded-[6px] px-2.5 text-[13px] font-medium transition-colors sm:block', time === undefined ? 'bg-ink-4 text-bone' : 'text-mute hover:text-bone')}
+        title="Show the last frame, which is what image exports use"
+      >
+        Last frame
       </button>
     </div>
   );

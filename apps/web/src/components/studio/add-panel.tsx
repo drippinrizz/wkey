@@ -4,7 +4,7 @@ import { getArtboard, type Layer, type ProjectDocument, type Template } from '@w
 import { addLayer, newLayerId } from '@/lib/studio/doc-ops';
 import { STICKERS, type Sticker } from '@/lib/studio/stickers';
 import { ACCEPT_IMAGES, api, errorMessage } from '@/lib/studio/client';
-import { Icon, MicroLabel, Spinner, type IconName } from './ui';
+import { Hint, Icon, Label, Spinner, type IconName } from './ui';
 import { AssetThumb } from './asset-thumb';
 
 type Asset = { id: string; url: string; filename: string | null; width: number | null; height: number | null };
@@ -87,30 +87,33 @@ export function AddPanel({ template, doc, change, onAdded, uploadImage, signedIn
 
   const tiles: { icon: IconName; label: string; onClick: () => void }[] = [
     { icon: 'text', label: 'Text', onClick: addText },
-    { icon: 'image', label: busy ? 'Uploading' : 'Image', onClick: () => file.current?.click() },
-    { icon: 'rect', label: 'Rect', onClick: () => addShape('rect') },
+    { icon: 'image', label: busy ? 'Uploading…' : 'Image', onClick: () => file.current?.click() },
+    { icon: 'rect', label: 'Rectangle', onClick: () => addShape('rect') },
     { icon: 'ellipse', label: 'Ellipse', onClick: () => addShape('ellipse') },
     { icon: 'line', label: 'Line', onClick: () => addShape('line') },
   ];
 
   return (
-    <div className="flex flex-col gap-4 p-3">
-      <div className="grid grid-cols-5 gap-1">
-        {tiles.map((t) => (
-          <button key={t.label} type="button" onClick={t.onClick} disabled={busy && t.icon === 'image'} className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xs border border-line bg-ink-3 text-bone-2 transition-colors hover:border-acid hover:text-acid" data-add={t.icon}>
-            {busy && t.icon === 'image' ? <Spinner /> : <Icon name={t.icon} />}
-            <span className="font-mono text-[8.5px] uppercase tracking-[0.08em]">{t.label}</span>
-          </button>
-        ))}
+    <div className="flex flex-col gap-5 px-4 pb-4 pt-1">
+      <div className="flex flex-col gap-2">
+        <Label>Elements</Label>
+        <div className="grid grid-cols-3 gap-1.5">
+          {tiles.map((t) => (
+            <button key={t.icon} type="button" onClick={t.onClick} disabled={busy && t.icon === 'image'} className="flex h-14 flex-col items-center justify-center gap-1 rounded-[6px] bg-ink-3 text-bone-2 transition-colors hover:bg-ink-4 hover:text-bone" data-add={t.icon}>
+              {busy && t.icon === 'image' ? <Spinner /> : <Icon name={t.icon} />}
+              <span className="text-[12px]">{t.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
-      {error && <p className="text-[11px] text-danger">{error}</p>}
+      {error && <p className="text-[12px] text-danger">{error}</p>}
       <input ref={file} type="file" accept={ACCEPT_IMAGES} className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
 
       <div className="flex flex-col gap-2">
-        <MicroLabel>Stickers</MicroLabel>
-        <div className="grid grid-cols-6 gap-1">
+        <Label>Stickers</Label>
+        <div className="grid grid-cols-6 gap-1.5">
           {STICKERS.map((s) => (
-            <button key={s.id} type="button" title={s.label} aria-label={`Add ${s.label}`} onClick={() => addSticker(s)} className="grid aspect-square place-items-center rounded-xs border border-line bg-ink-3 p-1.5 text-bone-2 hover:border-acid hover:text-acid">
+            <button key={s.id} type="button" title={s.label} aria-label={`Add ${s.label}`} onClick={() => addSticker(s)} className="grid aspect-square place-items-center rounded-[6px] bg-ink-3 p-1.5 text-bone-2 transition-colors hover:bg-ink-4 hover:text-bone">
               <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
                 <path d={s.path} fill={s.mode === 'fill' ? 'currentColor' : 'none'} stroke={s.mode === 'stroke' ? 'currentColor' : 'none'} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" fillRule={s.fillRule} />
               </svg>
@@ -121,19 +124,19 @@ export function AddPanel({ template, doc, change, onAdded, uploadImage, signedIn
 
       {signedIn && (
         <div className="flex flex-col gap-2">
-          <MicroLabel>My uploads</MicroLabel>
+          <Label>Your uploads</Label>
           {assets === null ? (
-            <div className="grid grid-cols-4 gap-1">{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square animate-pulse rounded-xs bg-ink-3" />)}</div>
+            <div className="grid grid-cols-4 gap-1.5">{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square rounded-[6px] bg-ink-3" />)}</div>
           ) : assets.length ? (
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-4 gap-1.5">
               {assets.map((a) => (
-                <button key={a.id} type="button" title={a.filename ?? 'Upload'} onClick={() => addImage(a.url, a.width, a.height)} className="relative aspect-square overflow-hidden rounded-xs border border-line checker hover:border-acid">
+                <button key={a.id} type="button" title={a.filename ?? 'Upload'} onClick={() => addImage(a.url, a.width, a.height)} className="checker relative aspect-square overflow-hidden rounded-[6px] outline-offset-1 hover:outline hover:outline-1 hover:outline-bone-2">
                   <AssetThumb src={a.url} className="absolute inset-0 h-full w-full object-contain" />
                 </button>
               ))}
             </div>
           ) : (
-            <p className="text-[11px] text-mute-2">Images you upload appear here for reuse.</p>
+            <Hint>Images you upload show up here so you can reuse them.</Hint>
           )}
         </div>
       )}

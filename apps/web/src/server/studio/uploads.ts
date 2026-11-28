@@ -94,7 +94,7 @@ export async function completeUpload(userId: string, assetId: string): Promise<U
     select id, status, storage_key, mime, width, height from user_assets where id = ${assetId} and user_id = ${userId} and kind in ('upload', 'brand', 'cutout')`;
   if (!asset) throw notFound('Upload');
   if (asset.status === 'ready') return { assetId: asset.id, url: `asset://${asset.id}`, width: asset.width ?? 0, height: asset.height ?? 0 };
-  if (asset.status !== 'pending') throw badRequest('Upload was rejected — try another file');
+  if (asset.status !== 'pending') throw badRequest('That upload was rejected. Try another file.');
 
   const s = storage();
   const head = await s.head(asset.storage_key);

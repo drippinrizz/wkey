@@ -7,6 +7,7 @@ import { listProjects } from '@/server/studio/projects';
 import { loadStudioTemplate } from '@/server/studio/common';
 import { hasSavedBrand } from '@/server/studio/pages';
 import { Container } from '@/components/ui/primitives';
+import { buttonClass } from '@/components/ui/button';
 import { ProjectsGrid } from '@/components/studio/projects-grid';
 
 export const metadata: Metadata = { title: 'Projects', robots: { index: false } };
@@ -26,17 +27,19 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   );
   const cards = projects.map((p) => ({ id: p.id, name: p.name, tool: p.tool, templateId: p.templateId, templateVersion: p.document.templateVersion || p.templateVersion, document: p.document, updatedAt: p.updatedAt }));
   return (
-    <Container className="py-12 sm:py-16">
+    <Container className="pb-24 pt-10 sm:pt-14">
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="label">
-            <span className="text-acid">[ studio ]</span> Saved work
-          </div>
-          <h1 className="display mt-4 text-6xl sm:text-7xl">Projects</h1>
+        <div className="max-w-2xl">
+          <h1 className="display text-[32px] sm:text-4xl">Projects</h1>
+          <p className="mt-3 text-bone-2">Designs you’ve made in the free tools. They save as you edit.</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/brand" className="inline-flex h-10 items-center rounded-xs border border-line-2 px-4 font-mono text-[11px] uppercase tracking-[0.12em] hover:border-bone">Brand Vault</Link>
-          <Link href="/tools" className="inline-flex h-10 items-center rounded-xs bg-acid px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-acid-ink hover:bg-bone">New project</Link>
+          <Link href="/brand" className={buttonClass('secondary')}>
+            Brand vault
+          </Link>
+          <Link href="/tools" className={buttonClass('primary')}>
+            New project
+          </Link>
         </div>
       </div>
       <ProjectsGrid initial={cards} templates={templates} brand={saved ? brand : null} highlightKit={sp.kit === '1'} />

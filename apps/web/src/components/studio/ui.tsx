@@ -31,7 +31,6 @@ const P: Record<string, ReactNode> = {
   pause: <><rect x="5" y="4" width="3.5" height="12" fill="currentColor" stroke="none" /><rect x="11.5" y="4" width="3.5" height="12" fill="currentColor" stroke="none" /></>,
   download: <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />,
   link: <><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.8-2.8a3 3 0 0 0-4.2-4.2l-1 1" /><path d="M11.5 8.5a3 3 0 0 0-4.2 0l-2.8 2.8a3 3 0 0 0 4.2 4.2l1-1" /></>,
-  spark: <path d="M10 2.5 11.6 8.4 17.5 10l-5.9 1.6L10 17.5l-1.6-5.9L2.5 10l5.9-1.6Z" />,
   grid: <><rect x="3" y="3" width="6" height="6" /><rect x="11" y="3" width="6" height="6" /><rect x="3" y="11" width="6" height="6" /><rect x="11" y="11" width="6" height="6" /></>,
   layers: <path d="m10 3 7 4-7 4-7-4 7-4ZM3 10.5l7 4 7-4M3 14l7 4 7-4" />,
   sliders: <path d="M4 6h7M15 6h1M4 14h1M9 14h7M13 4v4M7 12v4" />,
@@ -49,6 +48,12 @@ const P: Record<string, ReactNode> = {
   film: <><rect x="3" y="4" width="14" height="12" rx="1" /><path d="M6 4v12M14 4v12M3 8h3M3 12h3M14 8h3M14 12h3" /></>,
   rotate: <path d="M15 5a7 7 0 1 0 2 5M15 2v3h-3" />,
   pages: <><rect x="6" y="3" width="10" height="13" rx="1" /><path d="M4 6v11a1 1 0 0 0 1 1h8" /></>,
+  alignLeft: <path d="M4 5h12M4 9h8M4 13h12M4 17h6" />,
+  alignCenter: <path d="M4 5h12M6 9h8M4 13h12M7 17h6" />,
+  alignRight: <path d="M4 5h12M8 9h8M4 13h12M10 17h6" />,
+  alignTop: <path d="M4 3h12M7 6v9M13 6v5" />,
+  alignMiddle: <path d="M4 10h12M7 5v10M13 7v6" />,
+  alignBottom: <path d="M4 17h12M7 5v9M13 9v5" />,
 };
 
 export type IconName = keyof typeof P;
@@ -69,9 +74,10 @@ export function IconBtn({ icon, label, active, className, size = 16, ...props }:
       type="button"
       aria-label={label}
       title={label}
+      aria-pressed={active === undefined ? undefined : active}
       className={cn(
-        'grid size-7 place-items-center rounded-xs text-bone-2 transition-colors hover:bg-ink-4 hover:text-bone disabled:pointer-events-none disabled:opacity-30',
-        active && 'bg-ink-4 text-acid',
+        'grid size-8 place-items-center rounded-[6px] text-bone-2 transition-colors hover:bg-ink-4 hover:text-bone disabled:pointer-events-none disabled:opacity-30',
+        active && 'bg-ink-4 text-bone',
         className,
       )}
       {...props}
@@ -81,17 +87,22 @@ export function IconBtn({ icon, label, active, className, size = 16, ...props }:
   );
 }
 
-export function Btn({ variant = 'secondary', className, ...props }: ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' }) {
+/**
+ * Editor button. `primary` (acid) is reserved for the export action in view; `bone` is the
+ * strongest non-export action; `secondary` is the default control.
+ */
+export function Btn({ variant = 'secondary', className, ...props }: ComponentProps<'button'> & { variant?: 'primary' | 'bone' | 'secondary' | 'ghost' | 'danger' }) {
   const v = {
-    primary: 'bg-acid text-acid-ink border-acid hover:bg-bone hover:border-bone',
-    secondary: 'border-line-2 text-bone hover:border-bone-2 hover:bg-ink-3',
-    ghost: 'border-transparent text-bone-2 hover:bg-ink-3 hover:text-bone',
-    danger: 'border-danger/40 text-danger hover:bg-danger hover:text-ink',
+    primary: 'bg-acid text-acid-ink hover:bg-acid-2',
+    bone: 'bg-bone text-ink hover:bg-bone-2',
+    secondary: 'bg-ink-4 text-bone hover:bg-line',
+    ghost: 'text-bone-2 hover:bg-ink-3 hover:text-bone',
+    danger: 'text-danger hover:bg-danger/10',
   }[variant];
   return (
     <button
       type="button"
-      className={cn('inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-xs border px-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors disabled:pointer-events-none disabled:opacity-40', v, className)}
+      className={cn('inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40', v, className)}
       {...props}
     />
   );
@@ -99,31 +110,38 @@ export function Btn({ variant = 'secondary', className, ...props }: ComponentPro
 
 /* ------------------------------------------------------------------ layout */
 
-export function MicroLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn('font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-mute', className)}>{children}</span>;
+/** Field / control label: sentence case, readable. */
+export function Label({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn('text-[12px] font-medium leading-4 text-bone-2', className)}>{children}</span>;
 }
 
+/** Secondary text under a control. */
+export function Hint({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn('text-[12px] leading-[1.45] text-mute', className)}>{children}</p>;
+}
+
+/** Collapsible group in a side panel: a sentence-case heading, then its controls. */
 export function Section({ title, children, action, defaultOpen = true }: { title: string; children: ReactNode; action?: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="border-b border-line">
-      <div className="flex h-9 items-center justify-between px-3">
-        <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-left" aria-expanded={open}>
-          <Icon name={open ? 'down' : 'up'} size={12} className="text-mute-2" />
-          <MicroLabel className="text-bone-2">{title}</MicroLabel>
+    <section className="border-b border-line last:border-b-0">
+      <div className="flex h-10 items-center justify-between pl-4 pr-3">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="flex min-w-0 items-center gap-1.5 text-left text-[13px] font-semibold text-bone" aria-expanded={open}>
+          {title}
+          <Icon name="down" size={12} className={cn('text-mute-2 transition-transform', !open && '-rotate-90')} />
         </button>
         {action}
       </div>
-      {open && <div className="flex flex-col gap-2.5 px-3 pb-3">{children}</div>}
+      {open && <div className="flex flex-col gap-3 px-4 pb-4">{children}</div>}
     </section>
   );
 }
 
 export function Row({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2">
-        <MicroLabel>{label}</MicroLabel>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex min-h-4 items-center justify-between gap-2">
+        <Label>{label}</Label>
         {hint}
       </div>
       {children}
@@ -131,7 +149,22 @@ export function Row({ label, children, hint }: { label: string; children: ReactN
   );
 }
 
-const inputCls = 'h-7 w-full min-w-0 rounded-xs border border-line bg-ink-3 px-2 text-[12px] text-bone outline-none placeholder:text-mute-2 focus:border-acid disabled:opacity-40';
+/** Label on the left, a small control (switch, value) on the right. */
+export function InlineRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-6 items-center justify-between gap-2">
+      <Label>{label}</Label>
+      <span className="flex items-center gap-2">{children}</span>
+    </div>
+  );
+}
+
+/** Quiet text button used for "Reset", "Remove" and similar inline actions. */
+export function TextBtn({ className, ...props }: ComponentProps<'button'>) {
+  return <button type="button" className={cn('text-[12px] text-mute transition-colors hover:text-bone disabled:opacity-40', className)} {...props} />;
+}
+
+const inputCls = 'h-8 w-full min-w-0 rounded-[6px] border border-line bg-ink-3 px-2.5 text-[13px] text-bone outline-none placeholder:text-mute-2 focus:border-bone-2 disabled:opacity-40';
 
 export function TextInput({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(inputCls, className)} {...props} />;
@@ -143,14 +176,14 @@ export function TextArea({ className, ...props }: ComponentProps<'textarea'>) {
 
 export function SelectBox({ className, children, ...props }: ComponentProps<'select'>) {
   return (
-    <select className={cn(inputCls, 'appearance-none pr-6', className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238c8c86'/%3E%3C/svg%3E\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 8px center', backgroundSize: '8px' }} {...props}>
+    <select className={cn(inputCls, 'appearance-none pr-7', className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a29f94'/%3E%3C/svg%3E\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', backgroundSize: '8px' }} {...props}>
       {children}
     </select>
   );
 }
 
-/** Number input with a mono prefix label (X, Y, W…). Commits on change; arrow keys step (shift ×10). */
-export function NumField({ label, value, onChange, step = 1, min, max, disabled, suffix, className }: { label?: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; disabled?: boolean; suffix?: string; className?: string }) {
+/** Number input with a short prefix (X, Y, W, H or an icon). Commits on blur/Enter; arrow keys step (shift ×10). */
+export function NumField({ label, title, value, onChange, step = 1, min, max, disabled, suffix, className }: { label?: ReactNode; title?: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; disabled?: boolean; suffix?: string; className?: string }) {
   const [text, setText] = useState(fmt(value));
   const focused = useRef(false);
   useEffect(() => {
@@ -163,12 +196,13 @@ export function NumField({ label, value, onChange, step = 1, min, max, disabled,
     setText(fmt(c));
   };
   return (
-    <label className={cn('flex h-7 min-w-0 items-center rounded-xs border border-line bg-ink-3 focus-within:border-acid', disabled && 'opacity-40', className)}>
-      {label && <span className="w-6 shrink-0 pl-2 font-mono text-[10px] text-mute">{label}</span>}
+    <label title={title} className={cn('flex h-8 min-w-0 items-center rounded-[6px] border border-line bg-ink-3 focus-within:border-bone-2', disabled && 'opacity-40', className)}>
+      {label && <span className="flex w-7 shrink-0 items-center justify-center text-[12px] text-mute">{label}</span>}
       <input
         disabled={disabled}
         inputMode="decimal"
-        className="h-full w-full min-w-0 bg-transparent px-1.5 text-[12px] tabular-nums text-bone outline-none"
+        aria-label={title}
+        className={cn('h-full w-full min-w-0 bg-transparent pr-2 text-[13px] tabular-nums text-bone outline-none', !label && 'pl-2.5')}
         value={text}
         onFocus={() => (focused.current = true)}
         onBlur={() => {
@@ -184,7 +218,7 @@ export function NumField({ label, value, onChange, step = 1, min, max, disabled,
           }
         }}
       />
-      {suffix && <span className="pr-2 font-mono text-[10px] text-mute">{suffix}</span>}
+      {suffix && <span className="pr-2.5 text-[12px] text-mute">{suffix}</span>}
     </label>
   );
 }
@@ -193,11 +227,12 @@ function fmt(v: number) {
   return Number.isFinite(v) ? String(Math.round(v * 100) / 100) : '';
 }
 
-export function Slider({ value, onChange, min, max, step = 0.01, disabled, onCommit }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; disabled?: boolean; onCommit?: () => void }) {
+export function Slider({ value, onChange, min, max, step = 0.01, disabled, onCommit, label }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; disabled?: boolean; onCommit?: () => void; label?: string }) {
   return (
     <input
       type="range"
-      className="wk-range h-4 w-full min-w-0 cursor-pointer accent-[#C6FF3D] disabled:opacity-40"
+      aria-label={label}
+      className="wk-range h-4 w-full min-w-0 cursor-pointer accent-[#d3d0c6] disabled:opacity-40"
       min={min}
       max={max}
       step={step}
@@ -219,24 +254,25 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cn('relative h-4 w-7 shrink-0 rounded-full border transition-colors disabled:opacity-40', checked ? 'border-acid bg-acid' : 'border-line-2 bg-ink-4')}
+      className={cn('relative h-5 w-8 shrink-0 rounded-full transition-colors disabled:opacity-40', checked ? 'bg-bone' : 'bg-ink-4')}
     >
-      <span className={cn('absolute top-[1px] size-3 rounded-full transition-[left,background]', checked ? 'left-[13px] bg-ink' : 'left-[1px] bg-mute')} />
+      <span className={cn('absolute top-[3px] size-3.5 rounded-full transition-[left,background]', checked ? 'left-[15px] bg-ink' : 'left-[3px] bg-mute')} />
     </button>
   );
 }
 
 export function Segmented<T extends string>({ value, options, onChange, disabled }: { value: T; options: { value: T; label: ReactNode; title?: string }[]; onChange: (v: T) => void; disabled?: boolean }) {
   return (
-    <div className={cn('flex h-7 rounded-xs border border-line bg-ink-3 p-[2px]', disabled && 'pointer-events-none opacity-40')}>
+    <div className={cn('flex h-8 rounded-[6px] bg-ink-3 p-0.5', disabled && 'pointer-events-none opacity-40')}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           title={o.title}
+          aria-label={o.title}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={cn('flex flex-1 items-center justify-center rounded-[1px] px-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors', o.value === value ? 'bg-ink-4 text-acid' : 'text-mute hover:text-bone')}
+          className={cn('flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-[4px] px-1.5 text-[12px] font-medium transition-colors', o.value === value ? 'bg-ink-4 text-bone' : 'text-mute hover:text-bone')}
         >
           {o.label}
         </button>
@@ -248,21 +284,22 @@ export function Segmented<T extends string>({ value, options, onChange, disabled
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
 /** Hex color with native picker + swatches. Accepts any CSS color string the schema allows. */
-export function ColorField({ value, onChange, swatches = [], disabled, onCommit, placeholder }: { value: string; onChange: (v: string) => void; swatches?: { color: string; label: string }[]; disabled?: boolean; onCommit?: () => void; placeholder?: string }) {
+export function ColorField({ value, onChange, swatches = [], disabled, onCommit, placeholder, label }: { value: string; onChange: (v: string) => void; swatches?: { color: string; label: string }[]; disabled?: boolean; onCommit?: () => void; placeholder?: string; label?: string }) {
   const id = useId();
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   const hex = HEX6.test(value) ? value : /^#[0-9a-fA-F]{8}$/.test(value) ? value.slice(0, 7) : '#000000';
   return (
     <div className={cn('flex flex-col gap-1.5', disabled && 'pointer-events-none opacity-40')}>
-      <div className="flex h-7 items-center rounded-xs border border-line bg-ink-3 focus-within:border-acid">
-        <label htmlFor={id} className="relative ml-1 size-5 shrink-0 cursor-pointer overflow-hidden rounded-[2px] border border-line-2 checker" title="Pick color">
+      <div className="flex h-8 items-center rounded-[6px] border border-line bg-ink-3 focus-within:border-bone-2">
+        <label htmlFor={id} className="checker relative ml-1.5 size-5 shrink-0 cursor-pointer overflow-hidden rounded-[4px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]" title="Pick a color">
           {value && <span className="absolute inset-0" style={{ background: value }} />}
-          <input id={id} type="color" className="absolute inset-0 cursor-pointer opacity-0" value={hex} onChange={(e) => onChange(e.target.value.toUpperCase())} onBlur={onCommit} />
+          <input id={id} type="color" aria-label={label ? `${label} picker` : 'Color picker'} className="absolute inset-0 cursor-pointer opacity-0" value={hex} onChange={(e) => onChange(e.target.value.toUpperCase())} onBlur={onCommit} />
         </label>
         <input
-          className="h-full w-full min-w-0 bg-transparent px-2 font-mono text-[11px] uppercase text-bone outline-none"
+          className="h-full w-full min-w-0 bg-transparent px-2 font-mono text-[12px] text-bone outline-none placeholder:font-sans placeholder:text-mute-2"
           value={text}
+          aria-label={label ? `${label} hex` : 'Hex color'}
           placeholder={placeholder ?? 'Not set'}
           spellCheck={false}
           onChange={(e) => {
@@ -277,9 +314,17 @@ export function ColorField({ value, onChange, swatches = [], disabled, onCommit,
         />
       </div>
       {swatches.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {swatches.map((s, i) => (
-            <button key={`${s.color}-${i}`} type="button" title={s.label} aria-label={`${s.label} ${s.color}`} onClick={() => onChange(s.color.toUpperCase())} className={cn('size-5 rounded-[2px] border transition-transform hover:scale-110', s.color.toUpperCase() === value.toUpperCase() ? 'border-acid' : 'border-line-2')} style={{ background: s.color }} />
+            <button
+              key={`${s.color}-${i}`}
+              type="button"
+              title={s.label}
+              aria-label={`${s.label} ${s.color}`}
+              onClick={() => onChange(s.color.toUpperCase())}
+              className={cn('size-5 rounded-[4px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]', s.color.toUpperCase() === value.toUpperCase() && 'outline outline-2 outline-offset-1 outline-bone-2')}
+              style={{ background: s.color }}
+            />
           ))}
         </div>
       )}
@@ -313,16 +358,16 @@ export function FontPicker({ value, onChange, disabled, sample, emptyLabel }: { 
         aria-expanded={open}
         className={cn(inputCls, 'flex items-center justify-between text-left')}
       >
-        <span className="truncate" style={{ fontFamily: `"${value}"` }}>
+        <span className={cn('truncate', !value && 'text-mute')} style={value ? { fontFamily: `"${value}"` } : undefined}>
           {value || emptyLabel || 'Font'}
         </span>
         <Icon name="down" size={12} className="text-mute" />
       </button>
       {open && (
-        <ul role="listbox" className="absolute left-0 right-0 top-8 z-50 max-h-72 overflow-auto rounded-xs border border-line-2 bg-ink-2 py-1 shadow-2xl shadow-black/60">
+        <ul role="listbox" className="absolute left-0 right-0 top-9 z-50 max-h-72 overflow-auto rounded-[6px] border border-line bg-ink-3 py-1 shadow-xl shadow-black/50">
           {emptyLabel && (
             <li>
-              <button type="button" role="option" aria-selected={!value} onClick={() => (onChange(''), setOpen(false))} className={cn('w-full px-2.5 py-1.5 text-left font-mono text-[10px] uppercase tracking-[0.1em] hover:bg-ink-4', !value ? 'text-acid' : 'text-mute')}>
+              <button type="button" role="option" aria-selected={!value} onClick={() => (onChange(''), setOpen(false))} className={cn('w-full px-2.5 py-1.5 text-left text-[13px] hover:bg-ink-4', !value ? 'bg-ink-4 text-bone' : 'text-bone-2')}>
                 {emptyLabel}
               </button>
             </li>
@@ -337,12 +382,12 @@ export function FontPicker({ value, onChange, disabled, sample, emptyLabel }: { 
                   onChange(f.family);
                   setOpen(false);
                 }}
-                className={cn('flex w-full items-baseline justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-ink-4', f.family === value && 'text-acid')}
+                className={cn('flex w-full items-baseline justify-between gap-2 px-2.5 py-1.5 text-left hover:bg-ink-4', f.family === value && 'bg-ink-4')}
               >
                 <span className="truncate text-[15px]" style={{ fontFamily: `"${f.family}"`, fontWeight: f.files.at(-1)?.weight }}>
                   {sample || f.family}
                 </span>
-                <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-mute">{sample ? f.family : f.category}</span>
+                <span className="shrink-0 text-[11px] text-mute">{sample ? f.family : capitalize(f.category)}</span>
               </button>
             </li>
           ))}
@@ -350,6 +395,12 @@ export function FontPicker({ value, onChange, disabled, sample, emptyLabel }: { 
       )}
     </div>
   );
+}
+
+/** "slide-up" → "Slide up", "cover" → "Cover". For enum values shown in menus. */
+export function capitalize(v: string) {
+  const t = v.replace(/-/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 export function Spinner({ className }: { className?: string }) {
@@ -363,10 +414,10 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener('keydown', esc);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onPointerDown={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal aria-label={title}>
-      <div className={cn('flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-sm border border-line-2 bg-ink-2 shadow-2xl', wide ? 'max-w-6xl' : 'max-w-md')}>
-        <div className="flex h-11 shrink-0 items-center justify-between border-b border-line px-4">
-          <MicroLabel className="text-bone-2">{title}</MicroLabel>
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" onPointerDown={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-modal aria-label={title}>
+      <div className={cn('flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-[8px] bg-ink-2 shadow-2xl shadow-black/60', wide ? 'max-w-6xl' : 'max-w-md')}>
+        <div className="flex h-12 shrink-0 items-center justify-between pl-5 pr-3">
+          <h2 className="text-[15px] font-semibold text-bone">{title}</h2>
           <IconBtn icon="x" label="Close" onClick={onClose} />
         </div>
         <div className="min-h-0 overflow-auto">{children}</div>

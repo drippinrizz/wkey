@@ -35,10 +35,10 @@ export async function generateKit(user: SessionUser, styleInput: string): Promis
     select distinct on (kind) id, kind, name from templates
     where status = 'published' and style = ${style.data} and kind in ${sql([...KIT_KINDS])}
     order by kind, (tier = 'free') desc, sort asc, name asc`;
-  if (!rows.length) throw new HttpError(404, 'not_found', 'No templates in this style yet — try another style');
+  if (!rows.length) throw new HttpError(404, 'not_found', 'No templates in this style yet. Try another style.');
   const ordered = KIT_KINDS.map((k) => rows.find((r) => r.kind === k)).filter((r): r is (typeof rows)[number] => !!r);
   const projectIds: string[] = [];
-  for (const r of ordered) projectIds.push((await createProject(user, { templateId: r.id, name: `${r.name} — kit` })).id);
+  for (const r of ordered) projectIds.push((await createProject(user, { templateId: r.id, name: `${r.name} (kit)` })).id);
   return { projectIds, kinds: ordered.map((r) => r.kind) };
 }
 

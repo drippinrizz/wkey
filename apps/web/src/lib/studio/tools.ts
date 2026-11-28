@@ -57,12 +57,23 @@ export function toolModeForKind(kind: string): ToolMode {
 }
 
 export const TOOL_MODE_LABEL: Record<ToolMode, string> = {
-  thumbnail: 'Thumbnail Maker',
-  'stream-screen': 'Stream Screen Generator',
-  'closing-card': 'Closing Card Maker',
-  overlay: 'Overlay Builder',
-  widget: 'Widget Studio',
-  social: 'Social Graphics',
-  document: 'Document Studio',
-  generic: 'Studio',
+  thumbnail: 'Thumbnail maker',
+  'stream-screen': 'Stream screen generator',
+  'closing-card': 'Closing card maker',
+  overlay: 'Overlay builder',
+  widget: 'Widget maker',
+  social: 'Social graphics',
+  document: 'Business documents',
+  generic: 'Editor',
 };
+
+/** Words that keep their capitals when a catalog label is put in sentence case. */
+const PROPER = new Set(['YouTube', 'OBS', 'Twitch', 'TikTok', 'BRB', 'PDF', 'X', 'FPS', 'AI']);
+
+/** Catalog labels are Title Case ("YouTube Thumbnail"); the UI shows sentence case ("YouTube thumbnail"). */
+export function sentenceCase(label: string): string {
+  return label
+    .split(' ')
+    .map((w, i) => (i === 0 || PROPER.has(w) ? w : w.charAt(0).toLowerCase() + w.slice(1)))
+    .join(' ');
+}

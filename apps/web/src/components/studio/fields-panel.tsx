@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { STYLE_MAP, brandValue, type BrandProfile, type Field, type ProjectDocument, type Template } from '@wkey/templates';
 import { resetField, setBrandSync, setFieldValue } from '@/lib/studio/doc-ops';
 import { ACCEPT_IMAGES, errorMessage } from '@/lib/studio/client';
-import { ColorField, FontPicker, Icon, IconBtn, MicroLabel, NumField, Row, Section, SelectBox, Segmented, Slider, Spinner, Switch, TextArea, TextInput } from './ui';
+import { Btn, ColorField, FontPicker, Hint, Icon, IconBtn, InlineRow, NumField, Row, Section, SelectBox, Segmented, Slider, Spinner, Switch, TextArea, TextBtn, TextInput } from './ui';
 import { AssetThumb } from './asset-thumb';
 import { cn } from '@/lib/cn';
 
@@ -44,21 +44,22 @@ export function FieldsPanel(props: FieldsPanelProps) {
   return (
     <div className="flex flex-col">
       {bound && (
-        <div className="flex items-start gap-3 border-b border-line px-3 py-3">
-          <Icon name="brand" className="mt-0.5 text-acid" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium">Use my Brand Vault</span>
-              <Switch label="Use my Brand Vault" checked={doc.brandSync && signedIn} disabled={!signedIn} onChange={(v) => change(setBrandSync(doc, v))} />
-            </div>
-            <p className="mt-1 text-[11px] leading-snug text-mute">
-              {!signedIn ? 'Sign in to fill this design with your saved name, colors, fonts and socials.' : hasBrand ? 'Brand fields follow your vault until you change them here.' : (
-                <>
-                  Your vault is empty — <a href="/brand" className="text-acid underline-offset-2 hover:underline">set it up once</a>, use it everywhere.
-                </>
-              )}
-            </p>
+        <div className="mx-2 mb-2 rounded-[6px] bg-ink-3 px-3 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-medium">Use my brand vault</span>
+            <Switch label="Use my brand vault" checked={doc.brandSync && signedIn} disabled={!signedIn} onChange={(v) => change(setBrandSync(doc, v))} />
           </div>
+          <p className="mt-1 text-[12px] leading-snug text-mute">
+            {!signedIn ? 'Sign in to fill this design with your saved name, colors, fonts and socials.' : hasBrand ? 'Brand fields use your vault until you change them here.' : (
+              <>
+                Your brand vault is empty.{' '}
+                <a href="/brand" className="text-bone-2 underline underline-offset-2 hover:text-bone">
+                  Set it up
+                </a>{' '}
+                and new designs start with your name and colors.
+              </>
+            )}
+          </p>
         </div>
       )}
       {groups.map((g) => (
@@ -68,7 +69,7 @@ export function FieldsPanel(props: FieldsPanelProps) {
           ))}
         </Section>
       ))}
-      {!template.fields.length && <p className="p-3 text-[12px] text-mute">This template has no fields. Select layers on the canvas to edit them.</p>}
+      {!template.fields.length && <Hint className="p-4">This template has no fields. Select layers on the canvas to edit them.</Hint>}
     </div>
   );
 }
@@ -79,12 +80,12 @@ function FieldControl({ field, template, doc, brand, hasBrand, signedIn, values,
   const fromBrand = !userSet && doc.brandSync && signedIn && hasBrand && field.bind && brandValue(brand, field.bind) !== undefined;
   const set = (value: unknown, coalesce = true) => change(setFieldValue(template, doc, field.key, value), coalesce ? `field:${field.key}` : undefined);
   const hint = (
-    <span className="flex items-center gap-1">
-      {fromBrand && <span className="rounded-[2px] bg-acid/15 px-1 font-mono text-[9px] uppercase tracking-[0.1em] text-acid">Brand</span>}
+    <span className="flex items-center gap-2">
+      {fromBrand && <span className="text-[12px] text-mute">From brand</span>}
       {userSet && (
-        <button type="button" onClick={() => change(resetField(doc, field.key))} className="font-mono text-[9px] uppercase tracking-[0.1em] text-mute hover:text-acid" title={field.bind && doc.brandSync ? 'Reset to brand value' : 'Reset to template default'}>
-          {field.bind && doc.brandSync && signedIn && hasBrand ? 'Reset to brand' : 'Reset'}
-        </button>
+        <TextBtn onClick={() => change(resetField(doc, field.key))} title={field.bind && doc.brandSync ? 'Reset to your brand value' : 'Reset to the template default'}>
+          {field.bind && doc.brandSync && signedIn && hasBrand ? 'Use brand' : 'Reset'}
+        </TextBtn>
       )}
     </span>
   );
@@ -117,13 +118,10 @@ function FieldControl({ field, template, doc, brand, hasBrand, signedIn, values,
     }
     case 'toggle':
       return (
-        <div className="flex items-center justify-between gap-2">
-          <MicroLabel>{field.label}</MicroLabel>
-          <span className="flex items-center gap-2">
-            {hint}
-            <Switch label={field.label} checked={!!v && v !== 'false'} onChange={(b) => set(b, false)} />
-          </span>
-        </div>
+        <InlineRow label={field.label}>
+          {hint}
+          <Switch label={field.label} checked={!!v && v !== 'false'} onChange={(b) => set(b, false)} />
+        </InlineRow>
       );
     case 'select': {
       const opts = field.options ?? [];
@@ -159,7 +157,7 @@ function FieldControl({ field, template, doc, brand, hasBrand, signedIn, values,
   return (
     <Row label={field.label} hint={hint}>
       {control}
-      {field.help && <span className="text-[10.5px] leading-snug text-mute-2">{field.help}</span>}
+      {field.help && <Hint>{field.help}</Hint>}
     </Row>
   );
 }
@@ -183,9 +181,9 @@ function ListEditor({ value, onChange, onCommit }: { value: string[]; onChange: 
           <IconBtn icon="x" label="Remove item" onClick={() => onChange(value.filter((_, j) => j !== i))} />
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...value, ''])} disabled={value.length >= 20} className="flex h-7 items-center justify-center gap-1 rounded-xs border border-dashed border-line-2 font-mono text-[10px] uppercase tracking-[0.1em] text-mute hover:border-acid hover:text-acid">
-        <Icon name="plus" size={12} /> Add item
-      </button>
+      <Btn variant="ghost" className="justify-start px-2" onClick={() => onChange([...value, ''])} disabled={value.length >= 20}>
+        <Icon name="plus" size={14} /> Add item
+      </Btn>
     </div>
   );
 }
@@ -223,19 +221,19 @@ export function ImageFieldControl({ value, onChange, upload, compact }: { value:
       }}
     >
       <div className="flex items-center gap-2">
-        <div className={cn('relative shrink-0 overflow-hidden rounded-xs border border-line checker', compact ? 'size-9' : 'size-12')}>{value ? <AssetThumb src={value} /> : <span className="absolute inset-0 grid place-items-center text-mute-2"><Icon name="image" /></span>}</div>
+        <div className={cn('checker relative shrink-0 overflow-hidden rounded-[6px]', compact ? 'size-9' : 'size-12')}>{value ? <AssetThumb src={value} /> : <span className="absolute inset-0 grid place-items-center text-mute-2"><Icon name="image" /></span>}</div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="flex h-7 items-center justify-center gap-1.5 rounded-xs border border-line-2 font-mono text-[10px] uppercase tracking-[0.1em] text-bone hover:border-acid disabled:opacity-50">
-            {busy ? <Spinner /> : <Icon name="upload" size={12} />} {busy ? 'Uploading' : value ? 'Replace' : 'Upload'}
-          </button>
+          <Btn onClick={() => input.current?.click()} disabled={busy}>
+            {busy ? <Spinner /> : <Icon name="upload" size={14} />} {busy ? 'Uploading…' : value ? 'Replace image' : 'Upload image'}
+          </Btn>
           {value && !busy && (
-            <button type="button" onClick={() => onChange('')} className="text-left font-mono text-[9px] uppercase tracking-[0.1em] text-mute hover:text-danger">
-              Remove image
-            </button>
+            <TextBtn onClick={() => onChange('')} className="self-start hover:text-danger">
+              Remove
+            </TextBtn>
           )}
         </div>
       </div>
-      {error && <span className="text-[11px] text-danger">{error}</span>}
+      {error && <span className="text-[12px] text-danger">{error}</span>}
       <input ref={input} type="file" accept={ACCEPT_IMAGES} className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
     </div>
   );
