@@ -12,8 +12,8 @@ export function KeycapMark({ size = 28, className }: { size?: number; className?
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="WKeyClub home" className={cn('flex items-center gap-1 text-[22px] font-extrabold uppercase leading-none tracking-[-0.045em]', className)}>
-      <KeycapMark size={34} className="-my-1 -ml-1" />
+    <Link href="/" aria-label="WKeyClub home" className={cn('flex items-center gap-1.5 text-[22px] font-extrabold uppercase leading-none tracking-[-0.045em]', className)}>
+      <KeycapMark size={30} />
       <span>KeyClub</span>
     </Link>
   );

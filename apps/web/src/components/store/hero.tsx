@@ -36,9 +36,9 @@ function Wordmark() {
     const text = textRef.current;
     if (!box || !text) return;
     const fit = () => {
-      // measure at 100px: text width + keycap (1.06em tall at 1000:653 → 1.62em wide) + gap
+      // measure at 100px: text width + keycap (1.06em tall at 1000:792 → 1.34em wide) + gap
       text.style.fontSize = '100px';
-      const natural = text.getBoundingClientRect().width + 100 * 1.62;
+      const natural = text.getBoundingClientRect().width + 100 * 1.4;
       setSize(Math.floor((box.clientWidth / natural) * 100 * 0.995));
       text.style.fontSize = '';
     };
@@ -52,7 +52,7 @@ function Wordmark() {
   return (
     <div ref={boxRef} aria-hidden className="w-full">
       <div className="flex items-end leading-[0.8]" style={{ fontSize: size ? `${size}px` : '15vw', visibility: size ? 'visible' : 'hidden' }}>
-        <BigKeycap className="-mb-[0.06em] -mr-[0.02em] h-[1.06em]" />
+        <BigKeycap className="-mb-[0.1em] -mr-[0.08em] h-[1.18em]" />
         <span ref={textRef} className="whitespace-nowrap font-extrabold tracking-[-0.055em]">
           KEYCLUB
         </span>

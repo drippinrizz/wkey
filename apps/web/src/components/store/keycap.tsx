@@ -38,9 +38,9 @@ export function BigKeycap({ className }: { className?: string }) {
     >
       {/* both frames stay in the DOM so the swap never flashes */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/keycap.webp" alt="" width={1000} height={653} draggable={false} className={cn('block h-full w-auto', down && 'invisible')} />
+      <img src="/brand/keycap.webp" alt="" width={1000} height={792} draggable={false} className={cn('block h-full w-auto', down && 'invisible')} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/keycap-pressed.webp" alt="" width={1000} height={653} draggable={false} className={cn('absolute inset-0 block h-full w-auto', !down && 'invisible')} />
+      <img src="/brand/keycap-pressed.webp" alt="" width={1000} height={792} draggable={false} className={cn('absolute inset-0 block h-full w-auto', !down && 'invisible')} />
     </button>
   );
 }
