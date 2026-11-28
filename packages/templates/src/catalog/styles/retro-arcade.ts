@@ -3,8 +3,8 @@
  * Midnight-purple cabinet, coin-yellow primary, cyan accent, bubblegum highlights. Press Start 2P + Space Mono.
  */
 import {
-  F, GUIDES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields, panelIcons,
-  pattern, rect, ref, rotatorConfig, screenFields, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, bevel, brandField, countdownConfig, enter, glow, glowPulse, grain, image, innerShadow, linear, panelFields, panelIcons,
+  pattern, rect, ref, rotatorConfig, screenFields, softShadow, styleFields, template, text, vignette, widget, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { pixelFrame, pixelSprite, SPRITES } from '../deco';
 
@@ -21,6 +21,11 @@ const PIX = ref('displayFont');
 const PINK = '#FF4D8D';
 /** hard pixel drop shadow */
 const drop = (c: unknown = PINK, d = 8) => ({ color: c, blur: 0, x: d, y: d });
+
+/** Shared CRT depth for the opaque (non-OBS) artboards: strong tube vignette + fine cyan phosphor grain. */
+const VIG = vignette({ color: '#06010F', intensity: 0.48, size: 0.4 });
+const GRAIN = grain({ type: 'noise', intensity: 0.3, scale: 1, color: '#3DDCFF', blend: 'screen', opacity: 0.12 });
+const DEPTH = { vignette: VIG, texture: GRAIN };
 
 function crt(w: number, h: number): Obj[] {
   return [
@@ -78,22 +83,22 @@ function thumb() {
         [
           ...sky(W, H),
           ...floor(500, W, 220),
-          rect([820, 120, 380, 420], { fill: '#1B0B33' }),
+          rect([820, 120, 380, 420], { fill: '#1B0B33', shadow: softShadow('#00000077', { blur: 34, y: 16 }), innerShadow: innerShadow('#00000088', { blur: 18, y: 4 }) }),
           image([830, 140, 360, 400], ref('photo'), { id: 'photo', name: 'Photo', fit: 'contain', focusY: 1 }),
           pixelFrame([808, 108, 404, 444], ref('primary'), 12),
           hud([808, 60, 404, 40], '{{player}}', { locked: false, id: 'player', name: 'Card label', fill: ref('accent'), align: 'center', size: 24 }),
           hud([56, 52, 700, 40], 'HI-SCORE 999990', { fill: PINK, size: 22, animation: glowPulse({ intensity: 0.45, duration: 2400 }) }),
           text([52, 130, 720, 330], '{{title}}', { id: 'title', name: 'Headline', font: PIX, size: 92, lineHeight: 1.25, fill: ref('primary'), maxLines: 3, valign: 'middle', shadow: drop(PINK, 10), transform: 'uppercase' }),
-          rect([56, 500, 640, 64], { fill: ref('bg') }),
+          rect([56, 500, 640, 64], { fill: ref('bg'), bevel: bevel({ intensity: 0.32, light: '#FFFFFF', shadow: '#000000' }), texture: grain({ type: 'speckle', color: ref('accent'), blend: 'screen', intensity: 0.5, opacity: 0.4 }) }),
           text([76, 500, 600, 64], '{{score}}', { id: 'score', name: 'Score line', font: PIX, size: 26, fill: ref('ink'), maxLines: 1, valign: 'middle', transform: 'uppercase' }),
           pixelSprite([56, 600, 42, 42], SPRITES.heart, PINK),
           pixelSprite([110, 600, 42, 42], SPRITES.heart, PINK),
           pixelSprite([164, 600, 42, 42], SPRITES.heart, PINK),
-          pixelSprite([230, 598, 44, 44], SPRITES.coin, ref('primary'), { animation: glowPulse({ intensity: 0.5, duration: 1800, delay: 300 }) }),
+          pixelSprite([230, 598, 44, 44], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 14 }), animation: glowPulse({ intensity: 0.5, duration: 1800, delay: 300 }) }),
           hud([284, 600, 160, 44], 'x99', { fill: ref('primary'), size: 26 }),
           ...crt(W, H),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -140,21 +145,21 @@ function screens() {
           hud([1240, 56, 600, 40], '{{stage}}', { locked: false, id: 'stage', name: 'Stage label', fill: ref('accent'), align: 'right', size: 24 }),
           text([120, 230, 1680, 260], '{{headline}}', { id: 'headline', name: 'Headline', font: PIX, size: 120, lineHeight: 1.3, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 2, transform: 'uppercase', shadow: drop(PINK, 12) }),
           text([260, 510, 1400, 50], '{{subline}}', { id: 'subline', name: 'Subline', font: PIX, size: 34, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', animation: anim('blink', { duration: 1200, loop: true }) }),
-          rect([700, 600, 520, 130], { fill: ref('bg'), visibleWhen: 'showCountdown' }),
-          pixelFrame([688, 588, 544, 154], ref('accent'), 12, { visibleWhen: 'showCountdown' }),
+          rect([700, 600, 520, 130], { fill: ref('bg'), innerShadow: innerShadow('#000000aa', { blur: 18, y: 5 }), visibleWhen: 'showCountdown' }),
+          pixelFrame([688, 588, 544, 154], ref('accent'), 12, { glow: glow(ref('accent'), { blur: 16 }), visibleWhen: 'showCountdown' }),
           widget([700, 604, 520, 122], 'countdown', { id: 'countdown', name: 'Countdown', font: PIX, size: 72, fill: ref('ink'), align: 'center', config: countdownConfig('READY!'), visibleWhen: 'showCountdown' }),
-          rect([360, 600, 1200, 130], { fill: ref('bg'), visibleWhen: 'showSchedule' }),
-          pixelFrame([348, 588, 1224, 154], ref('accent'), 12, { visibleWhen: 'showSchedule' }),
+          rect([360, 600, 1200, 130], { fill: ref('bg'), innerShadow: innerShadow('#000000aa', { blur: 18, y: 5 }), visibleWhen: 'showSchedule' }),
+          pixelFrame([348, 588, 1224, 154], ref('accent'), 12, { glow: glow(ref('accent'), { blur: 16 }), visibleWhen: 'showSchedule' }),
           text([380, 604, 1160, 122], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: PIX, size: 40, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', visibleWhen: 'showSchedule' }),
-          pixelSprite([560, 920, 40, 40], SPRITES.coin, ref('primary'), { animation: anim('float', { duration: 1600, loop: true, intensity: 0.3 }) }),
-          rect([620, 910, 680, 60], { fill: alpha('#100820', 0.85) }),
+          pixelSprite([560, 920, 40, 40], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 14 }), animation: anim('float', { duration: 1600, loop: true, intensity: 0.3 }) }),
+          rect([620, 910, 680, 60], { fill: alpha('#100820', 0.85), shadow: softShadow('#00000066', { blur: 22, y: 8 }) }),
           widget([620, 912, 680, 56], 'rotator', { id: 'socials', name: 'Socials', font: PIX, size: 24, fill: ref('ink'), align: 'center', transform: 'uppercase', config: rotatorConfig(4000) }),
-          pixelSprite([1320, 920, 40, 40], SPRITES.coin, ref('primary'), { animation: anim('float', { duration: 1600, delay: 400, loop: true, intensity: 0.3 }) }),
+          pixelSprite([1320, 920, 40, 40], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 14 }), animation: anim('float', { duration: 1600, delay: 400, loop: true, intensity: 0.3 }) }),
           hud([80, 1010, 900, 30], '© 1987 {{handle}} ARCADE', { fill: alpha('#FFFFFF', 0.5), size: 16, transform: 'uppercase' }),
           hud([1240, 1010, 600, 30], 'CREDIT 00', { fill: alpha('#FFFFFF', 0.5), size: 16, align: 'right' }),
           ...crt(W, H),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -185,22 +190,22 @@ function overlay() {
         W,
         H,
         [
-          pixelFrame([cam[0] - 14, cam[1] - 14, cam[2] + 28, cam[3] + 28], ref('primary'), 14),
-          rect([cam[0] - 14, cam[1] - 70, 120, 56], { fill: ref('primary'), animation: glowPulse({ intensity: 0.8, duration: 2000 }) }),
+          pixelFrame([cam[0] - 14, cam[1] - 14, cam[2] + 28, cam[3] + 28], ref('primary'), 14, { glow: glow(ref('primary'), { blur: 18 }) }),
+          rect([cam[0] - 14, cam[1] - 70, 120, 56], { fill: ref('primary'), bevel: bevel({ intensity: 0.4, light: '#FFFFFF', shadow: '#5A0A2E' }), glow: glow(ref('primary'), { blur: 12 }), animation: glowPulse({ intensity: 0.8, duration: 2000 }) }),
           hud([cam[0] - 14, cam[1] - 70, 120, 56], 'P1', { fill: ref('bg'), align: 'center', size: 30 }),
-          rect([cam[0] + 106, cam[1] - 70, 360, 56], { fill: ref('bg') }),
+          rect([cam[0] + 106, cam[1] - 70, 360, 56], { fill: ref('bg'), bevel: bevel({ intensity: 0.3, light: '#FFFFFF', shadow: '#000000' }) }),
           text([cam[0] + 126, cam[1] - 70, 330, 56], '{{handle}}', { id: 'handle', name: 'Handle', font: PIX, size: 24, fill: ref('ink'), maxLines: 1, valign: 'middle', transform: 'uppercase' }),
           // top HUD
-          rect([40, 32, 760, 64], { fill: alpha('#100820', 0.85) }),
+          rect([40, 32, 760, 64], { fill: alpha('#100820', 0.85), shadow: softShadow('#00000066', { blur: 24, y: 8 }) }),
           hud([60, 32, 120, 64], '1UP', { fill: PINK, size: 22, animation: anim('blink', { duration: 1400, loop: true }) }),
-          pixelSprite([160, 46, 36, 36], SPRITES.heart, PINK, { animation: glowPulse({ intensity: 0.8, duration: 1400 }) }),
-          pixelSprite([206, 46, 36, 36], SPRITES.heart, PINK, { animation: glowPulse({ intensity: 0.8, duration: 1600, delay: 200 }) }),
-          pixelSprite([252, 46, 36, 36], SPRITES.heart, PINK, { animation: glowPulse({ intensity: 0.8, duration: 1800, delay: 400 }) }),
+          pixelSprite([160, 46, 36, 36], SPRITES.heart, PINK, { glow: glow(PINK, { blur: 10 }), animation: glowPulse({ intensity: 0.8, duration: 1400 }) }),
+          pixelSprite([206, 46, 36, 36], SPRITES.heart, PINK, { glow: glow(PINK, { blur: 10 }), animation: glowPulse({ intensity: 0.8, duration: 1600, delay: 200 }) }),
+          pixelSprite([252, 46, 36, 36], SPRITES.heart, PINK, { glow: glow(PINK, { blur: 10 }), animation: glowPulse({ intensity: 0.8, duration: 1800, delay: 400 }) }),
           hud([310, 38, 470, 22], 'NEW CHALLENGER', { fill: ref('accent'), size: 14, animation: anim('blink', { duration: 1600, loop: true, delay: 300 }) }),
           widget([310, 62, 470, 28], 'label', { id: 'follow', name: 'Latest follower', font: PIX, size: 18, fill: ref('ink'), align: 'left', transform: 'uppercase', config: { text: '{{latestFollow}}' } }),
           // socials bottom-right
-          rect([1260, 1000, 620, 56], { fill: alpha('#100820', 0.85) }),
-          pixelSprite([1276, 1012, 32, 32], SPRITES.coin, ref('primary'), { animation: anim('spin', { duration: 3000, loop: true, easing: 'linear' }) }),
+          rect([1260, 1000, 620, 56], { fill: alpha('#100820', 0.85), shadow: softShadow('#00000066', { blur: 24, y: 8 }) }),
+          pixelSprite([1276, 1012, 32, 32], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 12 }), animation: anim('spin', { duration: 3000, loop: true, easing: 'linear' }) }),
           widget([1320, 1002, 540, 52], 'rotator', { id: 'socials', name: 'Socials', font: PIX, size: 18, fill: ref('ink'), align: 'right', transform: 'uppercase', config: rotatorConfig(5000) }),
         ],
         {
@@ -235,14 +240,14 @@ function closing() {
       ...sky(1920, 1080, 11),
       ...floor(900, 1920, 180),
       text([80, 70, 1100, 200], '{{headline}}', { id: 'headline', name: 'Headline', font: PIX, size: 110, fill: ref('primary'), maxLines: 1, valign: 'middle', shadow: drop(PINK, 12), transform: 'uppercase', animation: enter('scale-in', 0, { easing: 'spring' }) }),
-      rect([96, 380, 800, 450], { fill: alpha('#100820', 0.8), animation: glowPulse({ intensity: 0.4, duration: 3000 }) }),
-      pixelFrame([84, 368, 824, 474], ref('accent'), 12, { animation: enter('fade-in', 1) }),
+      rect([96, 380, 800, 450], { fill: alpha('#100820', 0.8), innerShadow: innerShadow('#000000aa', { blur: 20, y: 6 }), animation: glowPulse({ intensity: 0.4, duration: 3000 }) }),
+      pixelFrame([84, 368, 824, 474], ref('accent'), 12, { glow: glow(ref('accent'), { blur: 16 }), animation: enter('fade-in', 1) }),
       hud([96, 846, 600, 40], 'NEXT LEVEL ▶', { fill: ref('accent'), size: 22, animation: enter('fade-in', 2) }),
-      rect([960, 380, 800, 450], { fill: alpha('#100820', 0.8), animation: glowPulse({ intensity: 0.4, duration: 3400, delay: 500 }) }),
-      pixelFrame([948, 368, 824, 474], PINK, 12, { animation: enter('fade-in', 2) }),
+      rect([960, 380, 800, 450], { fill: alpha('#100820', 0.8), innerShadow: innerShadow('#000000aa', { blur: 20, y: 6 }), animation: glowPulse({ intensity: 0.4, duration: 3400, delay: 500 }) }),
+      pixelFrame([948, 368, 824, 474], PINK, 12, { glow: glow(PINK, { blur: 16 }), animation: enter('fade-in', 2) }),
       hud([960, 846, 600, 40], 'BONUS ROUND ▶', { fill: PINK, size: 22, animation: enter('fade-in', 3) }),
       image([1520, 80, 220, 220], ref('avatar'), { id: 'avatar', name: 'Avatar', animation: enter('scale-in', 2) }),
-      pixelFrame([1508, 68, 244, 244], ref('primary'), 10, { animation: enter('scale-in', 2) }),
+      pixelFrame([1508, 68, 244, 244], ref('primary'), 10, { glow: glow(ref('primary'), { blur: 14 }), animation: enter('scale-in', 2) }),
       text([1060, 110, 420, 120], '{{cta}}', { id: 'cta', name: 'Call to action', font: PIX, size: 30, lineHeight: 1.4, fill: ref('ink'), align: 'right', valign: 'middle', maxLines: 2, transform: 'uppercase', animation: enter('fade-in', 3) }),
       hud([1060, 240, 420, 40], '@{{handle}}', { fill: ref('primary'), align: 'right', size: 20, transform: 'uppercase', animation: enter('fade-in', 4) }),
       ...crt(1920, 1080),
@@ -251,6 +256,7 @@ function closing() {
       label: CLOSING_SIZES.landscape.label,
       platforms: CLOSING_SIZES.landscape.platforms,
       background: ref('bg'),
+      ...DEPTH,
       durationMs: 7000,
       guides: [
         { label: 'End-screen video', x: 96, y: 380, width: 800, height: 450, kind: 'note' },
@@ -270,13 +276,13 @@ function closing() {
         ...sky(w, h, 13),
         ...floor(v ? 1400 : 860, w, v ? 520 : 220),
         image([w / 2 - 150, top, 300, 300], ref('avatar'), { id: 'avatar', name: 'Avatar', animation: enter('scale-in', 0) }),
-        pixelFrame([w / 2 - 164, top - 14, 328, 328], ref('primary'), 12, { animation: glowPulse({ intensity: 0.45, duration: 2600 }) }),
+        pixelFrame([w / 2 - 164, top - 14, 328, 328], ref('primary'), 12, { glow: glow(ref('primary'), { blur: 16 }), animation: glowPulse({ intensity: 0.45, duration: 2600 }) }),
         text([40, top + 350, w - 80, 220], '{{headline}}', { id: 'headline', name: 'Headline', font: PIX, size: 96, lineHeight: 1.3, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 2, shadow: drop(PINK, 10), transform: 'uppercase', animation: enter('scale-in', 1, { easing: 'spring' }) }),
         text([80, top + 600, w - 160, 120], '{{cta}}', { id: 'cta', name: 'Call to action', font: PIX, size: 34, lineHeight: 1.5, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 2, transform: 'uppercase', animation: anim('blink', { duration: 1200, loop: true, delay: 800 }) }),
         hud([40, top + 740, w - 80, 40], '@{{handle}}', { fill: ref('accent'), align: 'center', size: 22, transform: 'uppercase', animation: enter('fade-in', 3) }),
         ...crt(w, h),
       ],
-      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
+      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), ...DEPTH, durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
     );
   };
   return template({
@@ -312,7 +318,7 @@ function panels() {
         [
           rect([6, 6, W - 12, H - 12], { fill: ref('bg') }),
           rect([6, H - 22, W - 12, 16], { fill: '#2A1450' }),
-          pixelFrame([0, 0, W, H], ref('primary'), 6, { animation: glowPulse({ intensity: 0.2, duration: 3600 }) }),
+          pixelFrame([0, 0, W, H], ref('primary'), 6, { glow: glow(ref('primary'), { blur: 10 }), animation: glowPulse({ intensity: 0.2, duration: 3600 }) }),
           ...panelIcons([24, 30, 36, 36], ref('accent')),
           text([78, 6, 228, H - 20], '{{title}}', { id: 'title', name: 'Title', font: PIX, size: 22, fill: ref('ink'), maxLines: 1, valign: 'middle', transform: 'uppercase', shadow: drop(PINK, 3) }),
         ],

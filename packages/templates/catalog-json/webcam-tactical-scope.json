@@ -227,6 +227,20 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#000000AA",
+            "blur": 22,
+            "x": 0,
+            "y": 8
+          },
+          "bevel": {
+            "intensity": 0.28,
+            "size": 0,
+            "angle": 135,
+            "light": "#E8E4D8",
+            "shadow": "#000000",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {

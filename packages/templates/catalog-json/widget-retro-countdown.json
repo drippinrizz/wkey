@@ -113,6 +113,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 24,
+            "x": 0,
+            "y": 0
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820E6",
@@ -201,6 +207,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.8
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.7
           },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",

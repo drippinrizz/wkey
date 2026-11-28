@@ -176,6 +176,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.3,
+            "size": 0,
+            "angle": 135,
+            "light": "#FF8A7E",
+            "shadow": "#8A1A12",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {

@@ -123,6 +123,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "scene",
@@ -167,6 +181,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#000000B3",
+            "blur": 44,
+            "x": 0,
+            "y": 22
+          },
           "type": "image",
           "src": {
             "ref": "photo"
@@ -228,6 +248,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 24,
+            "x": 0,
+            "y": 8
+          },
           "type": "text",
           "text": "{{masthead}}",
           "fontFamily": {

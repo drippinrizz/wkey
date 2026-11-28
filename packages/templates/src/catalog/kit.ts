@@ -53,6 +53,10 @@ export interface Common {
   editable?: ('transform' | 'content' | 'style' | 'visibility' | 'delete')[];
   animation?: Obj;
   shadow?: Obj;
+  innerShadow?: Obj;
+  glow?: Obj;
+  bevel?: Obj;
+  texture?: Obj;
 }
 
 const boxProps = (b: Box) => ({ x: b[0], y: b[1], width: b[2], height: b[3] });
@@ -220,6 +224,94 @@ export function sheen(
     blend: o.blend ?? 'screen',
     ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
     animation: sweepAnim({ duration: o.duration, delay: o.delay, intensity: o.intensity }),
+  });
+}
+
+/* ------------------------------------------------------------------ depth, texture & light
+ *
+ * Small objects that drop onto a layer's `shadow` / `innerShadow` / `glow` / `bevel` / `texture`
+ * props (rendered by packages/renderer/src/effects.ts), plus `blob`/`spotlight` light layers and a
+ * `vignette` for the artboard. Everything is Canvas2D-only so preview, OBS and export stay identical.
+ * Use with restraint — depth should read as "made with care", never noisy. Keep grain under text.
+ */
+
+/** Soft drop (contact) shadow. */
+export const softShadow = (color = '#00000066', o: { blur?: number; x?: number; y?: number } = {}): Obj => ({
+  color,
+  blur: o.blur ?? 24,
+  ...(o.x !== undefined ? { x: o.x } : {}),
+  y: o.y ?? Math.round((o.blur ?? 24) * 0.4),
+});
+
+/** Shadow cast inward — pressed plates, recessed wells, inset frames. */
+export const innerShadow = (color = '#00000066', o: { blur?: number; x?: number; y?: number } = {}): Obj => ({
+  color,
+  blur: o.blur ?? 12,
+  ...(o.x !== undefined ? { x: o.x } : {}),
+  y: o.y ?? 3,
+});
+
+/** Coloured halo. Outer bloom by default; `inset:true` is a rim-light inside the shape. */
+export const glow = (color: Dyn<string>, o: { blur?: number; spread?: number; inset?: boolean; opacity?: number } = {}): Obj => ({
+  color,
+  blur: o.blur ?? 18,
+  ...(o.spread !== undefined ? { spread: o.spread } : {}),
+  ...(o.inset ? { inset: true } : {}),
+  ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+});
+
+/** Edge light + shade. `inset:true` carves the surface in (pressed) instead of out (raised). */
+export const bevel = (o: { intensity?: number; size?: number; angle?: number; light?: Dyn<string>; shadow?: Dyn<string>; inset?: boolean } = {}): Obj => ({
+  intensity: o.intensity ?? 0.35,
+  ...(o.size !== undefined ? { size: o.size } : {}),
+  ...(o.angle !== undefined ? { angle: o.angle } : {}),
+  ...(o.light !== undefined ? { light: o.light } : {}),
+  ...(o.shadow !== undefined ? { shadow: o.shadow } : {}),
+  ...(o.inset ? { inset: true } : {}),
+});
+
+/** Seeded fine grain for a layer surface or (via `vignette`-style artboard opts) the whole board. */
+export const grain = (o: { type?: 'grain' | 'noise' | 'speckle'; intensity?: number; scale?: number; color?: Dyn<string>; blend?: string; opacity?: number; seed?: number } = {}): Obj => ({
+  type: o.type ?? 'grain',
+  intensity: o.intensity ?? 0.5,
+  ...(o.scale !== undefined ? { scale: o.scale } : {}),
+  ...(o.color !== undefined ? { color: o.color } : {}),
+  ...(o.blend !== undefined ? { blend: o.blend } : {}),
+  ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+  ...(o.seed !== undefined ? { seed: o.seed } : {}),
+});
+
+/** Artboard edge darkening, for ArtboardOpts.vignette. */
+export const vignette = (o: { color?: Dyn<string>; intensity?: number; size?: number } = {}): Obj => ({
+  ...(o.color !== undefined ? { color: o.color } : {}),
+  intensity: o.intensity ?? 0.35,
+  ...(o.size !== undefined ? { size: o.size } : {}),
+});
+
+/**
+ * A soft radial light blob (locked ellipse, screen-blended by default) for layered, mesh-ish lighting.
+ * Stack two or three in brand hues over a flat background to kill the "flat AI gradient" look.
+ */
+export function blob(b: Box, color: Dyn<string>, o: { strength?: number; r?: number; cx?: number; cy?: number; blend?: string; opacity?: number } = {}): Obj {
+  const s = Math.max(0, Math.min(1, o.strength ?? 0.5));
+  const col = typeof color === 'string' ? color : '#FFFFFF';
+  const toAlpha = (a: number) => (typeof color === 'string' ? alpha(col, a) : color);
+  return ellipse(b, {
+    fill: radial(o.cx ?? 0.5, o.cy ?? 0.5, o.r ?? 0.5, [0, toAlpha(s)], [0.55, toAlpha(s * 0.35)], [1, toAlpha(0)]),
+    blend: o.blend ?? 'screen',
+    ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+  });
+}
+
+/** A directional spotlight wash (locked rect with an off-centre radial), for hero lighting. */
+export function spotlight(b: Box, color: Dyn<string>, o: { strength?: number; r?: number; cx?: number; cy?: number; blend?: string; opacity?: number } = {}): Obj {
+  const s = Math.max(0, Math.min(1, o.strength ?? 0.4));
+  const col = typeof color === 'string' ? color : '#FFFFFF';
+  const toAlpha = (a: number) => (typeof color === 'string' ? alpha(col, a) : color);
+  return rect(b, {
+    fill: radial(o.cx ?? 0.5, o.cy ?? 0.3, o.r ?? 0.9, [0, toAlpha(s)], [0.6, toAlpha(s * 0.3)], [1, toAlpha(0)]),
+    blend: o.blend ?? 'screen',
+    ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
   });
 }
 
@@ -475,6 +567,10 @@ export interface ArtboardOpts {
   transparent?: boolean;
   durationMs?: number;
   guides?: Guide[];
+  /** artboard-level edge darkening (ignored on transparent artboards) */
+  vignette?: Obj;
+  /** artboard-level grain, drawn last (ignored on transparent artboards) */
+  texture?: Obj;
 }
 
 function gcd(a: number, b: number): number {
@@ -511,6 +607,8 @@ export function artboard(artboardId: string, w: number, h: number, layers: (Obj 
     platforms: o.platforms ?? [],
     ...(o.background !== undefined ? { background: o.background } : {}),
     transparent: o.transparent ?? false,
+    ...(o.vignette !== undefined ? { vignette: o.vignette } : {}),
+    ...(o.texture !== undefined ? { texture: o.texture } : {}),
     durationMs: o.durationMs ?? 0,
     guides: o.guides ?? [],
     layers: withIds,

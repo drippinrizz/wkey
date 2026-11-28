@@ -166,6 +166,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 22,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": "#0D0F12EB",
@@ -214,6 +220,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.22,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#0D0F12",
+            "inset": false
+          },
           "type": "shape",
           "shape": "polygon",
           "fill": {

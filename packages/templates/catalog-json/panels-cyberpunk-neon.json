@@ -160,6 +160,15 @@
             "x": 0,
             "y": 0
           },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": true,
+            "opacity": 0.5
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {

@@ -236,6 +236,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#06010F",
+        "intensity": 0.48,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "noise",
+        "intensity": 0.3,
+        "scale": 1,
+        "color": "#3DDCFF",
+        "blend": "screen",
+        "opacity": 0.12,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -778,6 +792,12 @@
           "visible": true,
           "visibleWhen": "showCountdown",
           "locked": true,
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 18,
+            "x": 0,
+            "y": 5
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -798,6 +818,15 @@
           "visible": true,
           "visibleWhen": "showCountdown",
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M12 0H532V12H544V142H532V154H12V142H0V12H12ZM24 12H520V24H532V130H520V142H24V130H12V24H24Z",
           "viewBox": [
@@ -860,6 +889,12 @@
           "visible": true,
           "visibleWhen": "showSchedule",
           "locked": true,
+          "innerShadow": {
+            "color": "#000000aa",
+            "blur": 18,
+            "x": 0,
+            "y": 5
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -880,6 +915,15 @@
           "visible": true,
           "visibleWhen": "showSchedule",
           "locked": true,
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 16,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M12 0H1212V12H1224V142H1212V154H12V142H0V12H12ZM24 12H1200V24H1212V130H1200V142H24V130H12V24H24Z",
           "viewBox": [
@@ -945,6 +989,15 @@
             "easing": "ease-out",
             "intensity": 0.3
           },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
+          },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",
           "viewBox": [
@@ -969,6 +1022,12 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "shadow": {
+            "color": "#00000066",
+            "blur": 22,
+            "x": 0,
+            "y": 8
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#100820d9",
@@ -1026,6 +1085,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.3
+          },
+          "glow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "spread": 0,
+            "inset": false,
+            "opacity": 1
           },
           "type": "vector",
           "path": "M2 0h4v1h-4ZM1 1h6v1h-6ZM0 2h3v1h-3ZM5 2h3v1h-3ZM0 3h3v1h-3ZM4 3h4v1h-4ZM0 4h3v1h-3ZM4 4h4v1h-4ZM0 5h3v1h-3ZM5 5h3v1h-3ZM1 6h6v1h-6ZM2 7h4v1h-4Z",

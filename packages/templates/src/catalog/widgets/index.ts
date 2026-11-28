@@ -5,7 +5,7 @@
  * artboard size. Loop animations are kept subtle: shimmer, pulse, slow light sweeps.
  */
 import {
-  F, alpha, anim, artboard, brandField, ellipse, linear, pattern, poly, radial, rect, ref, styleFields, sweepAnim, template, text, vec, widget,
+  F, alpha, anim, artboard, bevel, brandField, ellipse, glow, innerShadow, linear, pattern, poly, radial, rect, ref, softShadow, styleFields, sweepAnim, template, text, vec, widget,
   type Box, type Obj, type StyleKit,
 } from '../kit';
 import { brackets, chamferPts, hazard, pixelFrame, pixelSprite, segments, slantPts, SPRITES, ticks } from '../deco';
@@ -76,13 +76,13 @@ function cleanCountdown() {
     h: H,
     fields: [...countdownFields('Starting in', 'Live now'), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'ink', 'displayFont'])],
     layers: [
-      rect([16, 16, W - 32, H - 32], { fill: '#FFFFFF', radius: 28, shadow: { color: '#1D2A3A40', blur: 24, y: 8 } }),
+      rect([16, 16, W - 32, H - 32], { fill: '#FFFFFF', radius: 28, shadow: { color: '#1D2A3A40', blur: 24, y: 8 }, bevel: bevel({ intensity: 0.12, size: 1, light: '#FFFFFF', shadow: '#1D2A3A' }) }),
       rect([40, 52, 10, 96], { fill: ref('primary'), radius: 5 }),
       text([72, 44, 330, 44], '{{title}}', { id: 'title', name: 'Label', font: 'Space Grotesk', weight: 700, size: 22, letterSpacing: 0.12, transform: 'uppercase', fill: '#5B6B80', maxLines: 1, valign: 'middle' }),
       text([72, 92, 330, 64], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 800, size: 40, letterSpacing: -0.02, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
       widget([400, 36, 360, 128], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 800, size: 112, letterSpacing: -0.03, fill: ref('ink'), align: 'right', config: countdown() }),
-      rect([72, 158, 640, 4], { fill: alpha('#3D7BFF', 0.14), radius: 2 }),
-      rect([72, 158, 640, 4], { fill: linear(0, [0, '#3D7BFF00'], [0.45, ref('primary')], [0.55, ref('accent')], [1, '#3D7BFF00']), radius: 2, animation: anim('marquee', { duration: 3200, loop: true, easing: 'linear' }) }),
+      rect([72, 158, 640, 4], { fill: alpha('#3D7BFF', 0.14), radius: 2, innerShadow: innerShadow('#1D2A3A33', { blur: 4, y: 1 }) }),
+      rect([72, 158, 640, 4], { fill: linear(0, [0, '#3D7BFF00'], [0.45, ref('primary')], [0.55, ref('accent')], [1, '#3D7BFF00']), radius: 2, glow: glow(ref('primary'), { blur: 10, opacity: 0.5 }), animation: anim('marquee', { duration: 3200, loop: true, easing: 'linear' }) }),
     ],
   });
 }
@@ -104,14 +104,14 @@ function cyberCountdown() {
     h: H,
     fields: [...countdownFields('Uplink in', 'Online', 10), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'ink', 'displayFont'])],
     layers: [
-      poly(plate, chamferPts(plate[2], plate[3], 28, ['tl', 'br']), { fill: '#0A0614D9', stroke: { color: ref('primary'), width: 3, position: 'center' }, shadow: { color: '#FF2E88', blur: 22 } }),
+      poly(plate, chamferPts(plate[2], plate[3], 28, ['tl', 'br']), { fill: '#0A0614D9', stroke: { color: ref('primary'), width: 3, position: 'center' }, shadow: { color: '#FF2E88', blur: 22 }, innerShadow: innerShadow('#000000aa', { blur: 18, y: 5 }) }),
       pattern([44, 30, W - 88, H - 60], 'scanlines', { color: '#2EF2FF14', spacing: 5, size: 1.5 }),
       rect([44, 30, 180, H - 60], { fill: linear(0, [0, '#2EF2FF00'], [0.5, '#2EF2FF2E'], [1, '#2EF2FF00']), animation: sweepAnim({ duration: 4200, intensity: 0.8 }) }),
       text([60, 48, 300, 34], '{{title}}', { id: 'title', name: 'Label', font: 'JetBrains Mono', weight: 700, size: 22, letterSpacing: 0.24, transform: 'uppercase', fill: ref('accent'), maxLines: 1, valign: 'middle', animation: anim('glitch', { duration: 3000, loop: true, intensity: 0.6 }) }),
       text([60, 112, 300, 34], '//@{{handle}}', { id: 'handle', name: 'Handle', font: 'JetBrains Mono', weight: 400, size: 20, fill: '#EAF6FF99', maxLines: 1, valign: 'middle' }),
       rect([60, 92, 120, 3], { fill: ref('primary') }),
       widget([330, 40, 420, 120], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 800, size: 96, fill: ref('ink'), align: 'right', shadow: { color: '#2EF2FF', blur: 18 }, config: countdown() }),
-      vec([W - 74, H - 54, 30, 14], 'M0 0H60L100 100H40Z', [0, 0, 100, 100], { fill: ref('accent'), animation: anim('blink', { duration: 1400, loop: true }) }),
+      vec([W - 74, H - 54, 30, 14], 'M0 0H60L100 100H40Z', [0, 0, 100, 100], { fill: ref('accent'), glow: glow(ref('accent'), { blur: 12 }), animation: anim('blink', { duration: 1400, loop: true }) }),
     ],
   });
 }
@@ -132,11 +132,11 @@ function retroCountdown() {
     h: H,
     fields: [...countdownFields('Insert coin', 'Ready!', 5), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'ink', 'displayFont'])],
     layers: [
-      rect([16, 16, W - 32, H - 32], { fill: '#100820E6' }),
+      rect([16, 16, W - 32, H - 32], { fill: '#100820E6', innerShadow: innerShadow('#000000aa', { blur: 24, y: 0 }) }),
       pattern([16, 16, W - 32, H - 32], 'scanlines', { color: '#00000066', spacing: 4, size: 2 }),
       pixelFrame([16, 16, W - 32, H - 32], ref('accent'), 8),
       pixelFrame([32, 32, W - 64, H - 64], '#FF4D8D', 4),
-      pixelSprite([56, 64, 56, 56], SPRITES.coin, ref('primary'), { animation: anim('pulse', { duration: 900, loop: true, intensity: 0.8 }) }),
+      pixelSprite([56, 64, 56, 56], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 14, opacity: 0.7 }), animation: anim('pulse', { duration: 900, loop: true, intensity: 0.8 }) }),
       text([132, 58, 300, 30], '{{title}}', { id: 'title', name: 'Label', font: D, size: 20, fill: ref('primary'), maxLines: 1, valign: 'middle', transform: 'uppercase', animation: anim('blink', { duration: 1200, loop: true }) }),
       text([132, 108, 300, 30], '1P @{{handle}}', { id: 'handle', name: 'Handle', font: D, size: 14, fill: ref('accent'), maxLines: 1, valign: 'middle', transform: 'uppercase' }),
       widget([420, 52, 340, 96], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 60, fill: ref('ink'), align: 'right', shadow: { color: '#FF4D8D', blur: 0, x: 5, y: 5 }, config: countdown() }),
@@ -163,10 +163,10 @@ function cozyGoal() {
     h: H,
     fields: [...goalFields('Follower goal'), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'ink', 'displayFont'])],
     layers: [
-      rect([20, 30, W - 40, H - 50], { fill: '#FFF8EE', radius: 60, shadow: { color: '#5B3A2938', blur: 22, y: 8 } }),
+      rect([20, 30, W - 40, H - 50], { fill: '#FFF8EE', radius: 60, shadow: { color: '#5B3A2938', blur: 22, y: 8 }, bevel: bevel({ intensity: 0.12, size: 1, light: '#FFFFFF', shadow: '#5B3A29' }) }),
       vec([W - 120, 4, 64, 64], LEAF, [0, 0, 100, 100], { fill: ref('accent'), rotation: 28 }),
       vec([W - 160, 14, 48, 48], LEAF, [0, 0, 100, 100], { fill: '#A9BF8E', rotation: -24 }),
-      ellipse([50, 60, 70, 70], { fill: ref('primary') }),
+      ellipse([50, 60, 70, 70], { fill: ref('primary'), glow: glow(ref('primary'), { blur: 16, opacity: 0.5 }) }),
       pixelSprite([67, 79, 36, 34], SPRITES.heart, '#FFFFFF', { animation: anim('pulse', { duration: 1600, loop: true, intensity: 0.9 }) }),
       widget([144, 56, W - 210, 86], 'goal-bar', { id: 'goal', name: 'Goal bar', font: D, weight: 700, size: 34, fill: ref('ink'), accent: ref('primary'), track: '#5B3A291F', align: 'left', config: goalConfig(true) }),
       rect([144, 56 + 86 - 29, W - 210, 12], { fill: linear(0, [0, '#FFFFFF00'], [0.5, '#FFFFFF66'], [1, '#FFFFFF00']), radius: 6, opacity: 0.8, animation: anim('marquee', { duration: 3600, loop: true, easing: 'linear' }) }),
@@ -190,7 +190,7 @@ function tacticalGoal() {
     h: H,
     fields: [...goalFields('Objective: sub goal', 50), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     layers: [
-      rect([20, 20, W - 40, H - 40], { fill: alpha('#1A1D16', 0.88), stroke: { color: '#E8E4D833', width: 1.5, position: 'center' } }),
+      rect([20, 20, W - 40, H - 40], { fill: alpha('#1A1D16', 0.88), stroke: { color: '#E8E4D833', width: 1.5, position: 'center' }, shadow: softShadow('#00000080', { blur: 20, y: 8 }), bevel: bevel({ intensity: 0.2, size: 1, light: '#E8E4D8', shadow: '#000000' }) }),
       brackets([12, 12, W - 24, H - 24], ref('primary'), 26, 3, { animation: anim('shimmer', { duration: 2400, loop: true, intensity: 0.8 }) }),
       ...hazard([20, 20, 120, 10], ref('accent'), '#1A1D16', 14),
       text([44, 40, 500, 26], 'OBJ-01 // @{{handle}}', { id: 'tag', name: 'Tag', font: 'JetBrains Mono', weight: 700, size: 15, letterSpacing: 0.18, fill: '#E8E4D899', maxLines: 1, valign: 'middle' }),
@@ -217,12 +217,12 @@ function fpsGoal() {
     h: H,
     fields: [...goalFields('Sub goal', 25), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     layers: [
-      poly([20, 24, W - 40, H - 48], slantPts(W - 40, 28), { fill: '#0D0F12E6', stroke: { color: '#F2F2EE26', width: 1.5, position: 'center' } }),
-      poly([20, 24, 170, H - 48], slantPts(170, 28), { fill: ref('primary') }),
+      poly([20, 24, W - 40, H - 48], slantPts(W - 40, 28), { fill: '#0D0F12E6', stroke: { color: '#F2F2EE26', width: 1.5, position: 'center' }, shadow: softShadow('#00000099', { blur: 20, y: 8 }) }),
+      poly([20, 24, 170, H - 48], slantPts(170, 28), { fill: ref('primary'), glow: glow(ref('primary'), { blur: 14, opacity: 0.6 }) }),
       text([46, 24, 130, H - 48], 'GOAL', { font: D, size: 34, fill: '#0D0F12', maxLines: 1, valign: 'middle', align: 'center', skewX: 10, locked: true }),
       widget([210, 38, W - 310, 84], 'goal-bar', { id: 'goal', name: 'Goal bar', font: 'Chakra Petch', weight: 700, size: 30, fill: ref('ink'), accent: ref('primary'), track: '#F2F2EE1F', align: 'left', transform: 'uppercase', config: goalConfig(true) }),
       rect([210, 38 + 84 - 29, 90, 29], { fill: linear(0, [0, '#FFFFFF00'], [0.5, '#FFFFFF59'], [1, '#FFFFFF00']), animation: sweepAnim({ duration: 2600, intensity: 0.8 }) }),
-      rect([W - 64, 30, 6, H - 60], { fill: ref('accent'), animation: anim('blink', { duration: 1000, loop: true }) }),
+      rect([W - 64, 30, 6, H - 60], { fill: ref('accent'), glow: glow(ref('accent'), { blur: 12 }), animation: anim('blink', { duration: 1000, loop: true }) }),
     ],
   });
 }
@@ -243,8 +243,8 @@ function editorialSocials() {
     h: H,
     fields: [brandField.socials(), brandField.handle(), ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont'])],
     layers: [
-      rect([10, 10, W - 20, H - 20], { fill: alpha('#0B0B0C', 0.9), stroke: { color: '#EDE7DA33', width: 1, position: 'center' } }),
-      rect([10, 10, 6, H - 20], { fill: ref('primary') }),
+      rect([10, 10, W - 20, H - 20], { fill: alpha('#0B0B0C', 0.9), stroke: { color: '#EDE7DA33', width: 1, position: 'center' }, shadow: softShadow('#00000080', { blur: 22, y: 8 }) }),
+      rect([10, 10, 6, H - 20], { fill: ref('primary'), glow: glow(ref('primary'), { blur: 10, opacity: 0.4 }) }),
       text([40, 22, 140, 28], 'Follow', { font: 'JetBrains Mono', size: 15, letterSpacing: 0.16, transform: 'uppercase', fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true }),
       rect([40, 54, 90, 1], { fill: '#EDE7DA59' }),
       text([40, 62, 140, 28], 'No. 01', { font: 'JetBrains Mono', size: 13, letterSpacing: 0.16, fill: '#EDE7DA80', maxLines: 1, valign: 'middle', locked: true, animation: anim('shimmer', { duration: 3000, loop: true }) }),
@@ -279,9 +279,9 @@ function tacticalTicker() {
       rect([0, 8, W, 2], { fill: '#E8E4D833' }),
       rect([0, H - 10, W, 2], { fill: '#E8E4D833' }),
       ...hazard([0, 8, 36, H - 16], ref('accent'), '#1A1D16', 14),
-      rect([36, 8, 210, H - 16], { fill: ref('primary') }),
+      rect([36, 8, 210, H - 16], { fill: ref('primary'), bevel: bevel({ intensity: 0.22, size: 1, light: '#FFFFFF', shadow: '#1A1D16' }) }),
       text([36, 8, 210, H - 16], '{{tab}}', { id: 'tab', name: 'Tab label', font: D, size: 44, letterSpacing: 0.06, transform: 'uppercase', fill: '#1A1D16', align: 'center', maxLines: 1, valign: 'middle' }),
-      ellipse([262, 34, 12, 12], { fill: ref('accent'), animation: anim('blink', { duration: 1200, loop: true }) }),
+      ellipse([262, 34, 12, 12], { fill: ref('accent'), glow: glow(ref('accent'), { blur: 10 }), animation: anim('blink', { duration: 1200, loop: true }) }),
       widget([290, 8, W - 290 - 300, H - 16], 'ticker', { id: 'ticker', name: 'Ticker', font: 'JetBrains Mono', weight: 700, size: 24, letterSpacing: 0.08, fill: ref('ink'), transform: 'uppercase', config: { items: ref('items'), speed: 90, separator: '   ///   ' } }),
       rect([W - 300, 8, 2, H - 16], { fill: '#E8E4D833' }),
       widget([W - 290, 8, 230, H - 16], 'clock', { id: 'clock', name: 'Clock', font: D, size: 44, fill: ref('ink'), align: 'center', config: { format: '24h' } }),
@@ -314,9 +314,9 @@ function vaporTicker() {
     layers: [
       rect([0, 6, W, H - 12], { fill: linear(0, [0, '#1B0B3AE6'], [0.5, '#3B1466E6'], [1, '#1B0B3AE6']) }),
       pattern([0, 6, W, H - 12], 'grid', { color: '#FF71CE26', spacing: 40, size: 1, animation: anim('marquee', { duration: 12000, loop: true, easing: 'linear' }) }),
-      rect([0, 6, W, 3], { fill: linear(0, [0, ref('primary')], [1, ref('accent')]) }),
-      rect([0, H - 9, W, 3], { fill: linear(0, [0, ref('accent')], [1, ref('primary')]) }),
-      rect([40, 14, 200, H - 28], { fill: linear(90, [0, '#FFFFFF'], [0.48, '#B9E9FF'], [0.52, '#3B2A8C'], [1, '#FF9BE0']), radius: 6 }),
+      rect([0, 6, W, 3], { fill: linear(0, [0, ref('primary')], [1, ref('accent')]), glow: glow(ref('primary'), { blur: 12, opacity: 0.6 }) }),
+      rect([0, H - 9, W, 3], { fill: linear(0, [0, ref('accent')], [1, ref('primary')]), glow: glow(ref('accent'), { blur: 12, opacity: 0.6 }) }),
+      rect([40, 14, 200, H - 28], { fill: linear(90, [0, '#FFFFFF'], [0.48, '#B9E9FF'], [0.52, '#3B2A8C'], [1, '#FF9BE0']), radius: 6, bevel: bevel({ intensity: 0.3, size: 1.5, light: '#FFFFFF', shadow: '#1B0B3A' }) }),
       text([40, 14, 200, H - 28], '{{tab}}', { id: 'tab', name: 'Tab label', font: D, size: 34, letterSpacing: 0.04, transform: 'uppercase', fill: '#1B0B3A', align: 'center', maxLines: 1, valign: 'middle' }),
       widget([270, 6, W - 300, H - 12], 'ticker', { id: 'ticker', name: 'Ticker', font: 'Space Grotesk', weight: 700, size: 28, fill: '#FFFFFF', shadow: { color: '#FF71CE', blur: 10 }, config: { items: ref('items'), speed: 70, separator: '   •   ' } }),
     ],
@@ -359,8 +359,8 @@ function fpsBrb() {
       ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
     ],
     layers: [
-      poly([20, 20, W - 40, H - 40], chamferPts(W - 40, H - 40, 26, ['tl', 'br']), { fill: '#0D0F12EB', stroke: { color: '#F2F2EE26', width: 1.5, position: 'center' } }),
-      poly([20, 20, W - 40, 56], chamferPts(W - 40, 56, 26, ['tl']), { fill: ref('primary') }),
+      poly([20, 20, W - 40, H - 40], chamferPts(W - 40, H - 40, 26, ['tl', 'br']), { fill: '#0D0F12EB', stroke: { color: '#F2F2EE26', width: 1.5, position: 'center' }, shadow: softShadow('#00000099', { blur: 22, y: 8 }) }),
+      poly([20, 20, W - 40, 56], chamferPts(W - 40, 56, 26, ['tl']), { fill: ref('primary'), bevel: bevel({ intensity: 0.22, size: 1, light: '#FFFFFF', shadow: '#0D0F12' }) }),
       text([60, 20, W - 200, 56], '{{title}}', { id: 'title', name: 'Label', font: D, size: 32, fill: '#0D0F12', transform: 'uppercase', maxLines: 1, valign: 'middle', skewX: 10 }),
       ellipse([W - 92, 38, 20, 20], { fill: '#0D0F12', animation: anim('blink', { duration: 1000, loop: true }), visibleWhen: 'mode=live' }),
       text([W - 160, 20, 60, 56], 'REC', { font: 'Chakra Petch', weight: 700, size: 20, fill: '#0D0F12', align: 'right', maxLines: 1, valign: 'middle', locked: true, visibleWhen: 'mode=live' }),
@@ -393,7 +393,7 @@ function minimalSession() {
     ],
     layers: [
       rect([12, 12, W - 24, H - 24], { fill: ref('bg'), radius: (H - 24) / 2, stroke: { color: '#11111126', width: 1.5, position: 'center' }, shadow: { color: '#0000002E', blur: 16, y: 4 } }),
-      ellipse([44, 48, 24, 24], { fill: ref('primary'), stroke: { color: '#111111', width: 1.5, position: 'center' }, animation: anim('pulse', { duration: 1800, loop: true, intensity: 1 }) }),
+      ellipse([44, 48, 24, 24], { fill: ref('primary'), stroke: { color: '#111111', width: 1.5, position: 'center' }, glow: glow(ref('primary'), { blur: 8, opacity: 0.4 }), animation: anim('pulse', { duration: 1800, loop: true, intensity: 1 }) }),
       text([88, 30, 140, 30], '{{title}}', { id: 'title', name: 'Label', font: D, weight: 500, size: 18, letterSpacing: 0.06, transform: 'uppercase', fill: ref('accent'), maxLines: 1, valign: 'middle' }),
       text([88, 60, 160, 30], '@{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 500, size: 16, fill: ref('ink'), maxLines: 1, valign: 'middle' }),
       widget([236, 24, W - 270, 72], 'session-timer', { id: 'timer', name: 'Session timer', font: D, weight: 500, size: 46, letterSpacing: -0.02, fill: ref('ink'), align: 'right', config: { startedAt: ref('startedAt'), format: 'hh:mm:ss' } }),
@@ -489,12 +489,12 @@ function jpClock() {
     layers: [
       rect([20, 20, W - 40, H - 40], { fill: '#F1EDE4', shadow: { color: '#11111159', blur: 0, x: 8, y: 8 } }),
       rect([20, 20, W - 40, H - 40], { stroke: { color: '#111111', width: 3, position: 'center' } }),
-      rect([36, 36, 110, 108], { fill: ref('primary') }),
+      rect([36, 36, 110, 108], { fill: ref('primary'), bevel: bevel({ intensity: 0.26, size: 1.5, light: '#FFFFFF', shadow: '#7A1810' }) }),
       text([36, 36, 110, 108], '{{jp}}', { id: 'jp', name: 'Stamp text', font: 'Dela Gothic One', size: 42, lineHeight: 1.0, fill: '#F1EDE4', align: 'center', maxLines: 2, valign: 'middle' }),
       widget([166, 32, W - 210, 80], 'clock', { id: 'clock', name: 'Clock', font: D, size: 72, fill: '#111111', align: 'left', config: { format: ref('clockFormat'), timezone: ref('timezone') } }),
       rect([166, 116, W - 210, 3], { fill: '#111111' }),
       widget([166, 122, W - 300, 34], 'clock', { id: 'date', name: 'Date', font: 'Space Mono', weight: 700, size: 20, letterSpacing: 0.1, transform: 'uppercase', fill: '#111111', align: 'left', config: { format: 'date', timezone: ref('timezone') } }),
-      rect([W - 124, 128, 64, 20], { fill: ref('accent'), animation: anim('shimmer', { duration: 2600, loop: true }) }),
+      rect([W - 124, 128, 64, 20], { fill: ref('accent'), glow: glow(ref('accent'), { blur: 10, opacity: 0.6 }), animation: anim('shimmer', { duration: 2600, loop: true }) }),
       text([W - 124, 128, 64, 20], 'LIVE', { font: 'Space Mono', weight: 700, size: 13, fill: '#FFFFFF', align: 'center', maxLines: 1, valign: 'middle', locked: true }),
     ],
   });

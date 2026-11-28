@@ -395,6 +395,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#5B3A29",
+        "intensity": 0.16,
+        "size": 0.5
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.2,
+        "scale": 1,
+        "color": "#8A6A50",
+        "blend": "overlay",
+        "opacity": 0.3,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -462,6 +476,14 @@
             "blur": 30,
             "x": 0,
             "y": 10
+          },
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
           },
           "type": "shape",
           "shape": "rect",
@@ -1245,6 +1267,14 @@
             "x": 0,
             "y": 10
           },
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",
@@ -1544,6 +1574,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",
@@ -1586,6 +1624,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",
@@ -1628,6 +1674,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",
@@ -1670,6 +1724,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.14,
+            "size": 1,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#5B3A29",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": "#FFF8EE",

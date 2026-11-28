@@ -368,6 +368,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#000000",
+        "intensity": 0.45,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.3,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -1550,6 +1564,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#000000",
+        "intensity": 0.45,
+        "size": 0.4
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.3,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",

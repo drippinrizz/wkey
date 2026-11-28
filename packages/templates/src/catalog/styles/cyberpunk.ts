@@ -3,8 +3,9 @@
  * Ink-violet field, pink primary, cyan accent. Orbitron display + JetBrains Mono terminal labels.
  */
 import {
-  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, brandField, countdownConfig, enter, glowPulse, image, linear, panelFields, panelIcons,
-  pattern, poly, radial, rect, ref, rotatorConfig, scanlineAnim, screenFields, sheen, styleFields, template, text, widget, type Box, type Obj, type StyleKit,
+  F, GUIDES, BANNER_SIZES, CLOSING_SIZES, SAMPLE, alpha, anim, artboard, bevel, brandField, countdownConfig, enter, glowPulse, grain, image, innerShadow, linear,
+  panelFields, panelIcons, pattern, poly, radial, rect, ref, rotatorConfig, scanlineAnim, screenFields, sheen, styleFields, template, text, vignette, widget,
+  glow as neonGlow, type Box, type Obj, type StyleKit,
 } from '../kit';
 import { chamferPts, barcode, plus } from '../deco';
 
@@ -23,6 +24,11 @@ const DIM = '#EAF6FF99';
 
 /** Neon glow shadow in a color */
 const glow = (c: unknown, blur = 28) => ({ color: c, blur, x: 0, y: 0 });
+
+/** Shared filmic depth for the opaque (non-OBS) artboards: cool vignette + fine grain. */
+const VIG = vignette({ color: '#05020C', intensity: 0.5, size: 0.38 });
+const GRAIN = grain({ type: 'grain', intensity: 0.32, scale: 1, opacity: 0.4 });
+const DEPTH = { vignette: VIG, texture: GRAIN };
 
 function atmosphere(w: number, h: number, o: { scene?: boolean; scan?: number } = {}): Obj[] {
   return [
@@ -115,7 +121,7 @@ function thumbGlitch() {
           sys([60, 610, 290, 50], '▶ STREAM VOD', { fill: ref('ink'), align: 'center', size: 22 }),
           barcode([380, 622, 160, 26], alpha('#EAF6FF', 0.5), 9),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -154,11 +160,11 @@ function thumbOverclock() {
           ...glitchText([40, 230, 1200, 330], '{{title}}', { id: 'title', name: 'Big word', size: 300, align: 'center' }),
           rect([0, 430, W, 14], { fill: ref('accent'), opacity: 0.7, blend: 'screen', animation: scanlineAnim({ intensity: 0.5, duration: 2500 }) }),
           rect([180, 452, 600, 6], { fill: ref('primary'), opacity: 0.8, blend: 'screen' }),
-          poly([860, 560, 340, 96], chamferPts(340, 96, 24, ['tl', 'br']), { fill: ref('primary'), shadow: glow(ref('primary'), 30), rotation: -4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
+          poly([860, 560, 340, 96], chamferPts(340, 96, 24, ['tl', 'br']), { fill: ref('primary'), shadow: glow(ref('primary'), 30), bevel: bevel({ intensity: 0.4, light: '#FFFFFF', shadow: '#2A0030' }), rotation: -4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
           text([860, 560, 340, 96], '{{callout}}', { id: 'callout', name: 'Callout', font: D, weight: 800, size: 54, fill: ref('bg'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, rotation: -4, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
           ...atmosphere(W, H).slice(2),
         ],
-        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), guides: [GUIDES.ytTimestamp(W, H)] },
+        { label: 'YouTube 16:9', platforms: ['youtube'], background: ref('bg'), ...DEPTH, guides: [GUIDES.ytTimestamp(W, H)] },
       ),
     ],
   });
@@ -215,13 +221,13 @@ function screens() {
           widget([710, 728, 500, 116], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 800, size: 92, fill: ref('ink'), align: 'center', config: countdownConfig('ONLINE'), visibleWhen: 'showCountdown', shadow: glow(ref('accent'), 20) }),
           neonBox([460, 720, 1000, 130], ref('accent'), { visibleWhen: 'showSchedule' }),
           text([480, 728, 960, 116], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 800, size: 56, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', visibleWhen: 'showSchedule', shadow: glow(ref('accent'), 16) }),
-          rect([660, 920, 600, 64], { fill: alpha('#0A0614', 0.75), radius: 32, stroke: { color: ref('primary'), width: 2, position: 'center' }, shadow: glow(ref('primary'), 14) }),
+          rect([660, 920, 600, 64], { fill: alpha('#0A0614', 0.75), radius: 32, stroke: { color: ref('primary'), width: 2, position: 'center' }, shadow: glow(ref('primary'), 14), innerShadow: innerShadow('#00000099', { blur: 14, y: 4 }) }),
           widget([690, 924, 540, 56], 'rotator', { id: 'socials', name: 'Socials', font: MONO, size: 26, weight: 700, fill: ref('ink'), align: 'center', transform: 'uppercase', letterSpacing: 0.08, config: rotatorConfig(4000) }),
           plus([200, 980, 18, 18], ref('accent'), 0.18, { animation: glowPulse({ intensity: 0.6, duration: 2200 }) }),
           plus([1702, 980, 18, 18], ref('accent'), 0.18, { animation: glowPulse({ intensity: 0.55, duration: 2600, delay: 300 }) }),
           sys([240, 976, 600, 26], 'NODE 0x7F3A  ·  LATENCY 08MS', { size: 16, fill: '#EAF6FF55' }),
         ],
-        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
       ),
     ],
   });
@@ -256,10 +262,10 @@ function overlay() {
           neonBox([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], ref('primary')),
           sheen([cam[0] - 8, cam[1] - 8, cam[2] + 16, cam[3] + 16], { color: '#2EF2FF', strength: 0.35, intensity: 0.85, duration: 4200, delay: 200 }),
           rect([cam[0] - 8, cam[1] + cam[3] + 20, 90, 4], { fill: ref('accent'), shadow: glow(ref('accent'), 10), animation: glowPulse({ intensity: 0.85, duration: 2100 }) }),
-          rect([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], { fill: alpha('#0A0614', 0.85), radius: 23, stroke: { color: ref('accent'), width: 2, position: 'center' }, animation: glowPulse({ intensity: 0.75, duration: 2600, delay: 300 }) }),
+          rect([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], { fill: alpha('#0A0614', 0.85), radius: 23, stroke: { color: ref('accent'), width: 2, position: 'center' }, bevel: bevel({ intensity: 0.28, light: ref('accent'), shadow: '#000000' }), animation: glowPulse({ intensity: 0.75, duration: 2600, delay: 300 }) }),
           text([cam[0] + 300, cam[1] + cam[3] + 14, 230, 46], '{{handle}}', { id: 'handle', name: 'Handle', font: D, weight: 800, size: 22, fill: ref('ink'), align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, shadow: glow(ref('accent'), 12) }),
           // terminal events bottom-left
-          rect([40, 940, 520, 100], { fill: alpha('#0A0614', 0.82), radius: 8, stroke: { color: alpha('#2EF2FF', 0.5), width: 1.5, position: 'center' } }),
+          rect([40, 940, 520, 100], { fill: alpha('#0A0614', 0.82), radius: 8, stroke: { color: alpha('#2EF2FF', 0.5), width: 1.5, position: 'center' }, innerShadow: innerShadow('#000000aa', { blur: 16, y: 5 }) }),
           sys([60, 950, 200, 24], '> new_follower:', { size: 18, fill: ref('accent'), animation: anim('glitch', { duration: 3600, loop: true, intensity: 0.7 }) }),
           widget([270, 950, 270, 26], 'label', { id: 'follow', name: 'Latest follower', font: MONO, weight: 700, size: 20, fill: ref('ink'), align: 'left', config: { text: '{{latestFollow}}' } }),
           sys([60, 980, 200, 24], '> new_sub:', { size: 18, fill: ref('primary'), animation: anim('glitch', { duration: 4200, loop: true, intensity: 0.7, delay: 400 }) }),
@@ -319,6 +325,7 @@ function closing() {
       label: CLOSING_SIZES.landscape.label,
       platforms: CLOSING_SIZES.landscape.platforms,
       background: ref('bg'),
+      ...DEPTH,
       durationMs: 7000,
       guides: [
         { label: 'End-screen video', x: 96, y: 400, width: 800, height: 450, kind: 'note' },
@@ -346,7 +353,7 @@ function closing() {
         sys([60, top + (v ? 850 : 700), w - 120, 40], '@{{handle}}', { fill: ref('accent'), size: 30, align: 'center', animation: enter('fade-in', 3) }),
         sheen([30, top, w - 60, 700], { color: '#2EF2FF', strength: 0.14, intensity: 0.45, duration: 6400, delay: 1800 }),
       ],
-      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
+      { label: CLOSING_SIZES[id].label, platforms: CLOSING_SIZES[id].platforms, background: ref('bg'), ...DEPTH, durationMs: 6000, guides: v ? GUIDES.verticalUi() : [] },
     );
   };
   return template({
@@ -385,7 +392,7 @@ function banner() {
         text([cx + 20 * u, cy + 284 * u, Math.min(cw * 0.7, 640 * u) - 40 * u, 58 * u], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 800, size: 28 * u, fill: ref('ink'), maxLines: 1, valign: 'middle', transform: 'uppercase' }),
         sheen([cx - 4 * u, cy + 40 * u, cw, 240 * u], { color: '#FF2E88', strength: 0.12, intensity: 0.3, duration: 6400 }),
       ],
-      { label: s.label, platforms: s.platforms, background: ref('bg'), guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
+      { label: s.label, platforms: s.platforms, background: ref('bg'), ...DEPTH, guides: id === 'youtube' ? [GUIDES.ytBannerSafe(), GUIDES.ytBannerDesktop()] : id === 'x' ? [GUIDES.xAvatar()] : [] },
     );
   };
   return template({
@@ -419,7 +426,7 @@ function panels() {
         W,
         H,
         [
-          rect([6, 6, W - 12, H - 12], { fill: ref('bg'), radius: 12, stroke: { color: ref('primary'), width: 3, position: 'center' }, shadow: glow(ref('primary'), 12), animation: glowPulse({ intensity: 0.2, duration: 3400 }) }),
+          rect([6, 6, W - 12, H - 12], { fill: ref('bg'), radius: 12, stroke: { color: ref('primary'), width: 3, position: 'center' }, shadow: glow(ref('primary'), 12), glow: neonGlow(ref('primary'), { blur: 16, inset: true, opacity: 0.5 }), animation: glowPulse({ intensity: 0.2, duration: 3400 }) }),
           pattern([6, 6, W - 12, H - 12], 'scanlines', { color: '#FFFFFF08', spacing: 4, size: 1 }),
           ...panelIcons([26, 30, 40, 40], ref('accent'), { shadow: glow(ref('accent'), 10) }),
           text([84, 6, 220, H - 12], '{{title}}', { id: 'title', name: 'Title', font: D, weight: 800, size: 30, fill: ref('ink'), transform: 'uppercase', maxLines: 1, valign: 'middle', letterSpacing: 0.04, shadow: glow(ref('primary'), 14) }),

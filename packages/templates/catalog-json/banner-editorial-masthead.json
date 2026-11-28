@@ -103,6 +103,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -190,6 +204,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 22,
+            "x": 0,
+            "y": 7
+          },
           "type": "text",
           "text": "{{name}}",
           "fontFamily": {
@@ -342,6 +362,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -429,6 +463,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 22,
+            "x": 0,
+            "y": 7
+          },
           "type": "text",
           "text": "{{name}}",
           "fontFamily": {
@@ -598,6 +638,20 @@
         "ref": "bg"
       },
       "transparent": false,
+      "vignette": {
+        "color": "#050506",
+        "intensity": 0.42,
+        "size": 0.42
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.26,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.4,
+        "seed": 1
+      },
       "layers": [
         {
           "id": "d01",
@@ -685,6 +739,12 @@
           "blend": "normal",
           "visible": true,
           "locked": false,
+          "shadow": {
+            "color": "#00000099",
+            "blur": 22,
+            "x": 0,
+            "y": 7
+          },
           "type": "text",
           "text": "{{name}}",
           "fontFamily": {

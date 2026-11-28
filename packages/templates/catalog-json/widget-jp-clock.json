@@ -149,6 +149,14 @@
           "blend": "normal",
           "visible": true,
           "locked": true,
+          "bevel": {
+            "intensity": 0.26,
+            "size": 1.5,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#7A1810",
+            "inset": false
+          },
           "type": "shape",
           "shape": "rect",
           "fill": {
@@ -280,6 +288,15 @@
             "loop": true,
             "easing": "ease-out",
             "intensity": 0.5
+          },
+          "glow": {
+            "color": {
+              "ref": "accent"
+            },
+            "blur": 10,
+            "spread": 0,
+            "inset": false,
+            "opacity": 0.6
           },
           "type": "shape",
           "shape": "rect",
