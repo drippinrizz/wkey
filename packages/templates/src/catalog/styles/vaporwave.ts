@@ -354,5 +354,67 @@ function banner() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), banner()];
+/* ------------------------------------------------------------------ stream screens: CHROME (name first) */
+
+function screensChrome() {
+  const W = 1920;
+  const H = 1080;
+  const horizon = 770;
+  const cw: Box = [710, 792, 500, 146];
+  const sw: Box = [560, 792, 800, 146];
+  return template({
+    id: 'screens-vapor-chrome',
+    name: 'Chrome',
+    kind: 'stream-screen',
+    style: 'vaporwave',
+    description: 'Six sunset-grid screens with your name in chrome type set very large in the centre over a striped sun, a small line above and below, a countdown window and rotating socials.',
+    tags: ['starting soon', 'gamertag', 'name screen', 'vaporwave', 'synthwave'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'starting soon', subline: 'tune in · turn down · drift' },
+        brb: { headline: 'be right back', subline: 'grab a drink · stay a while' },
+        intermission: { headline: 'intermission', subline: 'side B playing now' },
+        'just-chatting': { headline: 'just chatting', subline: 'say hi in chat' },
+        ending: { headline: 'thanks for watching', subline: 'see you on the next drive' },
+        offline: { headline: 'offline', subline: 'next broadcast' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...sky(W, H, horizon),
+          sun([620, 110, 680, 680], { animation: anim('shimmer', { duration: 5000, loop: true }) }),
+          ...floorGrid(horizon, W, H - horizon),
+          vec([10, 420, 180, 360], PALM, [0, 0, 100, 200], { fill: '#12052A', animation: driftAnim({ intensity: 0.6, duration: 8000 }) }),
+          vec([1740, 440, 170, 340], PALM, [0, 0, 100, 200], { fill: '#12052A', animation: driftAnim({ intensity: 0.55, duration: 9000, delay: 400 }) }),
+          sparkle([150, 110, 44, 44], '#FFFFFF', { opacity: 0.85, animation: glowPulse({ intensity: 0.5, duration: 3000 }) }),
+          sparkle([1730, 150, 34, 34], '#FFFFFF', { opacity: 0.7, animation: glowPulse({ intensity: 0.5, duration: 3400, delay: 600 }) }),
+          text([360, 250, 1200, 56], '{{headline}}', { id: 'headline', name: 'Top line', font: BODY, weight: 700, size: 36, fill: YELLOW, letterSpacing: 0.35, align: 'center', valign: 'middle', maxLines: 1, transform: 'lowercase', shadow: { color: alpha('#1B0B3A', 0.6), blur: 12 } }),
+          text([40, 330, 1840, 350], '{{name}}', { id: 'name', name: 'Name', font: D, size: 300, lineHeight: 1, fill: CHROME, stroke: { color: '#2A0B4A', width: 7 }, skewX: 8, align: 'center', valign: 'middle', transform: 'uppercase', maxLines: 1, autoFit: true, shadow: { color: ref('primary'), blur: 0, x: 12, y: 12 } }),
+          text([360, 694, 1200, 52], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, weight: 700, size: 30, fill: ref('ink'), letterSpacing: 0.3, align: 'center', valign: 'middle', maxLines: 1, transform: 'lowercase', shadow: { color: alpha('#1B0B3A', 0.7), blur: 12 } }),
+          ...win(cw, 'countdown.exe', { visibleWhen: 'showCountdown' }),
+          widget(winInner(cw), 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 72, fill: '#1B0B3A', align: 'center', config: countdownConfig('ON AIR'), visibleWhen: 'showCountdown' }),
+          ...win(sw, 'schedule.exe', { visibleWhen: 'showSchedule' }),
+          text(winInner(sw), '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 40, fill: '#1B0B3A', align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', visibleWhen: 'showSchedule' }),
+          rect([660, 966, 600, 60], { fill: alpha('#1B0B3A', 0.75), radius: 30, stroke: { color: ref('accent'), width: 2, position: 'center' } }),
+          widget([680, 968, 560, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 26, fill: ref('ink'), align: 'center', letterSpacing: 0.1, config: rotatorConfig(4000) }),
+          // ストリーム = "stream"
+          text([80, 990, 400, 50], 'ストリーム', { font: JP, size: 28, fill: ref('accent'), maxLines: 1, valign: 'middle', locked: true, opacity: 0.8 }),
+          text([1460, 990, 380, 50], 'VOL. 07', { font: NEON, size: 36, fill: ref('primary'), align: 'right', maxLines: 1, valign: 'middle', locked: true, shadow: { color: ref('primary'), blur: 14 }, animation: glowPulse({ intensity: 0.6, duration: 4000 }) }),
+          pattern([0, 0, W, H], 'noise', { color: '#FFFFFF', size: 1.5, seed: 9, opacity: 0.05 }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), banner(), screensChrome()];
 void poly;

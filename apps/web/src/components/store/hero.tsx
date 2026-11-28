@@ -66,23 +66,11 @@ function Wordmark() {
   );
 }
 
-type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template };
+type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template; nameFirst: Template | null };
 
-/** A name-first stream screen: the viewer's gamertag is the whole design, re-rendered as they type. */
-function NameFirstCard({ template, brand, lead = false }: { template: Template; brand: Parameters<typeof LiveArtboard>[0]['brand']; lead?: boolean }) {
-  return (
-    <figure>
-      <LiveArtboard template={template} brand={brand} label={`${template.name} stream screen with your gamertag, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
-      <figcaption className={cn('mt-2.5 flex justify-between font-medium', lead ? 'text-[15px]' : 'text-[13px]')}>
-        <span>
-          {template.name} <span className={cn('text-[#111110]/60', !lead && 'hidden sm:inline')}>· your gamertag, front and center</span>
-        </span>
-        <Link href={`/studio/new?template=${encodeURIComponent(template.id)}`} className="shrink-0 pl-3 underline underline-offset-4 hover:no-underline">
-          Edit
-        </Link>
-      </figcaption>
-    </figure>
-  );
+/** The style's gamertag-first stream screen: the viewer's gamertag is the whole design, live as they type. */
+function NameFirstScreen({ template, brand }: { template: Template; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
+  return <LiveArtboard template={template} brand={brand} label={`${template.name} stream screen with your gamertag, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />;
 }
 
 /** The topics the AI writes on, shown as example chips so the box's range is obvious at a glance. */
@@ -256,15 +244,12 @@ export function Hero({
   initial,
   ai = null,
   aiProduct = null,
-  nameFirst = [],
 }: {
   sets: HeroSet[];
   initial: Template[];
   /** the AI chat-questions widget template for the featured product box */
   ai?: Template | null;
   aiProduct?: { slug: string; priceCents: number } | null;
-  /** stream screens where the gamertag is the design, shown right after the AI product */
-  nameFirst?: Template[];
 }) {
   for (const t of initial) cache.set(t.id, t);
   const [handle, setHandle] = useState('');
@@ -276,7 +261,7 @@ export function Hero({
     const s = sets[0];
     const get = (id?: string) => initial.find((t) => t.id === id);
     const screen = get(s?.screen), thumb = get(s?.thumb), card = get(s?.card);
-    return s && screen && thumb && card ? { set: s, screen, thumb, card } : null;
+    return s && screen && thumb && card ? { set: s, screen, thumb, card, nameFirst: get(s.nameFirst) ?? null } : null;
   });
   // the set leaving the stage, kept briefly so the new one can cross-fade over it
   const [outgoing, setOutgoing] = useState<ShownSet | null>(null);
@@ -291,9 +276,9 @@ export function Hero({
     const s = sets[active];
     if (!s || shown?.set.style === s.style) return;
     let cancelled = false;
-    Promise.all([fetchTemplate(s.screen), fetchTemplate(s.thumb), fetchTemplate(s.card)]).then(
-      ([screen, thumb, card]) => {
-        if (!cancelled && screen && thumb && card) setShown({ set: s, screen, thumb, card });
+    Promise.all([fetchTemplate(s.screen), fetchTemplate(s.thumb), fetchTemplate(s.card), s.nameFirst ? fetchTemplate(s.nameFirst) : Promise.resolve(null)]).then(
+      ([screen, thumb, card, nameFirst]) => {
+        if (!cancelled && screen && thumb && card) setShown({ set: s, screen, thumb, card, nameFirst });
       },
     );
     return () => {
@@ -386,32 +371,42 @@ export function Hero({
             onMouseEnter={() => (hoverRef.current = true)}
             onMouseLeave={() => (hoverRef.current = false)}
           >
-            {/* the product collection: the AI product first, then the themes where the gamertag IS the design */}
-            {(ai || nameFirst.length > 0) && (
-              <div className="mb-10 grid gap-6 lg:grid-cols-12 lg:gap-8">
-                {ai && (
-                  <div className={nameFirst.length ? 'lg:col-span-4' : 'lg:col-span-12'}>
-                    <AiWidgetBox template={ai} product={aiProduct} brand={brand} />
+            {/* the product collection: the AI product first, then the current theme led by its gamertag-first screen */}
+            <div className="mb-10 grid gap-6 lg:grid-cols-12 lg:gap-8">
+              {ai && (
+                <div className="lg:col-span-4">
+                  <AiWidgetBox template={ai} product={aiProduct} brand={brand} />
+                </div>
+              )}
+              {shown.nameFirst && (
+                <figure className={cn('flex flex-col', ai ? 'lg:col-span-8' : 'lg:col-span-12')}>
+                  <div className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]">
+                    Your gamertag, front and center <span className="font-normal normal-case tracking-normal">· {shown.set.name}</span>
                   </div>
-                )}
-                {nameFirst.length > 0 && (
-                  <div className={cn('flex flex-col gap-5', ai ? 'lg:col-span-8' : 'lg:col-span-12')}>
-                    <div className="text-[13px] font-bold uppercase tracking-[0.08em]">Your gamertag, front and center</div>
-                    <NameFirstCard template={nameFirst[0]} brand={brand} lead />
-                    {nameFirst.length > 1 && (
-                      <div className="grid grid-cols-2 gap-4 sm:gap-5">
-                        {nameFirst.slice(1, 3).map((t) => (
-                          <NameFirstCard key={t.id} template={t} brand={brand} />
-                        ))}
+                  <div className="grid">
+                    {outgoing?.nameFirst && outgoing.set.style !== shown.set.style && (
+                      <div key={`nout-${outgoing.set.style}`} className="wkey-hero-set-exit" style={{ gridArea: '1 / 1' }}>
+                        <NameFirstScreen template={outgoing.nameFirst} brand={brand} />
                       </div>
                     )}
+                    <div key={`n-${shown.set.style}`} className="wkey-hero-set-enter" style={{ gridArea: '1 / 1' }}>
+                      <NameFirstScreen template={shown.nameFirst} brand={brand} />
+                    </div>
                   </div>
-                )}
-              </div>
-            )}
+                  <figcaption className="mt-2.5 flex justify-between text-[15px] font-medium">
+                    <span>
+                      {shown.nameFirst.name} <span className="text-[#111110]/60">· stream screens with your name as the headline</span>
+                    </span>
+                    <Link href={`/studio/new?template=${encodeURIComponent(shown.nameFirst.id)}`} className="shrink-0 pl-3 underline underline-offset-4 hover:no-underline">
+                      Edit
+                    </Link>
+                  </figcaption>
+                </figure>
+              )}
+            </div>
 
             <div className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]">
-              Every theme, as a full set <span className="font-normal normal-case tracking-normal">· {shown.set.name}</span>
+              The full {shown.set.name.toLowerCase()} set
             </div>
             {/* slow cinematic leftward drift wraps the screen / thumbnail / end-card stage */}
             <div className="wkey-hero-drift grid">

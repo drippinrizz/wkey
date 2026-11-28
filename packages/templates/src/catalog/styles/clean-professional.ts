@@ -362,7 +362,72 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: KEYNOTE (name first) */
+
+function screensKeynote() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-clean-keynote',
+    name: 'Keynote',
+    kind: 'stream-screen',
+    style: 'clean-professional',
+    description: 'Six light screens with your name set very large in the centre of a white card, a small line above and below, a countdown card and a rotating socials pill.',
+    tags: ['starting soon', 'gamertag', 'name screen', 'clean', 'professional'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'Starting soon', subline: 'Settle in. We start in a few minutes.' },
+        brb: { headline: 'Be right back', subline: 'Short break. Back in a moment.' },
+        intermission: { headline: 'Intermission', subline: 'Quick reset before the next segment.' },
+        'just-chatting': { headline: 'Just chatting', subline: 'Questions welcome. Drop them in chat.' },
+        ending: { headline: 'Thanks for watching', subline: 'The stream is wrapping up. See you next time.' },
+        offline: { headline: 'Currently offline', subline: 'See the schedule below for the next stream.' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          rect([0, 0, W, H], { fill: SLATE }),
+          pattern([0, 0, W, H], 'dots', { color: '#1D2A3A14', spacing: 30, size: 1.6 }),
+          card([96, 96, 1728, 764], { radius: 28 }),
+          sheen([96, 96, 1728, 764], { color: '#FFFFFF', strength: 0.16, band: 0.12, intensity: 0.35, duration: 7000, delay: 400 }),
+          rect([W / 2 - 9, 214, 18, 18], { fill: ref('accent'), radius: 9, animation: glowPulse({ intensity: 0.5, duration: 2600 }) }),
+          text([260, 256, 1400, 46], '{{headline}}', { id: 'headline', name: 'Top line', font: LABEL, weight: 700, size: 28, fill: ref('primary'), letterSpacing: 0.16, transform: 'uppercase', align: 'center', maxLines: 1, valign: 'middle' }),
+          text([130, 308, 1660, 370], '{{name}}', { id: 'name', name: 'Name', font: D, weight: 800, size: 340, lineHeight: 1, letterSpacing: -0.04, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true }),
+          rect([W / 2 - 75, 714, 110, 10], { fill: ref('primary'), radius: 5 }),
+          rect([W / 2 + 45, 714, 30, 10], { fill: ref('accent'), radius: 5 }),
+          text([260, 744, 1400, 52], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, weight: 500, size: 34, fill: MUTED, align: 'center', maxLines: 1, valign: 'middle' }),
+          // local time card on screens without a countdown (the schedule card covers it on Offline)
+          card([96, 900, 460, 112], { radius: 18, visibleWhen: '!showCountdown' }),
+          label([132, 900, 160, 112], 'Local time', { visibleWhen: '!showCountdown' }),
+          widget([296, 908, 240, 96], 'clock', { id: 'clock', name: 'Clock', font: D, weight: 800, size: 56, fill: ref('ink'), align: 'left', letterSpacing: -0.02, config: { format: '12h' }, visibleWhen: '!showCountdown' }),
+          // countdown card
+          card([96, 900, 460, 112], { radius: 18, visibleWhen: 'showCountdown' }),
+          label([132, 900, 160, 112], 'Starting in', { visibleWhen: 'showCountdown' }),
+          widget([296, 908, 240, 96], 'countdown', { id: 'countdown', name: 'Countdown', font: D, weight: 800, size: 64, fill: ref('ink'), align: 'left', letterSpacing: -0.02, config: countdownConfig('Live now'), visibleWhen: 'showCountdown' }),
+          // schedule card
+          card([96, 900, 960, 112], { radius: 18, visibleWhen: 'showSchedule' }),
+          label([132, 900, 170, 112], 'Next stream', { visibleWhen: 'showSchedule' }),
+          text([306, 900, 730, 112], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, weight: 800, size: 40, fill: ref('primary'), maxLines: 1, valign: 'middle', visibleWhen: 'showSchedule' }),
+          // socials
+          rect([1204, 920, 620, 72], { fill: '#FFFFFF', radius: 36, shadow: soft, bevel: lightBevel }),
+          vec([1232, 942, 28, 28], ICONS.person, [0, 0, 24, 24], { fill: ref('primary') }),
+          widget([1276, 928, 524, 56], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 26, fill: ref('ink'), align: 'left', config: rotatorConfig(4000) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels(), screensKeynote()];
 void alpha;
 void anim;
 void linear;

@@ -367,4 +367,65 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: HEADLINER (name first) */
+
+function screensHeadliner() {
+  const W = 1920;
+  const H = 1080;
+  const band: Box = [90, 290, 1740, 430];
+  return template({
+    id: 'screens-comic-headliner',
+    name: 'Headliner',
+    kind: 'stream-screen',
+    style: 'comic-book',
+    description: 'Six comic screens with your display name set large in the centre as an outlined cover title on an inked panel, a caption box above, a speech bubble below, a countdown box and rotating socials.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'comic'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'STARTING SOON', subline: 'Our hero logs on in a moment.' },
+        brb: { headline: 'BE RIGHT BACK', subline: 'Gone to refuel. Back in a flash.' },
+        intermission: { headline: 'INTERMISSION', subline: 'A short break between panels.' },
+        'just-chatting': { headline: 'JUST CHATTING', subline: 'Talking with the real heroes: chat.' },
+        ending: { headline: 'TO BE CONTINUED', subline: 'Same channel. Next stream.' },
+        offline: { headline: 'OFFLINE', subline: 'The next issue drops:' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          halftone([0, 0, W, H * 0.45], alpha('#2E9BD6', 0.16), 24),
+          halftone([0, H * 0.55, W, H * 0.45], alpha('#E5352E', 0.14), 24),
+          speedLines([W - 640, 0, 640, H], alpha('#1B1430', 0.28)),
+          vec([0, 0, 640, H], speedPath(14, 7).replace(/([ML])([\d.]+) /g, (_m, c: string, x: string) => `${c}${r2(100 - Number(x))} `), [0, 0, 100, 100], { fill: alpha('#1B1430', 0.28) }),
+          ...burst([band[0] - 70, band[1] - 120, 300, 300], ref('primary'), { rotation: -10 }),
+          ...burst([band[0] + band[2] - 230, band[1] + band[3] - 170, 300, 300], ref('accent'), { rotation: 12 }),
+          ...inkPanel(band, PAPER),
+          halftone([band[0] + 6, band[1] + 6, band[2] - 12, band[3] - 12], alpha('#FFD233', 0.42), 20),
+          sheen(band, { color: '#FFFFFF', strength: 0.16, intensity: 0.5, duration: 5600, delay: 700 }),
+          rect([W / 2 - 330, band[1] - 34, 660, 68], { fill: YELLOW, stroke: { color: INK, width: 5, position: 'center' }, shadow: drop(6) }),
+          text([W / 2 - 310, band[1] - 34, 620, 68], '{{headline}}', { id: 'headline', name: 'Top line', font: D, size: 44, fill: INK, align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase' }),
+          text([band[0] + 50, band[1] + 50, band[2] - 100, band[3] - 100], '{{name}}', { id: 'name', name: 'Name', font: D, size: 320, lineHeight: 0.9, letterSpacing: 0.02, fill: ref('primary'), stroke: { color: INK, width: 10 }, shadow: drop(14), align: 'center', maxLines: 1, valign: 'middle', transform: 'uppercase', autoFit: true }),
+          ...bubble([W / 2 - 420, band[1] + band[3] - 30, 840, 84], 'br'),
+          text([W / 2 - 390, band[1] + band[3] - 30, 780, 84], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, weight: 700, size: 34, fill: INK, align: 'center', valign: 'middle', maxLines: 1 }),
+          ...inkPanel([780, 852, 360, 84], YELLOW, { visibleWhen: 'showCountdown' }),
+          widget([780, 856, 360, 76], 'countdown', { id: 'countdown', name: 'Countdown', font: D, size: 62, fill: INK, align: 'center', config: countdownConfig('LIVE NOW'), visibleWhen: 'showCountdown' }),
+          ...inkPanel([560, 852, 800, 84], ref('primary'), { visibleWhen: 'showSchedule' }),
+          text([590, 852, 740, 84], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 44, fill: PAPER, align: 'center', valign: 'middle', maxLines: 1, visibleWhen: 'showSchedule' }),
+          rect([620, 972, 680, 64], { fill: PAPER, stroke: { color: INK, width: 5, position: 'center' }, shadow: drop(6) }),
+          text([642, 978, 170, 52], 'MEANWHILE', { font: D, size: 30, fill: ref('primary'), valign: 'middle', maxLines: 1, locked: true }),
+          widget([820, 974, 460, 60], 'rotator', { id: 'socials', name: 'Socials', font: BODY, weight: 700, size: 24, fill: INK, align: 'left', config: rotatorConfig(4000) }),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg') },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels(), screensHeadliner()];

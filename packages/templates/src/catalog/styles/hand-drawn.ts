@@ -431,12 +431,12 @@ function screensFanSign() {
           scrap(sign, '#FDF6E6', 4, { rotation: tilt }),
           crayonFrame([sign[0] + 24, sign[1] + 24, sign[2] - 48, sign[3] - 48], alpha('#E2574C', 0.5), 8, 31, { rotation: tilt }),
           text([sign[0] + 60, sign[1] + 40, sign[2] - 120, 330], '{{name}}', { id: 'name', name: 'Name', font: D, size: 320, lineHeight: 0.95, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true, rotation: tilt }),
-          scribble([W / 2 - 420, sign[1] + 362, 840, 34], ref('primary'), 16, { rotation: tilt }),
+          scribble([W / 2 - 420, sign[1] + 394, 840, 30], ref('primary'), 16, { rotation: tilt }),
           // stick figures holding it up
-          stick([170, 640, 160, 224], ref('ink'), 'cheer', { animation: anim('float', { duration: 3800, loop: true, intensity: 0.25 }) }),
-          stick([1590, 628, 160, 224], ref('ink'), 'cheer', { animation: anim('float', { duration: 4300, loop: true, intensity: 0.25 }) }),
-          text([40, 866, 300, 56], 'yay!!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: -8 }),
-          text([1580, 856, 300, 56], 'woo!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: 6 }),
+          stick([140, 640, 200, 280], ref('ink'), 'cheer', { animation: anim('float', { duration: 3800, loop: true, intensity: 0.25 }) }),
+          stick([1580, 628, 200, 280], ref('ink'), 'cheer', { animation: anim('float', { duration: 4300, loop: true, intensity: 0.25 }) }),
+          text([300, 830, 220, 56], 'yay!!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: -8 }),
+          text([1400, 820, 200, 56], 'woo!', { font: BODY, size: 44, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, locked: true, rotation: 6 }),
           text([360, 712, 1200, 56], '{{subline}}', { id: 'subline', name: 'Bottom line', font: BODY, size: 40, fill: alpha('#3A3330', 0.85), align: 'center', maxLines: 1, valign: 'middle' }),
           // countdown / schedule
           crayonFrame([W / 2 - 200, 786, 400, 122], ref('accent'), 9, 21, { visibleWhen: 'showCountdown' }),

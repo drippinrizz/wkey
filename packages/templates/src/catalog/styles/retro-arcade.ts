@@ -330,4 +330,69 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), panels()];
+/* ------------------------------------------------------------------ stream screens: MARQUEE (name first) */
+
+function screensMarquee() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-retro-marquee',
+    name: 'Marquee',
+    kind: 'stream-screen',
+    style: 'retro-arcade',
+    description: 'Six screens with your name set large in the centre in pixel type inside a cabinet marquee frame, a small line above and below, a countdown and rotating socials over a checker floor.',
+    tags: ['starting soon', 'brb', 'gamertag', 'name screen', 'pixel'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'NOW LOADING', subline: 'STREAM STARTS SOON' },
+        brb: { headline: 'GAME PAUSED', subline: 'BE RIGHT BACK' },
+        intermission: { headline: 'BONUS STAGE', subline: 'NEXT LEVEL LOADING' },
+        'just-chatting': { headline: 'LOBBY', subline: 'PLAYER 2 PRESS START' },
+        ending: { headline: 'GAME OVER', subline: 'THANKS FOR PLAYING' },
+        offline: { headline: 'ARCADE CLOSED', subline: 'OPENS AGAIN AT' },
+      }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...sky(W, H, 34),
+          ...floor(836, W, 244),
+          hud([80, 56, 600, 40], '1UP', { fill: PINK, size: 24 }),
+          hud([660, 56, 600, 40], 'HI-SCORE 999990', { fill: ref('ink'), align: 'center', size: 24 }),
+          hud([1240, 56, 600, 40], 'CREDIT 01', { fill: ref('accent'), align: 'right', size: 24 }),
+          // top line
+          text([260, 212, 1400, 56], '{{headline}}', { id: 'headline', name: 'Top line', font: PIX, size: 36, fill: ref('accent'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', shadow: drop('#000000', 4) }),
+          // the marquee
+          rect([48, 312, 1824, 400], { fill: alpha('#100820', 0.72), innerShadow: innerShadow('#000000AA', { blur: 24, y: 6 }) }),
+          pixelFrame([36, 300, 1848, 424], ref('primary'), 12, { glow: glow(ref('primary'), { blur: 18 }), animation: glowPulse({ intensity: 0.3, duration: 2800 }) }),
+          pixelSprite([76, 488, 48, 48], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 12 }), animation: anim('float', { duration: 1600, loop: true, intensity: 0.3 }) }),
+          pixelSprite([1796, 488, 48, 48], SPRITES.coin, ref('primary'), { glow: glow(ref('primary'), { blur: 12 }), animation: anim('float', { duration: 1600, delay: 400, loop: true, intensity: 0.3 }) }),
+          text([150, 368, 1620, 360], '{{name}}', { id: 'name', name: 'Name', font: PIX, size: 300, lineHeight: 1.1, fill: ref('primary'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', autoFit: true, shadow: drop(PINK, 14) }),
+          // bottom line
+          text([260, 752, 1400, 50], '{{subline}}', { id: 'subline', name: 'Bottom line', font: PIX, size: 30, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', shadow: drop('#000000', 4) }),
+          // countdown / schedule
+          rect([760, 860, 400, 84], { fill: ref('bg'), innerShadow: innerShadow('#000000aa', { blur: 14, y: 4 }), visibleWhen: 'showCountdown' }),
+          pixelFrame([752, 852, 416, 100], ref('accent'), 8, { glow: glow(ref('accent'), { blur: 12 }), visibleWhen: 'showCountdown' }),
+          widget([760, 864, 400, 76], 'countdown', { id: 'countdown', name: 'Countdown', font: PIX, size: 48, fill: ref('ink'), align: 'center', config: countdownConfig('READY!'), visibleWhen: 'showCountdown' }),
+          rect([400, 860, 1120, 84], { fill: ref('bg'), innerShadow: innerShadow('#000000aa', { blur: 14, y: 4 }), visibleWhen: 'showSchedule' }),
+          pixelFrame([392, 852, 1136, 100], ref('accent'), 8, { glow: glow(ref('accent'), { blur: 12 }), visibleWhen: 'showSchedule' }),
+          text([420, 864, 1080, 76], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: PIX, size: 30, fill: ref('ink'), align: 'center', valign: 'middle', maxLines: 1, transform: 'uppercase', visibleWhen: 'showSchedule' }),
+          // socials
+          rect([560, 980, 800, 52], { fill: alpha('#100820', 0.85), shadow: softShadow('#00000066', { blur: 18, y: 6 }) }),
+          widget([560, 982, 800, 48], 'rotator', { id: 'socials', name: 'Socials', font: PIX, size: 20, fill: ref('ink'), align: 'center', transform: 'uppercase', config: rotatorConfig(4000) }),
+          ...crt(W, H),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), panels(), screensMarquee()];

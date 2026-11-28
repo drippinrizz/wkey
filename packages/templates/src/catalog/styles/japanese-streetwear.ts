@@ -403,4 +403,75 @@ function panels() {
   });
 }
 
-export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels()];
+/* ------------------------------------------------------------------ stream screens: HANKO (name first) */
+
+/**
+ * Name-first poster: the display name is the poster, set huge between print rules.
+ * Japanese copy used (meaning):
+ *   per-screen line: まもなく配信開始 stream starting soon · 休憩中 on break · 幕間 intermission · 雑談 chatting
+ *                    配信終了 stream ended · オフライン offline
+ *   stamp: 開始 start · 休憩 break · 幕間 intermission · 雑談 chat · 終了 end · 休み day off
+ *   fixed: 配信 stream (broadcast) · 東京 Tokyo
+ */
+function screensHanko() {
+  const W = 1920;
+  const H = 1080;
+  return template({
+    id: 'screens-jp-hanko',
+    name: 'Hanko',
+    kind: 'stream-screen',
+    style: 'japanese-streetwear',
+    description: 'Six poster screens with your name set very large in the centre between print rules, a small English and Japanese line above, a line below, a red hanko stamp, a countdown and rotating socials.',
+    tags: ['starting soon', 'gamertag', 'name screen', 'japanese', 'streetwear'],
+    fields: [
+      ...screenFields({
+        starting: { headline: 'STARTING SOON', subline: 'Grab a seat. We go live in a moment.', extra: { jp: 'まもなく配信開始', stampText: '開始' } },
+        brb: { headline: 'BE RIGHT BACK', subline: 'Short break. Stay close.', extra: { jp: '休憩中', stampText: '休憩' } },
+        intermission: { headline: 'INTERMISSION', subline: 'Between acts. Back shortly.', extra: { jp: '幕間', stampText: '幕間' } },
+        'just-chatting': { headline: 'JUST CHATTING', subline: 'Talk to me in chat.', extra: { jp: '雑談', stampText: '雑談' } },
+        ending: { headline: 'STREAM ENDED', subline: 'Thank you for watching. See you next drop.', extra: { jp: '配信終了', stampText: '終了' } },
+        offline: { headline: 'OFFLINE', subline: 'Next drop:', extra: { jp: 'オフライン', stampText: '休み' } },
+      }),
+      F.text('jp', 'Japanese line', 'まもなく配信開始', { maxLength: 10, help: 'Shown next to the top line. For example 休憩中 (on break).' }),
+      F.text('stampText', 'Stamp kanji', '開始', { maxLength: 3, help: '1 to 3 characters, for example 開始 (start) or 終了 (end).' }),
+      brandField.name(),
+      brandField.socials(),
+      brandField.schedule(),
+      ...styleFields(kit, ['primary', 'accent', 'bg', 'ink', 'displayFont']),
+    ],
+    artboards: [
+      artboard(
+        'main',
+        W,
+        H,
+        [
+          ...paper(W, H),
+          ...rules([
+            [96, 72, 1728, 5],
+            [96, 140, 1728, 2],
+            [96, 930, 1728, 2],
+            [96, 1004, 1728, 5],
+          ]),
+          micro([96, 86, 700, 46], 'STREAM / 配信 / VOL. 07', { size: 20 }),
+          barcode([1584, 92, 240, 34], ref('ink'), 19),
+          ...stamp([1620, 168, 180, 180], '{{stampText}}').map((l, i) => (i === 1 ? { ...l, locked: false, id: 'stampText', name: 'Stamp', animation: glowPulse({ intensity: 0.5, duration: 2800, delay: 500 }) } : { ...l, animation: glowPulse({ intensity: 0.5, duration: 2800, delay: 500 }) })),
+          text([200, 262, 740, 52], '{{headline}}', { id: 'headline', name: 'Top line', font: SANS, weight: 800, size: 32, fill: ref('ink'), letterSpacing: 0.22, transform: 'uppercase', align: 'right', maxLines: 1, valign: 'middle' }),
+          poly([W / 2 - 12, 268, 24, 40], [[0.5, 0], [1, 0], [0.5, 1], [0, 1]], { fill: ref('primary') }),
+          text([980, 262, 740, 52], '{{jp}}', { id: 'jp', name: 'Japanese line', font: JP, size: 34, fill: ref('primary'), align: 'left', maxLines: 1, valign: 'middle' }),
+          text([60, 350, 1800, 360], '{{name}}', { id: 'name', name: 'Name', font: D, size: 300, lineHeight: 1, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle', autoFit: true, shadow: { color: alpha('#E63B2E', 0.85), blur: 0, x: 10, y: 10 } }),
+          rect([W / 2 - 70, 728, 140, 8], { fill: ref('primary') }),
+          text([260, 752, 1400, 50], '{{subline}}', { id: 'subline', name: 'Bottom line', font: SANS, weight: 600, size: 32, fill: ref('ink'), align: 'center', maxLines: 1, valign: 'middle' }),
+          widget([710, 818, 500, 96], 'countdown', { id: 'countdown', name: 'Countdown', font: JP, size: 76, fill: ref('primary'), align: 'center', config: countdownConfig('LIVE'), visibleWhen: 'showCountdown' }),
+          text([460, 830, 1000, 72], '{{schedule}}', { id: 'schedule', name: 'Schedule', font: D, size: 44, fill: ref('bg'), align: 'center', maxLines: 1, valign: 'middle', transform: 'uppercase', visibleWhen: 'showSchedule', background: { fill: ref('ink'), paddingX: 24, paddingY: 8 } }),
+          micro([96, 946, 140, 44], 'FOLLOW', { fill: ref('primary'), size: 20 }),
+          widget([236, 942, 900, 52], 'rotator', { id: 'socials', name: 'Socials', font: SANS, weight: 800, size: 28, fill: ref('ink'), align: 'left', transform: 'uppercase', config: rotatorConfig(4000) }),
+          micro([1224, 946, 600, 44], '東京 / TOKYO / NO. 0427', { size: 16, align: 'right', fill: alpha('#111111', 0.6) }),
+          plus([1810, 1018, 26, 26], ref('ink'), 0.12),
+        ],
+        { label: '1080p', platforms: ['obs', 'twitch', 'kick', 'youtube'], background: ref('bg'), ...DEPTH },
+      ),
+    ],
+  });
+}
+
+export const templates = [thumb(), screens(), overlay(), closing(), banner(), panels(), screensHanko()];

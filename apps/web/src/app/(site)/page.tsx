@@ -57,7 +57,6 @@ export default async function Home() {
           initial={hero.initial}
           ai={hero.ai}
           aiProduct={aiProduct ? { slug: aiProduct.slug, priceCents: aiProduct.priceCents } : null}
-          nameFirst={hero.nameFirst}
         />
       ) : (
         <Container className="pb-16 pt-14">

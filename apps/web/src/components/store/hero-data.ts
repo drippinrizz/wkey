@@ -12,6 +12,8 @@ export interface HeroSet {
   screen: string;
   thumb: string;
   card: string;
+  /** the style's stream screen where the viewer's gamertag IS the design (leads the stage) */
+  nameFirst?: string;
 }
 
 export interface HeroData {
@@ -20,15 +22,28 @@ export interface HeroData {
   initial: Template[];
   /** the AI chat-questions widget, featured first in the hero (null until it is in the catalog) */
   ai: Template | null;
-  /** stream screens where the viewer's gamertag IS the design, shown right after the AI product */
-  nameFirst: Template[];
 }
 
 /** Template featured in the hero's AI product box. */
 export const HERO_AI_TEMPLATE_ID = 'widget-cozy-questions';
 
-/** Name-first stream screens (gamertag huge and centered), in hero order. */
-export const HERO_NAME_FIRST_IDS = ['screens-minimal-nameplate', 'screens-fps-gamertag', 'screens-editorial-frontpage'];
+/** One gamertag-first stream screen per style: small top line, the gamertag huge, small bottom line. */
+const NAME_FIRST_IDS = new Set([
+  'screens-tactical-callsign',
+  'screens-fps-gamertag',
+  'screens-cyberpunk-hologram',
+  'screens-retro-marquee',
+  'screens-jp-hanko',
+  'screens-vapor-chrome',
+  'screens-clean-keynote',
+  'screens-cozy-welcome',
+  'screens-editorial-frontpage',
+  'screens-minimal-nameplate',
+  'screens-scrap-nametag',
+  'screens-comic-headliner',
+  'screens-drawn-fansign',
+  'screens-paint-selectall',
+]);
 
 /** One stream screen, thumbnail and closing card per style, for the homepage stage. */
 export async function heroData(): Promise<HeroData> {
@@ -36,26 +51,27 @@ export async function heroData(): Promise<HeroData> {
     const rows = await listTemplates();
     const sets: HeroSet[] = [];
     for (const s of STYLES) {
-      const of = (kind: string) => rows.find((r) => r.style === s.key && r.kind === kind)?.id;
-      const screen = of('stream-screen');
-      const thumb = of('thumbnail');
-      const card = of('closing-card');
-      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card });
+      const mine = rows.filter((r) => r.style === s.key);
+      const nameFirst = mine.find((r) => NAME_FIRST_IDS.has(r.id))?.id;
+      // the "full set" screen is the style's regular stream screen, not its gamertag-first one
+      const screen = mine.find((r) => r.kind === 'stream-screen' && !NAME_FIRST_IDS.has(r.id))?.id;
+      const thumb = mine.find((r) => r.kind === 'thumbnail')?.id;
+      const card = mine.find((r) => r.kind === 'closing-card')?.id;
+      if (screen && thumb && card) sets.push({ style: s.key, name: s.name, accent: brightest(s.swatch), base: s.swatch[0], screen, thumb, card, nameFirst });
     }
     // open on a set that shows the brand colour well
     const first = sets.findIndex((x) => x.style === 'tactical');
     if (first > 0) sets.unshift(...sets.splice(first, 1));
-    const firstIds = sets[0] ? [sets[0].screen, sets[0].thumb, sets[0].card] : [];
-    const found = (list: (Template | null)[]) => list.filter((t): t is Template => !!t);
-    const [initial, ai, nameFirst] = await Promise.all([
-      Promise.all(firstIds.map((id) => getTemplate(id))).then(found),
+    const s0 = sets[0];
+    const firstIds = s0 ? [s0.screen, s0.thumb, s0.card, ...(s0.nameFirst ? [s0.nameFirst] : [])] : [];
+    const [initial, ai] = await Promise.all([
+      Promise.all(firstIds.map((id) => getTemplate(id).catch(() => null))).then((list) => list.filter((t): t is Template => !!t)),
       getTemplate(HERO_AI_TEMPLATE_ID).catch(() => null),
-      Promise.all(HERO_NAME_FIRST_IDS.map((id) => getTemplate(id).catch(() => null))).then(found),
     ]);
-    return { sets, initial, ai, nameFirst };
+    return { sets, initial, ai };
   } catch (err) {
     console.error('[home] hero data failed', err);
-    return { sets: [], initial: [], ai: null, nameFirst: [] };
+    return { sets: [], initial: [], ai: null };
   }
 }
 

@@ -1,0 +1,1304 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-vapor-chrome",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Chrome",
+  "description": "Six sunset-grid screens with your name in chrome type set very large in the centre over a striped sun, a small line above and below, a countdown window and rotating socials.",
+  "style": "vaporwave",
+  "tags": [
+    "starting soon",
+    "gamertag",
+    "name screen",
+    "vaporwave",
+    "synthwave"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "starting",
+      "group": "content",
+      "help": "Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting Soon"
+        },
+        {
+          "value": "brb",
+          "label": "Be Right Back"
+        },
+        {
+          "value": "intermission",
+          "label": "Intermission"
+        },
+        {
+          "value": "just-chatting",
+          "label": "Just Chatting"
+        },
+        {
+          "value": "ending",
+          "label": "Stream Ending"
+        },
+        {
+          "value": "offline",
+          "label": "Offline"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "headline": "starting soon",
+          "subline": "tune in · turn down · drift",
+          "showCountdown": true,
+          "showSchedule": false
+        },
+        "brb": {
+          "headline": "be right back",
+          "subline": "grab a drink · stay a while",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "intermission": {
+          "headline": "intermission",
+          "subline": "side B playing now",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "just-chatting": {
+          "headline": "just chatting",
+          "subline": "say hi in chat",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "ending": {
+          "headline": "thanks for watching",
+          "subline": "see you on the next drive",
+          "showCountdown": false,
+          "showSchedule": false
+        },
+        "offline": {
+          "headline": "offline",
+          "subline": "next broadcast",
+          "showCountdown": false,
+          "showSchedule": true
+        }
+      }
+    },
+    {
+      "key": "headline",
+      "label": "Headline",
+      "type": "text",
+      "default": "starting soon",
+      "group": "content",
+      "maxLength": 40
+    },
+    {
+      "key": "subline",
+      "label": "Second line",
+      "type": "text",
+      "default": "tune in · turn down · drift",
+      "group": "content",
+      "maxLength": 90
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "name",
+      "label": "Display name",
+      "type": "text",
+      "default": "YOUR NAME",
+      "bind": "brand.name",
+      "group": "brand",
+      "maxLength": 60
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, for example “Twitch  yourname”."
+    },
+    {
+      "key": "schedule",
+      "label": "Schedule",
+      "type": "text",
+      "default": "MON · WED · FRI — 8PM",
+      "bind": "brand.schedule",
+      "group": "brand",
+      "maxLength": 200
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#FF71CE",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    },
+    {
+      "key": "accent",
+      "label": "Accent color",
+      "type": "color",
+      "default": "#01CDFE",
+      "bind": "brand.colors.accent",
+      "group": "style"
+    },
+    {
+      "key": "bg",
+      "label": "Background color",
+      "type": "color",
+      "default": "#1B0B3A",
+      "group": "style"
+    },
+    {
+      "key": "ink",
+      "label": "Text color",
+      "type": "color",
+      "default": "#FFFFFF",
+      "group": "style"
+    },
+    {
+      "key": "displayFont",
+      "label": "Display font",
+      "type": "font",
+      "default": "Archivo Black",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "background": {
+        "ref": "bg"
+      },
+      "transparent": false,
+      "vignette": {
+        "color": "#0B0420",
+        "intensity": 0.26,
+        "size": 0.52
+      },
+      "texture": {
+        "type": "grain",
+        "intensity": 0.22,
+        "scale": 1,
+        "color": "#000000",
+        "blend": "overlay",
+        "opacity": 0.35,
+        "seed": 1
+      },
+      "layers": [
+        {
+          "id": "d01",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 770,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": {
+                  "ref": "bg"
+                }
+              },
+              {
+                "offset": 0.55,
+                "color": "#5B1A78"
+              },
+              {
+                "offset": 0.85,
+                "color": "#C73F8F"
+              },
+              {
+                "offset": 1,
+                "color": "#FF9A6B"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d02",
+          "x": -230.39999999999998,
+          "y": -154,
+          "width": 1344,
+          "height": 731.5,
+          "rotation": 0,
+          "opacity": 0.65,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FF71CE33"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF71CE12"
+              },
+              {
+                "offset": 1,
+                "color": "#FF71CE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d03",
+          "x": 883.2,
+          "y": -115.5,
+          "width": 1382.3999999999999,
+          "height": 693,
+          "rotation": 0,
+          "opacity": 0.55,
+          "blend": "screen",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "ellipse",
+          "fill": {
+            "type": "radial",
+            "cx": 0.5,
+            "cy": 0.5,
+            "r": 0.6,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#01CDFE29"
+              },
+              {
+                "offset": 0.55,
+                "color": "#01CDFE0e"
+              },
+              {
+                "offset": 1,
+                "color": "#01CDFE00"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d04",
+          "x": 620,
+          "y": 110,
+          "width": 680,
+          "height": 680,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "shimmer",
+            "duration": 5000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-out",
+            "intensity": 0.5
+          },
+          "shadow": {
+            "color": "#FF71CEcc",
+            "blur": 60,
+            "x": 0,
+            "y": 0
+          },
+          "type": "vector",
+          "path": "M0 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0ZM-1 56H101V57.2H-1ZM-1 63.5H101V65.5H-1ZM-1 71H101V73.8H-1ZM-1 78.5H101V82.1H-1ZM-1 86H101V90.4H-1ZM-1 93.5H101V98.7H-1Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFB96"
+              },
+              {
+                "offset": 0.55,
+                "color": "#FF9A6B"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "fillRule": "evenodd"
+        },
+        {
+          "id": "d05",
+          "x": 0,
+          "y": 770,
+          "width": 1920,
+          "height": 310,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#2A0B4A"
+              },
+              {
+                "offset": 1,
+                "color": "#0B0420"
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d06",
+          "x": 0,
+          "y": 770,
+          "width": 1920,
+          "height": 310,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#01CDFEe6",
+            "blur": 8,
+            "x": 0,
+            "y": 0
+          },
+          "type": "pattern",
+          "pattern": "perspective-grid",
+          "color": {
+            "ref": "accent"
+          },
+          "spacing": 120,
+          "size": 2,
+          "seed": 1
+        },
+        {
+          "id": "d07",
+          "x": 0,
+          "y": 768,
+          "width": 1920,
+          "height": 4,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "shadow": {
+            "color": "#FF71CE",
+            "blur": 14,
+            "x": 0,
+            "y": 0
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "ref": "primary"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d08",
+          "x": 10,
+          "y": 420,
+          "width": 180,
+          "height": 360,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 8000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
+          "type": "vector",
+          "path": "M46 200C47 150 50 110 58 60L62 60C56 110 54 150 54 200Z M60 58C40 40 20 40 2 54C22 34 44 34 60 50Z M60 56C66 30 84 18 100 18C82 26 70 38 62 58Z M60 56C48 30 30 20 10 22C32 14 52 24 62 52Z M62 58C80 46 96 50 100 66C88 54 76 54 62 62Z M60 58C52 70 50 86 54 100C46 86 46 68 58 56Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            200
+          ],
+          "fill": "#12052A",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d09",
+          "x": 1740,
+          "y": 440,
+          "width": 170,
+          "height": 340,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "drift",
+            "duration": 9000,
+            "delay": 400,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.55
+          },
+          "type": "vector",
+          "path": "M46 200C47 150 50 110 58 60L62 60C56 110 54 150 54 200Z M60 58C40 40 20 40 2 54C22 34 44 34 60 50Z M60 56C66 30 84 18 100 18C82 26 70 38 62 58Z M60 56C48 30 30 20 10 22C32 14 52 24 62 52Z M62 58C80 46 96 50 100 66C88 54 76 54 62 62Z M60 58C52 70 50 86 54 100C46 86 46 68 58 56Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            200
+          ],
+          "fill": "#12052A",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d10",
+          "x": 150,
+          "y": 110,
+          "width": 44,
+          "height": 44,
+          "rotation": 0,
+          "opacity": 0.85,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "d11",
+          "x": 1730,
+          "y": 150,
+          "width": 34,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 0.7,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 3400,
+            "delay": 600,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.5
+          },
+          "type": "vector",
+          "path": "M50 0C53 30 70 47 100 50C70 53 53 70 50 100C47 70 30 53 0 50C30 47 47 30 50 0Z",
+          "viewBox": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "fill": "#FFFFFF",
+          "fillRule": "nonzero"
+        },
+        {
+          "id": "headline",
+          "name": "Top line",
+          "x": 360,
+          "y": 250,
+          "width": 1200,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#1B0B3A99",
+            "blur": 12,
+            "x": 0,
+            "y": 0
+          },
+          "type": "text",
+          "text": "{{headline}}",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 36,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.35,
+          "fill": "#FFFB96",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "lowercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "name",
+          "name": "Name",
+          "x": 40,
+          "y": 330,
+          "width": 1840,
+          "height": 350,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 0,
+            "x": 12,
+            "y": 12
+          },
+          "type": "text",
+          "text": "{{name}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#FFFFFF"
+              },
+              {
+                "offset": 0.42,
+                "color": "#B9E9FF"
+              },
+              {
+                "offset": 0.5,
+                "color": "#3B2A8C"
+              },
+              {
+                "offset": 0.56,
+                "color": "#FF9BE0"
+              },
+              {
+                "offset": 1,
+                "color": "#FFFFFF"
+              }
+            ]
+          },
+          "stroke": {
+            "color": "#2A0B4A",
+            "width": 7,
+            "position": "outside"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 8
+        },
+        {
+          "id": "subline",
+          "name": "Bottom line",
+          "x": 360,
+          "y": 694,
+          "width": 1200,
+          "height": 52,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#1B0B3Ab3",
+            "blur": 12,
+            "x": 0,
+            "y": 0
+          },
+          "type": "text",
+          "text": "{{subline}}",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 30,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.3,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "lowercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d12",
+          "x": 720,
+          "y": 802,
+          "width": 500,
+          "height": 146,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#00000059",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d13",
+          "x": 710,
+          "y": 792,
+          "width": 500,
+          "height": 146,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#8A86A0",
+            "inset": false
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#FFFFFF",
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d14",
+          "x": 716,
+          "y": 798,
+          "width": 488,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#3B1E8C"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d15",
+          "x": 728,
+          "y": 798,
+          "width": 420,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "text",
+          "text": "countdown.exe",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d16",
+          "x": 1170,
+          "y": 803,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#1B0B3A",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d17",
+          "x": 1170,
+          "y": 803,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": true,
+          "type": "text",
+          "text": "×",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#1B0B3A",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 718,
+          "y": 838,
+          "width": 484,
+          "height": 92,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 700,
+          "fontSize": 72,
+          "fill": "#1B0B3A",
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "ON AIR"
+          }
+        },
+        {
+          "id": "d18",
+          "x": 570,
+          "y": 802,
+          "width": 800,
+          "height": 146,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#00000059",
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d19",
+          "x": 560,
+          "y": 792,
+          "width": 800,
+          "height": 146,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "bevel": {
+            "intensity": 0.2,
+            "size": 0,
+            "angle": 135,
+            "light": "#FFFFFF",
+            "shadow": "#8A86A0",
+            "inset": false
+          },
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#FFFFFF",
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d20",
+          "x": 566,
+          "y": 798,
+          "width": 788,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "offset": 0,
+                "color": "#3B1E8C"
+              },
+              {
+                "offset": 1,
+                "color": {
+                  "ref": "primary"
+                }
+              }
+            ]
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d21",
+          "x": 578,
+          "y": 798,
+          "width": 720,
+          "height": 34,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "type": "text",
+          "text": "schedule.exe",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#FFFFFF",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d22",
+          "x": 1320,
+          "y": 803,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#D6D2E6",
+          "stroke": {
+            "color": "#1B0B3A",
+            "width": 1.5,
+            "position": "center"
+          },
+          "radius": 0,
+          "chamfer": 0
+        },
+        {
+          "id": "d23",
+          "x": 1320,
+          "y": 803,
+          "width": 26,
+          "height": 24,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": true,
+          "type": "text",
+          "text": "×",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "italic": false,
+          "fontSize": 18,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#1B0B3A",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "skewX": 0
+        },
+        {
+          "id": "schedule",
+          "name": "Schedule",
+          "x": 568,
+          "y": 838,
+          "width": 784,
+          "height": 92,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showSchedule",
+          "locked": false,
+          "type": "text",
+          "text": "{{schedule}}",
+          "fontFamily": {
+            "ref": "displayFont"
+          },
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 40,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#1B0B3A",
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d24",
+          "x": 660,
+          "y": 966,
+          "width": 600,
+          "height": 60,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "shape",
+          "shape": "rect",
+          "fill": "#1B0B3Abf",
+          "stroke": {
+            "color": {
+              "ref": "accent"
+            },
+            "width": 2,
+            "position": "center"
+          },
+          "radius": 30,
+          "chamfer": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 680,
+          "y": 968,
+          "width": 560,
+          "height": 56,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Space Grotesk",
+          "fontWeight": 700,
+          "fontSize": 26,
+          "fill": {
+            "ref": "ink"
+          },
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0.1,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4000,
+            "transition": "fade"
+          }
+        },
+        {
+          "id": "d25",
+          "x": 80,
+          "y": 990,
+          "width": 400,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 0.8,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "text",
+          "text": "ストリーム",
+          "fontFamily": "Dela Gothic One",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 28,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "accent"
+          },
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d26",
+          "x": 1460,
+          "y": 990,
+          "width": 380,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "animation": {
+            "preset": "pulse-glow",
+            "duration": 4000,
+            "delay": 0,
+            "loop": true,
+            "easing": "ease-in-out",
+            "intensity": 0.6
+          },
+          "shadow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 14,
+            "x": 0,
+            "y": 0
+          },
+          "type": "text",
+          "text": "VOL. 07",
+          "fontFamily": "Monoton",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 36,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "right",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "d27",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 0.05,
+          "blend": "normal",
+          "visible": true,
+          "locked": true,
+          "type": "pattern",
+          "pattern": "noise",
+          "color": "#FFFFFF",
+          "spacing": 24,
+          "size": 1.5,
+          "seed": 9
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Archivo Black",
+    "Dela Gothic One",
+    "Monoton",
+    "Space Grotesk"
+  ],
+  "assets": [],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

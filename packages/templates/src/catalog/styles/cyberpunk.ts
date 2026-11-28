@@ -32,8 +32,8 @@ const DEPTH = { vignette: VIG, texture: GRAIN };
 
 function atmosphere(w: number, h: number, o: { scene?: boolean; scan?: number } = {}): Obj[] {
   return [
-    o.scene ? image([0, 0, w, h], ref('scene'), { id: 'scene', name: 'Background image', filters: { brightness: 0.72, saturate: 1.15 } }) : null,
-    rect([0, 0, w, h], { fill: radial(0.5, 0.45, 0.85, [0, '#00000000'], [1, alpha('#05020C', 0.75)]) }),
+    o.scene ? image([0, 0, w, h], ref('scene'), { id: 'scene', name: 'Background image', filters: { brightness: 0.95, saturate: 1.1 } }) : null,
+    rect([0, 0, w, h], { fill: radial(0.5, 0.45, 0.9, [0, '#00000000'], [1, alpha('#05020C', 0.55)]) }),
     rect([0, 0, w, h], { fill: linear(90, [0, '#00000000'], [0.8, alpha('#FF2E88', 0.05)], [1, alpha('#FF2E88', 0.12)]) }),
     pattern([0, 0, w, h], 'scanlines', { color: '#00000038', spacing: o.scan ?? 6, size: 1.5 }),
     pattern([0, 0, w, h], 'noise', { color: '#FFFFFF', size: 1.5, seed: 17, opacity: 0.035 }),
@@ -210,7 +210,7 @@ function screens() {
         H,
         [
           ...atmosphere(W, H, { scene: true }),
-          rect([0, 0, W, H], { fill: alpha('#0A0614', 0.22) }),
+          rect([0, 0, W, H], { fill: alpha('#0A0614', 0.1) }),
           rain(60, 120, 820, 3, 24),
           rain(110, 260, 560, 7, 18, ref('primary')),
           rain(1800, 160, 760, 11, 24),
@@ -488,8 +488,8 @@ function screensHologram() {
           // top line
           sys([260, 290, 1400, 44], '{{headline}}', { locked: false, id: 'headline', name: 'Top line', fill: ref('primary'), size: 30, align: 'center', transform: 'none', shadow: glow(ref('primary'), 10) }),
           // the name
-          ...slices([300, 400, 1320, 280], 33),
-          ...glitchText([80, 370, 1760, 340], '{{name}}', { id: 'name', name: 'Name', size: 300, align: 'center', animate: true, autoFit: true }),
+          ...slices([360, 236, 1200, 30], 33),
+          ...glitchText([170, 370, 1580, 340], '{{name}}',{ id: 'name', name: 'Name', size: 300, align: 'center', animate: true, autoFit: true }),
           rect([560, 738, 800, 3], { fill: linear(0, [0, '#00000000'], [0.5, ref('accent')], [1, '#00000000']), shadow: glow(ref('accent'), 12) }),
           text([260, 758, 1400, 44], '{{subline}}', { id: 'subline', name: 'Bottom line', font: MONO, weight: 700, size: 28, fill: DIM, letterSpacing: 0.08, align: 'center', maxLines: 1, valign: 'middle' }),
           // countdown / schedule

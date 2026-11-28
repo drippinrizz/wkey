@@ -282,9 +282,9 @@
           "mask": "none",
           "radius": 0,
           "filters": {
-            "brightness": 0.72,
+            "brightness": 0.95,
             "contrast": 1,
-            "saturate": 1.15,
+            "saturate": 1.1,
             "grayscale": 0,
             "blur": 0
           },
@@ -307,7 +307,7 @@
             "type": "radial",
             "cx": 0.5,
             "cy": 0.45,
-            "r": 0.85,
+            "r": 0.9,
             "stops": [
               {
                 "offset": 0,
@@ -315,7 +315,7 @@
               },
               {
                 "offset": 1,
-                "color": "#05020Cbf"
+                "color": "#05020C8c"
               }
             ]
           },
@@ -405,7 +405,7 @@
           "locked": true,
           "type": "shape",
           "shape": "rect",
-          "fill": "#0A061438",
+          "fill": "#0A06141a",
           "radius": 0,
           "chamfer": 0
         },
