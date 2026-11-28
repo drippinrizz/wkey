@@ -10,3 +10,6 @@ test-results/
 playwright-report/
 .vercel
 .claude/worktrees/
+
+# local output of apps/web/test/live-ai-smoke.test.ts
+live-ai-out/

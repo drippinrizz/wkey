@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseTemplate, newProjectDocument, resolveFieldValues, EMPTY_BRAND } from '@wkey/templates';
 import { aiFillFields, applyFillVariant } from '@/lib/studio/doc-ops';
 import { FillBody } from '@/server/studio/ai';
 import { thumbnailFixture, streamScreenFixture } from './fixtures/studio-templates';
 
-const catalog = (id: string) => parseTemplate(JSON.parse(readFileSync(resolve(__dirname, '../../../packages/templates/catalog-json', `${id}.json`), 'utf8')));
+const CATALOG = resolve(__dirname, '../../../packages/templates/catalog-json');
+const catalog = (id: string) => parseTemplate(JSON.parse(readFileSync(resolve(CATALOG, `${id}.json`), 'utf8')));
 
 describe('AI thumbnail fill (client side)', () => {
   it('briefs a real catalog thumbnail: texts + brand colors, never identity fields, and passes the API schema', () => {
@@ -24,7 +25,9 @@ describe('AI thumbnail fill (client side)', () => {
   });
 
   it('every catalog thumbnail produces a valid, non-empty brief', () => {
-    for (const id of ['thumb-clean-briefing', 'thumb-comic-splash', 'thumb-fps-clutch', 'thumb-retro-highscore', 'thumb-vapor-sunsetdrive', 'thumb-minimal-plain']) {
+    const ids = readdirSync(CATALOG).filter((f) => f.startsWith('thumb-') && f.endsWith('.json')).map((f) => f.slice(0, -5));
+    expect(ids.length).toBeGreaterThan(5);
+    for (const id of ids) {
       const fields = aiFillFields(catalog(id));
       expect(fields.length, id).toBeGreaterThan(0);
       expect(FillBody.safeParse({ topic: 'a video', fields }).success, id).toBe(true);
