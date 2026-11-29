@@ -29,21 +29,21 @@ const DEMO_LINES: Record<BuddyConfig['personality'], Record<string, string>> = {
   deadpan: { laugh: 'ha.', hype: 'thrilling.', love: 'I suppose you’re tolerable too.', sad: 'shocking outcome. truly.', greeting: 'oh. hello.', mention: 'you have my attention. briefly.' },
 };
 
-export function LandingDemo() {
+export function LandingDemo({ buddyName = 'Buddy' }: { buddyName?: string } = {}) {
   const [lookIdx, setLookIdx] = useState(0);
   const [personality, setPersonality] = useState<BuddyConfig['personality']>('hype');
   const [text, setText] = useState('');
   const seq = useRef(0);
 
-  const config = BuddyConfig.parse({ buddyName: 'Buddy', personality, look: DEMO_LOOKS[lookIdx] });
-  const mind = useBuddyMind({ buddyName: 'Buddy', brainEnabled: false, quipsPerHour: 20 });
+  const config = BuddyConfig.parse({ buddyName, personality, look: DEMO_LOOKS[lookIdx] });
+  const mind = useBuddyMind({ buddyName, brainEnabled: false, quipsPerHour: 20 });
 
   const send = (t: string) => {
     const msg = t.trim();
     if (!msg) return;
     seq.current += 1;
     const line = { user: `viewer_${(seq.current % 3) + 1}`, text: msg, at: Date.now() };
-    const reflex = reflexFor(line, 'Buddy', new Set());
+    const reflex = reflexFor(line, buddyName, new Set());
     mind.onChat(line);
     // every other poke also talks, from the canned demo bank (the AI writes these on stream)
     const canned = reflex && DEMO_LINES[personality][reflex.reason];
@@ -57,7 +57,7 @@ export function LandingDemo() {
         <BuddyStage config={config} state={mind.state} bursts={mind.bursts} />
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {TRY_THESE.map((t) => (
+        {TRY_THESE.map((t) => t.replace('buddy', buddyName)).map((t) => (
           <Button key={t} size="sm" variant="secondary" onClick={() => send(t)}>
             {t}
           </Button>
