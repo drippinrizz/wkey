@@ -10,6 +10,17 @@ Open the packed `.blend` files in Blender 4.3. Each contains the editable skin, 
 
 Run `blender -b -P art/buddies/studio_rigs.py` from the repository root to regenerate the packed sources, self-contained GLBs and manifests. Append `-- paperbag`, `-- wireclip` or `-- gelatinous-slime` to build one model. The textures are included. To regenerate the paper maps and the internal gel light field from the first material study, run `python art/buddies/transport.py` with Pillow, NumPy and OpenCV installed.
 
+## Review every keyframe
+
+Open [the motion viewer](../../docs/studio-proof/animations.html) in a browser from a local checkout. It plays the source poses at 24 fps and gives each character its own keyframe track. The companion [runtime reel](../../docs/studio-proof/runtime-motions.mp4) shows the shipping player applying independent facial controls and secondary motion.
+
+To regenerate the authored movie, run these commands at the repository root with Blender 4.3, the project’s npm dependencies, Python Playwright with Chromium, and FFmpeg installed. Pass `--chrome <path>` to the second command to use an installed Chrome.
+
+```sh
+blender -b -P art/buddies/keyframes.py -- --review-assets .data/animation-review/source-bake
+python art/buddies/review_reel.py
+```
+
 ## Art references
 
 The built-in image-generation tool produced the [two-material study](materials/study.jpg) used for the paper stock and gel caustics and the [three-character design study](../../docs/studio-proof/design-study.jpg). Blender geometry, UV layout, rigging, animations and the wire surface are authored in this directory. [Browser captures](../../docs/studio-proof/family.jpg) show the runtime assets.

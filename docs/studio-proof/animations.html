@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Buddy motion library · WKeyClub</title>
+  <style>
+    :root {
+      --page:#111411; --panel:#1a1e1a; --edge:#343a34; --ink:#f2f3e9; --soft:#b7bdb1;
+      --muted:#979f94; --lime:#d4f58a; --dark-lime:#293322;
+      --mono:"IBM Plex Mono",Consolas,"Liberation Mono",monospace;
+      font-family:"DM Sans","Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--page);
+    }
+    * {box-sizing:border-box}
+    body {margin:0; min-height:100vh}
+    button,select,input {font:inherit}
+    button,select,a {touch-action:manipulation}
+    button,select {color:inherit}
+    button {cursor:pointer}
+    button:disabled {opacity:.35;cursor:default}
+    :focus-visible {outline:2px solid var(--lime);outline-offset:3px}
+    a {color:inherit;text-decoration:none}
+    .shell {width:min(1330px,100%);margin:0 auto;padding:0 clamp(16px,3.8vw,64px) 40px}
+    header {height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);gap:16px}
+    .wordmark {font-weight:850;font-size:16px;letter-spacing:-.06em}
+    .wordmark span {margin-left:12px;padding-left:12px;border-left:1px solid var(--edge);font-weight:450;font-size:14px;letter-spacing:0;color:var(--soft)}
+    .runtime {display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+    .runtime:hover {color:var(--lime)}
+    .runtime svg {width:15px}
+    .heading {margin:27px 0 20px;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+    h1,h2,h3,p {margin:0}
+    h1 {font-size:clamp(30px,4.2vw,52px);font-weight:600;line-height:1.03;letter-spacing:-.065em}
+    .source-note {margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--soft)}
+    .spec {font:12px var(--mono);color:var(--muted);white-space:nowrap}
+    .workspace {display:grid;grid-template-columns:clamp(145px,16vw,202px) minmax(0,1fr);align-items:start;gap:14px}
+    .card {background:var(--panel);border:1px solid var(--edge);border-radius:15px}
+    .chapters {padding:15px 8px 9px}
+    .chapters h2,.timeline h2 {font-weight:580;letter-spacing:-.028em;font-size:16px}
+    .chapters h2 {padding:3px 10px 12px}
+    #chapters {display:grid;gap:2px}
+    .chapter {width:100%;min-height:34px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:7px;background:transparent;color:var(--soft);text-align:left}
+    .chapter:hover {background:#242a23;color:var(--ink)}
+    .chapter[aria-current="true"] {color:var(--lime);background:var(--dark-lime);box-shadow:inset 2px 0 var(--lime)}
+    .chapter small {font:10px var(--mono);opacity:.78}
+    .stage {min-width:0}
+    .monitor {overflow:hidden}
+    #frame-count {margin-left:6px;color:var(--soft);font:12px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .screen {position:relative;display:grid;place-items:center;background:#101210}
+    video {width:100%;display:block;max-height:56vh;min-height:100px;object-fit:contain}
+    #issue {position:absolute;inset:auto 12px 12px;padding:12px 14px;border-radius:8px;color:var(--ink);background:#34372d;font-size:14px}
+    .transport {display:flex;align-items:center;gap:9px;padding:10px 13px;border-top:1px solid var(--edge)}
+    .group {display:inline-flex;align-items:center;gap:3px}
+    .tool,.play {height:34px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:7px;background:transparent}
+    .tool {width:34px;color:var(--soft)}
+    .tool:not(:disabled):hover {background:#30362e;color:var(--ink)}
+    .play {padding:0 13px;color:#1b2513;background:var(--lime);font-weight:650;font-size:13px;min-width:80px}
+    .play:not(:disabled):hover {background:#e2ffa5}
+    svg {display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .divider {height:18px;width:1px;background:var(--edge)}
+    .rate {display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--soft)}
+    select {background:#232822;color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:5px;font:12px var(--mono);cursor:pointer}
+    .timeline {margin-top:12px;padding:16px}
+    .timeline-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .track-status {font:11px var(--mono);color:var(--soft);text-align:right}
+    .range-row,.track {display:grid;grid-template-columns:clamp(100px,16vw,155px) minmax(0,1fr);align-items:center;column-gap:14px}
+    .range-row {margin-bottom:5px}
+    .range-row label {font-size:12px;color:var(--soft)}
+    #scrub {width:100%;margin:0;accent-color:var(--lime);cursor:pointer}
+    .track {min-height:38px}
+    .track-name {display:inline-flex;align-items:center;gap:6px;justify-self:start;max-width:100%;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--soft);text-align:left;font-size:12px}
+    .track-name[aria-pressed="true"] {color:var(--lime);border-color:#445239;background:#252c21}
+    .track-name:hover {color:var(--ink)}
+    .track-rail {position:relative;height:28px}
+    .rail-inner {position:absolute;inset:0 7px}
+    .rail-inner::before {content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#555d53}
+    .hold {position:absolute;right:0;top:calc(50% - 3px);height:7px;background:repeating-linear-gradient(125deg,#434a40 0 1px,var(--panel) 1px 4px);border-right:1px solid #555d53}
+    .key {padding:0;width:13px;height:28px;display:grid;place-items:center;border:0;background:transparent;position:absolute;top:0;transform:translateX(-50%);color:#acb3a6}
+    .key::before {content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 0 2px var(--panel)}
+    .key:hover,.key:focus-visible {color:white;z-index:2}
+    .key[aria-current="true"] {color:var(--lime)}
+    .key[aria-current="true"]::before {width:8px;height:8px}
+    .needle {position:absolute;top:0;bottom:0;width:1px;background:var(--lime);opacity:.68;pointer-events:none}
+    .help {margin-top:12px;color:var(--muted);font-size:12px}
+    .help summary {display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    .help summary::before {content:"+";font:14px var(--mono)}
+    .help[open] summary::before {content:"−"}
+    .help p {line-height:1.9;margin-top:6px}
+    kbd {border:1px solid var(--edge);border-radius:3px;color:var(--soft);padding:1px 4px;font:11px var(--mono)}
+    .sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    [hidden] {display:none!important}
+    @media(max-width:760px) {
+      .shell {padding:0 14px 30px}
+      header {height:52px}
+      .heading {margin:20px 0 15px}
+      .workspace {display:flex;flex-direction:column;gap:10px}
+      .chapters,.stage {width:100%}
+      .chapters {border:0;border-radius:0;background:transparent;padding:0}
+      .chapters h2 {position:absolute;clip-path:inset(100%);width:1px;height:1px;padding:0}
+      #chapters {display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+      .chapter {border:1px solid var(--edge);width:auto;flex-shrink:0;min-height:31px;padding:5px 10px;font-size:13px}
+      .chapter small {display:none}
+      .chapter[aria-current="true"] {box-shadow:none;border-color:#5b6c49}
+      video {max-height:none}
+      .range-row,.track {grid-template-columns:100px minmax(0,1fr);column-gap:6px}
+    }
+    @media(max-width:440px) {
+      .shell {padding-inline:9px}
+      .spec {font-size:10px}
+      .transport {gap:3px;padding:8px}
+      .group {gap:0}
+      .tool {width:29px}
+      .play {min-width:66px;padding:0 7px}
+      #frame-count {font-size:10px;margin-left:2px}
+      .timeline {padding:12px 9px}
+      .timeline-head {align-items:baseline}
+      .track-status {max-width:45%;font-size:10px}
+      .range-row,.track {grid-template-columns:86px minmax(0,1fr)}
+      .track-name {font-size:11px;padding:4px}
+      .rate span {display:none}
+    }
+    @media(max-width:360px) {
+      .transport {flex-wrap:wrap}
+      .divider {display:none}
+      .tool {width:25px}
+      .play {min-width:55px}
+      #frame-count {margin-left:auto}
+      .rate {margin-left:0}
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14m12-14-9 7 9 7z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></symbol>
+    <symbol id="i-prev-key" viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m7-10 5 6-5 6-5-6z"/></symbol>
+    <symbol id="i-next-key" viewBox="0 0 24 24"><path d="m15 8 4 4-4 4M8 6l5 6-5 6-5-6z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  </svg>
+  <div class="shell">
+    <header>
+      <div class="wordmark">WKeyClub<span>Studio</span></div>
+      <a href="runtime-motions.mp4" class="runtime">Runtime motions <svg aria-hidden="true"><use href="#i-link"/></svg></a>
+    </header>
+    <main>
+      <div class="heading"><div><h1>Buddy motion library</h1><p class="source-note">Rendered at 24 fps directly from Blender poses. The release GLBs bake every other frame.</p></div><span id="spec" class="spec"></span></div>
+      <div class="workspace">
+        <nav class="chapters card" aria-label="Mood chapters"><h2>Moods</h2><div id="chapters"></div></nav>
+        <section class="stage" aria-label="Animation inspector">
+          <div class="monitor card">
+            <h2 id="mood-title" class="sr">Animation preview</h2>
+            <div class="screen">
+              <video id="video" src="all-animations.mp4" muted playsinline preload="auto" aria-label="Three buddies performing the selected mood side by side"></video>
+              <p id="issue" role="alert" hidden></p>
+            </div>
+            <div class="transport">
+              <button type="button" id="play" class="play" title="Play or pause (Space)"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+              <div class="group" role="group" aria-label="Frame stepping">
+                <button type="button" id="prev-frame" class="tool" aria-label="Previous frame" title="Previous frame (←)"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+                <button type="button" id="next-frame" class="tool" aria-label="Next frame" title="Next frame (→)"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+              </div>
+              <span class="divider"></span>
+              <div class="group" role="group" aria-label="Authored key stepping">
+                <button type="button" id="prev-key" class="tool" aria-label="Previous authored key" title="Previous authored key (Shift + ←)"><svg aria-hidden="true"><use href="#i-prev-key"/></svg></button>
+                <button type="button" id="next-key" class="tool" aria-label="Next authored key" title="Next authored key (Shift + →)"><svg aria-hidden="true"><use href="#i-next-key"/></svg></button>
+              </div>
+              <output id="frame-count" aria-live="off"></output>
+              <label class="rate"><span>Speed</span><select id="rate" aria-label="Playback speed">
+                <option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="timeline card">
+            <div class="timeline-head"><h2>Authored keys</h2><output id="track-status" class="track-status"></output></div>
+            <div class="range-row"><label for="scrub">Clip frame</label><input id="scrub" type="range" min="1" max="1" value="1" step="1"></div>
+            <div id="tracks"></div>
+            <details class="help"><summary>Keyboard shortcuts</summary><p><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step one frame · <kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> jump to the selected buddy’s keys · <kbd>Home</kbd> <kbd>End</kbd> move to the clip edges. Select a buddy’s name to change tracks.</p></details>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="animation-index.js"></script>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const video = $('video'), play = $('play'), scrub = $('scrub'), rate = $('rate');
+      const tracks = $('tracks'), chapters = $('chapters'), issue = $('issue');
+      function showIssue(message) { issue.textContent = message; issue.hidden = false; }
+      function checkVideo() {
+        if (video.error) showIssue('Open this page with all-animations.mp4 in the same folder.');
+      }
+      video.addEventListener('error', checkVideo);
+      checkVideo();
+      const index = window.BUDDY_ANIMATIONS;
+      if (!index?.clips?.length || !index?.models?.length || !index.fps) {
+        showIssue('Open this page with animation-index.js in the same folder.');
+        document.querySelectorAll('button,select,input').forEach(el => { el.disabled = true; });
+        return;
+      }
+      const {clips, models, fps} = index;
+      const total = clips.at(-1).startFrame + clips.at(-1).frameCount;
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo,n));
+      const title = id => id[0].toUpperCase() + id.slice(1);
+      const percent = (frame, count) => 100 * (frame-1) / Math.max(1,count-1) + '%';
+      const storageKey = 'wkeyclub:motion-viewer:' + location.pathname;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+      let frame = clamp(Number.isInteger(saved.frame) ? saved.frame : 0,0,total-1);
+      let model = models.find(m => m.id === saved.model) || models[0];
+      let chapter = -1, target = null, mediaCallback = 0;
+      const rows = new Map();
+      function persist() {
+        try { localStorage.setItem(storageKey,JSON.stringify({frame,model:model.id,rate:rate.value})); } catch {}
+      }
+      if ([...rate.options].some(o => o.value === saved.rate)) rate.value = saved.rate;
+      video.playbackRate = Number(rate.value);
+      $('spec').textContent = models.length + ' buddies';
+      function button(className, text) {
+        const el = document.createElement('button');
+        el.type = 'button'; el.className = className; el.textContent = text;
+        return el;
+      }
+      const chapterButtons = clips.map((clip, i) => {
+        const el = button('chapter',title(clip.id));
+        const duration = document.createElement('small');
+        duration.textContent = (clip.frameCount/fps).toFixed(1) + 's';
+        el.append(duration);
+        el.addEventListener('click',() => seek(clips[i].startFrame,true));
+        chapters.append(el);
+        return el;
+      });
+      function buildTracks(clip) {
+        tracks.replaceChildren(); rows.clear();
+        for (const m of models) {
+          const keys = [...new Set(clip.keys[m.id] || [])].sort((a,b) => a-b);
+          const track = document.createElement('div'); track.className = 'track';
+          const name = button('track-name',m.label);
+          name.title = 'Select ' + m.label + ' for key stepping';
+          name.ariaLabel = name.title;
+          const rail = document.createElement('div'); rail.className = 'track-rail';
+          const inner = document.createElement('div'); inner.className = 'rail-inner'; rail.append(inner);
+          const end = clip.endFrames[m.id];
+          if (end < clip.frameCount) {
+            const hold = document.createElement('span'); hold.className = 'hold';
+            hold.style.left = percent(end,clip.frameCount);
+            hold.title = 'Final pose held from frame ' + end; inner.append(hold);
+          }
+          const markers = keys.map((k, i) => {
+            const mark = button('key',''); mark.style.left = percent(k,clip.frameCount);
+            const gap = Math.min(k-(keys[i-1]??-Infinity),(keys[i+1]??Infinity)-k);
+            if (Number.isFinite(gap)) mark.style.width = 'min(16px, '+(gap*100/Math.max(1,clip.frameCount-1))+'%)';
+            mark.title = m.label + ' · ' + title(clip.id) + ' · frame ' + k;
+            mark.ariaLabel = mark.title;
+            mark.addEventListener('click',() => { model=m; seek(clip.startFrame+k-1); });
+            inner.append(mark); return mark;
+          });
+          const needle = document.createElement('span'); needle.className = 'needle'; inner.append(needle);
+          name.addEventListener('click',() => {model=m; paint(frame); persist();});
+          track.append(name,rail); tracks.append(track);
+          rows.set(m.id,{name,keys,markers,needle});
+        }
+      }
+      function paint(value) {
+        frame = clamp(value,0,total-1);
+        const next = clips.findLastIndex(c => c.startFrame<=frame);
+        if (next !== chapter) {
+          chapter = next;
+          const clip = clips[chapter];
+          $('mood-title').textContent=title(clip.id); scrub.max = String(clip.frameCount);
+          chapterButtons.forEach((b,i) => b.setAttribute('aria-current',String(i===chapter)));
+          buildTracks(clip);
+        }
+        const clip = clips[chapter], local = frame-clip.startFrame+1;
+        scrub.value = String(local);
+        scrub.setAttribute('aria-valuetext',title(clip.id)+', frame '+local+' of '+clip.frameCount);
+        $('frame-count').textContent = 'Frame ' + local + ' / ' + clip.frameCount;
+        for (const [id,row] of rows) {
+          row.name.setAttribute('aria-pressed',String(id===model.id));
+          row.needle.style.left = percent(local,clip.frameCount);
+          const upcoming = row.keys.findIndex(k => k>=local);
+          row.markers.forEach((mark,i) => {
+            mark.setAttribute('aria-current',String(row.keys[i]===local));
+            mark.tabIndex = i === (upcoming<0 ? row.keys.length-1 : upcoming) ? 0 : -1;
+          });
+        }
+        const keys = rows.get(model.id).keys;
+        const end = clip.endFrames[model.id];
+        $('track-status').textContent = model.label + ' · ' + (local>end ? 'held from ' + end : keys.length+' keys');
+        $('prev-frame').disabled=frame===0; $('next-frame').disabled=frame===total-1;
+        $('prev-key').disabled=!keys.some(k => k<local); $('next-key').disabled=!keys.some(k => k>local);
+      }
+      function applySeek(value) {
+        if (video.readyState >= 1) video.currentTime = Math.min((value+.35)/fps, video.duration-.001);
+      }
+      function seek(value, keepPlaying=false) {
+        const next=clamp(value,0,total-1);
+        if (!keepPlaying) video.pause();
+        target=next; paint(next); applySeek(next); persist();
+      }
+      function jumpKey(direction) {
+        const clip = clips[chapter], local = frame-clip.startFrame+1;
+        const keys = rows.get(model.id).keys;
+        const key = direction>0 ? keys.find(k => k>local) : keys.findLast(k => k<local);
+        if (key !== undefined) seek(clip.startFrame+key-1);
+      }
+      function mediaFrame(time) {
+        if (target!==null || video.paused || video.seeking) return;
+        const next=clamp(Math.floor(time*fps+.0001),0,total-1);
+        if (next!==frame) paint(next);
+      }
+      function startFrames() {
+        if (!video.requestVideoFrameCallback || mediaCallback) return;
+        mediaCallback=video.requestVideoFrameCallback((_,metadata) => {
+          mediaCallback=0; mediaFrame(metadata.mediaTime);
+          if (!video.paused && !video.ended) startFrames();
+        });
+      }
+      function playbackUi() {
+        const active = !video.paused && !video.ended;
+        play.querySelector('span').textContent = active?'Pause':'Play';
+        play.querySelector('use').setAttribute('href',active?'#i-pause':'#i-play');
+        play.setAttribute('aria-label',active?'Pause playback':'Play animations');
+      }
+      function toggle() {
+        if (!video.paused) {video.pause();return;}
+        if (frame===total-1 || video.ended) seek(0);
+        void video.play().catch(err => {if (err.name!=='AbortError') checkVideo();});
+      }
+      play.addEventListener('click',toggle);
+      $('prev-frame').addEventListener('click',() => seek(frame-1));
+      $('next-frame').addEventListener('click',() => seek(frame+1));
+      $('prev-key').addEventListener('click',() => jumpKey(-1));
+      $('next-key').addEventListener('click',() => jumpKey(1));
+      scrub.addEventListener('input',() => seek(clips[chapter].startFrame+Number(scrub.value)-1));
+      rate.addEventListener('change',() => {video.playbackRate=Number(rate.value);persist();});
+      video.addEventListener('play',() => {playbackUi();startFrames();});
+      video.addEventListener('pause',() => {playbackUi();persist();});
+      video.addEventListener('ended',() => {target=null;paint(total-1);playbackUi();persist();});
+      video.addEventListener('seeked',() => {
+        if (target!==null && Math.abs(video.currentTime*fps-target)<1) target=null;
+        if (!video.paused) startFrames();
+      });
+      if (!video.requestVideoFrameCallback) video.addEventListener('timeupdate',() => mediaFrame(video.currentTime));
+      function restore() {if (frame>0 || target!==null) seek(target??frame);}
+      video.addEventListener('loadedmetadata',restore);
+      window.addEventListener('pagehide',persist);
+      document.addEventListener('keydown',event => {
+        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.target.closest('select,input,summary')) return;
+        if (event.key===' ' && event.target.closest('button,a')) return;
+        const clip=clips[chapter];
+        if (event.key===' ') toggle();
+        else if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+          const dir=event.key==='ArrowRight'?1:-1;
+          if (event.shiftKey) jumpKey(dir); else seek(frame+dir);
+        } else if (event.key==='Home') seek(clip.startFrame);
+        else if (event.key==='End') seek(clip.startFrame+clip.frameCount-1);
+        else return;
+        event.preventDefault();
+      });
+      paint(frame); playbackUi();
+      if (video.readyState>=1) restore();
+    })();
+  </script>
+</body>
+</html>

@@ -57,7 +57,8 @@ function disposeScene(root: THREE.Object3D) {
 }
 
 /** The renderer owns one transparent canvas. Application state is sampled once per frame. */
-export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string, read: () => PerformanceState, signal: AbortSignal) {
+export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string, read: () => PerformanceState,
+  signal: AbortSignal, playback: 'live' | 'authored' = 'live') {
   const res = await fetch(manifestUrl, { signal });
   if (!res.ok) throw new Error('Buddy manifest unavailable');
   const m: Manifest = await res.json();
@@ -192,6 +193,34 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     let hasPreviousFrame = false;
     const previousEye = new THREE.Vector3(), eye = new THREE.Vector3(), cueStart = new THREE.Vector3();
     let oldPrimary = '', oldSecondary = '', oldAccessory: string | undefined;
+    function applyAppearance(s: PerformanceState) {
+      if (oldPrimary !== s.color) { primary!.color.set(s.color); oldPrimary = s.color; }
+      if (oldSecondary !== s.accent) { secondary!.color.set(s.accent); oldSecondary = s.accent; }
+      if (oldAccessory !== s.accessory) {
+        for (const { id, node } of accessories) node.visible = s.accessory === id;
+        oldAccessory = s.accessory;
+      }
+    }
+    function renderScene() {
+      gel?.beforeDraw(draw, scene, camera);
+      draw.render(scene, camera);
+    }
+    signal.addEventListener('abort', dispose, { once: true });
+    if (playback === 'authored') {
+      // Exact, order-independent review of the body tracks with the overlay's materials and camera.
+      return function samplePose(mood: BuddyMood, seconds: number) {
+        const action = actions.get(mood)!;
+        if (previousMood !== mood) {
+          mixer.stopAllAction();
+          action.reset().setEffectiveWeight(1).play();
+          previousMood = mood;
+        }
+        action.time = THREE.MathUtils.clamp(seconds, 0, action.getClip().duration);
+        mixer.update(0);
+        applyAppearance(read());
+        renderScene();
+      };
+    }
     function frame(now: number) {
       const s = read();
       const dt = Math.min(.08, Math.max(0, (now-last)/1000));
@@ -231,15 +260,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       const aperture = s.talking ? .5+.5*Math.sin(t*28+.55*Math.sin(t*13)) : s.mood === 'surprised' ? .72 : 0;
       if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - aperture*m.studio.jawDrop;
       else mouth.scale.y = s.talking ? .75 + 1.2*aperture : s.mood === 'surprised' ? 1.8 : 1;
-      if (oldPrimary !== s.color) { primary!.color.set(s.color); oldPrimary = s.color; }
-      if (oldSecondary !== s.accent) { secondary!.color.set(s.accent); oldSecondary = s.accent; }
-      if (oldAccessory !== s.accessory) {
-        for (const { id, node } of accessories) node.visible = s.accessory === id;
-        oldAccessory = s.accessory;
-      }
+      applyAppearance(s);
       springs?.step(aim,dt,impulse);
-      gel?.beforeDraw(draw, scene, camera);
-      draw.render(scene, camera);
+      renderScene();
       // Track an actual rendered landmark in CSS pixels for receipt-to-motion measurements.
       irises[0].node.getWorldPosition(eye).project(camera);
       eye.set(eye.x * canvas.clientWidth / 2, eye.y * canvas.clientHeight / 2, 0);
@@ -259,7 +282,6 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       raf = requestAnimationFrame(frame);
     }
     frame(performance.now());
-    signal.addEventListener('abort', dispose, { once:true });
   } catch (error) {
     dispose();
     throw error;
