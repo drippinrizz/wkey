@@ -69,7 +69,7 @@ export function BuddyHero() {
               for your stream
             </p>
             <p className="mt-5 max-w-xl text-[19px] font-medium leading-snug xl:text-[21px]">
-              It sits in the corner of your stream, watches your chat, hears your mic, and <em>reacts</em> — poses, particles, sleep, chaos — with an AI mouth on it. Your chat will talk to it more than to you.
+              It hangs out in the corner of your stream, watches your game and your chat, and reacts to whatever happens. It&rsquo;s just a buddy.
             </p>
 
             <label className="mt-8 block w-full sm:max-w-[18rem]">
@@ -86,7 +86,7 @@ export function BuddyHero() {
                   className="h-full w-full bg-transparent text-[20px] font-semibold text-[#111110] outline-none placeholder:text-[#111110]/35"
                 />
               </span>
-              <span className="mt-2 block text-[13px] text-[#111110]/70">Then say its name in the demo chat. It answers to it.</span>
+              <span className="mt-2 block text-[13px] text-[#111110]/70">Say its name in the demo chat. It answers.</span>
             </label>
 
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-auto lg:pt-10">
