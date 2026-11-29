@@ -5,6 +5,7 @@ import { BUDDY_ACCESSORIES, BUDDY_BODIES, BUDDY_MOODS, BuddyConfig } from '@/lib
 import { acceptsCue, cameraCue, CamInput, noticeCue } from '@/lib/buddy/signals';
 import { parseTwitchNotice } from '@/lib/buddy/twitch';
 import { parseSourcePointer, pointerInCanvas } from '@/lib/buddy/pointer';
+import { rendererRetryDelay, RENDERER_RETRY_MS } from '@/components/buddy/model-rig';
 import { typedJawOpening } from '@/lib/buddy/articulation';
 import { createGelFlow, type FlowBounds } from '@/lib/buddy/gel-flow';
 
@@ -112,6 +113,18 @@ describe('live signal contract', () => {
     for (const value of [null,{}, {u:0,v:Infinity},{u:'1',v:1},{active:false,u:0,v:0}]) {
       expect(parseSourcePointer(value)).toBeUndefined();
     }
+  });
+  it('accepts the OBS payload when it arrives as a raw JSON string', () => {
+    expect(parseSourcePointer('{"u":0.25,"v":0.75}')).toEqual({u:0.25,v:0.75});
+    expect(parseSourcePointer('{"active":false,"u":0,"v":0}')).toBeUndefined();
+    for (const value of ['', 'not json', '"0.5"', '{"u":1}']) {
+      expect(parseSourcePointer(value)).toBeUndefined();
+    }
+  });
+  it('backs the 3D renderer retries off and keeps retrying at the slowest pace', () => {
+    expect(rendererRetryDelay(1)).toBe(RENDERER_RETRY_MS[0]);
+    expect(rendererRetryDelay(2)).toBe(RENDERER_RETRY_MS[1]);
+    expect(rendererRetryDelay(99)).toBe(RENDERER_RETRY_MS[RENDERER_RETRY_MS.length - 1]);
   });
   it('accepts native screen observations and bounds the action scale', () => {
     const observation = {kind:'screen',start:12,end:18,action:3,text:'Round won',game:'Valorant'};

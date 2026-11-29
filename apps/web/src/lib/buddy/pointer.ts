@@ -4,6 +4,14 @@ export interface SourcePointer {
 }
 
 export function parseSourcePointer(detail: unknown): SourcePointer | undefined {
+  // obs-browser's javascript_event hands some OBS versions the payload as a raw JSON string
+  if (typeof detail === 'string') {
+    try {
+      detail = JSON.parse(detail);
+    } catch {
+      return;
+    }
+  }
   if (!detail || typeof detail !== 'object' || ('active' in detail && detail.active === false)) return;
   if (!('u' in detail && 'v' in detail)) return;
   const { u, v } = detail;
