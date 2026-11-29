@@ -102,7 +102,6 @@ export function BuddyHero() {
 
           <div className="lg:col-span-7">
             <div className="rounded-[14px] bg-[#111110] p-5 text-bone shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)] sm:p-7">
-              <p className="mb-2 text-center text-[13px] font-semibold uppercase tracking-wide text-mute">Live demo — this is the actual rig</p>
               <LandingDemo buddyName={buddyName} />
             </div>
           </div>
