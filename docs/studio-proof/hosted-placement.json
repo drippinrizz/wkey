@@ -1,0 +1,105 @@
+{
+  "environment": {
+    "routes": [
+      "/buddy/motion",
+      "/s/<token>"
+    ],
+    "mode": "Local production Next build and isolated PostgreSQL",
+    "twitchConnected": false,
+    "aiEnabled": false,
+    "cam": "Authenticated synthetic HUD-only observation; live HTTP and PostgreSQL-backed SSE transport.",
+    "browser": "Chrome 158.0.8127.37"
+  },
+  "motionStudio": {
+    "status": 200,
+    "models": [
+      {
+        "model": "gelatinous-slime",
+        "visiblePixels": 16430
+      },
+      {
+        "model": "wireclip",
+        "visiblePixels": 18190
+      },
+      {
+        "model": "paperbag",
+        "visiblePixels": 116425
+      }
+    ],
+    "puppeteerHand": {
+      "checkedByDefault": false,
+      "sameCanvasAcrossToggles": true,
+      "canvasPx": [
+        533,
+        533
+      ],
+      "newOpaquePixelsBelow65Percent": 4353,
+      "handOnAlphaBounds": [
+        141,
+        41,
+        413,
+        532
+      ],
+      "offAgainRecoveredTransparentPixels": 4353
+    }
+  },
+  "hosted": {
+    "status": 200,
+    "publishedHand": [
+      false,
+      true,
+      false
+    ],
+    "models": [
+      "paperbag",
+      "wireclip",
+      "gelatinous-slime"
+    ],
+    "singlePageNavigation": true,
+    "handSameCanvas": true,
+    "handOnAdditionalOpaquePixelsBelow65Percent": 5388,
+    "handOffRecoveredTransparentPixels": 5434,
+    "camPostStatus": 202,
+    "sseReceived": true,
+    "sseConnectionStatus": [
+      200
+    ],
+    "sseAction": 0,
+    "hudBoxes": 2,
+    "requestFields": [
+      "id",
+      "hud"
+    ],
+    "sseReceiptTimestampMatchedPost": true,
+    "paidBrainRequestCount": 0,
+    "typedCharactersBeforeAndAfterMove": [
+      5,
+      62
+    ],
+    "bodyCentroidNormalizedBeforeAndAfter": [
+      [
+        0.1732,
+        0.8632
+      ],
+      [
+        0.1803,
+        0.2474
+      ]
+    ],
+    "bubbleSideBeforeAndAfter": [
+      "above",
+      "below"
+    ],
+    "bubbleTopNormalizedBeforeAndAfter": [
+      0.5965,
+      0.3279
+    ],
+    "tailXNormalizedBeforeAndAfter": [
+      0.1693,
+      0.1948
+    ],
+    "msFromPostReceiptToRenderedUpperThird": 1855,
+    "sameCanvasDuringHudAndSpeech": true
+  },
+  "pageErrors": []
+}

@@ -22,6 +22,7 @@ These are captures of the browser assets used by the overlay. The slime deforms 
 | Speech, blink, gaze, recolors and five fitted accessories per rig | [Face and color sheet](./controls.jpg) · [Accessory sheet](./accessories.jpg) · [Pixel checks](./control-checks.json) |
 | Stream inputs and renderer controls | [Overlay contract](../BUDDY-PERFORMANCE.md) |
 | Three swaps on one hosted URL, talking through a gameplay turn and continued movement in sleep | [Hosted browser check](./hosted-check.json) |
+| Saved puppeteer switch, in-flight speech and a HUD-only change through the signed HTTP endpoint and live SSE feed | [Hosted placement check with scripted HUD input](./hosted-placement.json) |
 | Following the desktop mouse outside the OBS source on Windows | [Paperclip gaze comparison](./cursor-gaze.jpg) · [Native cursor measurements](./cursor-check.json) |
 
 ## OBS recordings
