@@ -22,14 +22,14 @@ const BURST_GLYPHS: Record<Burst['kind'], string[]> = {
 };
 
 /** The mark (landing box), in percent of the stage: left, bottom, width. The stage is 4:3. */
-const MARK = { left: 15, bottom: 4, width: 54 };
+const MARK = { left: 10, bottom: 3, width: 64 };
 /** Queue slots (center x, center y) in percent of the stage: the front of the line first. */
 const SLOTS = [
-  { x: 74, y: 14 },
-  { x: 86, y: 14 },
+  { x: 83, y: 13 },
+  { x: 93, y: 13 },
 ];
-/** Queue poster size in percent of stage width: the flyer's starting scale (0.16) times the mark. */
-const QUEUE_W = MARK.width * 0.16;
+/** Queue poster size in percent of stage width. */
+const QUEUE_W = 9;
 
 /** Where the front queue slot sits, as a translate in percent of the flyer's own box. */
 function queueOffset() {

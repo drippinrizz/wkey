@@ -39,20 +39,27 @@ export function runwayAt(ms: number): { phase: RunwayPhase; mood: BuddyMood } {
   return { phase: 'exit', mood: 'happy' };
 }
 
+/** How much of the full fly-in the runway actually plays: 0.1 = a tenth of the travel, scale and turn. */
+export const RUNWAY_MOTION = 0.1;
+
 /**
  * Keyframes for the flyer, positioned on its mark (the landing box). Translations are in percent of
- * the flyer's own box, so `queue` is where the first queue slot sits relative to the mark.
+ * the flyer's own box, so `queue` is where the first queue slot sits relative to the mark. Every move
+ * is scaled by `motion`, so at 0.1 the buddy only nudges in from the queue's direction and settles.
  */
-export function runwayKeyframes(queue: { x: number; y: number }): Keyframe[] {
+export function runwayKeyframes(queue: { x: number; y: number }, motion: number = RUNWAY_MOTION): Keyframe[] {
   const at = (ms: number) => ms / RUNWAY_MS;
+  const r = (v: number) => Math.round(v * 100) / 100;
+  const pose = (x: number, y: number, scale: number, turn: number) =>
+    `translate(${r(x * motion)}%, ${r(y * motion)}%) scale(${r(1 - (1 - scale) * motion)}) rotateY(${r(turn * motion)}deg)`;
   return [
-    { offset: 0, transform: `translate(${queue.x}%, ${queue.y}%) scale(0.16) rotateY(-42deg)`, opacity: 1, easing: 'cubic-bezier(0.12, 0.8, 0.22, 1)' },
-    // quick pull: most of the distance, fast
-    { offset: at(RUNWAY.pullMs), transform: `translate(${queue.x * 0.42}%, ${queue.y * 0.4}%) scale(0.62) rotateY(-30deg)`, opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.25, 1)' },
-    // slow drive into the mark, turning into perspective
+    { offset: 0, transform: pose(queue.x, queue.y, 0.16, -42), opacity: 0, easing: 'cubic-bezier(0.12, 0.8, 0.22, 1)' },
+    // quick pull
+    { offset: at(RUNWAY.pullMs), transform: pose(queue.x * 0.42, queue.y * 0.4, 0.62, -30), opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.25, 1)' },
+    // slow drive onto the mark
     { offset: at(LANDED_MS), transform: 'translate(0%, 0%) scale(1) rotateY(0deg)', opacity: 1, easing: 'linear' },
-    { offset: at(EXIT_START_MS), transform: 'translate(-3%, 0%) scale(1) rotateY(4deg)', opacity: 1, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
+    { offset: at(EXIT_START_MS), transform: pose(-3, 0, 1, 4), opacity: 1, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
     // quick pull off stage left
-    { offset: 1, transform: 'translate(-135%, 6%) scale(0.82) rotateY(38deg)', opacity: 0 },
+    { offset: 1, transform: pose(-135, 6, 0.82, 38), opacity: 0 },
   ];
 }

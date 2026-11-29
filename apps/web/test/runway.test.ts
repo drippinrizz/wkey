@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXIT_START_MS, LANDED_MS, RUNWAY, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
+import { EXIT_START_MS, LANDED_MS, RUNWAY, RUNWAY_MOTION, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
 
 describe('homepage buddy runway', () => {
   it('pulls fast, drives slow, performs, then exits', () => {
@@ -12,17 +12,20 @@ describe('homepage buddy runway', () => {
     expect(runwayAt(RUNWAY_MS - 1).phase).toBe('exit');
   });
 
-  it('keyframes start on the queue slot, land unscaled on the mark, and leave stage left', () => {
-    const frames = runwayKeyframes({ x: 60, y: -64 });
-    const offsets = frames.map((f) => f.offset as number);
+  it('keyframes play only a tenth of the fly-in by default and land unscaled on the mark', () => {
+    const full = runwayKeyframes({ x: 60, y: -64 }, 1);
+    const offsets = full.map((f) => f.offset as number);
     expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
     expect(offsets[0]).toBe(0);
     expect(offsets[offsets.length - 1]).toBe(1);
-    expect(frames[0].transform).toContain('translate(60%, -64%)');
-    expect(frames[0].transform).toContain('scale(0.16)');
-    const landed = frames.find((f) => f.offset === LANDED_MS / RUNWAY_MS);
-    expect(landed?.transform).toBe('translate(0%, 0%) scale(1) rotateY(0deg)');
-    expect(frames[frames.length - 1].transform).toMatch(/^translate\(-1\d\d%/);
-    expect(frames[frames.length - 1].opacity).toBe(0);
+    expect(full[0].transform).toBe('translate(60%, -64%) scale(0.16) rotateY(-42deg)');
+
+    const subtle = runwayKeyframes({ x: 60, y: -64 });
+    expect(RUNWAY_MOTION).toBe(0.1);
+    expect(subtle[0].transform).toBe('translate(6%, -6.4%) scale(0.92) rotateY(-4.2deg)');
+    expect(subtle.find((f) => f.offset === LANDED_MS / RUNWAY_MS)?.transform).toBe('translate(0%, 0%) scale(1) rotateY(0deg)');
+    expect(subtle[subtle.length - 1].transform).toBe('translate(-13.5%, 0.6%) scale(0.98) rotateY(3.8deg)');
+    expect(subtle[0].opacity).toBe(0);
+    expect(subtle[subtle.length - 1].opacity).toBe(0);
   });
 });
