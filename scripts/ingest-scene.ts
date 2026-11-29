@@ -1,23 +1,30 @@
 /**
- * Ingests a rendered/photographic scene plate into the template sample set.
+ * Ingests a generated scene plate into the template assets.
  *
- *   npx tsx scripts/ingest-scene.ts <input-image> <output-name> [--grade cyberpunk]
+ *   npx tsx scripts/ingest-scene.ts <input-image> <output-name> [--grade cyberpunk] [--dir plates]
  *
  * - center-crops to 16:9, resizes to 1920x1080
  * - optional palette grade so the plate sits with a style's colors
- * - writes apps/web/public/template-assets/samples/<output-name>.webp
+ * - writes apps/web/public/template-assets/<dir>/<output-name>.webp (dir defaults to samples;
+ *   concept art plates from docs/ART-DIRECTION.md go in plates)
  */
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = path.resolve(import.meta.dirname, '../apps/web/public/template-assets/samples');
 const [input, name, ...rest] = process.argv.slice(2);
 if (!input || !name) {
-  console.error('usage: npx tsx scripts/ingest-scene.ts <input-image> <output-name> [--grade cyberpunk]');
+  console.error('usage: npx tsx scripts/ingest-scene.ts <input-image> <output-name> [--grade cyberpunk] [--dir plates]');
   process.exit(1);
 }
-const grade = rest[rest.indexOf('--grade') + 1];
+const flag = (k: string) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : undefined);
+const grade = flag('--grade');
+const dir = flag('--dir') ?? 'samples';
+if (!/^[a-z0-9-]+$/.test(dir)) {
+  console.error(`--dir must be a plain folder name, got "${dir}"`);
+  process.exit(1);
+}
+const OUT = path.resolve(import.meta.dirname, '../apps/web/public/template-assets', dir);
 
 const W = 1920;
 const H = 1080;

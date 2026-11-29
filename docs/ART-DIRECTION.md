@@ -45,6 +45,27 @@ Rules for new concepts:
 5. In-game overlays stay at the edges and stay quiet. The scene work lives on screens the game
    does not: Starting Soon, BRB, Intermission, Ending, Offline.
 
+## Scene art is generated, never drawn
+
+The scene is a generated raster plate. It is never assembled from template primitives. A felt
+ghost made of rounded rectangles, dashed strokes and radial glow discs is the convergent generic
+look this document exists to kill, so that approach is banned for scene artwork.
+
+The template layer does only what code is good at, on top of the plate:
+
+- live text set into a blank sign, label or patch that the plate leaves empty
+- widgets (countdown, socials rotator, clock) in the same hand as the sign
+- per-screen plate swaps through the `screen` select's `optionPresets` (BRB can use an
+  "away" plate of the same room)
+
+Kit primitives (`rect`, `ellipse`, `blob`, `vec`) are allowed only as invisible plumbing:
+readability washes and guides. Nothing a viewer would read as an object.
+
+Plates are always text-free. Text baked into a plate cannot change per screen or carry the
+buyer's name, so every plate prompt asks for blank signs and ends with the no-text line below.
+A plate is generated at 1536 × 1024 or larger, center-cropped to 16:9 and ingested with
+`scripts/ingest-scene.ts` into `apps/web/public/template-assets/plates/`.
+
 ## Prompting rules
 
 Write prompts like an animation creative director briefing a small studio, not like a render farm.
@@ -180,6 +201,59 @@ Sports / studious, competitive / chalkboard and technical pencil / kinetic diagr
 > projector beam. Blackboard green, chalk white and one taped-up red string accent. Serious about
 > craft, quiet about it. No neon, no holograms, no esports hexagons, no 3D rendering, no glow.
 
+## Plate prompts (text-free)
+
+The first five concepts were proven by hand-generated references (Cam, 2026-11-28). These are
+the production prompts for their text-free plates. Each prompt ends with the same no-text line:
+
+> Absolutely no text, letters, numbers, logos or writing anywhere in the image. Every sign,
+> label, tag and paper is blank.
+
+**Fireplace Ghost.** A handmade stop-motion miniature living room at night, built from felt,
+burlap, knitted yarn and corrugated cardboard, every surface showing fibers, stitches and cut
+edges. A small sheet ghost with two round black felt eyes sits on a patched rust-red couch,
+wrapped in a chunky grey knitted blanket. A felt puppy sleeps curled beside it. A cardboard
+fireplace on the right holds a warm fire. A rainy window with a cardboard city silhouette, a
+crooked bookshelf, a felt mug with a little steam on a cardboard side table, a yarn basket with
+knitting needles in the foreground. On the wall at upper left, a large blank torn-paper sign
+held up with tape, edged with a red running stitch, and a small blank paper tag hanging on
+string below it. Warm firelight against cool blue-grey shadows, shallow miniature depth of
+field. Comforting and slightly ridiculous. No glossy rendering, no photorealistic humans.
+
+**Technical Difficulties.** A late-night cable TV bumper in rough pencil-and-ink cel animation
+style on aged paper: an original grumpy anthropomorphic CRT television with stubby cartoon
+arms, eyes half-closed, trying to fix its own antenna with a wrench while one of its knobs
+has rolled away across a cracked tile floor. Peeling olive green wall, a wall outlet, worn
+baseboard. On the upper right of the wall, a large blank torn cream paper sign taped up at
+the corners with orange misregistered edges, and a smaller blank paper strip below it.
+Muted cream, olive and burnt orange, misregistered printing, analog wear. Deadpan comedy.
+No clean vector lines, no modern gradients.
+
+**The Aquarium.** Authentic pixel art, limited 32-color palette: the inside of an underwater
+convenience store at night. A bored fish cashier in a paper hat reads a newspaper behind a
+checkered counter with a pink cash register and a banana. Shelves of jars on the left. Through
+the big window on the right, a huge pink jellyfish drifts past kelp. A small fish waits at a
+velvet rope. Bubbles rise. Hanging from chains at upper left, a large blank pink-framed sign
+board with an empty dark panel. Teal, pink and acid green. No gradients, no smooth vector
+rendering, no bloom.
+
+**Motel After Midnight.** Flat, imperfect hand-inked illustration with risograph texture: the
+outside of a cheap Florida motel at 2 AM in pouring rain. Peeling coral stucco wall, a window
+air conditioner dripping into a puddle, a pink plastic flamingo with a deadpan face, turquoise
+door 103, a lit window with a palm shadow. A tired little hatchback parked with its headlights
+on. A palm tree. A large blank vintage roadside motel sign with a rounded cream panel, a
+turquoise frame and a pink arrow, plus a small blank cream plate hanging beneath it. Chain-link
+fence with a plastic bag caught on it. Peach, burgundy, turquoise and night blue. Dry humor,
+mundane composition. No photorealism, no heroic lighting, no glossy rendering.
+
+**Ranked Ritual.** Experimental Swiss graphic design meets underground skate zine collage: a
+grainy black and white halftone photo of a sprinter mid-stride, torn out and pasted on the left
+on cream newsprint, with fluorescent acid-green torn shapes, hand-cut arrows and a hazard-stripe
+band along the bottom. A large blank torn cream paper area across the center right for a
+headline, a small blank torn ticket stub pinned at upper right, and a blank torn paper strip
+across the lower middle. Photocopy grain, folds, tape, misregistration. Black, cream and one
+fluorescent green. No neon glow, no hexagons, no metallic bevels.
+
 ## Adapting a concept to each product
 
 The scene is the Starting Soon screen. Every other product is a variation inside the same world:
@@ -200,13 +274,11 @@ The scene is the Starting Soon screen. Every other product is a variation inside
 
 ## Pipeline
 
-- Generated stills and loop frames are ingested with `npx tsx scripts/ingest-scene.ts <file> <name>`
-  into `apps/web/public/template-assets/samples/`. Add a `--grade <style>` pass when a plate must
-  sit with a concept's palette (extend the grade list in the script per concept).
-- Motion that generation cannot carry (stepped stop-motion, kinetic type, chalk draw-on) is an
-  `effect` layer: browser runtime in `apps/web/src/lib/effects/` plus a static fallback in
-  `packages/renderer/src/effects.ts` (see docs/TEMPLATES.md section 6). `paper-crumple` is the
-  existing model for the stop-motion family.
+- Plates are ingested with `npx tsx scripts/ingest-scene.ts <file> <name>` and referenced from
+  `/template-assets/plates/`.
+- Motion comes from the art, not from code-drawn props: generated video loops of the plate
+  (fire, rain, a tail) are the target. Until the template schema carries a video layer, plates
+  ship as stills with live text and widgets.
 - Previews stop being gamertag-first. The storefront preview is the scene doing its thing, with the
   creator's name present but not the subject. Regenerate with `npx tsx scripts/render-previews.ts`
   after each concept lands.
