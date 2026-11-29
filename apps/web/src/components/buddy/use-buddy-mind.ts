@@ -9,6 +9,7 @@ import type { BuddyMood, BuddyQuip } from '@/lib/buddy/schema';
 import { type ChatLine, type Reflex, cleanForBubble, energyOf, isNoise, mayQuip, reflexFor, shouldSleep } from '@/lib/buddy/reactions';
 import { acceptsCue, cameraCue, noticeCue, type Cue, type Signal } from '@/lib/buddy/signals';
 import type { PerformanceState } from '@/lib/buddy/player';
+import { createCornerPlanner, type HomeCorner } from '@/lib/buddy/placement';
 
 export interface Burst {
   id: number;
@@ -30,12 +31,14 @@ export interface BuddyMindState {
   energy: number;
   asleep: boolean;
   gaze: PerformanceState['gaze'];
+  homeCorner?: HomeCorner;
   cue?: PerformanceState['cue'];
 }
 
 export type QuipTrigger = 'chat' | 'mention' | 'streamer';
 
 export interface BuddyMindOptions {
+  preferredCorner?: HomeCorner;
   buddyName: string;
   brainEnabled: boolean;
   quipsPerHour: number;
@@ -47,6 +50,13 @@ const TYPE_MS = 34;
 const MENTION_GAP_MS = 12_000;
 
 export function useBuddyMind(opts: BuddyMindOptions) {
+  const preferred = opts.preferredCorner ?? 'bottom-left';
+  const [homeCorner,setHomeCorner] = useState(preferred);
+  const planner = useRef(createCornerPlanner(preferred));
+  useEffect(() => {
+    planner.current = createCornerPlanner(preferred);
+    setHomeCorner(preferred);
+  }, [preferred]);
   const [mood, setMood] = useState<BuddyMood>('idle');
   const [bubble, setBubble] = useState<BubbleState | null>(null);
   const [energy, setEnergy] = useState(0.2);
@@ -169,13 +179,17 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     [wake, perform, askBrain],
   );
 
-  const onSignal = useCallback((signal: Signal) => {
+  const onSignal = useCallback((signal: Signal, viewport?: {width:number; height:number}) => {
     const key = signal.source + ':' + signal.id;
     if (recent.current.has(key)) return;
     recent.current.add(key);
     if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt };
     if (signal.source === 'twitch' && 'line' in signal) { onChat(signal.line, receipt); return; }
+    if (signal.source === 'cam' && signal.observation.hud) {
+      setHomeCorner(planner.current.observe(signal.observation.hud, signal.receivedAt,
+        viewport?.width ?? window.innerWidth, viewport?.height ?? window.innerHeight));
+    }
     const next = signal.source === 'cam' ? cameraCue(signal.observation.action) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
   }, [onChat, perform, wake]);
@@ -222,6 +236,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     energy,
     asleep,
     gaze,
+    homeCorner,
     cue,
   };
   return { state, bursts, onChat, onSignal, onHeard, speak, fireBurst };

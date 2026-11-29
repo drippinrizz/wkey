@@ -1,6 +1,6 @@
 # Living buddy contract · v1
 
-Add **one Browser source** in OBS using the builder’s existing `/s/<token>` URL. Set it to **640 × 720 at 60 fps**. The page composites a transparent model, the existing typewriter bubble, particles and the name tag. The owner’s saved channel, look and voice budget continue to apply.
+Add **one Browser source** at 60 fps using the builder’s existing `/s/<token>` URL. For a jelly that can relocate around the game HUD, match the source to the OBS base canvas (for example 1920 × 1080) and choose **Transform → Fit to Screen**. A 640 × 720 source gives the character that rectangle to move in. The bag and paperclip use that portrait size by default.
 
 ### Signals in
 
@@ -23,6 +23,10 @@ The CPU model can send just `{"id":"frame42","action":3}`. Map its trained label
 
 The API uses PostgreSQL LISTEN/NOTIFY on a session connection. Both inputs share one SSE feed. Reconnecting resumes live activity. The app remembers the last 512 IDs and gives decisive CAM cues precedence over notices, active gameplay, ordinary reflexes and glances. Equal-priority bursts leave the current performance time to finish. Only existing brain requests enter the paid quip path.
 
+**HUD placement** accepts up to 12 occupied rectangles in `observation.hud` or a compact update such as `{"id":"hud:7","hud":[{"x":0.04,"y":0.83,"w":0.12,"h":0.10,"confidence":0.9,"label":"health"}]}`. Coordinates are fractions of the whole game frame from its upper-left corner. Confidence and label are optional. Send the current set, including an empty array when the HUD clears. A high-confidence obstruction can send the jelly to a clear corner immediately. Moderate evidence needs two readings and a three-second cooldown prevents corner switching during flicker. A clear frame lets it stay put. Layout can change while a reaction or line is in progress.
+
+ChatClipThat’s existing screen classifier reports action and scene text. A model that localizes HUD elements can provide these rectangles directly. For a CPU-only alternative, install `opencv-python` and `numpy` and run `python scripts/cam_hud.py --camera 0 --publish` with the same private connection and a game-only video feed. It samples persistent edges against moving scenery at 4 Hz and publishes the complete HUD reading once a second. It can miss translucent or animated HUDs. To inspect recorded video locally, run `python scripts/cam_hud.py --video game.mp4`. [Replay check](studio-proof/hud-cpu-check.json)
+
 ### Animation state out
 
 | Field | Meaning |
@@ -31,15 +35,18 @@ The API uses PostgreSQL LISTEN/NOTIFY on a session connection. Both inputs share
 | `talking`, `blink`, `gaze` | Boolean mouth activity follows the bubble’s typing interval. Optional eyelid closure runs from 0 to 1, with automatic blinking when omitted. Gaze aims at `viewer`, `chat` or `gameplay`. All three layer over the body clip. |
 | `energy` | 0–1 chat activity changes quiet motion speed and amplitude. Awake buddies occasionally look into the game during quiet stretches. Four quiet minutes lead to looping sleep. |
 | `gameplaySide` | The owner chooses `left` or `right` according to the source’s placement in OBS. When watching gameplay, the eyes lead and the whole rig turns 180° through the chosen side, holding its back toward the viewer. Chat draws a shorter glance the other way. |
-| `pointer` | Optional viewport-relative `{u,v}` from the local OBS script. Values outside 0–1 mean the cursor is outside the source rectangle. Awake buddies follow it when facing the viewer. Twitch and CAM attention take priority. |
+| `pointer`, `homeCorner` | Optional viewport-relative `{u,v}`. The jelly ducks and spreads away from a nearby cursor, holds while it stays close, and springs back when it leaves. Its home is `bottom-left`, `bottom-right`, `top-left` or `top-right`. The other buddies track the cursor with their eyes when facing the viewer. |
 | `color`, `accent`, `accessory` | Two independent hex material colors and one fitted accessory ID or `none`. The eye whites, pupils, highlights and mouth use fixed materials. |
 | `cue` | Optional `{id, source, receivedAt}` telemetry. The canvas emits `buddy:frame` after rendering at least one CSS pixel of iris-landmark displacement from the frame before the cue. Compare on synchronized clocks. |
+| `puppeteerHand` | Optional boolean in the saved look. Shows the human hand inside the paper bag and widens the framing to include the wrist. Defaults off. It can be worn with every accessory. |
 
 ### Models and accessories
 
 Add a self-contained GLB and a version-1 manifest under [public/buddies](../apps/web/public/buddies). Register its label and manifest filename in `catalog.json`. Existing body IDs resolve through aliases. The manifest names each clip and its loop flag, two materials, the aim/mouth/lid/iris nodes, accessory node/anchor pairs, orthographic height and vertical center. Controls use glTF Y-up, +Z toward the viewer, local X for horizontal pupil travel and local Y for mouth opening and eyelid scale. Keep live face controls at unit rest scale.
 
-The catalog supplies the loading poster, accent colors and optional `stageArea: "source"`, which gives the liquid the entire OBS viewport. Its particle cross-section exchanges mass and responds to a held pointer and the source boundaries. The surface shader measures front-to-back depth and computes moving refracted light and reflections. The live reach extends an additional wet lobe. The `studio` block sets the camera and face travel. Optional `springs` entries specify each secondary bone, frequency, damping ratio and response gain.
+The catalog supplies the poster, accent colors and optional `stageArea: "source"`. The gel skin redistributes mass under a nearby cursor. Its shader uses front and rear surfaces to refract the studio lighting. OBS composites the transparent result over gameplay. The `studio` block sets framing and face travel. Optional `springs` entries set secondary bone motion.
+
+`speechAnchors.crown` and `speechAnchors.base` name animated rig sockets. Every draw projects these points through the model’s camera and liquid deformation. The bubble tail follows the upper socket or flips to the lower one near the top of the source. A bag’s optional `puppeteer` block names its skinned hand mesh and alternate framing. Set `puppeteer: true` on its catalog entry to enable the builder and motion-studio toggle.
 
 Paper puppets can declare `face.hinges` with upper and lower jaw angles, eyelid travel and an optional gaze orbit in radians. These controls sit beneath the authored expression controls so the jaw can speak through an existing gesture, and a blink can complete a half-closed eyelid. `speechOpen` runs from 0 to 1 as the bubble types. A vowel opens the jaw, and a lip closure such as P or B brings it back toward its resting pose. The studio uses an optional `take` number to replay a performance on demand.
 

@@ -17,6 +17,8 @@ def publish(observation, event_id, connection):
     payload = {"id": event_id}
     if isinstance(observation, Integral) and not isinstance(observation, bool):
         payload["action"] = int(observation)
+    elif isinstance(observation, dict) and "kind" not in observation:
+        payload.update({k: observation[k] for k in ("action", "hud") if k in observation})
     else:
         payload["observation"] = observation
     body = json.dumps(payload).encode()
@@ -40,8 +42,6 @@ if __name__ == "__main__":
             if isinstance(row, dict):
                 event_id = row.get("id", event_id)
                 reading = row.get("observation", row)
-                if "kind" not in reading:
-                    reading = reading["action"]
             elif type(row) is int:
                 reading = row
             else:

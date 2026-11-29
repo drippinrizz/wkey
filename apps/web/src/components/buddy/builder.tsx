@@ -19,6 +19,7 @@ import {
   type OwnerBuddy,
 } from '@/lib/buddy/schema';
 import { BuddyStage } from './stage';
+import { homeForGameplay } from '@/lib/buddy/placement';
 import { useBuddyMind } from './use-buddy-mind';
 import { ColorField, Range, Section, Segmented, Toggle } from './controls';
 
@@ -98,6 +99,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
 
   // demo mind: reflexes are identical to the stream; the brain is simulated for free
   const mind = useBuddyMind({
+    preferredCorner: homeForGameplay(config.gameplaySide),
     buddyName: config.buddyName,
     brainEnabled: false,
     quipsPerHour: config.quipsPerHour,
@@ -282,6 +284,8 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
             <ColorField label="Accent" value={config.look.accent} onChange={(accent) => setLook({ accent: accent.slice(0, 7) })} />
           </div>
           <Segmented label="Accessory" value={config.look.accessory} onChange={(accessory) => setLook({ accessory })} options={BUDDY_ACCESSORIES.map((a) => ({ value: a.value, label: a.label }))} />
+          {modelFor(config.look.body)?.puppeteer &&
+            <Toggle label="Puppeteer’s hand" checked={!!config.look.puppeteerHand} onChange={puppeteerHand=>setLook({puppeteerHand})} hint="Show the wrist and hand operating the paper bag from underneath." />}
         </Section>
 
         <Section title="What it watches">
@@ -348,8 +352,13 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           </div>
           <ol className="list-decimal space-y-1 pl-5 text-[13px] text-bone-2">
             <li>In OBS, add a <span className="font-semibold">Browser</span> source to your scene.</li>
-            <li>Paste the URL. Set the size to {BUDDY_SIZE.width} × {BUDDY_SIZE.height}.</li>
-            <li>Drop it in a corner. Done — it reacts on its own.</li>
+            {modelFor(config.look.body)?.stageArea==='source' ? <>
+              <li>Paste the URL and match the browser width and height to your OBS canvas.</li>
+              <li>Choose Transform → Fit to Screen so the jelly can move between all four game corners.</li>
+            </> : <>
+              <li>Paste the URL. Set the size to {BUDDY_SIZE.width} × {BUDDY_SIZE.height}.</li>
+              <li>Place the source in a corner of your scene.</li>
+            </>}
           </ol>
           <button type="button" onClick={() => void rotate()} className="self-start text-[13px] text-mute underline underline-offset-2 hover:text-bone">
             Reset the URL (the old one stops working)

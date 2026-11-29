@@ -12,7 +12,7 @@ export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex color l
 
 export const BUDDY_BODIES = catalog;
 export function modelFor(body: string) {
-  return catalog.find((entry) => entry.value === body || entry.aliases.includes(body));
+  return catalog.find((entry) => entry.value === body || entry.aliases.some(alias=>alias===body));
 }
 export const BuddyBody = z.string().refine((id) => !!modelFor(id), 'Unknown buddy').transform((id) => modelFor(id)!.value);
 export type BuddyBody = z.infer<typeof BuddyBody>;
@@ -53,6 +53,7 @@ export const BuddyConfig = z.object({
       color: HexColor.default(catalog[0].color),
       accent: HexColor.default(catalog[0].accent),
       accessory: BuddyAccessory.default('none'),
+      puppeteerHand: z.boolean().optional(),
     })
     .default({ body: catalog[0].value, color: catalog[0].color, accent: catalog[0].accent, accessory: 'none' }),
   personality: BuddyPersonality.default('hype'),

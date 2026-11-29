@@ -1,4 +1,4 @@
-import { BackSide, Color, Float32BufferAttribute, Mesh, MeshDepthMaterial, NearestFilter, RGBADepthPacking, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { BackSide, Color, Float32BufferAttribute, Mesh, MeshDepthMaterial, MeshPhysicalMaterial, NearestFilter, RGBADepthPacking, Vector2, Vector3, WebGLRenderTarget } from 'three';
 import type { MeshStandardMaterial, Object3D, OrthographicCamera, Scene, WebGLRenderer, WebGLProgramParametersWithUniforms } from 'three';
 import { createGelFlow, GEL_PARTICLES, type FlowBounds } from './gel-flow';
 
@@ -28,11 +28,14 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
   }
   material.depthWrite = false;
   material.transparent = true;
+  // The GLB uses standard transmission in standalone viewers. The overlay measures both
+  // interfaces itself on a transparent source, avoiding a second opaque transmission target.
+  if (material instanceof MeshPhysicalMaterial) material.transmission=0;
   // The editable GLB carries a photographic color study. In the live liquid all optical detail
   // is produced by the moving interfaces, so a fixed highlight cannot travel with a vertex UV.
   material.map?.dispose();
   material.map=null;
-  const declarations = 'uniform float gelTime; uniform float gelStretch; varying vec3 gelPoint; varying float gelContact;\n';
+  const declarations = 'uniform float gelTime; uniform float gelStretch; varying vec3 gelPoint; varying vec3 gelSkinView; varying float gelContact;\n';
   function deform(shader:WebGLProgramParametersWithUniforms) {
     shader.uniforms.gelTime = phase;
     shader.uniforms.gelStretch = displacement;
@@ -51,14 +54,11 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
       attribute vec4 gelAttachment;
     `+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
+      gelSkinView=mvPosition.xyz;
       bool rigid=gelAttachment.x>.5;
       vec3 samplePoint=rigid?(modelViewMatrix*vec4(gelAttachment.yzw,1.0)).xyz:mvPosition.xyz;
       vec2 local=samplePoint.xy-gelCenter;
       gelPoint=vec3(local,samplePoint.z+gelDepthCenter);
-      if(gelAttachment.x<-.5){
-        vec2 gap=gelBounds-abs(mvPosition.xy);
-        gelContact=1.0-smoothstep(.012,.13,min(gap.x,gap.y));
-      } else {
       vec2 delta=vec2(0.0);
       vec2 gradient=vec2(0.0);
       mat2 jacobian=mat2(0.0);
@@ -88,10 +88,11 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
       }
       vec2 gap=gelBounds-abs(xy);
       gelContact=1.0-smoothstep(.012,.13,min(gap.x,gap.y));
-      vec2 roundedWall=gelBounds-vec2(.008+.045*gelPoint.z*gelPoint.z);
-      mvPosition.xy=rigid?xy:clamp(xy,-roundedWall,roundedWall);
+      vec2 wall=gelBounds-vec2(.065+.022*gelPoint.z*gelPoint.z);
+      vec2 entering=max(abs(xy)-wall+.33,vec2(0.0));
+      vec2 rounded=min(abs(xy),wall-.33*exp(-entering/.33));
+      mvPosition.xy=rigid?xy:sign(xy)*rounded;
       gl_Position=projectionMatrix*mvPosition;
-      }
     `);
   }
   back.onBeforeCompile=deform;
@@ -109,73 +110,123 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
       uniform sampler2D gelBackDepth;
       uniform vec2 gelViewport;
       uniform float gelClipRange;
-      vec3 current(vec3 p) {
-        return p+vec3(.32*sin(2.6*p.y+1.55*p.z-.72*gelTime)+.12*cos(3.1*p.z+.35*gelTime),
-                      .27*cos(2.4*p.x-1.75*p.z+.63*gelTime)+.12*sin(4.0*p.x-.51*gelTime),
-                      .34*sin(1.9*p.x+2.25*p.y-.66*gelTime));
+      float unpackRGBAToDepth(const in vec4 v);
+      // Signed distance to a rounded rectangular light in the ray's angular projection.
+      // Polished gelatin reflects a narrow white core inside the softer diffuser.
+      vec2 stripLight(vec3 ray,vec3 light,vec3 tangent,vec2 halfSize) {
+        vec3 b=normalize(cross(light,tangent)), a=cross(b,light);
+        float forward=dot(ray,light);
+        vec2 uv=vec2(dot(ray,a),dot(ray,b))/max(.12,forward);
+        float corner=min(halfSize.y*.62,.045);
+        vec2 q=abs(uv)-halfSize+corner;
+        float edge=min(max(q.x,q.y),0.0)+length(max(q,0.0))-corner;
+        float softness=max(.014,min(.044,fwidth(edge)*.78));
+        float gate=smoothstep(.04,.37,forward);
+        vec2 coordinates=uv/halfSize;
+        float falloff=exp(-.64*coordinates.x*coordinates.x);
+        float lamp=exp(-.39*coordinates.y*coordinates.y)*falloff;
+        return gate*vec2(lamp*(1.0-smoothstep(-softness,softness,edge)),
+                         falloff*exp(-max(edge,0.0)*max(edge,0.0)/(.014+halfSize.y*.10)));
       }
-      float causticSheet(vec3 p){
-        vec3 q=current(p);
-        float sheet=sin(5.3*q.x-3.2*q.z+1.6*sin(4.0*q.y+q.z+.65*gelTime))
-                  +.72*cos(5.25*q.y+3.4*q.z+1.9*sin(2.7*q.x-.47*gelTime));
-        float edge=abs(sheet);
-        return (.71*exp(-38.0*edge*edge)+.26*exp(-3.8*edge*edge))
-              *(.57+.43*cos(.9+3.3*q.z-1.7*q.y));
+      float backDepth(vec2 uv,float fallback) {
+        float d=unpackRGBAToDepth(texture2D(gelBackDepth,uv));
+        return d<.999?d:fallback;
       }
-      float reflectedStrip(vec3 ray,vec3 light,vec3 tangent,float width,float length) {
-        vec3 b=normalize(cross(light,tangent));
-        vec3 a=normalize(cross(b,light));
-        vec2 p=vec2(dot(ray,a)/length,dot(ray,b)/width);
-        return exp(-dot(p,p))*smoothstep(.05,.88,dot(ray,light));
+      float airBubble(vec3 face,vec3 direction,float thickness,vec3 center,float radius) {
+        float at=dot(center-face,direction);
+        vec3 miss=(face+at*direction-center)/radius;
+        float disk=dot(miss,miss);
+        float inside=smoothstep(.0,.07,at)*smoothstep(.0,.08,thickness-at);
+        float coverage=1.0-smoothstep(.77,1.16,disk);
+        float rim=smoothstep(.22,.91,disk)*coverage;
+        vec2 glint=miss.xy-vec2(-.31,.36);
+        return inside*(.40*rim+.70*exp(-12.0*dot(glint,glint))*coverage-.19*coverage);
       }
     ` + shader.fragmentShader
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
-        vec3 surfaceNormal=normalize(cross(dFdx(-vViewPosition),dFdy(-vViewPosition)));
-        normal=normalize(mix(normal,surfaceNormal,.68));
-        vec3 rolled=current(gelPoint);
-        float height=.079*sin(3.55*rolled.x+2.65*rolled.z+1.3*sin(2.5*rolled.y+.58*gelTime))
-                   +.049*cos(4.55*rolled.y-2.2*rolled.z+.87*gelTime)
-                   +.010*sin(10.4*rolled.x+3.4*rolled.y-1.11*gelTime);
+        // Transport the smooth skinned normal through the local flow deformation. The
+        // derivative before the fluid solve retains the difference between skin and facet.
+        vec3 sx=dFdx(gelSkinView), sy=dFdy(gelSkinView);
         vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+        vec3 baseN=normalize(cross(sx,sy)), warpedN=normalize(cross(dx,dy));
+        vec3 dualX=cross(dy,warpedN),dualY=cross(warpedN,dx);
+        float detJ=dot(dx,dualX);
+        normal=normalize(dualX*dot(sx,normal)+dualY*dot(sy,normal)+warpedN*detJ*dot(baseN,normal));
+        float height=.016*sin(2.95*gelPoint.x+1.70*gelPoint.z+.68*sin(2.15*gelPoint.y+.38*gelTime))
+                    +.008*cos(3.25*gelPoint.y-1.9*gelPoint.z+.47*gelTime);
         vec3 tangent = cross(dy, normal), bitangent = cross(normal, dx);
         float det = dot(dx, tangent);
         normal = normalize(abs(det)*normal - sign(det)*(dFdx(height)*tangent + dFdy(height)*bitangent));
       `)
       .replace('#include <opaque_fragment>', `
-        float facing = clamp(dot(normal, geometryViewDir), 0.0, 1.0);
-        float fresnel = .022 + .978*pow(1.0-facing, 5.0);
-        float backZ = unpackRGBAToDepth(texture2D(gelBackDepth, gl_FragCoord.xy/gelViewport));
-        float pathLength = backZ < .999 ? clamp((backZ-gl_FragCoord.z)*gelClipRange,.02,2.5) : .03;
-        vec3 throughput = exp(-vec3(1.79,.90,4.3)*pathLength);
+        float facing=clamp(dot(normal,geometryViewDir),0.0,1.0);
+        float fresnel=.021+.979*pow(1.0-facing,5.0);
+        vec2 uv=gl_FragCoord.xy/gelViewport;
+        float backZ=backDepth(uv,gl_FragCoord.z);
+        float pathLength=clamp((backZ-gl_FragCoord.z)*gelClipRange,.012,3.2);
+        float depthFade=1.0-exp(-1.67*pathLength);
+        float coverage=.05+.87*depthFade*smoothstep(.025,.52,pathLength);
         #ifdef ENVMAP_TYPE_CUBE_UV
-          vec3 transmitted = refract(-geometryViewDir, normal, 1.0/1.34);
-          vec3 worldRay = inverseTransformDirection(transmitted, viewMatrix);
-          vec3 backlight = textureCubeUV(envMap, envMapRotation*worldRay, .16).rgb;
-          vec3 reflectedRoom = getIBLRadiance(geometryViewDir,normal,.103);
-          // Integrate three bent-ray samples rather than pinning a drawing of light to the skin.
-          vec3 ray=transmitted*pathLength;
-          float nearSheet=causticSheet(gelPoint+.18*ray);
-          float midSheet=causticSheet(gelPoint+.49*ray+vec3(.16,.07,-.04));
-          float farSheet=causticSheet(gelPoint+.81*ray-vec3(.12,-.02,.08));
-          vec3 tint=vec3(.024,.040,.002);
-          vec3 interior=tint*(.36+.67*(1.0-throughput))
-                       +throughput*(vec3(.021,.046,.006)+.035*backlight);
-          float focus=.55*nearSheet+.43*midSheet+.28*farSheet;
-          interior+=vec3(.53,.66,.098)*pow(focus,1.42)
-                    *(.13+1.63*(1.0-exp(-1.6*pathLength)));
+          vec3 transmitted=refract(-geometryViewDir,normal,1.0/1.34);
+          vec2 footprint=max(vec2(length(dx.xy),length(dy.xy)),vec2(.0001));
+          vec2 span=gelViewport*footprint;
+          vec2 exitUv=uv+transmitted.xy*pathLength/(max(.40,-transmitted.z)*span);
+          float depth=backDepth(exitUv,backZ);
+          // Estimate the actual rear interface from its depth pass at the refracted point.
+          vec2 reach=4.0/gelViewport;
+          float dzx=(backDepth(exitUv+vec2(reach.x,0.0),depth)-backDepth(exitUv-vec2(reach.x,0.0),depth))*gelClipRange;
+          float dzy=(backDepth(exitUv+vec2(0.0,reach.y),depth)-backDepth(exitUv-vec2(0.0,reach.y),depth))*gelClipRange;
+          vec3 exitNormal=normalize(vec3(clamp(vec2(dzx,dzy)/(8.0*footprint),vec2(-3.0),vec2(3.0)),1.0));
+          vec3 outRay=refract(transmitted,exitNormal,1.34);
+          float internal=1.0-smoothstep(.0,.1,dot(outRay,outRay));
+          outRay=normalize(mix(outRay,reflect(transmitted,exitNormal),internal));
+          vec3 worldRay=inverseTransformDirection(outRay,viewMatrix);
+          vec3 room=textureCubeUV(envMap,envMapRotation*worldRay,.13).rgb;
+          room=room/(1.0+.36*room);
+          vec3 reflectedRoom=getIBLRadiance(geometryViewDir,normal,.16);
+          float distanceInGel=pathLength/max(.54,-transmitted.z);
+          vec3 throughput=exp(-vec3(1.08,.79,3.40)*distanceInGel);
+          // A warm grazing source behind the pour forms a refracted fold at its far interface.
+          vec2 rearStrip=stripLight(outRay,normalize(vec3(-.37,.40,-.84)),vec3(.87,.31,.12),vec2(.77,.095));
+          vec2 lowCard=stripLight(outRay,normalize(vec3(.18,-.42,-.91)),vec3(.98,.15,.05),vec2(1.28,.080));
+          float bounced=smoothstep(-.70,.63,outRay.y+.22*outRay.x);
+          vec3 interior=vec3(.018,.024,.002)*(1.0-throughput)
+                       +throughput*(vec3(.025,.037,.003)+.19*room+vec3(.095,.091,.024)*bounced
+                       +vec3(.88,.76,.28)*(.15*rearStrip.x+.22*rearStrip.y)
+                       +vec3(.73,.62,.21)*(.11*lowCard.x+.21*lowCard.y));
+          vec3 depthPoint=gelPoint+transmitted*distanceInGel*.52;
+          float fold=1.55*depthPoint.y+.72*depthPoint.x-.51*depthPoint.z
+                    +.37*sin(2.6*depthPoint.x-1.4*depthPoint.z+.26*gelTime);
+          float farFold=fold+.23+.11*sin(3.1*depthPoint.x+2.6*outRay.y-.19*gelTime);
+          float amberFold=.59*exp(-38.0*fold*fold)+.25*exp(-9.6*fold*fold)
+                         +.25*exp(-95.0*farFold*farFold);
+          interior+=vec3(.25,.23,.045)*amberFold*(1.0-exp(-1.25*distanceInGel));
+          // Sparse air inclusions inside the transmitted ray. A meniscus cuts them off when
+          // the surface thins; the small specular crescent remains separate from the outer skin.
+          float air=airBubble(gelPoint,transmitted,pathLength,vec3(-.48,-.02,.15),.044)
+                   +airBubble(gelPoint,transmitted,pathLength,vec3(-.35,.14,.06),.030)
+                   +airBubble(gelPoint,transmitted,pathLength,vec3(-.25,-.24,.20),.055)
+                   +airBubble(gelPoint,transmitted,pathLength,vec3(.21,-.20,.13),.035)
+                   +airBubble(gelPoint,transmitted,pathLength,vec3(.47,-.36,.12),.041);
+          interior+=vec3(.32,.36,.20)*air*(.22+.78*throughput);
           vec3 r=reflect(-geometryViewDir,normal);
-          float silk=reflectedStrip(r,normalize(vec3(-.60,.63,.67)),vec3(.72,.35,.11),.067,.98)
-                    +.70*reflectedStrip(r,normalize(vec3(.73,.30,.54)),vec3(.13,.94,-.07),.10,.80);
-          outgoingLight=interior+(.008+fresnel*.55)*reflectedRoom+.16*totalSpecular
-                      +vec3(1.42,1.38,1.24)*silk*(.42+fresnel)
-                      +gelContact*vec3(.10,.115,.046)*(.25+.75*facing);
+          vec2 keyCard=stripLight(r,normalize(vec3(-.53,.62,.64)),vec3(.94,.19,.09),vec2(1.92,.041));
+          vec2 rimCard=stripLight(r,normalize(vec3(.78,.22,.58)),vec3(.12,.97,.10),vec2(1.06,.031));
+          vec2 highCard=stripLight(r,normalize(vec3(.11,.78,-.57)),vec3(.98,.10,.05),vec2(1.76,.051));
+          float sky=.51+.49*smoothstep(-.76,-.32,gelPoint.y);
+          float keyEnergy=(keyCard.x*13.6+keyCard.y*1.94)*sky;
+          float rimEnergy=(rimCard.x*9.5+rimCard.y*1.30)*sky+highCard.x*2.8+highCard.y*.44;
+          outgoingLight=(1.0-fresnel)*interior+fresnel*(.37*reflectedRoom
+                         +keyEnergy*vec3(1.0,.95,.82)+rimEnergy*vec3(.84,.94,1.0))
+                        +.016*totalSpecular+gelContact*vec3(.040,.049,.014);
+          coverage+=.26*max(keyCard.x,max(.86*rimCard.x,.71*highCard.x))+.15*fresnel;
         #endif
-        diffuseColor.a=clamp(.28+.53*(1.0-exp(-1.8*pathLength))+.41*fresnel+.07*gelContact,.28,.96);
+        diffuseColor.a=clamp(coverage,.05,.97);
         #include <opaque_fragment>
       `);
   };
-  material.customProgramCacheKey = () => 'wkey-gel-surface-2';
+  material.customProgramCacheKey = () => 'wkey-gel-surface-3';
   function advance(dt:number,energy:number,impulse:boolean,bounds:FlowBounds,pivot:Object3D,camera:OrthographicCamera) {
     flow.step(dt,energy,impulse,bounds,resonance);
     phase.value=flow.phase;
@@ -189,16 +240,6 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
   function projectLandmark(eye:Vector3,camera:OrthographicCamera) {
     flow.warpLandmark(eye.x*camera.right,eye.y*camera.top,landmark);
     eye.x=landmark.x/camera.right;eye.y=landmark.y/camera.top;
-  }
-  function attachSurface(mesh:Mesh) {
-    // A separately simulated lobe defines its own positions in the same volume; render its
-    // interfaces with the shared gel optics, including the back-face optical-path pass.
-    const attribute=new Float32Array(mesh.geometry.attributes.position.count*4);
-    for (let i=0;i<attribute.length;i+=4) attribute[i]=-1;
-    mesh.geometry.setAttribute('gelAttachment',new Float32BufferAttribute(attribute,4));
-    mesh.material=material;
-    mesh.layers.enable(4);
-    mesh.frustumCulled=false;
   }
   function beforeDraw(draw: WebGLRenderer, scene: Scene, camera: OrthographicCamera) {
     draw.getDrawingBufferSize(viewport);
@@ -216,5 +257,5 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
     draw.setRenderTarget(null);
     draw.setClearColor(previousClear,alpha);
   }
-  return { advance, beforeDraw, projectLandmark, attachSurface, dispose() { target.dispose(); back.dispose(); } };
+  return { advance, beforeDraw, projectLandmark, dispose() { target.dispose(); back.dispose(); } };
 }

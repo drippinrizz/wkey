@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { BuddyQuip, PublicBuddyPayload } from '@/lib/buddy/schema';
 import type { ChatLine } from '@/lib/buddy/reactions';
 import type { Signal } from '@/lib/buddy/signals';
+import { homeForGameplay } from '@/lib/buddy/placement';
 import { BuddyStage } from './stage';
 import { useBuddyMind, type QuipTrigger } from './use-buddy-mind';
 
@@ -41,6 +42,7 @@ export function HostedBuddy({ token }: { token: string }) {
   });
 
   const mind = useBuddyMind({
+    preferredCorner: homeForGameplay(cfg?.gameplaySide),
     buddyName: cfg?.buddyName ?? 'Buddy',
     brainEnabled: cfg?.brain ?? false,
     quipsPerHour: cfg?.quipsPerHour ?? 20,

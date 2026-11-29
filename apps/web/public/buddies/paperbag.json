@@ -11,6 +11,10 @@
     "jawDrop": 0,
     "idleLift": 0.12
   },
+  "speechAnchors": {
+    "crown": "Socket_crown",
+    "base": "Spine"
+  },
   "clips": {
     "idle": {
       "name": "idle",
@@ -115,6 +119,11 @@
       "anchor": "Socket_bow",
       "node": "Wear_bow"
     }
+  },
+  "puppeteer": {
+    "node": "PuppeteerHand",
+    "height": 3.66,
+    "centerY": 1.04
   },
   "springs": [
     {

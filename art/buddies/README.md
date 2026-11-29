@@ -4,17 +4,17 @@ Open the packed `.blend` files in Blender 4.3. Each contains the editable skin, 
 
 | Asset | Construction |
 | --- | --- |
-| Gelatinous slime | Ten editable movement guides transfer mass into crests and pools. Every authored frame compensates for volume changes. In the live source, a viscoelastic cross-section redistributes material, a narrow lobe leads a reach, and a three-dimensional light field moves through the surface. |
-| Paper bag | A folded inner envelope, expanding cheek gussets, two opposing jaw hinges, independent eyelids and printed pupils. Each hand has shoulder, elbow and wrist controls. The paper stock around the face is free of painted facial features. |
+| Gelatinous slime | Ten editable movement guides transfer mass into crests and pools. Every authored frame compensates for volume changes. The live skin flattens away from a nearby cursor and returns to its chosen corner. The rolled shoulder, curved contact line and suspended bubbles are editable geometry. |
+| Paper bag | An open inner envelope, expanding cheek gussets, two opposing jaw hinges, independent eyelids and printed pupils. Each paper hand has shoulder, elbow and wrist controls. Reveal the separate `PuppeteerHand` mesh in Blender to inspect the human palm and wrist, the curled fingers weighted to the upper flap, and the thumb weighted to the lower jaw. |
 | Paperclip | One swept steel wire. The two free ends bend independently as the outer loop plants, springs and counters the reach. The cross-pin carries two ceramic eyes and a voice reed. |
 
-Run `blender -b -P art/buddies/studio_rigs.py` from the repository root to regenerate the packed sources, self-contained GLBs and manifests. Append `-- paperbag`, `-- wireclip` or `-- gelatinous-slime` to build one model. The textures are included. To regenerate the paper maps and the internal gel light field from the first material study, run `python art/buddies/transport.py` with Pillow, NumPy and OpenCV installed.
+Run `blender -b -P art/buddies/studio_rigs.py` from the repository root to regenerate the packed sources, self-contained GLBs and manifests. Append `-- paperbag`, `-- wireclip` or `-- gelatinous-slime` to build one model. The textures are included. The current gel exports physical transmission and IOR for standalone viewers. Its OBS shader measures the moving front and rear surfaces to calculate light transport on a transparent canvas.
 
 To rebuild the bag’s paper stock and relief maps from an unprinted section of its material study, run `python art/buddies/paper_stock.py`.
 
 ## Review every keyframe
 
-Open [the motion viewer](../../docs/studio-proof/animations.html) in a browser from a local checkout. It plays the source poses at 24 fps and gives each character its own keyframe track. The companion [runtime reel](../../docs/studio-proof/runtime-motions.mp4) shows the shipping player applying independent facial controls and secondary motion.
+Open the motion viewer in a browser from a local checkout. It plays the source poses at 24 fps and gives each character its own keyframe track. The historical runtime reel shows an earlier build applying independent facial controls and secondary motion. [Motion viewer](../../docs/studio-proof/animations.html) · [Historical runtime reel](../../docs/studio-proof/runtime-motions.mp4)
 
 To regenerate the authored movie, run these commands at the repository root with Blender 4.3, the project’s npm dependencies, Python Playwright with Chromium, and FFmpeg installed. Pass `--chrome <path>` to the second command to use an installed Chrome.
 
@@ -25,7 +25,7 @@ python art/buddies/review_reel.py
 
 ## Art references
 
-The built-in image-generation tool produced the [two-material study](materials/study.jpg) used for the paper stock and gel caustics and the [three-character design study](../../docs/studio-proof/design-study.jpg). Blender geometry, UV layout, rigging, animations and the wire surface are authored in this directory. [Browser captures](../../docs/studio-proof/family.jpg) show the runtime assets.
+The original [two-material study](materials/study.jpg) and [three-character design study](../../docs/studio-proof/design-study.jpg) guided the artwork. The original paper reference supplies the paper-stock maps. The final jelly, puppeteer skin and steel are procedural. [Browser captures](../../docs/studio-proof/family.jpg)
 
 <details><summary>Image-generation prompts</summary>
 

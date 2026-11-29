@@ -111,15 +111,18 @@ def build(model):
             view.region_3d.view_rotation=Vector((-.14,1,-.08)).to_track_quat('-Z','Y')
             view.shading.color_type='TEXTURE'
     for name in a.GEAR:bpy.data.objects[name].hide_set(True)
+    if model=='paperbag': bpy.data.objects['PuppeteerHand'].hide_set(True)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(a.ART/(model+'.blend')),compress=True)
     for name in a.GEAR:bpy.data.objects[name].hide_set(False)
+    if model=='paperbag': bpy.data.objects['PuppeteerHand'].hide_set(False)
     bpy.ops.export_scene.gltf(filepath=str(a.PUBLIC/(model+'.glb')),export_animation_mode='ACTIONS',
                               export_force_sampling=True,export_frame_step=1,export_anim_slide_to_zero=True,
                               export_yup=True,export_texcoords=True,export_image_format='AUTO')
     manifest=dict(version=1,id=model,asset=model+'.glb',height=height,centerY=center,
         studio=dict(cameraX=angle,cameraLift=.085,irisTravel=travel,jawDrop=jaw,idleLift=.12),
+        speechAnchors=dict(crown='Socket_crown',base='Skirt' if model=='gelatinous-slime' else 'Spine'),
         clips={m:dict(name=m,loop=m in ('idle','sleep','dance')) for m in a.MOODS},
         face=dict(aim='Aim',mouth='Mouth',lids=['LidL','LidR'],irises=['IrisL','IrisR']),
         colors=dict(color='Primary',accent='Secondary'),accessories={
@@ -128,6 +131,7 @@ def build(model):
     if model=='wireclip':
         manifest['springs']=[dict(node='Tip',frequencyHz=2.0,dampingRatio=.18,gain=1.5)]
     if model=='paperbag':
+        manifest['puppeteer']={'node':'PuppeteerHand','height':3.66,'centerY':1.04}
         manifest['face']['hinges']=dict(upperJaw='UpperJaw',upperRadians=-.15,lowerRadians=.39,lidRadians=1.64,
                                         lidPoses=['LidPoseL','LidPoseR'],lidLimit=1.64,gazeOrbitRadians=.43)
         manifest['face']['irisLandmark']=[-.012,-.021,sqrt(.1475**2-.012**2-.021**2)]

@@ -1,5 +1,7 @@
 import { MathUtils, Vector2, Vector4 } from 'three';
 import type { SourcePointer } from './pointer';
+import type { HomeCorner } from './placement';
+import { createDuckReflex } from './gel-lobe';
 
 // Material particles sampled through a frontal section of the artist's volume in camera units.
 // The wide lower row carries the skirt. The smaller upper pool feeds the moving crest.
@@ -15,9 +17,10 @@ const clamp = MathUtils.clamp;
 export interface FlowBounds {
   halfWidth: number;
   halfHeight: number;
-  roaming: boolean;
+  fullSource: boolean;
   sleeping: boolean;
   pointer?: SourcePointer;
+  homeCorner?: HomeCorner;
 }
 
 /** A driven viscoelastic section. Adjacent particles exchange tension and momentum.
@@ -35,54 +38,45 @@ export function createGelFlow() {
   const depth = new Float32Array(particles.length).fill(1);
   const center = new Vector2(), limits = new Vector2(100,100);
   const drive = new Vector2(), direction = new Vector2(1,0);
-  let started=false, phase=0, kick=0, kickSpeed=0, reachAge=3, lastPointerX=NaN, lastPointerY=NaN;
-  let leader=0, reachX=0,reachY=0;
+  const reflex=createDuckReflex();
+  let started=false, phase=0, kick=0, kickSpeed=0;
   function step(dt:number,energy:number,impulse:boolean,bounds:FlowBounds,resonance:number) {
     const w=bounds.halfWidth, h=bounds.halfHeight;
-    limits.set(bounds.roaming?w:100,bounds.roaming?h:100);
+    limits.set(bounds.fullSource?w:100,bounds.fullSource?h:100);
+    const corner=bounds.homeCorner??'bottom-left';
+    // Leave breathing room around the actual optical body on a full-game source. The
+    // portrait avatar frame retains more vertical padding around the lower third.
+    const verticalMargin=.030+.045*(1-MathUtils.smoothstep(w/h,.89,1.75));
+    const homeX=bounds.fullSource?(corner.endsWith('left')?-1:1)*Math.max(0,w*.94-1.26):0;
+    const homeY=bounds.fullSource?(corner.startsWith('top')?1:-1)*Math.max(0,h*(1-2*verticalMargin)-.80):0;
     if (!started) {
-      drive.set(bounds.roaming?-.08*w:0,bounds.roaming?-.44*h:0);
+      drive.set(homeX,homeY);
+      center.copy(drive);
       for (const p of particles) { p.x+=drive.x; p.y+=drive.y; }
       started=true;
     }
-    const pointer=bounds.sleeping?undefined:bounds.pointer;
-    if (pointer && bounds.roaming) {
-      const x=clamp(2*pointer.u-1,-1,1)*w,y=clamp(1-2*pointer.v,-1,1)*h;
-      if (!Number.isFinite(lastPointerX)||Math.hypot(x-lastPointerX,y-lastPointerY)>.85) {
-        reachX=x-drive.x;reachY=y-drive.y;
-        const d=Math.hypot(reachX,reachY),scale=Math.min(2.45,d)/Math.max(d,.001);
-        reachX*=scale;reachY*=scale;
-        let best=-Infinity;
-        for (let i=0;i<SECTION.length;i++) {
-          const projection=SECTION[i][0]*reachX+1.3*SECTION[i][1]*reachY;
-          if (projection>best) { best=projection;leader=i; }
-        }
-        lastPointerX=x;lastPointerY=y;reachAge=0;
-      }
-    } else lastPointerX=NaN;
+    reflex.sense(bounds.sleeping?undefined:bounds.pointer,center,w,h);
     const rate=bounds.sleeping?.28:.82+.37*energy;
     if (impulse) kickSpeed=clamp(kickSpeed+3.8,-4,5);
     const steps=Math.max(1,Math.ceil(dt*100)), tick=dt/steps;
     for (let sub=0;sub<steps;sub++) {
       phase+=tick*rate;
-      reachAge+=tick;
+      reflex.step(tick);
       kickSpeed-=tick*(resonance*resonance*kick+4.5*kickSpeed);
       kick+=tick*kickSpeed;
       const t=phase;
-      // The free crawl alternates a leading shoulder, then transfers material forward from the tail.
-      const homeX=bounds.roaming?w*(-.08+.54*Math.sin(t*.070)+.09*Math.sin(t*.095)):0;
-      const homeY=bounds.roaming?h*(-.44+.22*Math.sin(t*.079)+.08*Math.sin(t*.085)):0;
-      const gx=pointer?clamp((2*pointer.u-1)*w,-w,w):homeX;
-      const gy=pointer?clamp((1-2*pointer.v)*h,-h,h):homeY;
-      const travelX=clamp(gx,bounds.roaming?-w+.63:-.12,bounds.roaming?w-.63:.12)-drive.x;
-      const travelY=clamp(gy,bounds.roaming?-h+.36:-.08,bounds.roaming?h-.36:.08)-drive.y;
-      const distance=Math.hypot(travelX,travelY), maxSpeed=pointer?4.4+.08*w:1.8;
-      const traction=Math.min(pointer?4.2:2.1,maxSpeed/Math.max(.001,distance))
-        *(pointer?MathUtils.smoothstep(reachAge,.18,.82):1);
+      const duck=reflex.strength;
+      const gx=homeX+.055*Math.sin(t*.57)+.58*duck*reflex.away.x;
+      const gy=homeY+.032*Math.sin(t*.72)+.38*duck*reflex.away.y;
+      const travelX=clamp(gx,bounds.fullSource?-w+1.10:-.24,bounds.fullSource?w-1.10:.24)-drive.x;
+      const travelY=clamp(gy,bounds.fullSource?-h+.67:-.16,bounds.fullSource?h-.67:.16)-drive.y;
+      const distance=Math.hypot(travelX,travelY);
+      const maxSpeed=Math.max(1.40,.72*Math.max(w,h))+.65*duck;
+      const traction=Math.min(2.1+4.1*duck,maxSpeed/Math.max(.001,distance));
       const dx=traction*travelX, dy=traction*travelY;
       drive.x+=dx*tick; drive.y+=dy*tick;
-      const side=bounds.roaming?clamp((Math.abs(drive.x)+1.2-w)*2.0,0,1):0;
-      const cap=bounds.roaming?clamp((Math.abs(drive.y)+.82-h)*2.5,0,1):0;
+      const side=bounds.fullSource?clamp((Math.abs(drive.x)+1.2-w)*2.0,0,1):0;
+      const cap=bounds.fullSource?clamp((Math.abs(drive.y)+.82-h)*2.5,0,1):0;
       if (distance>.06) {
         const blend=1-Math.exp(-tick*5);
         direction.x+=(travelX/distance-direction.x)*blend;
@@ -94,25 +88,22 @@ export function createGelFlow() {
         const skirt=clamp((.45-y)/1.05,0,1);
         const wave=Math.sin(.76*t-2.9*x-1.45*y);
         const roll=Math.sin(.68*t+2.2*x-3.1*y);
-        const nearLeader=(x-SECTION[leader][0])**2+1.4*(y-SECTION[leader][1])**2;
-        const extension=pointer?Math.exp(-nearLeader/.21)*MathUtils.smoothstep(reachAge,0,.28)
-                          *(1-MathUtils.smoothstep(reachAge,.70,1.6)):0;
-        const restX=x*(1+.35*cap-.16*side) + (.12+.18*skirt)*wave + .09*Math.sin(2*t+3.8*y)
-                    + x*(.09*roll-.25*kick)+reachX*extension;
-        const restY=y*(1+.54*side-.21*cap) + (.06+.09*(1-skirt))*roll + .10*Math.sin(2.2*t-3*x)*skirt
-                    +(y+.30)*(.50*Math.cos(2.9*x-.74*t)+.54*(p.fill-1))
-                    + (.22+y*.7)*kick+reachY*extension;
-        // A travelling compression pushes material into neighboring reservoirs. Every transfer
-        // is equal and opposite, allowing a broad lobe to inflate while its trailing neck thins.
-        p.pressure=p.fill+.52*Math.cos(2.9*x-.74*t+1.2*y)
-            +.28*(side*Math.sign(drive.x)*x+cap*Math.sign(drive.y)*y);
+        const bulge=reflex.shoulder(x);
+        const restX=x*(1+.35*cap-.16*side+.205*duck)+(.064+.10*skirt)*wave+.045*Math.sin(2*t+3.8*y)
+                    +x*(.055*roll-.25*kick)+.11*bulge*reflex.away.x;
+        const restingY=y*(1+.54*side-.21*cap)+(.04+.055*(1-skirt))*roll+.055*Math.sin(2.2*t-3*x)*skirt
+                    +(y+.30)*(.26*Math.cos(2.9*x-.74*t)+.45*(p.fill-1))+(.22+y*.7)*kick;
+        // Keep the meniscus on its feet while the crest drains into the far shoulder.
+        const restY=(restingY+.57)*(1-.62*duck)-.57+.15*bulge;
+        // Equal and opposite transfers keep the mass constant as the far shoulder fills.
+        p.pressure=p.fill+.34*Math.cos(2.9*x-.74*t+1.2*y)
+            +.28*(side*Math.sign(drive.x)*x+cap*Math.sign(drive.y)*y)-.40*bulge;
         p.exchanged=0;
-        // Differential drag advances a thin leading lobe while the rear mass is still anchored.
-        const elasticity=10+24*front+36*extension, drag=4.5+3.6*front+2*extension;
-        const lead=(front*front-.38)*.42;
+        const elasticity=18+16*front+72*duck, drag=6.1+2.5*front+7*duck;
+        const lead=(front*front-.38)*.13;
         p.ax=elasticity*(drive.x+restX+dx*lead-p.x)-drag*p.vx;
         p.ay=elasticity*(drive.y+restY+dy*lead-p.y)-drag*p.vy;
-        if (bounds.roaming) {
+        if (bounds.fullSource) {
           // Rejected normal pressure becomes tangential spreading along each contacted wall.
           const wallX=Math.max(0,Math.abs(p.x)+.18-w);
           const wallY=Math.max(0,Math.abs(p.y)+.15-h);
@@ -155,7 +146,12 @@ export function createGelFlow() {
       const weight=1/(.045+a*a+1.65*b*b)**2;
       sum+=weight;dx+=weight*p.z;dy+=weight*p.w;
     }
-    out.set(clamp(x+dx/sum,-limits.x+.008,limits.x-.008),clamp(y+dy/sum,-limits.y+.008,limits.y-.008));
+    out.set(softBoundary(x+dx/sum,limits.x),softBoundary(y+dy/sum,limits.y));
   }
   return {field,depth,center,limits,step,warpLandmark,get phase(){return phase},get kick(){return kick}};
+}
+
+function softBoundary(value:number,limit:number) {
+  const edge=limit-.065, band=.33, t=Math.abs(value)-(edge-band);
+  return t<=0?value:Math.sign(value)*(edge-band*Math.exp(-t/band));
 }

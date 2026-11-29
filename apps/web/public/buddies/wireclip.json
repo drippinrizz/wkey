@@ -11,6 +11,10 @@
     "jawDrop": 0.029,
     "idleLift": 0.12
   },
+  "speechAnchors": {
+    "crown": "Socket_crown",
+    "base": "Spine"
+  },
   "clips": {
     "idle": {
       "name": "idle",

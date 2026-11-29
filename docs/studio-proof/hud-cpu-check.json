@@ -1,0 +1,50 @@
+{
+  "replay": {
+    "source": "Local ChatClipThat gaming-openarena-cct.mp4 replay",
+    "sha256": "ae12527ba0e82d8cddbbc985e3c382e1790ec519ca1b52a38083aec766b71f63",
+    "inputPx": [
+      720,
+      1280
+    ],
+    "sourceFps": 30.0,
+    "durationSec": 15.0,
+    "sampledFrames": 60,
+    "nominalSampleFps": 4,
+    "normalizedHudOnlyRows": 15,
+    "bottomLeftStatusDigitsHitAtSeconds": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "detectorMedianMs": 6.01,
+    "detectorP95Ms": 7.69,
+    "wallSecondsOfflineIncludingDecode": 0.532,
+    "processCpuSecondsIncludingDecode": 1.719,
+    "equivalentCpuPercentOfOneCoreAtRealTime": 11.46,
+    "opencv": "4.13.0",
+    "cpu": "AMD Ryzen 5 7600, 6 cores",
+    "jsonlFinalClear": true
+  },
+  "synthetic": {
+    "input": "Moving seeded scenery; fixed HP 100 panel, then removed",
+    "stationarySceneryFalsePositives": 0,
+    "framesToFirstHud": 4,
+    "framesAfterRemovalToClear": 1
+  },
+  "transportFixture": {
+    "test": "Synthetic loopback HTTP endpoint. First final-clear request returned 503.",
+    "requests": 3,
+    "sameIdOnClearRetry": true,
+    "onlyHudAndIdSent": true,
+    "minimumInterRequestSeconds": 1.0
+  }
+}

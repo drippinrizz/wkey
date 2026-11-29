@@ -153,6 +153,11 @@ def animate_gel(rig,skin):
     reference_volume=volume(verts,triangles)
     rig.animation_data_create()
     bones=rig.pose.bones
+    # Match each live face pivot to the nearest skin patch across the authored flow.
+    face_patch={}
+    for name in ('LidL','LidR','Mouth'):
+        origin=np.array(rig.data.bones[name].head_local)
+        face_patch[name]=weights[np.sum((verts-origin)**2,axis=1).argmin()]
     def move(name,xyz,frame):
         # Every guide's Blender bone Y points up, so world (X,Y,Z) is local (X,Z,-Y).
         x,y,z=xyz
@@ -178,6 +183,8 @@ def animate_gel(rig,skin):
             drift=np.clip(travel+pose.drift,-1.53-width*shape[:,0].min(),1.53-width*shape[:,0].max())
             move('Spine',(drift,0,0),frame)
             move('Head',delta['Aim'],frame)
+            for name,influence in face_patch.items():
+                move(name,influence@shifts-delta['Aim'],frame)
             for name in guide_names:
                 if name=='Aim': continue
                 local=np.array(delta[name])-delta['Aim'] if name=='Crest' else delta[name]

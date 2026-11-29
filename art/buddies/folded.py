@@ -157,7 +157,7 @@ def paperbag():
     ring=6
     fs=[(i*ring+k,i*ring+(k+1)%ring,(i+1)*ring+(k+1)%ring,(i+1)*ring+k)
         for i in range(len(layers)-1) for k in range(ring) if k!=0 or i<2]
-    fs += [tuple(reversed(range(ring))),tuple(range(len(sides)-ring,len(sides)))]
+    fs += [tuple(range(len(sides)-ring,len(sides)))]
     liner=mesh_obj('Continuous pleated inner envelope',sides,fs,'Reverse stock','Spine',False)
     P['Spine'].remove(liner)
     uv=liner.data.uv_layers.new(name='UVMap')
@@ -260,4 +260,28 @@ def paperbag():
     for i,material in enumerate(['Primary','Secondary']):
         x,y,z=project(1098+i*15,681,-.398)
         ball('Printer register dot',(x,y,z),(.015,.004,.015),material,'Spine')
+    from puppeteer import puppeteer
+    # A gusset stretches only between the moving lips. The inserted hand remains behind
+    # the puppeteer's mouth pocket, including when an extreme authored pose opens the jaw.
+    verts=[]
+    for k in range(5):
+        t=k/4
+        for x,y in lip:
+            span=abs((x-1253)/204)
+            verts.append(project(x,y+6-11*t,-.406+.036*(1-span)*sin(pi*t)))
+    n=len(lip)
+    faces=[(k*n+j,k*n+j+1,(k+1)*n+j+1,(k+1)*n+j) for k in range(4) for j in range(n-1)]
+    lining=mesh_obj('Puppeteer mouth pocket',verts,faces,'Fold interior','Spine',False)
+    P['Spine'].remove(lining)
+    lower=lining.vertex_groups.new(name='Mouth')
+    upper=lining.vertex_groups.new(name='UpperJaw')
+    for v in lining.data.vertices:
+        t=(v.index//n)/4
+        lower.add([v.index],1-t,'REPLACE')
+        upper.add([v.index],t,'REPLACE')
+    uv=lining.data.uv_layers.new(name='UVMap')
+    for loop in lining.data.loops:
+        i=loop.vertex_index
+        uv.data[loop.index].uv=(.1+.7*(i%n)/(n-1),.29+.14*(i//n)/4)
+    skin.append(a.join([puppeteer(),lining],'PuppeteerHand'))
     return skin,(.70,2.47,-.58,1.92,.28,-.02)
