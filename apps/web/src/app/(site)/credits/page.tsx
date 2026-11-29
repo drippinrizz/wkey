@@ -95,7 +95,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
             <li className="flex items-baseline justify-between gap-4 py-3 text-[14px]">
               <span>
                 <span className="text-bone">One buddy quip on stream</span>
-                <span className="block text-[13px] text-mute">A reaction it says out loud — mentions by name, chat vibes, reacting to your mic</span>
+                <span className="block text-[13px] text-mute">One line it says on stream: answering a chatter, joining the conversation or talking back to you</span>
               </span>
               <span className="shrink-0 tabular-nums text-bone-2">{CREDIT_COSTS.buddy_quip} credit</span>
             </li>

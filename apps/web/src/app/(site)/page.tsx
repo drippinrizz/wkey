@@ -18,17 +18,39 @@ export const metadata: Metadata = pageMetadata({
 const STEPS = [
   { title: 'Make your buddy', body: 'Pick a body, colors and an accessory, name it, give it a personality — hype beast to deadpan — and your own quirks.' },
   { title: 'One link into OBS', body: 'Add a single browser source. The buddy reads your Twitch chat right from the overlay — no Twitch login, no permissions, no downloads.' },
-  { title: 'It just… lives there', body: 'It waves at new chatters, loses it when chat spams LUL, dances, falls asleep when chat dies and wakes up screaming. Chat says its name, it answers.' },
+  { title: 'It just… lives there', body: 'It hangs out in your chat like a regular: answers whoever talks to it, keeps bits going and has opinions about your gameplay.' },
 ] as const;
 
-const MOMENTS = [
-  ['Chat spams POG', 'It bounces off the screen with star eyes'],
-  ['Someone says its name', 'It answers them, by name, in character'],
-  ['You whiff the play', 'A deadpan buddy sighs. A gremlin celebrates'],
-  ['Chat goes quiet', 'It falls asleep on stream until someone types'],
-  ['You talk on mic', 'It hears you and reacts to what you said'],
-  ['New chatter says hi', 'It waves and makes them feel seen'],
+/** What the buddy is, in four verbs. Every line here has to be true of the shipped buddy. */
+const PILLARS = [
+  {
+    title: 'It moves',
+    body: 'A character, not a sticker. It turns to watch your game, flinches when the fight gets hairy, dances when chat finds a banger and dozes off when the room goes quiet.',
+  },
+  {
+    title: 'It talks',
+    body: 'Every line is written live about what is actually happening on your stream, and pops up on screen in its own speech bubble. Nothing canned, never the same twice.',
+  },
+  {
+    title: 'It chats back',
+    body: 'It is in the conversation, not reacting to it. It answers questions, argues with bad takes, asks chat things back and remembers what it just said, so a bit keeps going.',
+  },
+  {
+    title: 'It has a personality',
+    body: 'Hype beast, chill co-host, chaos gremlin, wholesome or deadpan, plus your own quirks. Two buddies watching the same play say completely different things.',
+  },
 ] as const;
+
+/** One chat line, three personalities: the conversation is the product. */
+const SAME_PLAY = {
+  chatter: 'kirbymain',
+  line: 'gizmo be honest, was that throw my fault',
+  replies: [
+    { who: 'Deadpan', say: '@kirbymain Yes. I watched it in slow motion. It did not get better.' },
+    { who: 'Chaos gremlin', say: '@kirbymain Your fault and it was BEAUTIFUL. Do it again.' },
+    { who: 'Wholesome', say: '@kirbymain You were one frame off. Next fight is yours, I can feel it.' },
+  ],
+} as const;
 
 export default function Home() {
   return (
@@ -53,15 +75,27 @@ export default function Home() {
         </div>
       </Container>
 
-      {/* the moments */}
+      {/* what it is: four verbs, then one chat line answered by three personalities */}
       <Container className="mt-24">
-        <h2 className="display text-3xl sm:text-4xl">Built for clips</h2>
-        <p className="mt-3 max-w-2xl text-bone-2">Every reaction is a reason for chat to type, and everything chat types is a reason for the buddy to react. That loop is the product.</p>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {MOMENTS.map(([cause, effect]) => (
-            <div key={cause} className="rounded-[10px] border border-line bg-ink-2 p-5">
-              <p className="text-[14px] font-semibold text-bone">{cause}</p>
-              <p className="mt-1 text-[14px] text-bone-2">→ {effect}</p>
+        <h2 className="display text-3xl sm:text-4xl">A co-host with a mind of its own</h2>
+        <p className="mt-3 max-w-2xl text-bone-2">Not an alert, not a reaction GIF. A little character that lives on your stream, hangs out with your chat and talks.</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          {PILLARS.map((p) => (
+            <div key={p.title} className="rounded-[10px] border border-line bg-ink-2 p-6">
+              <h3 className="text-2xl font-extrabold tracking-[-0.02em] text-acid">{p.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-bone-2">{p.body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-12 text-[13px] font-semibold uppercase tracking-[0.12em] text-mute">Same message, three buddies</p>
+        <p className="mt-3 text-xl font-bold sm:text-2xl">
+          <span className="text-bone-2">{SAME_PLAY.chatter}:</span> {SAME_PLAY.line}
+        </p>
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {SAME_PLAY.replies.map((r) => (
+            <div key={r.who} className="rounded-[14px] bg-bone p-5 text-ink">
+              <span className="block text-[12px] font-bold uppercase tracking-wide text-[#6b6b60]">{r.who}</span>
+              <p className="mt-2 text-[16px] font-semibold leading-snug">{r.say}</p>
             </div>
           ))}
         </div>

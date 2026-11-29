@@ -1,6 +1,6 @@
 /**
  * Buddy config schemas (client-safe). The buddy is the product: a rigged AI character that sits on
- * the stream as an OBS browser source, watches Twitch chat, hears the streamer, and reacts.
+ * the stream as an OBS browser source, watches Twitch chat, hears the streamer, and talks with them.
  * Stored in browser_sources.config as { v: 1, buddy: BuddyConfig, live: BuddyLive }.
  */
 import { z } from 'zod';

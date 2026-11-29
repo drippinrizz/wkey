@@ -69,7 +69,7 @@ export function BuddyHero() {
               for your stream
             </p>
             <p className="mt-5 max-w-xl text-[19px] font-medium leading-snug xl:text-[21px]">
-              It hangs out in the corner of your stream, watches your game and your chat, and reacts to whatever happens. It&rsquo;s just a buddy.
+              It lives on your stream, watches your game, hangs out with your chat and talks back with a personality you pick. It&rsquo;s your co-host.
             </p>
 
             <label className="mt-8 block w-full sm:max-w-[18rem]">

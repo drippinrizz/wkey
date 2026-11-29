@@ -43,7 +43,7 @@ export interface BuddyMindOptions {
   brainEnabled: boolean;
   quipsPerHour: number;
   /** the paid brain; absent in pure-demo mode */
-  requestQuip?: (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine) => Promise<BuddyQuip | null>;
+  requestQuip?: (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine, said?: string[]) => Promise<BuddyQuip | null>;
 }
 
 const TYPE_MS = 34;
@@ -67,6 +67,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const busy = useRef({ priority: 0, until: 0, mood: 'idle' as BuddyMood });
 
   const lines = useRef<ChatLine[]>([]);
+  /** the buddy's own last lines, so the brain can continue a conversation instead of starting over */
+  const said = useRef<string[]>([]);
   const seenUsers = useRef(new Set<string>());
   const lastEventAt = useRef(Date.now());
   const lastQuipAt = useRef(0);
@@ -110,6 +112,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     (quip: BuddyQuip, to: string | null = null) => {
       const text = cleanForBubble(quip.say);
       if (!text) return;
+      said.current = [...said.current.slice(-5), text];
       setAsleep(false);
       lastEventAt.current = Date.now();
       clearTimeout(bubbleTimer.current);
@@ -143,7 +146,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       lastQuipAt.current = Date.now();
       freshSinceQuip.current = 0;
       try {
-        const quip = await requestQuip(trigger, lines.current.slice(-14), mention);
+        const quip = await requestQuip(trigger, lines.current.slice(-14), mention, said.current);
         if (quip) speak(quip, mention ? mention.user : null);
       } catch {
         /* brain down → the reflexes carry the stream */

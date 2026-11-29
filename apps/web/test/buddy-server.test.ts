@@ -108,6 +108,25 @@ describe('the brain', () => {
     expect(usage).toMatchObject({ feature: BRAIN_FEATURE, model: 'test-model' });
   });
 
+  it('talks as a co-host: sees its own last lines and is told to keep the conversation going', async () => {
+    const { user, buddy } = await withBuddy();
+    await grantCredits(user.id, 10, `test-${buddy.id}`);
+    let sent: { system?: string; messages?: { content: string }[] } = {};
+    const client = {
+      beta: { messages: { parse: async (req: typeof sent) => {
+        sent = req;
+        return { stop_reason: 'end_turn', parsed_output: { say: 'ok b, defend that take', mood: 'think' }, usage: { input_tokens: 100, output_tokens: 30 }, model: 'test-model' };
+      } } },
+    };
+    await buddyQuip(buddy.token, { ...input, said: ['Pineapple on pizza is a crime.'] },
+      { client: client as unknown as NonNullable<NonNullable<Parameters<typeof buddyQuip>[2]>['client']> });
+    const user0 = JSON.stringify(sent.messages);
+    expect(user0).toContain('Pineapple on pizza is a crime.');
+    expect(user0).toContain('Jump into the conversation');
+    expect(sent.system).toContain('co-host');
+    expect(sent.system).not.toContain('React with ONE line');
+  });
+
   it('enforces the per-source pace claim (second immediate ask gets 429)', async () => {
     const { user, buddy } = await withBuddy();
     await grantCredits(user.id, 10, `test-${buddy.id}`);

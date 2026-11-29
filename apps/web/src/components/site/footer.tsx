@@ -30,7 +30,7 @@ export function SiteFooter() {
         <div className="max-w-xs">
           <Logo />
           <p className="mt-4 text-[14px] text-bone-2">
-            {SITE.tagline} An AI buddy that lives on your stream and reacts to everything. For clipping and captions, see{' '}
+            {SITE.tagline} An AI co-host that lives on your stream and talks with your chat. For clipping and captions, see{' '}
             <a href={SITE.sister.url} className="text-bone underline underline-offset-4" rel="noopener">
               {SITE.sister.name}
             </a>

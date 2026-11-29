@@ -23,7 +23,7 @@ export function HostedBuddy({ token }: { token: string }) {
 
   const cfg = payload?.buddy ?? null;
 
-  const requestQuip = useRef(async (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine): Promise<BuddyQuip | null> => {
+  const requestQuip = useRef(async (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine, said: string[] = []): Promise<BuddyQuip | null> => {
     if (Date.now() < brainDownUntil.current) return null;
     const res = await fetch(`/api/s/${encodeURIComponent(token)}/brain`, {
       method: 'POST',
@@ -32,6 +32,7 @@ export function HostedBuddy({ token }: { token: string }) {
         trigger,
         lines: lines.slice(-14).map((l) => ({ user: l.user.slice(0, 40), text: l.text.slice(0, 200) })),
         mention: mention ? { user: mention.user.slice(0, 40), text: mention.text.slice(0, 200) } : undefined,
+        said: said.slice(-6).map((s) => s.slice(0, 200)),
       }),
     });
     if (res.ok) return (await res.json()) as BuddyQuip;
@@ -46,7 +47,7 @@ export function HostedBuddy({ token }: { token: string }) {
     buddyName: cfg?.buddyName ?? 'Buddy',
     brainEnabled: cfg?.brain ?? false,
     quipsPerHour: cfg?.quipsPerHour ?? 20,
-    requestQuip: (t, l, m) => requestQuip.current(t, l, m),
+    requestQuip: (t, l, m, s) => requestQuip.current(t, l, m, s),
   });
   const mindRef = useRef(mind);
   mindRef.current = mind;
