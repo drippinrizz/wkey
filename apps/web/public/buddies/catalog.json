@@ -1,0 +1,5 @@
+[
+  {"value":"keycap-gremlin","label":"Keycap gremlin","aliases":["blob","boxy"],"manifest":"keycap-gremlin.json"},
+  {"value":"crt-moth","label":"CRT moth","aliases":["bean"],"manifest":"crt-moth.json"},
+  {"value":"hoodie-ghost","label":"Hoodie ghost","aliases":["ghost"],"manifest":"hoodie-ghost.json"}
+]

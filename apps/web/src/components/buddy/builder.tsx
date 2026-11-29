@@ -83,6 +83,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
   const [save, setSave] = useState<SaveState>('saved');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [camCopy, setCamCopy] = useState('');
   const [poke, setPoke] = useState('');
   const [sayText, setSayText] = useState('');
   const [sayState, setSayState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
@@ -276,9 +277,20 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
         </Section>
 
         <Section title="What it watches">
-          <Field label="Twitch channel" hint="Read-only and anonymous — no Twitch login, no permissions. The buddy reads chat straight from the overlay.">
+          <Field label="Twitch channel" hint="The buddy listens to this channel’s public chat and events through the WKeyClub API.">
             <Input value={config.channel} maxLength={25} placeholder="yourchannel" spellCheck={false} onChange={(e) => set({ channel: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} data-testid="buddy-channel" />
           </Field>
+          <div>
+            <Button size="sm" variant="secondary" onClick={async () => {
+              const res = await api<{ url:string; key:string }>('/api/buddy/cam-key');
+              try {
+                if (!res.ok) throw new Error();
+                await navigator.clipboard.writeText(JSON.stringify(res.data));
+                setCamCopy('Copied CAM connection');
+              } catch { setCamCopy('Couldn’t copy CAM connection'); }
+            }}>Copy CAM connection</Button>
+            <p className="mt-1 text-[13px] text-mute" role="status">{camCopy || 'Private connection for the computer running your CAM model.'}</p>
+          </div>
         </Section>
 
         <Section title="The brain">

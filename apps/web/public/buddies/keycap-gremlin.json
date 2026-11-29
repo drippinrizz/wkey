@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "keycap-gremlin",
+  "asset": "keycap-gremlin.glb",
+  "height": 3.75,
+  "centerY": 1.53,
+  "clips": {
+    "idle": {
+      "name": "idle",
+      "loop": true
+    },
+    "happy": {
+      "name": "happy",
+      "loop": false
+    },
+    "hype": {
+      "name": "hype",
+      "loop": false
+    },
+    "laugh": {
+      "name": "laugh",
+      "loop": false
+    },
+    "love": {
+      "name": "love",
+      "loop": false
+    },
+    "surprised": {
+      "name": "surprised",
+      "loop": false
+    },
+    "think": {
+      "name": "think",
+      "loop": false
+    },
+    "sad": {
+      "name": "sad",
+      "loop": false
+    },
+    "grumpy": {
+      "name": "grumpy",
+      "loop": false
+    },
+    "wave": {
+      "name": "wave",
+      "loop": false
+    },
+    "dance": {
+      "name": "dance",
+      "loop": true
+    },
+    "sleep": {
+      "name": "sleep",
+      "loop": true
+    }
+  },
+  "face": {
+    "aim": "Aim",
+    "mouth": "Mouth",
+    "lids": [
+      "LidL",
+      "LidR"
+    ],
+    "irises": [
+      "IrisL",
+      "IrisR"
+    ]
+  },
+  "colors": {
+    "color": "Primary",
+    "accent": "Secondary"
+  },
+  "accessories": {
+    "cap": {
+      "anchor": "Socket_cap",
+      "node": "Wear_cap"
+    },
+    "crown": {
+      "anchor": "Socket_crown",
+      "node": "Wear_crown"
+    },
+    "bow": {
+      "anchor": "Socket_bow",
+      "node": "Wear_bow"
+    },
+    "glasses": {
+      "anchor": "Socket_glasses",
+      "node": "Wear_glasses"
+    },
+    "headphones": {
+      "anchor": "Socket_headphones",
+      "node": "Wear_headphones"
+    }
+  }
+}

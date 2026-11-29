@@ -4,28 +4,21 @@
  * Stored in browser_sources.config as { v: 1, buddy: BuddyConfig, live: BuddyLive }.
  */
 import { z } from 'zod';
+import catalog from '../../../public/buddies/catalog.json';
+import accessoryCatalog from '../../../public/buddies/accessories.json';
 
 /** #rrggbb */
 export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex color like #C6FF3D');
 
-export const BUDDY_BODIES = [
-  { value: 'blob', label: 'Blob' },
-  { value: 'bean', label: 'Bean' },
-  { value: 'ghost', label: 'Ghost' },
-  { value: 'boxy', label: 'Boxy' },
-] as const;
-export const BuddyBody = z.enum(['blob', 'bean', 'ghost', 'boxy']);
+export const BUDDY_BODIES = catalog;
+export function modelFor(body: string) {
+  return catalog.find((entry) => entry.value === body || entry.aliases.includes(body));
+}
+export const BuddyBody = z.string().refine((id) => !!modelFor(id), 'Unknown buddy').transform((id) => modelFor(id)!.value);
 export type BuddyBody = z.infer<typeof BuddyBody>;
 
-export const BUDDY_ACCESSORIES = [
-  { value: 'none', label: 'Nothing' },
-  { value: 'headphones', label: 'Headphones' },
-  { value: 'cap', label: 'Cap' },
-  { value: 'crown', label: 'Crown' },
-  { value: 'glasses', label: 'Glasses' },
-  { value: 'bow', label: 'Bow' },
-] as const;
-export const BuddyAccessory = z.enum(['none', 'headphones', 'cap', 'crown', 'glasses', 'bow']);
+export const BUDDY_ACCESSORIES = accessoryCatalog;
+export const BuddyAccessory = z.string().refine((id) => accessoryCatalog.some((slot) => slot.value === id), 'Unknown accessory');
 export type BuddyAccessory = z.infer<typeof BuddyAccessory>;
 
 export const BUDDY_PERSONALITIES = [
@@ -56,12 +49,12 @@ export const BuddyConfig = z.object({
   buddyName: z.string().trim().min(1).max(24).default('Buddy'),
   look: z
     .object({
-      body: BuddyBody.default('blob'),
+      body: BuddyBody.default(catalog[0].value),
       color: HexColor.default('#C6FF3D'),
       accent: HexColor.default('#0B0B0C'),
       accessory: BuddyAccessory.default('headphones'),
     })
-    .default({ body: 'blob', color: '#C6FF3D', accent: '#0B0B0C', accessory: 'headphones' }),
+    .default({ body: catalog[0].value, color: '#C6FF3D', accent: '#0B0B0C', accessory: 'headphones' }),
   personality: BuddyPersonality.default('hype'),
   /** creator's own words layered on the personality ("obsessed with speedruns", "afraid of spiders") */
   quirks: z.string().trim().max(200).default(''),

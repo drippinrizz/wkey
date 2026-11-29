@@ -1,10 +1,13 @@
 /**
- * Anonymous read-only Twitch chat (client-side). Twitch IRC allows `justinfan` logins to read any
+ * Anonymous read-only Twitch chat. Twitch IRC allows `justinfan` logins to read a
  * public channel's chat with no account, token or API key — the standard way overlays do it. We never
  * send messages. Parsing is pure (testable); the socket wrapper reconnects with backoff and dedupes.
  */
 
+import type { ChatNotice } from './signals';
+
 export interface TwitchChatMessage {
+  id?: string;
   /** display name when Twitch provides one, else the login */
   user: string;
   text: string;
@@ -41,7 +44,17 @@ export function parseTwitchLine(line: string): TwitchChatMessage | null {
   if (!text) return null;
   const display = (tags['display-name'] ?? '').trim();
   const color = /^#[0-9a-fA-F]{6}$/.test(tags.color ?? '') ? tags.color : null;
-  return { user: display || login, text: text.slice(0, 400), color, at: Date.now() };
+  return { id: tags.id, user: display || login, text: text.slice(0, 400), color, at: Date.now() };
+}
+
+export function parseTwitchNotice(line: string): { event: ChatNotice; id?: string } | null {
+  if (!line.startsWith('@')) return null;
+  const fields = line.slice(1, line.indexOf(' ')).split(';');
+  const tag = (key: string) => fields.find(field => field.startsWith(key+'='))?.slice(key.length+1);
+  if (/ :[^ ]+ PRIVMSG #/.test(line) && Number(tag('bits')) > 0) return { event:'bits', id:tag('id') };
+  if (!/ :[^ ]+ USERNOTICE #/.test(line)) return null;
+  const event = tag('msg-id');
+  return event && ['raid','sub','resub','subgift','submysterygift'].includes(event) ? { event:event as ChatNotice, id:tag('id') } : null;
 }
 
 export interface TwitchChatHandle {
@@ -52,7 +65,7 @@ export interface TwitchChatHandle {
  * Connect to a channel's chat; `onMessage` fires for every human-readable line. Reconnects forever
  * with capped backoff (OBS sources live for hours). Returns a handle whose close() ends everything.
  */
-export function connectTwitchChat(channel: string, onMessage: (m: TwitchChatMessage) => void, onStatus?: (s: 'open' | 'closed') => void): TwitchChatHandle {
+export function connectTwitchChat(channel: string, onMessage: (m: TwitchChatMessage) => void, onStatus?: (s: 'open' | 'closed') => void, onEvent?: (event: ChatNotice, id?: string) => void): TwitchChatHandle {
   const chan = channel.trim().toLowerCase();
   let ws: WebSocket | null = null;
   let closed = false;
@@ -70,7 +83,7 @@ export function connectTwitchChat(channel: string, onMessage: (m: TwitchChatMess
     ws.onopen = () => {
       backoff = 1000;
       // tags give display names + colors; anonymous nick needs no auth
-      ws?.send('CAP REQ :twitch.tv/tags');
+      ws?.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
       ws?.send(`NICK justinfan${Math.floor(10000 + Math.random() * 80000)}`);
       ws?.send(`JOIN #${chan}`);
       onStatus?.('open');
@@ -82,6 +95,8 @@ export function connectTwitchChat(channel: string, onMessage: (m: TwitchChatMess
           ws?.send(line.replace('PING', 'PONG'));
           continue;
         }
+        const notice = parseTwitchNotice(line);
+        if (notice) onEvent?.(notice.event, notice.id);
         const msg = parseTwitchLine(line);
         if (msg) onMessage(msg);
       }
