@@ -9,6 +9,9 @@ import type { Object3D } from 'three';
 /** Lowest body height and widest body spread a pose may reach (fractions of rest). */
 export const GEL_MIN_HEIGHT = .86;
 export const GEL_MAX_SPREAD = 1.10;
+/** The slime's resting posture on top of every clip: a rounder, taller dome instead of a low slug
+ *  (~same volume: 0.9 x 1.16 x 0.9). Applied to the Spine before the limits. */
+export const GEL_POSTURE = { x: .9, y: 1.16, z: .9 } as const;
 /** How quickly the smoothed pose follows the clip, per second (~1/9 s lag). */
 const FOLLOW = 9;
 
@@ -46,7 +49,10 @@ export function gelPoseSoftener(bones: Object3D[], spineName = 'Spine') {
       shaped.x = b.restS.x + (sc.x - b.restS.x) * amplitude;
       shaped.y = b.restS.y + (sc.y - b.restS.y) * amplitude;
       shaped.z = b.restS.z + (sc.z - b.restS.z) * amplitude;
-      if (b.spine) kindSpineScale(shaped, kind);
+      if (b.spine) {
+        kindSpineScale(shaped, kind);
+        kind.x *= GEL_POSTURE.x; kind.y *= GEL_POSTURE.y; kind.z *= GEL_POSTURE.z;
+      }
       else { kind.x = shaped.x; kind.y = shaped.y; kind.z = shaped.z; }
       b.s.x += (kind.x - b.s.x) * k; b.s.y += (kind.y - b.s.y) * k; b.s.z += (kind.z - b.s.z) * k;
       ps.set(b.restP.x + (ps.x - b.restP.x) * amplitude, b.restP.y + (ps.y - b.restP.y) * amplitude,
