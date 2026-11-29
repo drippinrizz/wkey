@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-aquarium-nightshift",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Night Shift",
+  "description": "A Be Right Back screen in pixel art: a bored fish cashier reads the paper in an underwater shop while a jellyfish drifts past the window. Your socials run along the floor in pixel type. Turn on the countdown to show how long you will be away under the sign.",
+  "style": "the-aquarium",
+  "tags": [
+    "brb",
+    "be right back",
+    "pixel art",
+    "underwater",
+    "chill"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "brb",
+      "group": "content",
+      "help": "Picking a screen shows the countdown or schedule that screen uses.",
+      "options": [
+        {
+          "value": "brb",
+          "label": "Be Right Back"
+        }
+      ],
+      "optionPresets": {
+        "brb": {
+          "showCountdown": false,
+          "showSchedule": false
+        }
+      }
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "scene",
+      "label": "Scene",
+      "type": "image",
+      "default": "/template-assets/plates/the-aquarium.webp",
+      "group": "media"
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, for example “Twitch  yourname”."
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#D8E86B",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": false,
+      "layers": [
+        {
+          "id": "scene",
+          "name": "Scene",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "scene"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 292,
+          "y": 344,
+          "width": 290,
+          "height": 80,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "shadow": {
+            "color": "#0E2A2E",
+            "blur": 0,
+            "x": 4,
+            "y": 4
+          },
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": "VT323",
+          "fontWeight": 700,
+          "fontSize": 86,
+          "fill": {
+            "ref": "primary"
+          },
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "BACK NOW"
+          }
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 60,
+          "y": 980,
+          "width": 720,
+          "height": 66,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#0E2A2E",
+            "blur": 0,
+            "x": 4,
+            "y": 4
+          },
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": "VT323",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 62,
+          "lineHeight": 1.1,
+          "letterSpacing": 0,
+          "fill": "#E59AC8",
+          "align": "left",
+          "verticalAlign": "middle",
+          "transform": "none",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 1160,
+          "y": 980,
+          "width": 720,
+          "height": 66,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "shadow": {
+            "color": "#0E2A2E",
+            "blur": 0,
+            "x": 4,
+            "y": 4
+          },
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "VT323",
+          "fontWeight": 700,
+          "fontSize": 62,
+          "fill": "#9FE3D2",
+          "align": "right",
+          "transform": "none",
+          "letterSpacing": 0,
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4200,
+            "transition": "fade"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "VT323"
+  ],
+  "assets": [
+    "plates/the-aquarium.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "id": "screens-tv-antenna",
+  "version": 1,
+  "kind": "stream-screen",
+  "name": "Antenna",
+  "description": "A Starting Soon screen drawn like a late-night cable bumper: a grumpy TV fixing its own antenna with a wrench while one of its knobs rolls away. The countdown is hand-lettered on the wall with an offset orange print and your socials are written along the floor.",
+  "style": "technical-difficulties",
+  "tags": [
+    "starting soon",
+    "technical difficulties",
+    "retro",
+    "cartoon",
+    "funny"
+  ],
+  "fields": [
+    {
+      "key": "screen",
+      "label": "Screen",
+      "type": "select",
+      "default": "starting",
+      "group": "content",
+      "help": "Picking a screen shows the countdown or schedule that screen uses.",
+      "options": [
+        {
+          "value": "starting",
+          "label": "Starting Soon"
+        }
+      ],
+      "optionPresets": {
+        "starting": {
+          "showCountdown": true,
+          "showSchedule": false
+        }
+      }
+    },
+    {
+      "key": "showCountdown",
+      "label": "Show countdown",
+      "type": "toggle",
+      "default": true,
+      "group": "widget"
+    },
+    {
+      "key": "countdownMinutes",
+      "label": "Countdown minutes",
+      "type": "number",
+      "default": 5,
+      "group": "widget",
+      "help": "Used when no start time is set.",
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "countdownTarget",
+      "label": "Count down to",
+      "type": "datetime",
+      "default": "",
+      "group": "widget",
+      "help": "Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads."
+    },
+    {
+      "key": "showSchedule",
+      "label": "Show schedule",
+      "type": "toggle",
+      "default": false,
+      "group": "widget"
+    },
+    {
+      "key": "scene",
+      "label": "Scene",
+      "type": "image",
+      "default": "/template-assets/plates/technical-difficulties.webp",
+      "group": "media"
+    },
+    {
+      "key": "handle",
+      "label": "Handle",
+      "type": "text",
+      "default": "",
+      "bind": "brand.handle",
+      "group": "brand",
+      "maxLength": 40
+    },
+    {
+      "key": "socials",
+      "label": "Socials",
+      "type": "list",
+      "default": [
+        "Twitch  yourname",
+        "YouTube  @yourname",
+        "TikTok  @yourname",
+        "Discord  /yourname"
+      ],
+      "bind": "brand.socials.list",
+      "group": "brand",
+      "help": "One per line, for example “Twitch  yourname”."
+    },
+    {
+      "key": "primary",
+      "label": "Primary color",
+      "type": "color",
+      "default": "#D9622B",
+      "bind": "brand.colors.primary",
+      "group": "style"
+    }
+  ],
+  "artboards": [
+    {
+      "id": "main",
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080,
+      "aspect": "16:9",
+      "platforms": [
+        "obs",
+        "twitch",
+        "kick",
+        "youtube"
+      ],
+      "transparent": false,
+      "layers": [
+        {
+          "id": "scene",
+          "name": "Scene",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "image",
+          "src": {
+            "ref": "scene"
+          },
+          "fit": "cover",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "zoom": 1,
+          "mask": "none",
+          "radius": 0,
+          "hideIfEmpty": true
+        },
+        {
+          "id": "countdown",
+          "name": "Countdown",
+          "x": 1180,
+          "y": 670,
+          "width": 620,
+          "height": 190,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "visibleWhen": "showCountdown",
+          "locked": false,
+          "shadow": {
+            "color": {
+              "ref": "primary"
+            },
+            "blur": 0,
+            "x": 8,
+            "y": 6
+          },
+          "type": "widget",
+          "widget": "countdown",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 700,
+          "fontSize": 180,
+          "fill": "#2B2418",
+          "align": "center",
+          "transform": "none",
+          "letterSpacing": 0,
+          "stroke": {
+            "color": "#2B2418",
+            "width": 6,
+            "position": "outside"
+          },
+          "config": {
+            "target": {
+              "ref": "countdownTarget"
+            },
+            "minutes": {
+              "ref": "countdownMinutes"
+            },
+            "format": "mm:ss",
+            "endText": "ON AIR"
+          }
+        },
+        {
+          "id": "handle",
+          "name": "Handle",
+          "x": 1180,
+          "y": 852,
+          "width": 620,
+          "height": 50,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "text",
+          "text": "{{handle}}",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 400,
+          "italic": false,
+          "fontSize": 44,
+          "lineHeight": 1.1,
+          "letterSpacing": 0.08,
+          "fill": "#2B2418",
+          "stroke": {
+            "color": "#2B2418",
+            "width": 1.5,
+            "position": "outside"
+          },
+          "align": "center",
+          "verticalAlign": "middle",
+          "transform": "uppercase",
+          "autoFit": true,
+          "maxLines": 1,
+          "skewX": 0
+        },
+        {
+          "id": "socials",
+          "name": "Socials",
+          "x": 1100,
+          "y": 966,
+          "width": 770,
+          "height": 64,
+          "rotation": 0,
+          "opacity": 1,
+          "blend": "normal",
+          "visible": true,
+          "locked": false,
+          "type": "widget",
+          "widget": "rotator",
+          "fontFamily": "Patrick Hand",
+          "fontWeight": 700,
+          "fontSize": 50,
+          "fill": "#2B2418",
+          "align": "right",
+          "transform": "uppercase",
+          "letterSpacing": 0.06,
+          "stroke": {
+            "color": "#2B2418",
+            "width": 1.5,
+            "position": "outside"
+          },
+          "config": {
+            "items": {
+              "ref": "socials"
+            },
+            "intervalMs": 4200,
+            "transition": "fade"
+          }
+        }
+      ],
+      "durationMs": 0,
+      "guides": []
+    }
+  ],
+  "fonts": [
+    "Patrick Hand"
+  ],
+  "assets": [
+    "plates/technical-difficulties.webp"
+  ],
+  "license": {
+    "tier": "premium",
+    "type": "standard",
+    "commercialUse": true,
+    "attributionRequired": false
+  },
+  "exportFormats": [
+    "png",
+    "jpg",
+    "webm",
+    "browser-source"
+  ],
+  "maxExportScale": 2,
+  "brandAware": true
+}

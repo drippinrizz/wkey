@@ -76,6 +76,10 @@ const VOICE: Record<StyleKey, { look: string; for: string }> = {
   'comic-book': { look: 'halftone dots, speech bubbles and inked panels', for: 'action games, fighting games and highlight channels' },
   'hand-drawn': { look: 'crayon strokes, paper cutouts and stick figures', for: 'family streams, doodle artists and casual co-op nights' },
   paint: { look: 'hard shapes and primary colors like a 90s paint program', for: 'meme channels, indie games and chaotic variety streams' },
+  'fireplace-ghost': { look: 'a felt ghost on a patched couch by a cardboard fire', for: 'cozy games, late chats and slow nights' },
+  'technical-difficulties': { look: 'a grumpy pencil-drawn TV fixing its own antenna', for: 'variety streams, retro games and anyone who starts late' },
+  'the-aquarium': { look: 'a pixel fish shop with a bored cashier and a passing jellyfish', for: 'pixel games, chill streams and long breaks' },
+  'motel-after-midnight': { look: 'a rainy motel sign, a flamingo and a dripping air conditioner', for: 'late-night streams, road trips and indie games' },
 };
 
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -106,7 +110,7 @@ function priceFor(group: Group, templates: Template[]): number {
     case 'thumbnails':
       return templates.length > 1 ? 1700 : 1200;
     case 'screens':
-      return 1600;
+      return templates.every(fullSet) ? 1600 : 900;
     case 'overlay':
       return templates.length > 1 ? 3200 : 2400;
     case 'closing':
@@ -119,6 +123,19 @@ function priceFor(group: Group, templates: Template[]): number {
 }
 
 const hasField = (templates: Template[], key: string) => templates.some((t) => t.fields.some((f) => f.key === key));
+
+/** The screens a stream-screen template covers, in the standard order (all six for a full set). */
+export function screensOf(t: Template): { value: string; label: string }[] {
+  const opts = t.fields.find((f) => f.key === 'screen' && f.type === 'select')?.options;
+  return STREAM_SCREEN_TYPES.filter((s) => !opts || opts.some((o) => o.value === s.value)).map((s) => ({ value: s.value, label: s.label }));
+}
+const fullSet = (t: Template) => screensOf(t).length === STREAM_SCREEN_TYPES.length;
+/** "starting soon screen", "BRB screen": a scene product's noun. */
+function sceneNoun(t: Template): string {
+  const s = screensOf(t);
+  if (s.length !== 1) return 'stream screens';
+  return s[0].value === 'brb' ? 'BRB screen' : `${s[0].label.toLowerCase()} screen`;
+}
 const animated = (templates: Template[]) => templates.some((t) => t.artboards.some((a) => a.layers.some((l) => l.animation)));
 
 /** "6-second" or "6- to 7-second", from the closing card artboard durations. */
@@ -138,6 +155,7 @@ function nameFor(group: Group, style: StyleKey, templates: Template[]): string {
       return templates.length > 1 ? `${s} thumbnail pack` : `${s} thumbnail`;
     case 'screens':
       // "pack" when it holds more than one design (also keeps the name distinct from a free single-design product)
+      if (templates.length === 1 && !fullSet(templates[0])) return `${s} ${sceneNoun(templates[0])}`;
       return templates.length > 1 ? `${s} stream screen pack` : `${s} stream screens`;
     case 'overlay':
       if (has('overlay') && has('webcam-frame')) return `${s} overlay and webcam frame`;
@@ -167,6 +185,15 @@ function includedFor(group: Group, templates: Template[]): string[] {
       ];
     }
     case 'screens':
+      if (!templates.every(fullSet)) {
+        const screens = [...new Set(templates.flatMap((t) => screensOf(t).map((s) => s.label)))];
+        return [
+          `${list(screens)} ${screens.length > 1 ? 'screens' : 'screen'} at ${px(1920, 1080)}, painted as one scene`,
+          ...(screens.includes('Starting Soon') ? ['Live countdown set into the scene'] : []),
+          'Your socials from your brand vault, on rotation',
+          `Hosted OBS browser source, or ${px(1920, 1080)} PNG and JPG`,
+        ];
+      }
       return [
         templates.length > 1 ? `${templates.length} designs (${names}), each with 6 screens: ${STREAM_SCREEN_TYPES.map((s) => s.label).join(', ')}` : `6 screens: ${STREAM_SCREEN_TYPES.map((s) => s.label).join(', ')}`,
         'Live countdown on Starting Soon, your schedule on Offline',
@@ -215,6 +242,8 @@ function useFor(group: Group, style: StyleKey, templates: Template[]): string {
     case 'thumbnails':
       return `Made for ${v.for}. Change the text and images in the browser, then download the thumbnail and upload it in YouTube Studio.`;
     case 'screens':
+      if (!templates.every(fullSet))
+        return `Made for ${v.for}. Add the hosted URL to OBS as a browser source so the countdown and socials stay live, or download the screen as an image. Your name is optional: leave the handle empty and the scene stays as painted.`;
       return `Made for ${v.for}. Pick a screen in the editor and the headline, countdown and schedule change with it. Add the hosted URL to OBS as a browser source so the countdown and socials stay live, or download each screen as an image.`;
     case 'overlay':
       return hasField(templates, 'latestFollow')
@@ -330,6 +359,10 @@ const TAGLINES: Record<string, string> = {
   'overlay-minimal-frame': 'A hairline camera frame with a small handle label.',
   'closing-minimal-quiet': 'A transparent end card that fades in over your last shot.',
   'panels-minimal-line': 'Seven hairline panels, each with a small icon and an arrow.',
+  'screens-ghost-fireside': 'A felt ghost under a knitted blanket by a cardboard fire, counting down on a paper tag.',
+  'screens-tv-antenna': 'A grumpy TV fixing its own antenna, with a hand-lettered countdown on the wall.',
+  'screens-aquarium-nightshift': 'A bored fish cashier and a passing jellyfish, with your socials in pixel type.',
+  'screens-motel-vacancy': 'A rainy motel sign that counts down to your stream while a flamingo watches.',
 };
 
 function copyFor(group: Group, style: StyleKey, templates: Template[], free: boolean): { name: string; tagline: string; description: string; seoTitle: string; seoDescription: string } {
@@ -352,6 +385,19 @@ function copyFor(group: Group, style: StyleKey, templates: Template[], free: boo
         seoDescription: `${lead} YouTube thumbnail template${templates.length > 1 ? 's' : ''} with ${v.look}. Download a ${px(1280, 720)} PNG or JPG.`,
       };
     case 'screens':
+      if (!templates.every(fullSet)) {
+        const label = list([...new Set(templates.flatMap((t) => screensOf(t).map((x) => x.label)))]);
+        // search snippets cut at 155 characters: keep the closing line only when it fits
+        const seoBase = `${lead} ${label} screen for OBS: ${v.look}.`;
+        const seoFull = `${seoBase} Live countdown and socials as a browser source.`;
+        return {
+          name,
+          tagline: line ?? `A ${label} screen with ${v.look}.`,
+          description,
+          seoTitle: `${lead} ${label} screen for OBS`,
+          seoDescription: seoFull.length <= 155 ? seoFull : seoBase,
+        };
+      }
       return {
         name,
         tagline: line ?? `Six stream screens with ${v.look}, from Starting Soon to Offline.`,
@@ -403,15 +449,10 @@ function mediaFor(templates: Template[]): NonNullable<ProductSeed['media']> {
     const def = t.artboards[0];
     const label = `${t.name} ${KIND_NOUN[t.kind] ?? 'template'}`;
     if (t.kind === 'stream-screen') {
-      img(previewPath(t.id), `${label}: Starting Soon`);
-      for (const [screen, name] of [
-        ['brb', 'Be Right Back'],
-        ['intermission', 'Intermission'],
-        ['just-chatting', 'Just Chatting'],
-        ['ending', 'Stream Ending'],
-        ['offline', 'Offline'],
-      ])
-        img(`/previews/${t.id}--${screen}.webp`, `${label}: ${name}`);
+      // the main preview is the default (first) screen; every other screen has its own image
+      const [first, ...rest] = screensOf(t);
+      img(previewPath(t.id), `${label}: ${first.label}`);
+      for (const s of rest) img(`/previews/${t.id}--${s.value}.webp`, `${label}: ${s.label}`);
       continue;
     }
     if (def.transparent) img(`/previews/${t.id}--scene.webp`, `${label} shown over a sample scene`);
@@ -495,8 +536,9 @@ export function buildProducts(all: Template[]): ProductSeed[] {
       // paid product: every template in the group, if at least one is premium
       if (list.some((t) => t.license.tier === 'premium')) {
         const c = copyFor(group, style, list, false);
+        const scene = group === 'screens' && list.length === 1 && !fullSet(list[0]);
         const p: ProductSeed = {
-          slug: `${style}-${meta.slug}`,
+          slug: scene ? `${style}-${screensOf(list[0]).map((s) => s.value).join('-')}-screen` : `${style}-${meta.slug}`,
           name: c.name,
           tagline: c.tagline,
           description: c.description,
@@ -543,6 +585,11 @@ export function buildProducts(all: Template[]): ProductSeed[] {
     });
 
     const parts = [...paid, ...free.filter((f) => !f.templateIds.every((id) => covered.has(id)))];
+    // a brand kit needs at least two things to bundle (a single painted scene is sold on its own)
+    if (parts.length < 2) {
+      out.push(...paid, ...free);
+      return;
+    }
     const sum = paid.reduce((n, p) => n + p.priceCents, 0);
     const kitPrice = Math.min(7900, Math.max(3900, Math.round((sum * 0.62) / 1000) * 1000 - 100));
     const v = VOICE[style];

@@ -22,6 +22,10 @@ export const WIDGET_STYLE_PRESETS: Record<StyleKey, PresetValues> = {
   'comic-book': { fontFamily: 'Bangers', fontWeight: 400, textColor: '#1B1430', accentColor: '#E5352E', trackColor: '#1B143022', plate: 'solid', plateColor: '#F8EFD8', uppercase: true, letterSpacing: 0.04, shadow: false },
   'hand-drawn': { fontFamily: 'Gochi Hand', fontWeight: 400, textColor: '#3A3330', accentColor: '#E2574C', trackColor: '#3A333022', plate: 'solid', plateColor: '#F6ECD4', uppercase: false, letterSpacing: 0.01, shadow: false },
   paint: { fontFamily: 'Comic Neue', fontWeight: 700, textColor: '#17171F', accentColor: '#E8252A', trackColor: '#17171F22', plate: 'solid', plateColor: '#FFFFFF', uppercase: false, letterSpacing: 0, shadow: false },
+  'fireplace-ghost': { fontFamily: 'Patrick Hand', fontWeight: 400, textColor: '#2B2119', accentColor: '#E07A3A', trackColor: '#2B211922', plate: 'solid', plateColor: '#D9C2A7', uppercase: false, letterSpacing: 0, shadow: false },
+  'technical-difficulties': { fontFamily: 'Patrick Hand', fontWeight: 400, textColor: '#2B2418', accentColor: '#D9622B', trackColor: '#2B241822', plate: 'solid', plateColor: '#EFE3C8', uppercase: true, letterSpacing: 0.06, shadow: false },
+  'the-aquarium': { fontFamily: 'VT323', fontWeight: 400, textColor: '#9FE3D2', accentColor: '#D8E86B', trackColor: '#9FE3D226', plate: 'solid', plateColor: '#143A3F', uppercase: false, letterSpacing: 0, shadow: false },
+  'motel-after-midnight': { fontFamily: 'Bangers', fontWeight: 400, textColor: '#1E1B2C', accentColor: '#F06D9C', trackColor: '#1E1B2C22', plate: 'solid', plateColor: '#FAC79F', uppercase: true, letterSpacing: 0.04, shadow: false },
 };
 
 export const PRESET_LIST = STYLES.map((s) => ({ key: s.key, name: s.name, swatch: s.swatch }));

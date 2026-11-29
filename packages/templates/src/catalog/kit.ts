@@ -453,14 +453,20 @@ export interface ScreenCopy {
 /**
  * The `screen` select + preset-driven copy fields shared by every stream-screen template.
  * Presets set headline/subline and the showCountdown / showSchedule toggles per screen.
+ *
+ * A set may cover only some screens (a painted scene is one screen): pass only those keys.
+ * `text: false` is for plates whose words are part of the art, so there is no headline to edit.
  */
-export function screenFields(copy: Record<ScreenKey, ScreenCopy>, o: { countdownMinutes?: number } = {}): Obj[] {
+export function screenFields(copy: Partial<Record<ScreenKey, ScreenCopy>>, o: { countdownMinutes?: number; text?: boolean } = {}): Obj[] {
+  const keys = SCREEN_KEYS.filter((k) => copy[k]);
+  if (!keys.length) throw new Error('screenFields needs at least one screen');
+  const text = o.text ?? true;
+  const first = copy[keys[0]]!;
   const presets: Record<string, Obj> = {};
-  for (const key of SCREEN_KEYS) {
-    const c = copy[key];
+  for (const key of keys) {
+    const c = copy[key]!;
     presets[key] = {
-      headline: c.headline,
-      subline: c.subline,
+      ...(text ? { headline: c.headline, subline: c.subline } : {}),
       showCountdown: key === 'starting',
       showSchedule: key === 'offline',
       ...(c.extra ?? {}),
@@ -470,14 +476,17 @@ export function screenFields(copy: Record<ScreenKey, ScreenCopy>, o: { countdown
     F.select(
       'screen',
       'Screen',
-      STREAM_SCREEN_TYPES.map((s) => ({ value: s.value, label: s.label })),
-      'starting',
+      STREAM_SCREEN_TYPES.filter((s) => keys.includes(s.value)).map((s) => ({ value: s.value, label: s.label })),
+      keys[0],
       presets,
-      { help: 'Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.' },
+      {
+        help: text
+          ? 'Picking a screen fills in its headline and second line and shows the countdown or schedule that screen uses. Text you’ve typed yourself is kept.'
+          : 'Picking a screen shows the countdown or schedule that screen uses.',
+      },
     ),
-    F.text('headline', 'Headline', copy.starting.headline, { maxLength: 40 }),
-    F.text('subline', 'Second line', copy.starting.subline, { maxLength: 90 }),
-    F.toggle('showCountdown', 'Show countdown', true, { group: 'widget' }),
+    ...(text ? [F.text('headline', 'Headline', first.headline, { maxLength: 40 }), F.text('subline', 'Second line', first.subline, { maxLength: 90 })] : []),
+    F.toggle('showCountdown', 'Show countdown', keys[0] === 'starting', { group: 'widget' }),
     F.number('countdownMinutes', 'Countdown minutes', o.countdownMinutes ?? 5, { group: 'widget', min: 1, max: 180, help: 'Used when no start time is set.' }),
     F.datetime('countdownTarget', 'Count down to', '', { help: 'Optional. Set the time you go live, or leave it empty to count down the minutes above from when the scene loads.' }),
     F.toggle('showSchedule', 'Show schedule', false, { group: 'widget' }),

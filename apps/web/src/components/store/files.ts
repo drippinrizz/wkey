@@ -61,12 +61,18 @@ export function exportFormatLabels(t: Pick<Template, 'exportFormats' | 'artboard
   return out;
 }
 
+/** The screens a stream-screen template covers (a painted scene may be just one of the six). */
+function screenLabels(t: Template): string[] {
+  const opts = t.fields.find((f) => f.key === 'screen' && f.type === 'select')?.options;
+  return STREAM_SCREEN_TYPES.filter((s) => !opts || opts.some((o) => o.value === s.value)).map((s) => s.label);
+}
+
 export function fileRows(templates: Template[]): FileRow[] {
   return templates.map((t) => ({
     id: t.id,
     name: templateName(t.name),
     kind: templateKindLabel(t.kind),
-    parts: t.artboards.length > 1 ? t.artboards.map((a) => a.label) : t.kind === 'stream-screen' ? STREAM_SCREEN_TYPES.map((s) => s.label) : [],
+    parts: t.artboards.length > 1 ? t.artboards.map((a) => a.label) : t.kind === 'stream-screen' ? screenLabels(t) : [],
     sizes: [...new Set(t.artboards.map((a) => `${a.width} × ${a.height}`))],
     formats: exportFormatLabels(t),
   }));

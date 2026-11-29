@@ -23,6 +23,10 @@ export const STYLES: StyleInfo[] = [
   { key: 'comic-book', name: 'Comic book', blurb: 'Halftone dots, speech bubbles and bold inked panels.', swatch: ['#F8EFD8', '#E5352E', '#2E9BD6'] },
   { key: 'hand-drawn', name: 'Hand-drawn', blurb: 'Crayon strokes and construction paper cutouts.', swatch: ['#F6ECD4', '#E2574C', '#4C9A62'] },
   { key: 'paint', name: 'Paint', blurb: 'Hard shapes and primary colors from a 90s paint program.', swatch: ['#FFFFFF', '#E8252A', '#2653E8'] },
+  { key: 'fireplace-ghost', name: 'Fireplace ghost', blurb: 'A felt ghost on a patched couch by a cardboard fire.', swatch: ['#3B3540', '#E07A3A', '#D9C2A7'] },
+  { key: 'technical-difficulties', name: 'Technical difficulties', blurb: 'A grumpy TV fixing its own antenna, in pencil and ink.', swatch: ['#7A7F45', '#D9622B', '#EFE3C8'] },
+  { key: 'the-aquarium', name: 'The aquarium', blurb: 'A pixel-art fish shop with a jellyfish at the window.', swatch: ['#143A3F', '#E59AC8', '#D8E86B'] },
+  { key: 'motel-after-midnight', name: 'Motel after midnight', blurb: 'A rainy Florida motel and a flamingo, in flat ink.', swatch: ['#1E2140', '#F06D9C', '#FAC79F'] },
 ];
 
 export const STYLE_MAP = Object.fromEntries(STYLES.map((s) => [s.key, s])) as Record<StyleKey, StyleInfo>;

@@ -158,10 +158,13 @@ describe('catalog templates', () => {
           break;
         case 'stream-screen': {
           expect([ab[0].width, ab[0].height]).toEqual([1920, 1080]);
+          // a full set covers all six screens; a painted scene may be one or a few of them
           const screen = t.fields.find((f) => f.key === 'screen')!;
           expect(screen.type).toBe('select');
-          expect((screen.options ?? []).map((o) => o.value).sort()).toEqual(screenValues);
-          expect(Object.keys(screen.optionPresets ?? {}).sort()).toEqual(screenValues);
+          const opts = (screen.options ?? []).map((o) => o.value);
+          expect(opts.length, t.id).toBeGreaterThan(0);
+          for (const v of opts) expect(screenValues, `${t.id}: screen ${v}`).toContain(v);
+          expect(Object.keys(screen.optionPresets ?? {}).sort()).toEqual([...opts].sort());
           const cd = ab[0].layers.find((l) => l.type === 'widget' && l.widget === 'countdown');
           expect(cd?.visibleWhen, t.id).toBe('showCountdown');
           expect(ab[0].layers.some((l) => l.type === 'widget' && l.widget === 'rotator' && JSON.stringify(l.config).includes('"socials"')), t.id).toBe(true);

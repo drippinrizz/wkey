@@ -317,7 +317,8 @@ async function main() {
       }
     }
     if (t.kind === 'stream-screen') {
-      for (const screen of SCREEN_PREVIEW_KEYS) {
+      const opts = t.fields.find((f) => f.key === 'screen' && f.type === 'select')?.options?.map((o) => o.value);
+      for (const screen of SCREEN_PREVIEW_KEYS.filter((k) => !opts || opts.includes(k))) {
         const r = await renderPreview(t, def.id, { screen }, 960);
         await write(path.join(OUT, `${t.id}--${screen}.webp`), r.buffer);
       }
