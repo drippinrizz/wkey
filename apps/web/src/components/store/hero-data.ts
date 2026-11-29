@@ -62,8 +62,9 @@ export async function heroData(): Promise<HeroData> {
     // open on a set that shows the brand colour well
     const first = sets.findIndex((x) => x.style === 'tactical');
     if (first > 0) sets.unshift(...sets.splice(first, 1));
+    // the runway shows one product at a time, so only the first theme's lead screen ships with the page
     const s0 = sets[0];
-    const firstIds = s0 ? [s0.screen, s0.thumb, s0.card, ...(s0.nameFirst ? [s0.nameFirst] : [])] : [];
+    const firstIds = s0 ? [s0.nameFirst ?? s0.screen] : [];
     const [initial, ai] = await Promise.all([
       Promise.all(firstIds.map((id) => getTemplate(id).catch(() => null))).then((list) => list.filter((t): t is Template => !!t)),
       getTemplate(HERO_AI_TEMPLATE_ID).catch(() => null),

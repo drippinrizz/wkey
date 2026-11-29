@@ -66,16 +66,6 @@ function Wordmark() {
   );
 }
 
-type ShownSet = { set: HeroSet; screen: Template; thumb: Template; card: Template; nameFirst: Template | null };
-
-/** The style's gamertag-first stream screen: the viewer's gamertag is the whole design, live as they type. */
-function NameFirstScreen({ template, brand }: { template: Template; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
-  return <LiveArtboard template={template} brand={brand} label={`${template.name} stream screen with your gamertag, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />;
-}
-
-/** The topics the AI writes on, shown as example chips so the box's range is obvious at a glance. */
-const AI_TOPICS = ['Icebreakers', 'Would you rather', 'Gaming', 'This or that', 'Hot takes'];
-
 /** Box geometry (px): front face W×H, D deep. The faces are placed in 3D from these. */
 const BOX = { w: 232, h: 312, d: 72 };
 
@@ -158,86 +148,109 @@ function ProductBox3D() {
   );
 }
 
-/**
- * Featured product: the AI chat-questions widget presented as a 3D software box, with the headline,
- * example topics and buy CTA beside it.
- */
-function AiWidgetBox({ template, product }: { template: Template; product: { slug: string; priceCents: number } | null; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
-  const price = product ? (product.priceCents === 0 ? 'Free' : `$${(product.priceCents / 100).toFixed(product.priceCents % 100 ? 2 : 0)}`) : null;
+/** One product on the runway: the AI widget box, or a theme led by its gamertag-first stream screen. */
+type Slide = { kind: 'ai' } | { kind: 'theme'; set: HeroSet; templateId: string };
+
+function slideName(s: Slide) {
+  return s.kind === 'ai' ? 'Chat Questions AI' : s.set.name;
+}
+
+function formatPrice(p: { priceCents: number } | null) {
+  if (!p) return null;
+  return p.priceCents === 0 ? 'Free' : `$${(p.priceCents / 100).toFixed(p.priceCents % 100 ? 2 : 0)}`;
+}
+
+/** The caption riding under each product: kicker + name on the left, the buy CTA on the right. */
+function SlideCaption({ kicker, title, sub, cta, ctaHref, secondary, secondaryHref }: { kicker: string; title: string; sub: string; cta: string; ctaHref: string; secondary: string; secondaryHref: string }) {
   return (
-    <div className="flex h-full flex-col rounded-[16px] border-2 border-[#111110] bg-[#111110] p-5 text-bone shadow-[0_40px_80px_-30px_rgba(20,30,0,0.8)] sm:p-6">
-      <div className="flex items-center justify-between">
-        <span className="inline-block rounded-full bg-acid px-3 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-[#111110]">New · AI</span>
-        {price && <span className="text-[16px] font-bold text-bone">{price}</span>}
+    <div className="mx-auto mt-6 flex w-full max-w-[820px] flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="min-w-0">
+        <div className="text-[13px] font-bold uppercase tracking-[0.08em]">{kicker}</div>
+        <h2 className="mt-1 text-[26px] font-extrabold leading-none tracking-[-0.02em] sm:text-[32px]">{title}</h2>
+        <p className="mt-1.5 max-w-[48ch] text-[14px] font-medium text-[#111110]/70 sm:text-[15px]">{sub}</p>
       </div>
-      <div className="py-6">
-        <ProductBox3D />
-      </div>
-      <h2 className="text-[24px] font-extrabold leading-[1.02] tracking-[-0.02em] text-bone">AI asks your chat a question every few seconds</h2>
-      <p className="mt-2.5 text-[14px] font-medium leading-snug text-bone-2">
-        Fresh questions written live on the topic you pick, in a design that matches your stream. One OBS browser source.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {AI_TOPICS.map((t) => (
-          <span key={t} className="rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-bone-2">
-            {t}
-          </span>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
-        <Link
-          href={product ? `/products/${product.slug}` : '/shop/widgets'}
-          className="inline-flex h-11 items-center rounded-full bg-acid px-6 text-[15px] font-bold text-[#111110] hover:bg-[#d4ff5e]"
-        >
-          Get the widget{price ? ` · ${price}` : ''}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pb-1">
+        <Link href={ctaHref} className="inline-flex h-11 items-center rounded-full bg-[#111110] px-6 text-[15px] font-semibold text-acid hover:bg-black">
+          {cta}
         </Link>
-        <Link href={`/studio/new?template=${encodeURIComponent(template.id)}`} className="text-[14px] font-semibold text-bone underline underline-offset-4 hover:no-underline">
-          Try it in the studio
+        <Link href={secondaryHref} className="text-[14px] font-semibold underline underline-offset-4 hover:no-underline">
+          {secondary}
         </Link>
       </div>
     </div>
   );
 }
 
-/** The three live previews for one style (stream screen, thumbnail, Shorts end card). */
-function PreviewSet({ data, brand }: { data: ShownSet; brand: Parameters<typeof LiveArtboard>[0]['brand'] }) {
-  const cardArtboard = data.card.artboards.find((a) => a.id === 'vertical')?.id ?? data.card.artboards.find((a) => a.height > a.width)?.id;
-  return (
-    <div className="grid grid-cols-12 items-end gap-4 sm:gap-6">
-      <figure className="col-span-12 sm:col-span-6">
-        <LiveArtboard template={data.screen} brand={brand} label={`${data.screen.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
-        <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
-          <span>Starting Soon screen</span>
-          <Link href={`/studio/new?template=${encodeURIComponent(data.screen.id)}`} className="underline underline-offset-4 hover:no-underline">
-            Edit
-          </Link>
-        </figcaption>
-      </figure>
-      <figure className="col-span-8 sm:col-span-4">
-        <LiveArtboard template={data.thumb} brand={brand} label={`${data.thumb.name}, live preview`} className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]" />
-        <figcaption className="mt-2.5 flex justify-between text-[14px] font-medium">
-          <span>YouTube thumbnail</span>
-          <Link href={`/studio/new?template=${encodeURIComponent(data.thumb.id)}`} className="underline underline-offset-4 hover:no-underline">
-            Edit
-          </Link>
-        </figcaption>
-      </figure>
-      {cardArtboard && (
-        <figure className="col-span-4 sm:col-span-2">
-          <div className="rounded-[18px] bg-[#111110] p-[4px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]">
-            <LiveArtboard template={data.card} artboardId={cardArtboard} brand={brand} label={`${data.card.name}, live preview`} className="rounded-[14px]" />
+function SlideView({
+  slide,
+  tpl,
+  brand,
+  aiProduct,
+}: {
+  slide: Slide;
+  tpl: Template | null;
+  brand: Parameters<typeof LiveArtboard>[0]['brand'];
+  aiProduct: { slug: string; priceCents: number } | null;
+}) {
+  if (slide.kind === 'ai') {
+    const price = formatPrice(aiProduct);
+    return (
+      <div>
+        <div className="flex h-[230px] items-center justify-center sm:h-[400px] lg:h-[440px]">
+          <div className="origin-center scale-[0.62] sm:scale-90 lg:scale-100">
+            <ProductBox3D />
           </div>
-          <figcaption className="mt-2.5 text-[14px] font-medium">Shorts end card</figcaption>
-        </figure>
-      )}
+        </div>
+        <SlideCaption
+          kicker="New · AI widget"
+          title="Chat Questions"
+          sub="AI asks your chat a fresh question every few seconds, written live on the topic you pick. One OBS browser source."
+          cta={`Get the widget${price ? ` · ${price}` : ''}`}
+          ctaHref={aiProduct ? `/products/${aiProduct.slug}` : '/shop/widgets'}
+          secondary="Try it in the studio"
+          secondaryHref={tpl ? `/studio/new?template=${encodeURIComponent(tpl.id)}` : '/studio/new'}
+        />
+      </div>
+    );
+  }
+  if (!tpl) return null;
+  return (
+    <div>
+      <div className="flex h-[230px] items-center justify-center sm:h-[400px] lg:h-[440px]">
+        <div className="w-full max-w-[640px] lg:max-w-[760px]">
+          <LiveArtboard
+            template={tpl}
+            brand={brand}
+            label={`${tpl.name} stream screen with your gamertag, live preview`}
+            className="rounded-[10px] shadow-[0_30px_60px_-25px_rgba(20,30,0,0.65)]"
+          />
+        </div>
+      </div>
+      <SlideCaption
+        kicker={`Theme · ${slide.set.name}`}
+        title={tpl.name}
+        sub="Stream screens, thumbnails, overlays and end cards in one matching set — your gamertag front and center."
+        cta="Shop the set"
+        ctaHref={`/styles/${slide.set.style}`}
+        secondary="Edit in the studio"
+        secondaryHref={`/studio/new?template=${encodeURIComponent(tpl.id)}`}
+      />
     </div>
   );
 }
+
+/** One full crossing of the stage (ms): fast in → slow center drift → fast exit left. */
+const SLIDE_MS = 7000;
+/** Where the exit leg begins (84% of the run) — manual jumps snap the outgoing product here. */
+const EXIT_START_MS = 5880;
+/** When the next product launches: once the outgoing one is well out the left door, so the two
+ *  only ever share the stage at opposite edges and never overlap. */
+const HANDOFF_MS = 6460;
 
 /**
  * Homepage hero: the brand as a full-bleed acid field, the wordmark edge to edge with the W as a real
- * keycap, and a live set (stream screen, thumbnail, Shorts end card) underneath that re-renders as you
- * type your channel name or switch style.
+ * keycap, and a product runway underneath — one product at a time crosses the stage (the AI widget box
+ * first, then each theme), personalised live with the channel name you type.
  */
 export function Hero({
   sets,
@@ -253,58 +266,158 @@ export function Hero({
 }) {
   for (const t of initial) cache.set(t.id, t);
   const [handle, setHandle] = useState('');
-  const [active, setActive] = useState(0);
-  // the preview auto-cycles through the styles until the viewer takes over (picks a style or types)
+
+  const slides = useMemo<Slide[]>(() => {
+    const out: Slide[] = [];
+    if (ai) out.push({ kind: 'ai' });
+    for (const s of sets) {
+      const templateId = s.nameFirst ?? s.screen;
+      if (templateId) out.push({ kind: 'theme', set: s, templateId });
+    }
+    return out;
+  }, [ai, sets]);
+
+  const [tpls, setTpls] = useState<Record<string, Template>>(() => Object.fromEntries(initial.map((t) => [t.id, t])));
+  const tplsRef = useRef(tpls);
+  tplsRef.current = tpls;
+
+  // the runway: the last launch is the product on stage; the one before it is still finishing its exit
+  const [launches, setLaunches] = useState<{ key: number; idx: number }[]>([{ key: 0, idx: 0 }]);
+  const launchEls = useRef(new Map<number, HTMLDivElement>());
+  const pendingJumpRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keyRef = useRef(0);
+  const idxRef = useRef(0);
+  const [reduced, setReduced] = useState(false);
+  const reducedRef = useRef(false);
   const [paused, setPaused] = useState(false);
-  const hoverRef = useRef(false);
-  const [shown, setShown] = useState<ShownSet | null>(() => {
-    const s = sets[0];
-    const get = (id?: string) => initial.find((t) => t.id === id);
-    const screen = get(s?.screen), thumb = get(s?.thumb), card = get(s?.card);
-    return s && screen && thumb && card ? { set: s, screen, thumb, card, nameFirst: get(s.nameFirst) ?? null } : null;
-  });
-  // the set leaving the stage, kept briefly so the new one can cross-fade over it
-  const [outgoing, setOutgoing] = useState<ShownSet | null>(null);
-  const shownRef = useRef<ShownSet | null>(shown);
+  const holdsRef = useRef(0);
+  const timerRef = useRef<{ id: ReturnType<typeof setTimeout> | null; startedAt: number; remaining: number }>({ id: null, startedAt: 0, remaining: 0 });
 
   const brand = useMemo(() => {
     const h = sanitizeHandle(handle);
     return h ? BrandProfileSchema.parse({ name: h, handle: h, socials: { twitch: h, youtube: `@${h}`, tiktok: `@${h}` } }) : null;
   }, [handle]);
 
+  const ensure = (id: string) => {
+    if (tplsRef.current[id]) return;
+    void fetchTemplate(id).then((t) => {
+      if (t) setTpls((m) => (m[id] ? m : { ...m, [id]: t }));
+    });
+  };
+
+  const isReady = (i: number) => {
+    const s = slides[i];
+    return s ? (s.kind === 'ai' ? true : Boolean(tplsRef.current[s.templateId])) : false;
+  };
+
+  const clearTimer = () => {
+    if (timerRef.current.id) clearTimeout(timerRef.current.id);
+    timerRef.current.id = null;
+  };
+
+  function schedule(ms: number) {
+    clearTimer();
+    timerRef.current = { id: setTimeout(fire, ms), startedAt: Date.now(), remaining: ms };
+  }
+
+  function launch(i: number) {
+    idxRef.current = i;
+    keyRef.current += 1;
+    const entry = { key: keyRef.current, idx: i };
+    setLaunches((ls) => [...ls, entry].slice(reducedRef.current ? -1 : -2));
+    if (!reducedRef.current && slides.length > 1 && holdsRef.current === 0) schedule(HANDOFF_MS);
+  }
+
+  function fire() {
+    // Anchor the handoff to the outgoing animation's own clock, not wall time: heavy canvas
+    // mounts can start a run late, and launching against a late runner puts two products on
+    // stage at once. If it is not at the handoff point yet, wait out the difference.
+    const el = launchEls.current.get(keyRef.current);
+    const run = el?.getAnimations().find((a) => (a as CSSAnimation).animationName === 'wkey-stage-run');
+    if (run && typeof run.currentTime === 'number' && run.currentTime < HANDOFF_MS - 40) {
+      schedule(HANDOFF_MS - run.currentTime);
+      return;
+    }
+    const n = slides.length;
+    for (let step = 1; step <= n; step++) {
+      const i = (idxRef.current + step) % n;
+      if (i !== idxRef.current && isReady(i)) {
+        launch(i);
+        return;
+      }
+    }
+    schedule(800); // the next product is still loading; try again shortly
+  }
+
+  /** Hover or typing holds the stage; the run resumes where it left off when every hold is released. */
+  const hold = () => {
+    holdsRef.current += 1;
+    if (holdsRef.current !== 1) return;
+    setPaused(true);
+    const t = timerRef.current;
+    if (t.id) t.remaining = Math.max(0, t.remaining - (Date.now() - t.startedAt));
+    clearTimer();
+  };
+  const release = () => {
+    holdsRef.current = Math.max(0, holdsRef.current - 1);
+    if (holdsRef.current !== 0) return;
+    setPaused(false);
+    if (!reducedRef.current && slides.length > 1) schedule(Math.max(timerRef.current.remaining, 300));
+  };
+
+  const goTo = (i: number) => {
+    if (i === idxRef.current || !slides[i]) return;
+    const s = slides[i];
+    if (s.kind === 'theme' && !tplsRef.current[s.templateId]) {
+      void fetchTemplate(s.templateId).then((t) => {
+        if (!t) return;
+        setTpls((m) => (m[s.templateId] ? m : { ...m, [s.templateId]: t }));
+        if (idxRef.current !== i) goTo(i);
+      });
+      return;
+    }
+    if (reducedRef.current) {
+      launch(i);
+      return;
+    }
+    // throw the product on stage straight into its exit, then send the chosen one in behind it
+    // once it is clear of the stage — the two never overlap
+    clearTimer();
+    if (pendingJumpRef.current) clearTimeout(pendingJumpRef.current);
+    const el = launchEls.current.get(keyRef.current);
+    const run = el?.getAnimations().find((a) => (a as CSSAnimation).animationName === 'wkey-stage-run');
+    if (run && typeof run.currentTime === 'number' && run.currentTime < EXIT_START_MS) run.currentTime = EXIT_START_MS;
+    pendingJumpRef.current = setTimeout(() => launch(i), HANDOFF_MS - EXIT_START_MS);
+  };
+
+  // Auto-run the runway (frozen entirely under prefers-reduced-motion; dots still switch products).
   useEffect(() => {
-    const s = sets[active];
-    if (!s || shown?.set.style === s.style) return;
-    let cancelled = false;
-    Promise.all([fetchTemplate(s.screen), fetchTemplate(s.thumb), fetchTemplate(s.card), s.nameFirst ? fetchTemplate(s.nameFirst) : Promise.resolve(null)]).then(
-      ([screen, thumb, card, nameFirst]) => {
-        if (!cancelled && screen && thumb && card) setShown({ set: s, screen, thumb, card, nameFirst });
-      },
-    );
+    const r = prefersReducedMotion();
+    reducedRef.current = r;
+    setReduced(r);
+    if (r) {
+      setLaunches((ls) => ls.slice(-1));
+      return;
+    }
+    if (slides.length > 1) schedule(HANDOFF_MS);
     return () => {
-      cancelled = true;
+      clearTimer();
+      if (pendingJumpRef.current) clearTimeout(pendingJumpRef.current);
     };
-  }, [active, sets, shown?.set.style]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slides.length]);
 
-  // When the shown style changes, keep the previous set around for one cross-fade (skipped if reduced motion).
+  // Keep the next two products warm so the handoff never shows an empty stage.
+  const currentIdx = launches[launches.length - 1]?.idx ?? 0;
   useEffect(() => {
-    const prev = shownRef.current;
-    shownRef.current = shown;
-    if (!shown || !prev || prev.set.style === shown.set.style || prefersReducedMotion()) return;
-    setOutgoing(prev);
-    const id = setTimeout(() => setOutgoing(null), 640);
-    return () => clearTimeout(id);
-  }, [shown]);
+    for (const step of [1, 2]) {
+      const s = slides[(currentIdx + step) % slides.length];
+      if (s && s.kind === 'theme') ensure(s.templateId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIdx, slides]);
 
-  // Carousel: rotate through the styles on a timer until the viewer takes over or prefers reduced motion.
-  useEffect(() => {
-    if (paused || sets.length <= 1) return;
-    if (prefersReducedMotion()) return;
-    const id = setInterval(() => {
-      if (!hoverRef.current && document.visibilityState === 'visible') setActive((a) => (a + 1) % sets.length);
-    }, 4000);
-    return () => clearInterval(id);
-  }, [paused, sets.length]);
+  const current = slides[currentIdx];
 
   return (
     <section className="relative overflow-hidden bg-acid text-[#111110] selection:bg-[#111110] selection:text-acid">
@@ -314,11 +427,10 @@ export function Hero({
         <Wordmark />
 
         <div className="mt-8 grid gap-8 border-t-2 border-[#111110] pt-6 lg:mt-10 lg:grid-cols-12 lg:gap-10">
-          <p className="text-[19px] font-medium leading-snug lg:col-span-5 xl:text-[21px]">
-            Stream overlays, screens and thumbnails for Twitch, YouTube and Kick. Type your channel name and pick a style to see your set.
+          <p className="text-[19px] font-medium leading-snug lg:col-span-6 xl:text-[21px]">
+            Stream overlays, screens and thumbnails for Twitch, YouTube and Kick. Type your channel name — every product on the stage renders with it, live.
           </p>
-
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end lg:col-span-7 lg:justify-end">
+          <div className="flex lg:col-span-6 lg:justify-end">
             <label className="block w-full sm:max-w-[18rem]">
               <span className="text-[13px] font-semibold">Channel name</span>
               <span className="mt-1.5 flex h-12 items-center border-b-2 border-[#111110]">
@@ -326,7 +438,8 @@ export function Hero({
                 <input
                   value={handle}
                   onChange={(e) => setHandle(sanitizeHandle(e.target.value))}
-                  onFocus={() => setPaused(true)}
+                  onFocus={hold}
+                  onBlur={release}
                   placeholder="yourname"
                   spellCheck={false}
                   autoComplete="off"
@@ -336,90 +449,70 @@ export function Hero({
                 />
               </span>
             </label>
-            {sets.length > 1 && (
-              <div>
-                <div className="text-[13px] font-semibold">
-                  Style <span className="font-normal">· {sets[active]?.name}</span>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Style">
-                  {sets.map((s, i) => (
-                    <button
-                      key={s.style}
-                      type="button"
-                      role="radio"
-                      aria-checked={i === active}
-                      aria-label={s.name}
-                      title={s.name}
-                      onClick={() => {
-                        setActive(i);
-                        setPaused(true);
-                      }}
-                      className={cn('grid size-9 place-items-center rounded-full transition-shadow', i === active ? 'ring-2 ring-[#111110]' : 'hover:ring-1 hover:ring-[#111110]/50')}
-                    >
-                      <span className="size-6 rounded-full ring-1 ring-black/15" style={{ background: `linear-gradient(135deg, ${s.base} 0 50%, ${s.accent} 50% 100%)` }} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
-        {shown && (
-          <div
-            className="mt-10 lg:mt-12"
-            onMouseEnter={() => (hoverRef.current = true)}
-            onMouseLeave={() => (hoverRef.current = false)}
-          >
-            {/* the product collection: the AI product first, then the current theme led by its gamertag-first screen */}
-            <div className="mb-10 grid gap-6 lg:grid-cols-12 lg:gap-8">
-              {ai && (
-                <div className="lg:col-span-4">
-                  <AiWidgetBox template={ai} product={aiProduct} brand={brand} />
-                </div>
-              )}
-              {shown.nameFirst && (
-                <figure className={cn('flex flex-col', ai ? 'lg:col-span-8' : 'lg:col-span-12')}>
-                  <div className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]">
-                    Your gamertag, front and center <span className="font-normal normal-case tracking-normal">· {shown.set.name}</span>
+        {slides.length > 0 && (
+          <div className="mt-8 lg:mt-10">
+            {/* the product runway: each product crosses the stage alone, right to left */}
+            <div
+              className="wkey-stage grid"
+              data-paused={paused || undefined}
+              onMouseEnter={hold}
+              onMouseLeave={release}
+              aria-roledescription="carousel"
+              aria-label="Featured products"
+            >
+              {launches.map((l, i) => {
+                const active = i === launches.length - 1;
+                const s = slides[l.idx];
+                if (!s) return null;
+                return (
+                  <div
+                    key={l.key}
+                    ref={(el) => {
+                      if (el) launchEls.current.set(l.key, el);
+                      else launchEls.current.delete(l.key);
+                    }}
+                    className={cn(!reduced && 'wkey-stage-run')}
+                    style={{ gridArea: '1 / 1' }}
+                    aria-hidden={!active}
+                    {...(active ? {} : { inert: true })}
+                  >
+                    <SlideView slide={s} tpl={s.kind === 'theme' ? (tpls[s.templateId] ?? null) : (ai ?? null)} brand={brand} aiProduct={aiProduct} />
                   </div>
-                  <div className="grid">
-                    {outgoing?.nameFirst && outgoing.set.style !== shown.set.style && (
-                      <div key={`nout-${outgoing.set.style}`} className="wkey-hero-set-exit" style={{ gridArea: '1 / 1' }}>
-                        <NameFirstScreen template={outgoing.nameFirst} brand={brand} />
-                      </div>
-                    )}
-                    <div key={`n-${shown.set.style}`} className="wkey-hero-set-enter" style={{ gridArea: '1 / 1' }}>
-                      <NameFirstScreen template={shown.nameFirst} brand={brand} />
-                    </div>
-                  </div>
-                  <figcaption className="mt-2.5 flex justify-between text-[15px] font-medium">
-                    <span>
-                      {shown.nameFirst.name} <span className="text-[#111110]/60">· stream screens with your name as the headline</span>
-                    </span>
-                    <Link href={`/studio/new?template=${encodeURIComponent(shown.nameFirst.id)}`} className="shrink-0 pl-3 underline underline-offset-4 hover:no-underline">
-                      Edit
-                    </Link>
-                  </figcaption>
-                </figure>
-              )}
+                );
+              })}
             </div>
 
-            <div className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em]">
-              The full {shown.set.name.toLowerCase()} set
-            </div>
-            {/* slow cinematic leftward drift wraps the screen / thumbnail / end-card stage */}
-            <div className="wkey-hero-drift grid">
-              {/* previous set fades out underneath while the new one is pulled into place over it */}
-              {outgoing && outgoing.set.style !== shown.set.style && (
-                <div key={`out-${outgoing.set.style}`} className="wkey-hero-set-exit" style={{ gridArea: '1 / 1' }}>
-                  <PreviewSet data={outgoing} brand={brand} />
+            {slides.length > 1 && (
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Pick a product">
+                  {slides.map((s, i) => (
+                    <button
+                      key={s.kind === 'ai' ? 'ai' : s.set.style}
+                      type="button"
+                      aria-label={`Show ${slideName(s)}`}
+                      aria-current={i === currentIdx}
+                      title={slideName(s)}
+                      onClick={() => goTo(i)}
+                      className={cn('grid size-9 place-items-center rounded-full transition-shadow', i === currentIdx ? 'ring-2 ring-[#111110]' : 'hover:ring-1 hover:ring-[#111110]/50')}
+                    >
+                      {s.kind === 'ai' ? (
+                        <span className="grid size-6 place-items-center rounded-full bg-[#111110] text-[9px] font-extrabold text-acid">AI</span>
+                      ) : (
+                        <span className="size-6 rounded-full ring-1 ring-black/15" style={{ background: `linear-gradient(135deg, ${s.set.base} 0 50%, ${s.set.accent} 50% 100%)` }} />
+                      )}
+                    </button>
+                  ))}
                 </div>
-              )}
-              <div key={shown.set.style} className="wkey-hero-set-enter" style={{ gridArea: '1 / 1' }}>
-                <PreviewSet data={shown} brand={brand} />
+                {current && (
+                  <div className="text-[13px] font-semibold tabular-nums">
+                    {String(currentIdx + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')} <span className="font-normal">· {slideName(current)}</span>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
         )}
 
