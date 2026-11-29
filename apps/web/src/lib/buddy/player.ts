@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gelSurface } from './gel';
-import { gelPoseSoftener } from './gel-pose';
+import { gelGroove, gelPoseSoftener } from './gel-pose';
 import { gelBodyPixels, homeForGameplay, type HomeCorner } from './placement';
 import type { SpeakerAnchors } from './speech-placement';
 import { secondaryMotion, type BendSpring } from './springs';
@@ -177,6 +177,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     const gelBones: THREE.Object3D[] = [];
     if (m.gel) root.traverse((node) => { if ((node as THREE.Bone).isBone) gelBones.push(node); });
     const softenGel = m.gel ? gelPoseSoftener(gelBones) : undefined;
+    const gelSpine = gelBones.find((bone) => bone.name === 'Spine');
     const actions = new Map<BuddyMood, THREE.AnimationAction>();
     for (const mood of BUDDY_MOODS) {
       const spec = m.clips[mood];
@@ -296,9 +297,13 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         previousTake = s.take;
       }
       const quiet = s.mood === 'idle' || s.mood === 'sleep';
-      action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
+      // The slime's authored dance is six unrelated morphs; play it slower and let the groove carry the beat.
+      const gelDance = !!softenGel && s.mood === 'dance';
+      action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : gelDance ? .65 : 1;
       mixer.update(dt);
-      softenGel?.(dt);
+      softenGel?.(dt, gelDance ? .45 : 1);
+      const dance = actions.get('dance')!;
+      if (gelSpine) gelGroove(gelSpine, t, dance.isRunning() ? dance.getEffectiveWeight() : 0);
       root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;
       const inward = gel && s.homeCorner ? (s.homeCorner.endsWith('left') ? 1 : -1) : s.gameplaySide === 'left' ? -1 : 1;
       const cursor = !gel && s.gaze === 'viewer' && s.mood !== 'sleep' ? s.pointer : undefined;
@@ -332,14 +337,19 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         }
         else lid.scale.y = 1 - .94 * closure;
       }
-      const aperture = s.talking ? .5+.5*Math.sin(t*28+.55*Math.sin(t*13)) : s.mood === 'surprised' ? .72 : 0;
+      // While a line types out, every mouth follows its letters (open on vowels, shut on p/b/m), not a generic flap.
+      const aperture = s.talking ? s.speechOpen ?? .5+.5*Math.sin(t*28+.55*Math.sin(t*13)) : s.mood === 'surprised' ? .72 : 0;
       if (hinges && upperJaw) {
         const opening = s.talking ? s.speechOpen ?? aperture : 0;
         hingedOpening = THREE.MathUtils.damp(hingedOpening, opening, opening > hingedOpening ? 25 : 38, dt);
         upperJaw.rotation.x = hinges.upperRadians * hingedOpening;
         mouth.rotation.x = hinges.lowerRadians * hingedOpening;
-      } else if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - aperture*m.studio.jawDrop;
-      else mouth.scale.y = s.talking ? .75 + 1.2*aperture : s.mood === 'surprised' ? 1.8 : 1;
+      } else {
+        // ease toward each letter's opening, quick to open and quicker to close, like the hinged jaw
+        hingedOpening = THREE.MathUtils.damp(hingedOpening, aperture, aperture > hingedOpening ? 25 : 38, dt);
+        if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - hingedOpening*m.studio.jawDrop;
+        else mouth.scale.y = s.talking ? .75 + 1.2*hingedOpening : s.mood === 'surprised' ? .75 + 1.05*hingedOpening/.72 : 1;
+      }
       applyAppearance(s);
       springs?.step(aim,dt,impulse);
       renderScene();
