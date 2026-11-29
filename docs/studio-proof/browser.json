@@ -302,12 +302,12 @@
   {
     "model": "paperbag",
     "mood": "idle",
-    "changedPixels": 6156,
+    "changedPixels": 5144,
     "bounds": [
       83,
       43,
-      407,
-      442
+      406,
+      441
     ],
     "viewport": [
       500,
@@ -320,17 +320,17 @@
     "lateBounds": [
       81,
       43,
-      407,
-      442
+      406,
+      441
     ]
   },
   {
     "model": "paperbag",
     "mood": "happy",
-    "changedPixels": 86669,
+    "changedPixels": 83306,
     "bounds": [
-      79,
-      36,
+      80,
+      34,
       407,
       433
     ],
@@ -345,19 +345,19 @@
     "lateBounds": [
       89,
       48,
-      409,
-      431
+      406,
+      429
     ]
   },
   {
     "model": "paperbag",
     "mood": "hype",
-    "changedPixels": 105001,
+    "changedPixels": 101962,
     "bounds": [
       85,
       37,
       484,
-      430
+      425
     ],
     "viewport": [
       500,
@@ -370,19 +370,19 @@
     "lateBounds": [
       64,
       33,
-      407,
-      425
+      406,
+      422
     ]
   },
   {
     "model": "paperbag",
     "mood": "laugh",
-    "changedPixels": 93834,
+    "changedPixels": 90438,
     "bounds": [
-      102,
-      51,
-      408,
-      441
+      104,
+      52,
+      406,
+      442
     ],
     "viewport": [
       500,
@@ -393,20 +393,20 @@
       26
     ],
     "lateBounds": [
-      111,
-      46,
+      112,
+      45,
       465,
-      438
+      435
     ]
   },
   {
     "model": "paperbag",
     "mood": "love",
-    "changedPixels": 86633,
+    "changedPixels": 82323,
     "bounds": [
       111,
       66,
-      431,
+      426,
       444
     ],
     "viewport": [
@@ -420,19 +420,19 @@
     "lateBounds": [
       111,
       66,
-      432,
+      426,
       444
     ]
   },
   {
     "model": "paperbag",
     "mood": "surprised",
-    "changedPixels": 57079,
+    "changedPixels": 53399,
     "bounds": [
       30,
       29,
       442,
-      428
+      426
     ],
     "viewport": [
       500,
@@ -444,7 +444,7 @@
     ],
     "lateBounds": [
       51,
-      39,
+      40,
       413,
       433
     ]
@@ -452,11 +452,11 @@
   {
     "model": "paperbag",
     "mood": "think",
-    "changedPixels": 80078,
+    "changedPixels": 76199,
     "bounds": [
       96,
-      58,
-      419,
+      59,
+      411,
       447
     ],
     "viewport": [
@@ -469,19 +469,19 @@
     ],
     "lateBounds": [
       96,
-      58,
-      419,
+      60,
+      412,
       447
     ]
   },
   {
     "model": "paperbag",
     "mood": "sad",
-    "changedPixels": 89317,
+    "changedPixels": 85972,
     "bounds": [
-      76,
-      40,
-      407,
+      77,
+      45,
+      406,
       455
     ],
     "viewport": [
@@ -494,18 +494,18 @@
     ],
     "lateBounds": [
       70,
-      41,
-      407,
+      47,
+      406,
       457
     ]
   },
   {
     "model": "paperbag",
     "mood": "grumpy",
-    "changedPixels": 82321,
+    "changedPixels": 79273,
     "bounds": [
-      111,
-      58,
+      112,
+      60,
       426,
       448
     ],
@@ -527,11 +527,11 @@
   {
     "model": "paperbag",
     "mood": "wave",
-    "changedPixels": 63525,
+    "changedPixels": 61001,
     "bounds": [
       83,
       59,
-      430,
+      425,
       439
     ],
     "viewport": [
@@ -544,7 +544,7 @@
     ],
     "lateBounds": [
       79,
-      60,
+      59,
       448,
       439
     ]
@@ -552,10 +552,10 @@
   {
     "model": "paperbag",
     "mood": "dance",
-    "changedPixels": 96095,
+    "changedPixels": 92899,
     "bounds": [
       39,
-      24,
+      26,
       405,
       448
     ],
@@ -569,7 +569,7 @@
     ],
     "lateBounds": [
       47,
-      26,
+      24,
       425,
       436
     ]
@@ -577,11 +577,11 @@
   {
     "model": "paperbag",
     "mood": "sleep",
-    "changedPixels": 33860,
+    "changedPixels": 30211,
     "bounds": [
-      111,
-      82,
-      440,
+      112,
+      87,
+      436,
       463
     ],
     "viewport": [
@@ -594,8 +594,8 @@
     ],
     "lateBounds": [
       111,
-      78,
-      437,
+      84,
+      433,
       462
     ]
   },

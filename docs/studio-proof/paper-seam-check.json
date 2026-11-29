@@ -1,0 +1,147 @@
+{
+  "render": "Chrome / WebGL using the production player material, shadow, lights, skin and authored animation. Orthographic 480\u00d7480. The inspection camera orbits the model from the front (0\u00b0), through the model\u2019s positive X side (90\u00b0), to directly behind (180\u00b0).",
+  "blenderSource": {
+    "mesh": "Folded kraft envelope",
+    "vertices": 2904,
+    "faces": 5685,
+    "boundaryLoops": 1,
+    "bottomCuffEdges": 78,
+    "check": "The authoring script compares every unpaired edge to the modeled hand entrance. The saved Blender mesh was independently checked for one connected boundary loop and consistent winding at every joined edge."
+  },
+  "orbitDegrees": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+  ],
+  "elevationsDegrees": [
+    -15,
+    3,
+    24
+  ],
+  "handStates": [
+    "off",
+    "on"
+  ],
+  "poses": {
+    "idle": "idle frame 1, speech closed",
+    "speech": "idle frame 1 plus maximum runtime speech hinge",
+    "surprise": "surprised frame 4 plus maximum runtime speech hinge"
+  },
+  "alphaMethod": "Enclosed transparent regions use alpha <20/255, 8-connected, area at least 4 pixels. Solid uses alpha >=220. Full-frame counts include intentional negative space in arms and fingers. Targeted measurements compare the exact two meshes at the same pixels; orbit images also show overlaps and gaps connected to the surrounding background.",
+  "visualObservations": "The upper rear fold fills its original gap. Rebuilding the gusset also removes the lower edge of the previously protruding right triangle. Some formerly transparent pixels are now outside the new silhouette. Remaining enclosed spaces include air behind the eyebrows and around moving limbs. These tests measure appearance; mesh topology is verified separately.",
+  "before": {
+    "glbSha256": "7143d0729fa3fa353b08113f43e381867bc34a679f085d580151544b70c45cf9",
+    "views": 432,
+    "byPose": {
+      "idle": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 10188
+      },
+      "speech": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 8426
+      },
+      "surprise": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 6654
+      }
+    }
+  },
+  "after": {
+    "glbSha256": "1e1eaea3fde4e18df131fd34cf0a096abd8fb07de1061ddc1ee767c6e2b416fc",
+    "views": 432,
+    "byPose": {
+      "idle": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 152
+      },
+      "speech": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 84
+      },
+      "surprise": {
+        "views": 144,
+        "enclosedTransparentPixelsAllRegions": 516
+      }
+    }
+  },
+  "targeted": [
+    {
+      "view": "idle-0_+3_240",
+      "region": "Upper fold",
+      "xywhPx": [
+        171,
+        56,
+        65,
+        27
+      ],
+      "baselineTransparentPixels": 204,
+      "candidateSolidPixelsAtThoseCoordinates": 204,
+      "candidateTransparentOutsideNewSilhouette": 0,
+      "candidateTransparentStillEnclosed": 0
+    },
+    {
+      "view": "idle-0_+3_240",
+      "region": "Right triangular opening",
+      "xywhPx": [
+        331,
+        124,
+        13,
+        14
+      ],
+      "baselineTransparentPixels": 95,
+      "candidateSolidPixelsAtThoseCoordinates": 0,
+      "candidateTransparentOutsideNewSilhouette": 95,
+      "candidateTransparentStillEnclosed": 0
+    },
+    {
+      "view": "idle-0_+24_240",
+      "region": "Elevated right opening",
+      "xywhPx": [
+        329,
+        138,
+        15,
+        23
+      ],
+      "baselineTransparentPixels": 151,
+      "candidateSolidPixelsAtThoseCoordinates": 6,
+      "candidateTransparentOutsideNewSilhouette": 135,
+      "candidateTransparentStillEnclosed": 0
+    },
+    {
+      "view": "surprise-0_+3_210",
+      "region": "Upper gap at maximum surprise and speech",
+      "xywhPx": [
+        298,
+        90,
+        14,
+        18
+      ],
+      "baselineTransparentPixels": 132,
+      "candidateSolidPixelsAtThoseCoordinates": 2,
+      "candidateTransparentOutsideNewSilhouette": 122,
+      "candidateTransparentStillEnclosed": 0
+    }
+  ]
+}

@@ -10,6 +10,8 @@ Visit `/buddy/motion` on a running checkout to play with the cursor, change perf
 
 Select **Paper bag → Puppeteer’s hand → Say it** to see the wrist emerge through the open bag. Changing the toggle preserves speech and the current gesture. The third shot in the comparison makes the paper transparent for inspection. [Speaking with the hand on and off](./puppeteer-hand.webp) · [Full-size cutaway](./puppeteer-hand.jpg)
 
+The bag’s repaired fold was checked in 432 browser views across 24 rotation angles, three elevations, three jaw/pose combinations and both hand settings. The original view at 240° exposed a slit across the roof and a triangle of background through the side. Both are closed on the exported mesh. [Before and after](./paper-seams-before-after.jpg) · [Eight-second turntable](./paper-seam-orbit.mp4) · [Per-view checks](./paper-seam-check.json)
+
 ![The translucent slime, kraft-paper puppet and steel paperclip rendered in WebGL](./family.jpg)
 
 These are captures of the browser assets used by the overlay. The slime deforms and settles, the paper hands lag behind the shoulders, and the steel tip flexes when the clip moves. The bodies can turn either direction to watch gameplay. The nine-second browser capture holds the full rear view for 4.5 seconds. [Watch the full turn](./full-rear-turn.mp4) · [Rear still](./full-rear-turn-hold.jpg)
