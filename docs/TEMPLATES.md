@@ -5,6 +5,8 @@ and drawn by `@wkey/renderer`. The same document powers the studio editor, hoste
 so what an admin publishes is exactly what creators see and download.
 
 This guide is for admins publishing templates through the dashboard and for developers extending the built-in catalog.
+What a new template or style should *be* (concept, medium, motion, prompt briefs for generated plates) is decided by
+docs/ART-DIRECTION.md; this file covers how to author it.
 
 - Built-in catalog source: `packages/templates/src/catalog/` (`kit.ts`, `deco.ts`, `styles/<style>.ts`, `products.ts`)
 - Pretty JSON of every built-in template (copy these as starting points): `packages/templates/catalog-json/<id>.json`
