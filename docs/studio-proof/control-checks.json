@@ -1,0 +1,47 @@
+[
+  {
+    "model": "gelatinous-slime",
+    "changedPixelsAtFrozenPose": {
+      "color": 1748,
+      "accent": 1857,
+      "blink": 365,
+      "talking": 329,
+      "headphones": 7951,
+      "cap": 5340,
+      "crown": 4248,
+      "glasses": 2158,
+      "bow": 2731,
+      "screenTurn": 107272
+    }
+  },
+  {
+    "model": "paperbag",
+    "changedPixelsAtFrozenPose": {
+      "color": 31,
+      "accent": 31,
+      "blink": 5546,
+      "talking": 5401,
+      "headphones": 7277,
+      "cap": 9874,
+      "crown": 6506,
+      "glasses": 4623,
+      "bow": 3275,
+      "screenTurn": 142388
+    }
+  },
+  {
+    "model": "wireclip",
+    "changedPixelsAtFrozenPose": {
+      "color": 471,
+      "accent": 201,
+      "blink": 1821,
+      "talking": 73,
+      "headphones": 6655,
+      "cap": 2655,
+      "crown": 2649,
+      "glasses": 1415,
+      "bow": 3118,
+      "screenTurn": 42310
+    }
+  }
+]

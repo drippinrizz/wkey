@@ -1,0 +1,398 @@
+[
+  {
+    "model": "gelatinous-slime",
+    "mood": "idle",
+    "changedPixels": 48115,
+    "bounds": [
+      37,
+      131,
+      523,
+      434
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "happy",
+    "changedPixels": 78621,
+    "bounds": [
+      32,
+      144,
+      532,
+      434
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "hype",
+    "changedPixels": 90701,
+    "bounds": [
+      32,
+      142,
+      532,
+      436
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "laugh",
+    "changedPixels": 79893,
+    "bounds": [
+      35,
+      131,
+      520,
+      443
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "love",
+    "changedPixels": 81454,
+    "bounds": [
+      38,
+      131,
+      535,
+      431
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "surprised",
+    "changedPixels": 77762,
+    "bounds": [
+      55,
+      87,
+      517,
+      437
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "think",
+    "changedPixels": 78179,
+    "bounds": [
+      33,
+      144,
+      518,
+      438
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "sad",
+    "changedPixels": 74581,
+    "bounds": [
+      34,
+      144,
+      530,
+      437
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "grumpy",
+    "changedPixels": 81588,
+    "bounds": [
+      29,
+      155,
+      536,
+      437
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "wave",
+    "changedPixels": 84204,
+    "bounds": [
+      45,
+      118,
+      532,
+      431
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "dance",
+    "changedPixels": 91538,
+    "bounds": [
+      53,
+      93,
+      522,
+      430
+    ]
+  },
+  {
+    "model": "gelatinous-slime",
+    "mood": "sleep",
+    "changedPixels": 31038,
+    "bounds": [
+      24,
+      159,
+      527,
+      444
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "idle",
+    "changedPixels": 13444,
+    "bounds": [
+      74,
+      46,
+      495,
+      501
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "happy",
+    "changedPixels": 72907,
+    "bounds": [
+      80,
+      46,
+      491,
+      502
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "hype",
+    "changedPixels": 104280,
+    "bounds": [
+      110,
+      64,
+      488,
+      504
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "laugh",
+    "changedPixels": 47262,
+    "bounds": [
+      84,
+      34,
+      483,
+      503
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "love",
+    "changedPixels": 71694,
+    "bounds": [
+      85,
+      70,
+      496,
+      503
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "surprised",
+    "changedPixels": 53107,
+    "bounds": [
+      121,
+      72,
+      474,
+      503
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "think",
+    "changedPixels": 71608,
+    "bounds": [
+      68,
+      37,
+      472,
+      502
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "sad",
+    "changedPixels": 70683,
+    "bounds": [
+      72,
+      49,
+      497,
+      504
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "grumpy",
+    "changedPixels": 69241,
+    "bounds": [
+      77,
+      42,
+      497,
+      503
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "wave",
+    "changedPixels": 62030,
+    "bounds": [
+      83,
+      70,
+      469,
+      503
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "dance",
+    "changedPixels": 64720,
+    "bounds": [
+      122,
+      73,
+      499,
+      504
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "sleep",
+    "changedPixels": 10576,
+    "bounds": [
+      67,
+      31,
+      494,
+      503
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "idle",
+    "changedPixels": 11940,
+    "bounds": [
+      184,
+      43,
+      372,
+      517
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "happy",
+    "changedPixels": 29925,
+    "bounds": [
+      184,
+      43,
+      372,
+      517
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "hype",
+    "changedPixels": 42499,
+    "bounds": [
+      191,
+      57,
+      470,
+      513
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "laugh",
+    "changedPixels": 28590,
+    "bounds": [
+      182,
+      43,
+      364,
+      517
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "love",
+    "changedPixels": 32854,
+    "bounds": [
+      188,
+      57,
+      435,
+      514
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "surprised",
+    "changedPixels": 29681,
+    "bounds": [
+      190,
+      47,
+      422,
+      515
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "think",
+    "changedPixels": 28527,
+    "bounds": [
+      184,
+      45,
+      342,
+      518
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "sad",
+    "changedPixels": 22210,
+    "bounds": [
+      186,
+      58,
+      399,
+      515
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "grumpy",
+    "changedPixels": 23698,
+    "bounds": [
+      182,
+      54,
+      387,
+      516
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "wave",
+    "changedPixels": 18862,
+    "bounds": [
+      189,
+      47,
+      415,
+      514
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "dance",
+    "changedPixels": 20083,
+    "bounds": [
+      193,
+      66,
+      460,
+      513
+    ]
+  },
+  {
+    "model": "wireclip",
+    "mood": "sleep",
+    "changedPixels": 7891,
+    "bounds": [
+      181,
+      54,
+      341,
+      519
+    ]
+  }
+]

@@ -4,12 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { BUDDY_ACCESSORIES, BUDDY_BODIES, BUDDY_MOODS, BuddyConfig } from '@/lib/buddy/schema';
 import { acceptsCue, cameraCue, CamInput, noticeCue } from '@/lib/buddy/signals';
 import { parseTwitchNotice } from '@/lib/buddy/twitch';
+import { parseSourcePointer } from '@/lib/buddy/pointer';
 
 const dir = resolve('apps/web/public/buddies');
 describe('shipped rigs', () => {
   for (const entry of BUDDY_BODIES) it(entry.value+' is interchangeable on the stage', () => {
     const manifest = JSON.parse(readFileSync(resolve(dir,entry.manifest),'utf8'));
     const file = readFileSync(resolve(dir,manifest.asset));
+    const poster = readFileSync(resolve(dir,entry.poster));
+    expect(poster.toString('ascii',8,12)).toBe('WEBP');
     expect(file.toString('ascii',0,4)).toBe('glTF');
     const gltf = JSON.parse(file.toString('utf8',20,20+file.readUInt32LE(12)));
     const node = (name: string) => gltf.nodes.findIndex((n:{name:string})=>n.name===name);
@@ -24,6 +27,11 @@ describe('shipped rigs', () => {
       expect(node(name)).toBeGreaterThanOrEqual(0);
     }
     for (const name of Object.values(manifest.colors)) expect(gltf.materials.map((m:{name:string})=>m.name)).toContain(name);
+    for (const spring of manifest.springs ?? []) expect(node(spring.node)).toBeGreaterThanOrEqual(0);
+    if (manifest.gel) {
+      const wet = gltf.materials.find((m:{name:string})=>m.name===manifest.gel.surface);
+      expect(wet.pbrMetallicRoughness.baseColorTexture.index).toBeGreaterThanOrEqual(0);
+    }
     for (const {value} of BUDDY_ACCESSORIES.filter(a=>a.value!=='none')) {
       const slot=manifest.accessories[value];
       expect(gltf.nodes[node(slot.anchor)].children).toContain(node(slot.node));
@@ -33,6 +41,12 @@ describe('shipped rigs', () => {
 });
 
 describe('live signal contract', () => {
+  it('accepts finite OBS cursor coordinates outside the source viewport and releases inactive pointers', () => {
+    expect(parseSourcePointer({u:-2.5,v:1.7})).toEqual({u:-2.5,v:1.7});
+    for (const value of [null,{}, {u:0,v:Infinity},{u:'1',v:1},{active:false,u:0,v:0}]) {
+      expect(parseSourcePointer(value)).toBeUndefined();
+    }
+  });
   it('accepts native screen observations and bounds the action scale', () => {
     const observation = {kind:'screen',start:12,end:18,action:3,text:'Round won',game:'Valorant'};
     expect(CamInput.safeParse({id:'session:2',observation}).success).toBe(true);

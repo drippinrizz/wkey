@@ -30,7 +30,8 @@ The API uses PostgreSQL LISTEN/NOTIFY on a session connection. Both inputs share
 | `mood` | One body clip. `idle`, `happy`, `hype`, `laugh`, `love`, `surprised`, `think`, `sad`, `grumpy`, `wave`, `dance`, `sleep`. |
 | `talking`, `blink`, `gaze` | Boolean mouth activity follows the bubble’s typing interval. Optional eyelid closure runs from 0 to 1, with automatic blinking when omitted. Gaze aims at `viewer`, `chat` or `gameplay`. All three layer over the body clip. |
 | `energy` | 0–1 chat activity changes quiet motion speed and amplitude. Awake buddies occasionally look into the game during quiet stretches. Four quiet minutes lead to looping sleep. |
-| `gameplaySide` | The owner chooses `left` or `right` in the builder according to the placement of their OBS source. A gameplay cue turns the body toward that side and the eyes lead the turn. Chat draws a shorter glance in the opposite direction. |
+| `gameplaySide` | The owner chooses `left` or `right` according to the source’s placement in OBS. When watching gameplay, the eyes lead and the whole rig turns 180° through the chosen side, holding its back toward the viewer. Chat draws a shorter glance the other way. |
+| `pointer` | Optional viewport-relative `{u,v}` from the local OBS script. Values outside 0–1 mean the cursor is outside the source rectangle. Awake buddies follow it when facing the viewer. Twitch and CAM attention take priority. |
 | `color`, `accent`, `accessory` | Two independent hex material colors and one fitted accessory ID or `none`. The eye whites, pupils, highlights and mouth use fixed materials. |
 | `cue` | Optional `{id, source, receivedAt}` telemetry. The canvas emits `buddy:frame` after rendering at least one CSS pixel of iris-landmark displacement from the frame before the cue. Compare on synchronized clocks. |
 
@@ -41,3 +42,9 @@ Add a self-contained GLB and a version-1 manifest under [public/buddies](../apps
 The catalog also supplies the transparent loading poster and default accent colors. The optional `studio` block sets camera position, eye travel, jaw travel and idle lift. A `gel` entry selects the wet material and its spring resonance. It uses the distance between front and rear surfaces, a baked internal light field and live environment reflections. Optional `springs` entries specify each secondary bone, frequency in hertz, damping ratio and response gain. The paper folds and wire tip follow the authored body pose with angular inertia.
 
 Fit new gear in Blender and parent it to a named socket on the rig. Add the socket and child mesh to the model manifest and the selectable ID to `accessories.json`. The player selects gear without reloading. Run `blender -b -P art/buddies/studio_rigs.py` to rebuild all three packed sources, GLBs and manifests. [Blender sources](../art/buddies)
+
+### Desktop mouse in a hosted source
+
+Download the [OBS Lua script](../apps/web/public/buddies/wkey-pointer.lua) from the buddy builder. Add it under **Tools → Scripts**, select the buddy’s browser source and the game display, and enable desktop gaze. The script maps the selected display onto the OBS canvas, inverts the source transform, and delivers `wkeyclub:pointer` directly to that source. It works with a single hosted browser source. Disabling it or losing its heartbeat releases the gaze within 1.5 seconds. For games that lock the OS pointer at the center, the buddy sees that fixed position.
+
+For accurate aiming, let the selected game display fill the OBS canvas and place the buddy once in the program scene or a direct group. Windows OBS passed translation, rotation, scaling, normal crop and out-of-source checks. A separately cropped game display needs alignment. The macOS backend awaits a hardware test. Desktop gaze currently supports Windows and macOS. [Windows verification](studio-proof/cursor-check.json)

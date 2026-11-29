@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { modelFor } from '@/lib/buddy/schema';
 import type { PerformanceState } from '@/lib/buddy/player';
+import { listenForPointer } from '@/lib/buddy/pointer';
 import type { BuddyConfig } from '@/lib/buddy/schema';
 
 export function ModelRig({ look, state }: { look: BuddyConfig['look']; state: PerformanceState }) {
@@ -15,9 +16,10 @@ export function ModelRig({ look, state }: { look: BuddyConfig['look']; state: Pe
     const controller = new AbortController();
     const el = canvas.current;
     if (el && manifest) {
+      const pointer = listenForPointer(controller.signal);
       void import('@/lib/buddy/player').then(async ({ mountPlayer }) => {
         if (controller.signal.aborted) return;
-        await mountPlayer(el, '/buddies/'+manifest, () => latest.current, controller.signal);
+        await mountPlayer(el, '/buddies/'+manifest, () => ({ ...latest.current, pointer:pointer() }), controller.signal);
         if (!controller.signal.aborted) setLoaded(manifest);
       }).catch((err) => {
         if (!controller.signal.aborted) { console.error('Buddy renderer',err); setLoaded(undefined); }

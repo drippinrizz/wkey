@@ -1,0 +1,75 @@
+{
+  "model": "gelatinous-slime",
+  "channel": "summit1g",
+  "clock": "API receipt to first WebGL draw with at least 1 CSS pixel of anchor motion, same system clock",
+  "run": "Live Twitch only. No CAM inference during this ten-minute run.",
+  "host": {
+    "gpu": {
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.6533.120 OBS/32.2.2 Safari/537.36",
+      "model": "gelatinous-slime.json"
+    },
+    "obs": "32.2.2",
+    "video": {
+      "baseHeight": 720,
+      "baseWidth": 640,
+      "fpsDenominator": 1,
+      "fpsNumerator": 60,
+      "outputHeight": 720,
+      "outputWidth": 640
+    },
+    "sources": 1
+  },
+  "started": "2026-11-29T03:48:21.917033+00:00",
+  "durationSeconds": 605.48,
+  "received": 259,
+  "matched": 147,
+  "twitchMs": {
+    "min": 0.0,
+    "median": 9.0,
+    "p95": 88.6,
+    "max": 149.0
+  },
+  "obsFps": {
+    "min": 60.0,
+    "median": 60.0,
+    "p95": 60.0,
+    "max": 60.0
+  },
+  "browserRafFps": {
+    "min": 59.99,
+    "median": 60.0,
+    "p95": 60.01,
+    "max": 60.41
+  },
+  "missedCompositorFrames": 3,
+  "missedEncoderFrames": 0,
+  "independentTwitchMoment": {
+    "keyword": "KEKW",
+    "seconds": 232.588,
+    "ms": 136
+  },
+  "quiet": {
+    "start": 428.35,
+    "end": 442.76,
+    "durationSeconds": 14.41,
+    "changedPixelsOneSecondApart": 70829
+  },
+  "syntheticCam": {
+    "source": "Four scripted action=3 observations posted from CPU adapter. Twitch channel unset. No model inference.",
+    "ms": {
+      "min": 8.0,
+      "median": 11.5,
+      "p95": 18.95,
+      "max": 20.0
+    },
+    "liveCamMs": null
+  },
+  "liveRunAssetSHA256": "f2e56e8dcf591c6095bc4380c971a292f7ef371284a80e6edea4aa4a6af3e50d",
+  "releaseAssets": {
+    "gelatinous-slime.glb": "3e39d8814b4a55eaf8a01336f2dd00a5ef2b3229f5abf6317472d982dfa15eb6",
+    "paperbag.glb": "2fa236ee4bf235b7f1aa23e2bbaa347ba58b9c5848112848a61ba52c403a294b",
+    "wireclip.glb": "8620eb0c3c4c502b84dccc3b11f06aca2942ecb1cc66b67c48b212118998f485"
+  }
+}

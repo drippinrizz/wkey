@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gelSurface } from './gel';
 import { secondaryMotion, type BendSpring } from './springs';
+import type { SourcePointer } from './pointer';
 import { BUDDY_MOODS, type BuddyMood } from './schema';
 
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
@@ -12,6 +13,7 @@ export interface PerformanceState {
   energy: number;
   gaze: Gaze;
   gameplaySide?: 'left' | 'right';
+  pointer?: SourcePointer;
   /** Optional fractional eyelid closure. Unset lets the rig blink naturally. */
   blink?: number;
   color: string;
@@ -145,6 +147,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     }
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     const draw = renderer;
+    let rect = canvas.getBoundingClientRect();
     if (m.studio) {
       const room = new RoomEnvironment();
       const pmrem = new THREE.PMREMGenerator(draw);
@@ -171,6 +174,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     draw.setClearColor(0x000000, 0);
     draw.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     function fit() {
+      rect = canvas.getBoundingClientRect();
       const width = Math.max(canvas.clientWidth, 1), height = Math.max(canvas.clientHeight, 1);
       const half = m.height / 2;
       camera.top = half; camera.bottom = -half;
@@ -207,12 +211,17 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       mixer.update(dt);
       root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;
       const inward = s.gameplaySide === 'left' ? -1 : 1;
-      const target = s.gaze === 'viewer' ? .11*Math.sin(t*.86) : inward*(s.gaze === 'chat' ? -.85 : .92);
+      const cursor = s.gaze === 'viewer' && s.mood !== 'sleep' ? s.pointer : undefined;
+      const eyeX = rect.left+rect.width*.5+(hasPreviousFrame ? previousEye.x : 0);
+      const eyeY = rect.top+rect.height*.5-(hasPreviousFrame ? previousEye.y : 0);
+      const cursorX = cursor && THREE.MathUtils.clamp((cursor.u*window.innerWidth-eyeX)/Math.max(60,rect.width*.6),-1,1);
+      const cursorY = cursor && THREE.MathUtils.clamp((eyeY-cursor.v*window.innerHeight)/Math.max(60,rect.height*.55),-1,1);
+      const target = cursorX ?? (s.gaze === 'viewer' ? .11*Math.sin(t*.86) : inward*(s.gaze === 'chat' ? -.85 : .92));
       const watching = s.gaze === 'gameplay';
       const watchAngle = watching ? inward*Math.PI + Math.atan2(camera.position.x,camera.position.z) : s.gaze === 'chat' ? -inward*.12 : 0;
       pivot.rotation.y = THREE.MathUtils.damp(pivot.rotation.y,watchAngle,s.gaze === 'gameplay' ? 4.8 : 5.9,dt);
       focus = THREE.MathUtils.damp(focus, target, 16, dt);
-      gazeY = THREE.MathUtils.damp(gazeY, s.gaze === 'gameplay' ? .35 : s.gaze === 'chat' ? -.12 : .10*Math.cos(t*.63), 15, dt);
+      gazeY = THREE.MathUtils.damp(gazeY, cursorY ?? (s.gaze === 'gameplay' ? .35 : s.gaze === 'chat' ? -.12 : .10*Math.cos(t*.63)), 15, dt);
       aim.rotation.y = focus*.27*(watching ? Math.max(0,1-Math.abs(pivot.rotation.y)/Math.PI) : 1);
       aim.rotation.x = -gazeY*.14;
       for (const { node, rest } of irises) node.position.set(rest.x+focus*eyeTravel, rest.y+gazeY*eyeTravel*.52, rest.z);
