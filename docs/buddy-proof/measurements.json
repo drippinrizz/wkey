@@ -1,0 +1,81 @@
+{
+  "channel": "summit1g",
+  "source": "Live Twitch IRC via WKeyClub API; no CAM inference during this recording",
+  "model": "keycap-gremlin",
+  "startedUTC": "2026-11-29T02:54:50.064813+00:00",
+  "finishedUTC": "2026-11-29T03:04:55.483139+00:00",
+  "sourceSize": [
+    640,
+    720
+  ],
+  "sources": 1,
+  "obs": "32.2.2",
+  "cef": "127.0.6533.120",
+  "gpu": "NVIDIA GeForce RTX 3060 / Direct3D 11",
+  "requestedFPS": 60,
+  "recordingSeconds": 605.52,
+  "samples": 121,
+  "receivedTwitchMessagesAndNotices": 263,
+  "matchedMotionFrames": 155,
+  "clockPrecision": "Seven raw API-to-CEF differences were -1 ms. These samples are below the resolution of the two process clocks. The reported distribution retains the raw readings.",
+  "twitchNoticeCount": 1,
+  "firstMotionDefinition": "First WebGL draw with iris landmark moved at least 1 CSS pixel since before the accepted cue. API and browser share a system clock. Excludes upstream capture, classification and viewer delivery.",
+  "twitchLatencyMs": {
+    "min": -1.0,
+    "median": 10.0,
+    "p95": 21.3,
+    "max": 154.0
+  },
+  "obsCompositorFps": {
+    "min": 60.0,
+    "median": 60.0,
+    "p95": 60.0,
+    "max": 60.0
+  },
+  "browserFrameCallbacksFps": {
+    "min": 59.99,
+    "median": 60.0,
+    "p95": 60.01,
+    "max": 60.11
+  },
+  "renderSkippedDuringSampleWindow": 3,
+  "encoderSkippedDuringSampleWindow": 0,
+  "example": {
+    "keyword": "LUL",
+    "secondsIntoRecording": 43.659,
+    "latencyMs": 15,
+    "motionPx": 9.21
+  },
+  "inputFreeInterval": {
+    "startSeconds": 299.89,
+    "endSeconds": 321.13,
+    "durationSeconds": 21.24,
+    "changedBodyRegionPixelsOneSecondApart": 71321
+  },
+  "separateQuietBrowserCheck": {
+    "secondsWithoutSignals": 240,
+    "changedPixels": 59258,
+    "intervalSeconds": 1.01
+  },
+  "syntheticCam": {
+    "source": "Four labeled action=3 POSTs via the CPU adapter; Twitch disabled; OBS recording on optimized local build",
+    "latencyMs": {
+      "min": 5.0,
+      "median": 11.5,
+      "p95": 14.85,
+      "max": 15.0
+    },
+    "liveCamLatencyMs": null
+  },
+  "browserQA": {
+    "modelMoodPairs": 36,
+    "gearFits": 15,
+    "moodCaptureChangesMin": 5024
+  },
+  "creditAndBuddyTestsPassed": 26,
+  "assetSHA256": {
+    "crt-moth.glb": "9c950241500bdd0e1fdbfd2706955e0192f3dd369d738e23b73eeee9fe8b4df4",
+    "hoodie-ghost.glb": "093b8a1ed8139cb6c007fa1ef4668ce59432d67778e97bc2dba8f90154850e9c",
+    "keycap-gremlin.glb": "0b900ba266ed016195e25d0c6ff2cee1ed7ef65a7ed7e8513a8dd28b71236d0c"
+  }
+}
