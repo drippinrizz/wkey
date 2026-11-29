@@ -172,6 +172,8 @@ export function RunwayStage({
           <div className="absolute bottom-[3%] left-[16%] right-[16%] h-[8%] rounded-[50%] bg-[#111110]/30 blur-[10px]" aria-hidden />
           <ModelRig
             contained
+            // the next buddy in the queue loads hidden, so the swap shows no poster flash
+            next={RUNWAY_LOOKS[(idx + 1) % n]}
             look={look}
             state={{
               ...state,
