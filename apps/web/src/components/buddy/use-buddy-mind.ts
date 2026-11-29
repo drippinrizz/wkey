@@ -5,11 +5,12 @@
  * (lib/buddy/reactions); the optional `requestQuip` callback is the paid AI brain.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { BuddyMood, BuddyQuip } from '@/lib/buddy/schema';
+import type { BuddyMood, BuddyPersonality, BuddyQuip } from '@/lib/buddy/schema';
 import { type ChatLine, type Reflex, cleanForBubble, energyOf, isNoise, mayQuip, reflexFor, shouldSleep } from '@/lib/buddy/reactions';
 import { acceptsCue, cameraCue, noticeCue, type Cue, type Signal } from '@/lib/buddy/signals';
 import type { PerformanceState } from '@/lib/buddy/player';
-import { createCornerPlanner, type HomeCorner } from '@/lib/buddy/placement';
+import { createCornerPlanner, type HomeCorner, type HudRegion } from '@/lib/buddy/placement';
+import { gaitFor, nextWander, type MoveIntent, type MoveOrder } from '@/lib/buddy/locomotion';
 
 export interface Burst {
   id: number;
@@ -33,6 +34,10 @@ export interface BuddyMindState {
   gaze: PerformanceState['gaze'];
   homeCorner?: HomeCorner;
   cue?: PerformanceState['cue'];
+  /** where the legs should take it next (absent = stand in place, e.g. the motion studio) */
+  move?: MoveOrder;
+  /** the HUD boxes the CAM last reported, so the legs keep out of them */
+  hud?: HudRegion[];
 }
 
 export type QuipTrigger = 'chat' | 'mention' | 'streamer';
@@ -42,12 +47,18 @@ export interface BuddyMindOptions {
   buddyName: string;
   brainEnabled: boolean;
   quipsPerHour: number;
+  /** sets the gait: how often it wanders, how fast it runs */
+  personality?: BuddyPersonality;
+  /** false = stand in place (studio review). Default true: the buddy moves around its source. */
+  roam?: boolean;
   /** the paid brain; absent in pure-demo mode */
   requestQuip?: (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine, said?: string[]) => Promise<BuddyQuip | null>;
 }
 
 const TYPE_MS = 34;
 const MENTION_GAP_MS = 12_000;
+/** chat can't yank it back and forth faster than this */
+const CHAT_RUN_GAP_MS = 2_500;
 
 export function useBuddyMind(opts: BuddyMindOptions) {
   const preferred = opts.preferredCorner ?? 'bottom-left';
@@ -65,6 +76,12 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const [gaze, setGaze] = useState<PerformanceState['gaze']>('viewer');
   const [cue, setCue] = useState<PerformanceState['cue']>();
   const busy = useRef({ priority: 0, until: 0, mood: 'idle' as BuddyMood });
+  const roams = opts.roam !== false;
+  const [move, setMove] = useState<MoveOrder | undefined>(() => (roams ? { intent: 'home', seq: 0, pick: .5 } : undefined));
+  const [hud, setHud] = useState<HudRegion[]>([]);
+  const moveSeq = useRef(0);
+  const lastRun = useRef({ intent: 'home' as MoveIntent, at: 0 });
+  const asleepNow = useRef(false);
 
   const lines = useRef<ChatLine[]>([]);
   /** the buddy's own last lines, so the brain can continue a conversation instead of starting over */
@@ -83,6 +100,15 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const inFlight = useRef(false);
   const o = useRef(opts);
   o.current = opts;
+
+  /** send the legs somewhere; the planner in lib/buddy/locomotion decides the exact spot */
+  const go = useCallback((intent: MoveIntent, hurry = false) => {
+    if (o.current.roam === false) return;
+    const now = Date.now();
+    if (!hurry && intent === lastRun.current.intent && intent !== 'wander' && now - lastRun.current.at < CHAT_RUN_GAP_MS) return;
+    lastRun.current = { intent, at: now };
+    setMove({ intent, seq: ++moveSeq.current, pick: Math.random(), hurry });
+  }, []);
 
   const fireBurst = useCallback((kind: Burst['kind']) => {
     const id = ++burstSeq.current;
@@ -119,9 +145,10 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       setBubble({ to, text, shown: 0 });
       const holdMs = Math.max(2600, text.length * TYPE_MS + 2200);
       perform({ mood:quip.mood, holdMs, priority:2, gaze:to ? 'chat' : 'viewer', leadMs:0 });
+      if (to) go('chat');
       bubbleTimer.current = setTimeout(() => setBubble(null), holdMs);
     },
-    [perform],
+    [perform, go],
   );
 
   // typewriter
@@ -172,14 +199,16 @@ export function useBuddyMind(opts: BuddyMindOptions) {
         if (Date.now() - lastMentionAt.current > MENTION_GAP_MS) {
           lastMentionAt.current = Date.now();
           perform({ mood:'think', holdMs:2500, gaze:'chat', priority:3, leadMs:90 }, receipt);
+          go('chat');
           void askBrain('mention', reflex.mention);
         }
         return;
       }
       perform({ mood:reflex?.mood ?? 'idle', holdMs:reflex?.holdMs ?? 1000,
         gaze:'chat', priority:reflex ? 2 : 1, leadMs:120, burst:reflex?.burst }, receipt);
+      if (reflex && Math.random() < gaitFor(o.current.personality).runToChat) go('chat');
     },
-    [wake, perform, askBrain],
+    [wake, perform, askBrain, go],
   );
 
   const onSignal = useCallback((signal: Signal, viewport?: {width:number; height:number}) => {
@@ -190,12 +219,20 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt };
     if (signal.source === 'twitch' && 'line' in signal) { onChat(signal.line, receipt); return; }
     if (signal.source === 'cam' && signal.observation.hud) {
-      setHomeCorner(planner.current.observe(signal.observation.hud, signal.receivedAt,
-        viewport?.width ?? window.innerWidth, viewport?.height ?? window.innerHeight));
+      const before = planner.current.corner;
+      const corner = planner.current.observe(signal.observation.hud, signal.receivedAt,
+        viewport?.width ?? window.innerWidth, viewport?.height ?? window.innerHeight);
+      setHomeCorner(corner);
+      setHud(signal.observation.hud);
+      // the HUD needs this corner: hurry to the new home
+      if (corner !== before) go('home', true);
     }
     const next = signal.source === 'cam' ? cameraCue(signal.observation.action) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
-  }, [onChat, perform, wake]);
+    // a big play pulls it toward the game; a raid or sub sends it running to chat
+    if (signal.source === 'cam' && signal.observation.action >= 2) go('gameplay', signal.observation.action === 3);
+    else if (signal.source === 'twitch' && 'event' in signal) go('chat', true);
+  }, [onChat, perform, wake, go]);
 
   /** the streamer said something (mic page) */
   const onHeard = useCallback(() => {
@@ -210,6 +247,9 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       const now = Date.now();
       setEnergy(energyOf(lines.current, now));
       if (shouldSleep(lastEventAt.current, now)) {
+        // shuffle home to nap
+        if (!asleepNow.current) go('home');
+        asleepNow.current = true;
         setAsleep(true);
         setBubble(null);
         setMood('sleep');
@@ -224,7 +264,25 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       }
     }, 5000);
     return () => clearInterval(t);
-  }, [askBrain,perform]);
+  }, [askBrain,perform,go]);
+
+  useEffect(() => { if (!asleep) asleepNow.current = false; }, [asleep]);
+
+  // idle legs: wander the source on the personality's clock (a hype buddy zooms about, deadpan barely)
+  useEffect(() => {
+    if (!roams) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const plan = () => {
+      const { delayMs, intent } = nextWander(gaitFor(o.current.personality), Math.random);
+      timer = setTimeout(() => {
+        // don't wander off mid-reaction or in its sleep
+        if (!asleepNow.current && Date.now() >= busy.current.until) go(intent);
+        plan();
+      }, delayMs);
+    };
+    plan();
+    return () => clearTimeout(timer);
+  }, [roams, go, opts.personality]);
 
   useEffect(() => () => {
     clearTimeout(poseTimer.current);
@@ -241,6 +299,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     gaze,
     homeCorner,
     cue,
+    move,
+    hud,
   };
   return { state, bursts, onChat, onSignal, onHeard, speak, fireBurst };
 }

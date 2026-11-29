@@ -28,6 +28,8 @@ export interface PerformanceState {
   accessory: string;
   puppeteerHand?: boolean;
   cue?: { id: string; source: 'twitch' | 'cam'; receivedAt: number };
+  /** Live position from the legs (locomotion.ts), mutated every frame by the stage. The gel follows its x. */
+  roam?: { x: number };
 }
 
 interface Manifest {
@@ -273,7 +275,8 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         const liquidPointer=pointerInCanvas(s.pointer,rect,window.innerWidth,window.innerHeight);
         const homeCorner=s.homeCorner??homeForGameplay(s.gameplaySide);
         gel.advance(dt,energy,impulse,{ halfWidth:camera.right,halfHeight:camera.top,
-          fullSource:canvas.dataset.gelRoam==='true',sleeping:s.mood==='sleep',pointer:liquidPointer,homeCorner },pivot,camera);
+          fullSource:canvas.dataset.gelRoam==='true',sleeping:s.mood==='sleep',pointer:liquidPointer,homeCorner,
+          roamX:s.roam?.x },pivot,camera);
       }
       springs?.restore();
       if (previousMood !== s.mood || previousTake !== s.take) {

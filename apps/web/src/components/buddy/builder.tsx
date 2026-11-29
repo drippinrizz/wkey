@@ -103,6 +103,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
     buddyName: config.buddyName,
     brainEnabled: false,
     quipsPerHour: config.quipsPerHour,
+    personality: config.personality,
   });
   const mindRef = useRef(mind);
   mindRef.current = mind;

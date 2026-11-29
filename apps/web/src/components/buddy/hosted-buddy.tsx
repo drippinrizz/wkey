@@ -47,6 +47,7 @@ export function HostedBuddy({ token }: { token: string }) {
     buddyName: cfg?.buddyName ?? 'Buddy',
     brainEnabled: cfg?.brain ?? false,
     quipsPerHour: cfg?.quipsPerHour ?? 20,
+    personality: cfg?.personality,
     requestQuip: (t, l, m, s) => requestQuip.current(t, l, m, s),
   });
   const mindRef = useRef(mind);

@@ -21,6 +21,8 @@ export interface FlowBounds {
   sleeping: boolean;
   pointer?: SourcePointer;
   homeCorner?: HomeCorner;
+  /** where its legs are taking it along the home row, as a fraction of the source width (locomotion.ts) */
+  roamX?: number;
 }
 
 /** A driven viscoelastic section. Adjacent particles exchange tension and momentum.
@@ -47,7 +49,8 @@ export function createGelFlow() {
     // Leave breathing room around the actual optical body on a full-game source. The
     // portrait avatar frame retains more vertical padding around the lower third.
     const verticalMargin=.030+.045*(1-MathUtils.smoothstep(w/h,.89,1.75));
-    const homeX=bounds.fullSource?(corner.endsWith('left')?-1:1)*Math.max(0,w*.94-1.26):0;
+    const homeX=!bounds.fullSource?0:bounds.roamX!==undefined?(2*bounds.roamX-1)*w
+      :(corner.endsWith('left')?-1:1)*Math.max(0,w*.94-1.26);
     const homeY=bounds.fullSource?(corner.startsWith('top')?1:-1)*Math.max(0,h*(1-2*verticalMargin)-.80):0;
     if (!started) {
       drive.set(homeX,homeY);

@@ -25,7 +25,7 @@ const STEPS = [
 const PILLARS = [
   {
     title: 'It moves',
-    body: 'A character, not a sticker. It turns to watch your game, flinches when the fight gets hairy, dances when chat finds a banger and dozes off when the room goes quiet.',
+    body: 'It runs around your screen. It wanders off on its own, scurries over to chat when someone talks to it, dashes toward the game when a fight kicks off and hops out of the way of your HUD. A hype buddy zooms, a deadpan one shuffles, and when the room goes quiet it heads home for a nap.',
   },
   {
     title: 'It talks',

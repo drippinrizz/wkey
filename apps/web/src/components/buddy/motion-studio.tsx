@@ -18,7 +18,7 @@ const hudLayouts:Record<string,HudRegion[]> = {
 
 function StudioTake({ modelIndex }: { modelIndex: number }) {
   const model = BUDDY_BODIES[modelIndex];
-  const mind = useBuddyMind({ buddyName: model.label, brainEnabled: false, quipsPerHour: 0 });
+  const mind = useBuddyMind({ buddyName: model.label, brainEnabled: false, quipsPerHour: 0, roam: false });
   const [mood, setMood] = useState<BuddyMood>('idle');
   const [take, setTake] = useState(0);
   const [gaze, setGaze] = useState<Gaze>('viewer');
