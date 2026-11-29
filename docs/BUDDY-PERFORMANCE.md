@@ -50,7 +50,7 @@ The catalog supplies the poster, accent colors and optional `stageArea: "source"
 
 Paper puppets can declare `face.hinges` with upper and lower jaw angles, eyelid travel and an optional gaze orbit in radians. These controls sit beneath the authored expression controls so the jaw can speak through an existing gesture, and a blink can complete a half-closed eyelid. `speechOpen` runs from 0 to 1 as the bubble types. A vowel opens the jaw, and a lip closure such as P or B brings it back toward its resting pose. The studio uses an optional `take` number to replay a performance on demand.
 
-Fit new gear in Blender and parent it to a named socket on the rig. Add the socket and child mesh to the model manifest and the selectable ID to `accessories.json`. The player selects gear without reloading. Run `blender -b -P art/buddies/studio_rigs.py` to rebuild all three packed sources, GLBs and manifests. [Blender sources](../art/buddies)
+Fit new gear in Blender and parent it to a named socket on the rig. Add the socket and child mesh to the model manifest and the selectable ID to `accessories.json`. The player selects gear without reloading. Run `blender -b -P art/buddies/studio_rigs.py` to rebuild all four packed sources, GLBs and manifests. [Blender sources](../art/buddies)
 
 ### Desktop mouse in a hosted source
 

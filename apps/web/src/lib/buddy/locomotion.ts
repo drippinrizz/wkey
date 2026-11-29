@@ -61,7 +61,7 @@ export const GAITS: Record<BuddyPersonality, Gait> = {
 export const gaitFor = (personality?: BuddyPersonality) => GAITS[personality ?? 'chill'];
 
 /** Share of the square model frame the visible body covers (each poster's alpha, plus room for a wave). */
-export const BODY_SPAN: Record<string, number> = { paperbag: .72, wireclip: .42 };
+export const BODY_SPAN: Record<string, number> = { paperbag: .72, wireclip: .42, toast: .6 };
 export const NAMEPLATE_PX = 36;
 /** The visible body sits this far above the bottom of its square frame. */
 export const FRAME_FOOT = .9;

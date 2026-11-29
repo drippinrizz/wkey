@@ -164,7 +164,8 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
           paint.set(mat.name, mat);
           if (mat.name === m.gel?.surface) node.layers.enable(4);
         }
-        if (m.studio && !m.gel) { node.castShadow = true; node.receiveShadow = true; }
+        // See-through parts (the toast's smoke) cast no shadow: a depth-only shadow would paint them solid.
+        if (m.studio && !m.gel) { node.castShadow = ![node.material].flat().some(mat => mat.transparent); node.receiveShadow = true; }
         node.frustumCulled = false;
       }
     });

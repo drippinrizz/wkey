@@ -6,6 +6,7 @@ from studio import *
 from puppets import jelly
 from folded import paperbag
 from wire import wireclip
+from toast import toast
 from math import atan2
 
 
@@ -51,6 +52,9 @@ def fittings(fit,model):
         elif model=='wireclip':
             delta=(.154,0,0) if name=='glasses' else (.215,0,0)
             if name=='bow': delta=(.092,-.04,-.084)
+        elif model=='toast':
+            delta={'glasses':(0,0,0),'headphones':(0,0,-.02),'cap':(0,0,-.075),'crown':(0,0,-.07),
+                   'bow':(.04,-.16,-.12)}[name]
         else:
             delta=(0,-.48,-.23) if name=='bow' else (0,-.08,0) if name=='headphones' else (0,0,0)
         if name=='bow' and model=='paperbag': delta=(-.14,-.48,-.23)
@@ -68,6 +72,9 @@ def movement(rig,model,skins):
     if model == 'wireclip':
         from wire_performance import animate_wire
         return animate_wire(rig)
+    if model == 'toast':
+        from toast_performance import animate_toast
+        return animate_toast(rig)
     from paper_performance import animate_paper
     return animate_paper(rig)
 
@@ -76,7 +83,10 @@ MODELS = {
     'gelatinous-slime': (jelly, .86, 3.56, .11, .032, 0),
     'paperbag': (paperbag, 1.32, 3.08, .74, .047, 0),
     'wireclip': (wireclip, 1.37, 3.22, 1.20, .029, .029),
+    'toast': (toast, 1.12, 2.86, .62, .047, 0),
 }
+# Spine and neck pivots. The toast bends low, so its whole face turns with the gaze.
+PIVOTS = {'gelatinous-slime': ((0,0,.15),(0,0,.29)), 'toast': ((0,0,.16),(0,0,.62))}
 
 
 def build(model):
@@ -88,7 +98,7 @@ def build(model):
                  ('Oil','493E2B',.28,.125,.48)]:
         surface(*args)
     fn,center,height,angle,travel,jaw=MODELS[model]
-    spine,neck=((0,0,.15),(0,0,.29)) if model=='gelatinous-slime' else ((0,0,.22),(0,0,1.26))
+    spine,neck=PIVOTS.get(model,((0,0,.22),(0,0,1.26)))
     bone('Spine',spine)
     bone('Head',neck,'Spine')
     bone('Aim',neck,'Head')
@@ -130,6 +140,13 @@ def build(model):
     if model=='gelatinous-slime': manifest['gel']={'surface':'Jelly','resonance':6.8}
     if model=='wireclip':
         manifest['springs']=[dict(node='Tip',frequencyHz=2.0,dampingRatio=.18,gain=1.5)]
+    if model=='toast':
+        manifest['face']['hinges']=dict(upperJaw='UpperJaw',upperRadians=-.05,lowerRadians=.17,lidRadians=1.64,
+                                        lidPoses=['LidPoseL','LidPoseR'],lidLimit=1.64,gazeOrbitRadians=.43)
+        manifest['face']['irisLandmark']=[-.012,-.021,sqrt(.1475**2-.012**2-.021**2)]
+        manifest['springs']=[dict(node='LobeL',frequencyHz=2.6,dampingRatio=.34,gain=.42),
+                             dict(node='LobeR',frequencyHz=2.9,dampingRatio=.36,gain=-.36),
+                             dict(node='Smoke',frequencyHz=1.1,dampingRatio=.22,gain=.9)]
     if model=='paperbag':
         manifest['puppeteer']={'node':'PuppeteerHand','height':3.66,'centerY':1.04}
         manifest['face']['hinges']=dict(upperJaw='UpperJaw',upperRadians=-.15,lowerRadians=.39,lidRadians=1.64,
