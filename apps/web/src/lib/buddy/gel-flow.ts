@@ -104,15 +104,16 @@ export function createGelFlow() {
             +.28*(side*Math.sign(drive.x)*x+cap*Math.sign(drive.y)*y)-.40*bulge;
         p.exchanged=0;
         const elasticity=18+16*front+26*duck, drag=6.1+2.5*front+5*duck;
-        const lead=(front*front-.38)*.13;
+        const lead=(front*front-.38)*.06;
         p.ax=elasticity*(drive.x+restX+dx*lead-p.x)-drag*p.vx;
         p.ay=elasticity*(drive.y+restY+dy*lead-p.y)-drag*p.vy;
         if (bounds.fullSource) {
           // Rejected normal pressure becomes tangential spreading along each contacted wall.
           const wallX=Math.max(0,Math.abs(p.x)+.18-w);
           const wallY=Math.max(0,Math.abs(p.y)+.15-h);
-          p.ax+=-Math.sign(p.x)*wallX*125+Math.tanh(x*3)*wallY*63;
-          p.ay+=-Math.sign(p.y)*wallY*125+Math.tanh(y*3)*wallX*63;
+          // Soft tangential spread only: a stronger spread drags the skirt into a long tail along the floor.
+          p.ax+=-Math.sign(p.x)*wallX*125+Math.tanh(x*3)*wallY*18;
+          p.ay+=-Math.sign(p.y)*wallY*125+Math.tanh(y*3)*wallX*18;
         }
       }
       for (const link of links) {
