@@ -4,11 +4,13 @@ Open the packed `.blend` files in Blender 4.3. Each contains the editable skin, 
 
 | Asset | Construction |
 | --- | --- |
-| Gelatinous slime | An asymmetric implicit surface meshed into editable rings, with a weighted crest and skirt. The browser measures front-to-back thickness, perturbs the surface with a damped oscillator and samples a precomputed internal light field. OBS composites the transparent pixels over the game. |
-| Paper bag | Layered folded sheets, a continuous inner envelope, a rear glue seam, cut-paper eyes and independently hinged hands and jaw. Projected paper stock and relief maps carry the photographed appearance around the front panels. The rear and gussets use their own UV layout. |
-| Paperclip | One swept stainless-steel wire with an axial roughness map, two graphite bearings and an enamel sleeve. The moving tip has a damped bend spring. |
+| Gelatinous slime | Ten editable movement guides transfer mass into crests and pools. Every authored frame compensates for volume changes. In the live source, a viscoelastic cross-section redistributes material, a narrow lobe leads a reach, and a three-dimensional light field moves through the surface. |
+| Paper bag | A folded inner envelope, expanding cheek gussets, two opposing jaw hinges, independent eyelids and printed pupils. Each hand has shoulder, elbow and wrist controls. The paper stock around the face is free of painted facial features. |
+| Paperclip | One swept steel wire. The two free ends bend independently as the outer loop plants, springs and counters the reach. The cross-pin carries two ceramic eyes and a voice reed. |
 
 Run `blender -b -P art/buddies/studio_rigs.py` from the repository root to regenerate the packed sources, self-contained GLBs and manifests. Append `-- paperbag`, `-- wireclip` or `-- gelatinous-slime` to build one model. The textures are included. To regenerate the paper maps and the internal gel light field from the first material study, run `python art/buddies/transport.py` with Pillow, NumPy and OpenCV installed.
+
+To rebuild the bag’s paper stock and relief maps from an unprinted section of its material study, run `python art/buddies/paper_stock.py`.
 
 ## Review every keyframe
 

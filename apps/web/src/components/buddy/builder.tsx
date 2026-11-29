@@ -364,6 +364,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
             <span className="font-semibold text-bone">Live preview</span>
             <span className="ml-2 text-mute">Exactly what OBS shows — poke it.</span>
           </p>
+            <Link href="/buddy/motion" className="text-sm text-bone-2 underline underline-offset-4">Open motion studio</Link>
         </div>
         <div className="checker relative flex aspect-[16/10] max-h-[62vh] w-full items-end justify-center overflow-hidden rounded-[8px]">
           <div className="relative h-full py-4" style={{ aspectRatio: `${BUDDY_SIZE.width} / ${BUDDY_SIZE.height}` }}>

@@ -2,13 +2,13 @@
   "version": 1,
   "id": "paperbag",
   "asset": "paperbag.glb",
-  "height": 3.02,
-  "centerY": 1.34,
+  "height": 3.08,
+  "centerY": 1.32,
   "studio": {
-    "cameraX": 0.12,
+    "cameraX": 0.74,
     "cameraLift": 0.085,
-    "irisTravel": 0.053,
-    "jawDrop": 0.085,
+    "irisTravel": 0.047,
+    "jawDrop": 0,
     "idleLift": 0.12
   },
   "clips": {
@@ -71,6 +71,23 @@
     "irises": [
       "IrisL",
       "IrisR"
+    ],
+    "hinges": {
+      "upperJaw": "UpperJaw",
+      "upperRadians": -0.15,
+      "lowerRadians": 0.39,
+      "lidRadians": 1.64,
+      "lidPoses": [
+        "LidPoseL",
+        "LidPoseR"
+      ],
+      "lidLimit": 1.64,
+      "gazeOrbitRadians": 0.43
+    },
+    "irisLandmark": [
+      -0.012,
+      -0.021,
+      0.14550343638553695
     ]
   },
   "colors": {

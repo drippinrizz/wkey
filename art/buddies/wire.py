@@ -61,13 +61,20 @@ def wireclip():
         for li in poly.loop_indices:
             i,k=divmod(outer.data.loops[li].vertex_index,n)
             uv.data[li].uv=(k/n,travel[i]*.52)
-    bone('Tip',lean(.192,-.07,.83),'Spine')
-    for key in ('Spine','Aim','Tip'):outer.vertex_groups.new(name=key)
+    bone('OuterTine',lean(-.37,.05,.48),'Spine')
+    bone('InnerBend',lean(-.296,-.06,1.55),'Spine')
+    bone('Tip',lean(.192,-.07,.83),'InnerBend')
+    for key in ('Spine','Aim','OuterTine','InnerBend','Tip'):outer.vertex_groups.new(name=key)
     for v in outer.data.vertices:
         i=v.index//n
         t=fade(v.co.z,.76,2.00)
         tip=fade(i,len(path)-29,len(path)-5)
-        for name,weight in [('Tip',tip),('Aim',t*(1-tip)),('Spine',(1-t)*(1-tip))]:
+        # The two free ends flex from different bends in the same uninterrupted wire.
+        outer_end = 1 - fade(i, 20, 41)
+        inner = fade(i, 192, 221)
+        torso = (1 - outer_end) * (1 - inner)
+        for name,weight in [('Tip',tip),('InnerBend',inner*(1-tip)),('OuterTine',outer_end),
+                            ('Aim',t*torso),('Spine',(1-t)*torso)]:
             if weight>0:outer.vertex_groups[name].add([v.index],weight,'REPLACE')
     def rod(name,p,q,r,mat,joint):
         pipe(name,[lean(*p),lean(*q)],r,mat,joint)

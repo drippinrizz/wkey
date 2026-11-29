@@ -1,6 +1,7 @@
 """Build a closed, folded puppet from independently skinned sheets, cut eyes and articulated hands."""
 from studio import *
 import bmesh
+from paper_hands import build_arms
 
 S=.00312
 def project(px,py,depth):
@@ -19,10 +20,10 @@ def mapped(name,filename,relief=False):
     sh=nt.nodes.get('Principled BSDF')
     nt.links.new(texture(filename).outputs['Color'],sh.inputs['Base Color'])
     if relief:
-        tex=texture('paper-relief.png')
+        tex=texture('kraft-grain-normal.png')
         tex.image.colorspace_settings.name='Non-Color'
         normal=nt.nodes.new('ShaderNodeNormalMap')
-        normal.inputs['Strength'].default_value=.57
+        normal.inputs['Strength'].default_value=.70
         nt.links.new(tex.outputs['Color'],normal.inputs['Color'])
         nt.links.new(normal.outputs['Normal'],sh.inputs['Normal'])
 
@@ -38,7 +39,12 @@ def sheet(name,outline,depth,material,joint,crumple=.015,cuts=6):
     # Keep long folded planes legible in the lighting, from viewpoints on either side.
     for v in bm.verts:
         x,y,z=v.co
-        v.co.y+=crumple*(.7*sin(6*x-8*z)+.25*cos(16*x+5*z)+.21*sin(11*z-12*x))
+        seam=1
+        if name=='Crushed front wall':
+            seam=fade(1.61+.245*x-z,0,.19)
+        grain=.50*sin(6*x-8*z)+.24*cos(16*x+5*z)+.21*sin(11*z-12*x)
+        grain+=.52*(abs(sin(8*x-4*z+.5*sin(z*9)))-.5)+.31*abs(sin(12*x+4*z))
+        v.co.y+=crumple*grain*seam
     bm.to_mesh(ob.data)
     bm.free()
     ob.data.update()
@@ -48,21 +54,73 @@ def sheet(name,outline,depth,material,joint,crumple=.015,cuts=6):
     uv=ob.data.uv_layers.new(name='UVMap')
     for loop in ob.data.loops:
         x,_,z=ob.data.vertices[loop.vertex_index].co
-        uv.data[loop.index].uv=((1254+x/S-880)/792,1-(819-(z-.13)/S)/941)
+        uv.data[loop.index].uv=(x*.65+z*.19+.43, z*.69-x*.14+.12)
     return ob
 
+
+def eye(label,cx,cy,tilt):
+    """Concentric paper shells. The outer lid swings on the same axis as the curved eyeball."""
+    centre=Vector(project(cx,cy,-.468))
+    r=.145
+    socket=bone('EyeSocket'+label,centre,'UpperJaw')
+    bone('LidPose'+label,centre,socket)
+    bone('Lid'+label,centre,'LidPose'+label)
+    bone('IrisPose'+label,centre,socket)
+    bone('Iris'+label,centre,'IrisPose'+label)
+    brow_centre=centre+Vector((0,-.125,.138))
+    bone('Brow'+label,brow_centre,socket)
+    sides,bands=25,24
+    for title,mat,joint,bottom,top,offset in [
+        ('Curved ivory cutout','Ivory rag paper',socket,-97,102,0),
+        ('Creased articulated eyelid','Face kraft','Lid'+label,12+tilt,206,.015)]:
+        vs=[]
+        for j in range(bands+1):
+            progress=j/bands
+            for i in range(sides+1):
+                angle=-pi/2+.004+(pi-.008)*i/sides
+                u=sin(angle)
+                lat=radians(bottom+(top-bottom)*progress)
+                if title.startswith('Creased'):
+                    lat+=radians(6*u+4*u*u)*max(0,1-2*progress)
+                radius=r+offset
+                # Die-cut edges have a tiny uneven perimeter, enough to break a perfect ellipse.
+                v=Vector((radius*u,-radius*cos(angle)*cos(lat),radius*cos(angle)*sin(lat)))
+                vs.append(centre+v)
+        faces=[(j*(sides+1)+i,j*(sides+1)+i+1,(j+1)*(sides+1)+i+1,(j+1)*(sides+1)+i)
+               for j in range(bands) for i in range(sides)]
+        ob=mesh_obj(title+' '+label,vs,faces,mat,joint)
+        uv=ob.data.uv_layers.new(name='UVMap')
+        for loop in ob.data.loops:
+            x,y,z=ob.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv=(x*.8+.22,z*.8+.14)
+        if title.startswith('Creased'):
+            pipe('Rolled lower eyelid edge '+label,vs[:sides+1],.005,'Pressed crease',joint)
+    # A bent disk follows the convex profile of the ivory eye, with a slight central ink bloom.
+    vs=[]
+    for radius in (0,.33,.67,1):
+        for i in range(32):
+            ang=i*TAU/32
+            x,z=-.012+.038*radius*cos(ang),-.021+.055*radius*sin(ang)
+            vs.append(centre+Vector((x,-sqrt((r+.0025)**2-x*x-z*z),z)))
+    faces=[(k*32+i,k*32+(i+1)%32,(k+1)*32+(i+1)%32,(k+1)*32+i) for k in range(3) for i in range(32)]
+    mesh_obj('Carbon ink pupil '+label,vs,faces,'Ink carbon','Iris'+label)
+    pts=[brow_centre+Vector((u*.115,-.034*(1-u*u),.020*(1-u*u)+.016*u)) for u in [-1,-.7,-.35,0,.42,.76,1]]
+    hair('Folded eyebrow '+label,pts,[.003,.010,.015,.019,.017,.009,.002],'Pressed crease','Brow'+label)
+
 def paperbag():
-    mapped('Kraft exterior','paper-stock.jpg',True)
-    mapped('Die-cut stock','cut-paper.jpg')
+    mapped('Kraft exterior','kraft-grain.jpg',True)
+    mapped('Face kraft','kraft-flap.jpg',True)
+    mapped('Cut kraft','kraft-cut.jpg',True)
     surface('Unprinted kraft','855D38',0,.89)
-    mapped('Reverse stock','paper-stock.jpg',True)
-    surface('Ink carbon','302A20',0,.87)
-    surface('Fold interior','563B24',0,.96)
-    face_joints(project(1162,249,-.524),project(1337,218,-.501),project(1250,388,-.323))
-    for label,x,y in [('L',1147,208),('R',1325,168)]:
-        bone('Brow'+label,project(x,y,-.55),'Aim')
-    for label,x,y in [('L',1042,484),('R',1437,520)]:
-        bone('Fold'+label,project(x,y,0),'Spine')
+    mapped('Reverse stock','kraft-grain.jpg',True)
+    surface('Ivory rag paper','ECE1CC',0,.96)
+    surface('Ink carbon','25221D',0,.94)
+    surface('Pressed crease','745034',0,.94)
+    mapped('Fold interior','kraft-lining.jpg',True)
+    for name,p in [('UpperJaw',(0,.105,1.64)),('Mouth',(0,.055,1.48))]:
+        bone(name+'Pose',p,'Aim')
+        bone(name,p,name+'Pose')
+    build_arms()
     skin=[]
     def soft_panel(*args,jaw=False,**kwargs):
         ob=sheet(*args,**kwargs)
@@ -71,7 +129,7 @@ def paperbag():
         for v in ob.data.vertices:
             x,y,z=v.co
             h=fade(z,.84,1.54)
-            w=fade(z,1.27,1.52)*.9 if jaw else 0.
+            w=fade(z,1.13,1.42) if jaw else 0.
             for name,weight in [('Mouth',w),('Aim',h*(1-w)),('Spine',(1-h)*(1-w))]:
                 if weight>0:ob.vertex_groups[name].add([v.index],weight,'REPLACE')
         if args[3]=='Reverse stock':
@@ -79,7 +137,7 @@ def paperbag():
             for loop in ob.data.loops:
                 x,y,z=ob.data.vertices[loop.vertex_index].co
                 u=(x*.53+.52) if args[0]=='Back sheet' else (y+.4)*1.22
-                uv.data[loop.index].uv=((1160+170*u-880)/792,1-(695-92*z)/941)
+                uv.data[loop.index].uv=(u*.71+z*.1, z*.62-u*.14)
         skin.append(ob)
     # The folded side and back enclose a real volume, including the inset gusset under the temple.
     soft_panel('Back sheet',[(1041,213,.31),(1502,42,.32),(1553,773,.34),(1412,811,.31),(1010,727,.31)],
@@ -98,7 +156,7 @@ def paperbag():
                       (l+.11,.286,z),(l+.16,-.015,z)])
     ring=6
     fs=[(i*ring+k,i*ring+(k+1)%ring,(i+1)*ring+(k+1)%ring,(i+1)*ring+k)
-        for i in range(len(layers)-1) for k in range(ring)]
+        for i in range(len(layers)-1) for k in range(ring) if k!=0 or i<2]
     fs += [tuple(reversed(range(ring))),tuple(range(len(sides)-ring,len(sides)))]
     liner=mesh_obj('Continuous pleated inner envelope',sides,fs,'Reverse stock','Spine',False)
     P['Spine'].remove(liner)
@@ -107,7 +165,7 @@ def paperbag():
         for li in poly.loop_indices:
             x,y,z=liner.data.vertices[liner.data.loops[li].vertex_index].co
             u=(x+.8)*.61 if abs(poly.normal.y)>.72 else (y+.30)*1.7
-            uv.data[li].uv=((1080+260*u-880)/792,1-(722-112*z)/941)
+            uv.data[li].uv=(u*.68+.09, z*.64+.18)
     for name in ('Spine','Aim'):liner.vertex_groups.new(name=name)
     for v in liner.data.vertices:
         w=fade(v.co.z,.84,1.54)
@@ -117,58 +175,87 @@ def paperbag():
     soft_panel('Near gusset',[(1442,312,-.30),(1531,274,.24),(1548,354,.31),(1513,403,.11),(1540,540,.17),
                               (1556,778,.28),(1400,813,-.29),(1420,631,-.33),(1424,488,-.32)],
                .1,'Kraft exterior','Spine',.039)
-    body=[(1053,404),(1130,398),(1223,408),(1270,410),(1343,391),(1440,350),(1437,411),(1431,499),
+    lip=[(1049,394),(1102,390),(1160,380),(1236,359),(1298,349),(1363,329),(1427,310),(1457,305)]
+    body=[(x,y+3,-.466) for x,y in lip]+[(1437,411),(1431,499),
           (1423,598),(1402,697),(1404,764),(1397,814),(1313,793),(1211,779),(1130,753),
           (1063,739),(1004,722),(982,705),(995,668),(1007,603),(1021,526),(1032,468)]
     soft_panel('Crushed front wall',body,-.327,'Kraft exterior','Spine',.044,10,jaw=True)
-    # Deep pleat and underside stay visible as the jaw opens or the viewer sees it obliquely.
-    sheet('Mouth lining',[(1048,373,-.40),(1429,279,-.36),(1467,317,-.25),(1435,366,-.33),
-          (1280,409,-.26),(1205,414,-.29),(1060,402,-.34)],-.25,'Fold interior','Aim')
+    # The mouth is a small open bellows. Each lip has a folded underside and moves about its own
+    # hinge. The unlit depth is actual brown lining several centimetres behind both cut edges.
+    for i,((x0,z0),(x1,z1)) in enumerate(zip(lip,lip[1:])):
+        top0,top1=(x0,z0,-.474),(x1,z1,-.474)
+        low0,low1=(x0,z0+3,-.467),(x1,z1+3,-.467)
+        sheet('Upper lip rolled underside',[top0,top1,(x1,z1-17,-.126),(x0,z0-17,-.126)],
+              -.35,'Fold interior','UpperJaw',.003,2)
+        sheet('Lower lip rolled underside',[low0,low1,(x1,z1+26,-.05),(x0,z0+26,-.05)],
+              -.30,'Fold interior','Mouth',.005,2)
+        def lining_point(x,z,offset):
+            # The back lining cups towards the side pleats. A shallow valley alone catches the
+            # fill light across the back of the mouth as the top fold is lifted.
+            span=abs((x-1253)/204)
+            depth=.22-.21*span**1.8-.11*(abs(offset)/135)**1.4
+            return (x,z+offset,depth)
+        for high,low in [(-144,-69),(-69,-29),(-29,-17),(-17,27),(27,81),(81,132)]:
+            sheet('Hollow cup of lining',[lining_point(x0,z0,high),lining_point(x1,z1,high),
+                  lining_point(x1,z1,low),lining_point(x0,z0,low)],
+                  .1,'Fold interior','Aim',.005,3)
+    for x,z in (lip[0],lip[-1]):
+        inside=1 if x==lip[0][0] else -1
+        sheet('Pressed side cheek',[(x,z,-.47),(x+inside*21,z-18,-.085),(x+inside*12,z-92,.01),(x-inside*6,z-69,-.19)],
+              -.17,'Fold interior','UpperJaw',.01,3)
+        sheet('Lower side cheek',[(x,z+3,-.46),(x+inside*18,z+10,-.058),(x+inside*12,z+90,.01),(x-inside*8,z+54,-.20)],
+              -.17,'Fold interior','Mouth',.01,3)
+        verts,faces=[],[]
+        strips=5
+        for k in range(strips):
+            t=k/(strips-1)
+            for j,depth in enumerate([-.468,-.34,-.20,-.05,.10,.25]):
+                u=j/5
+                inset=inside*(1+u*10+sin(pi*t)*(10+8*(j%2)))
+                outer=x+inset-inside*20*u
+                height=z+(1-t)*(2+47*u)-t*(2+51*u)
+                verts.append(project(outer,height,depth))
+        for k in range(strips-1):
+            for j in range(5):
+                n=k*6+j
+                faces.append((n,n+1,n+7,n+6))
+        cheek=mesh_obj('Pleated kraft cheek bellows',verts,faces,'Fold interior','Spine',False)
+        P['Spine'].remove(cheek)
+        g0=cheek.vertex_groups.new(name='Mouth')
+        g1=cheek.vertex_groups.new(name='UpperJaw')
+        for v in cheek.data.vertices:
+            w=(v.index//6)/(strips-1)
+            g0.add([v.index],1-w,'REPLACE')
+            g1.add([v.index],w,'REPLACE')
+        uv=cheek.data.uv_layers.new(name='UVMap')
+        for lp in cheek.data.loops:
+            i=lp.vertex_index
+            uv.data[lp.index].uv=(i%6*.11,i//6*.08+.37)
+        skin.append(cheek)
     sheet('Near temple return',[(1509,44,.30),(1531,84,.27),(1542,171,.26),(1552,263,.27),(1543,312,.29),
-          (1497,307,.0),(1458,303,-.31),(1469,151,-.36)],.17,'Kraft exterior','Aim')
+          (1497,307,.0),(1458,303,-.31),(1469,151,-.36)],.17,'Kraft exterior','UpperJaw')
     face=[(1065,157),(1283,130),(1458,93),(1478,108),(1471,185),(1467,242),(1457,305),
           (1427,310),(1363,329),(1298,349),(1236,359),(1160,380),(1102,390),(1049,394),
           (1062,348),(1068,305),(1072,258)]
-    sheet('Folded face and upper lip',face,-.469,'Kraft exterior','Aim',.017,10)
+    sheet('Folded face and upper lip',face,-.469,'Face kraft','UpperJaw',.027,10)
     # Ragged corner, imperfect top pleat and individually lifted paper fibres.
     eave=[(984,245,-.665),(1008,193,-.57),(1058,118,-.40),(1068,107,-.33),(1110,101,-.29),
           (1165,94,-.24),(1246,77,-.12),(1303,63,.00),(1352,58,.05),(1424,42,.13),(1483,33,.23),(1511,32,.30),
           (1502,56,.17),(1467,106,-.13),(1450,136,-.35),(1393,146,-.50),(1350,151,-.50),(1304,164,-.58),
           (1262,182,-.59),(1233,181,-.56),(1181,198,-.58),(1124,207,-.59),(1074,229,-.62),(1030,235,-.62)]
-    sheet('Creased overhanging fold',eave,-.57,'Kraft exterior','Aim',.030,8)
+    sheet('Creased overhanging fold',eave,-.57,'Kraft exterior','UpperJaw',.095,10)
     sheet('Turn-under at left temple',[(984,246,-.66),(1017,253,-.50),(1075,227,-.61),(1072,263,-.38),(1067,298,-.32)],
-          -.44,'Kraft exterior','Aim')
-    for label,contour,lid,pupil in [
-        ('L',[(1103,236),(1110,220),(1142,206),(1191,200),(1220,209),(1230,230),(1222,252),(1208,270),(1173,291),(1141,296),(1117,287),(1107,266)],
-         [(1096,241),(1104,219),(1127,207),(1166,197),(1203,193),(1226,204),(1235,223),(1192,228),(1148,235)],(1129,248)),
-        ('R',[(1271,194),(1283,173),(1317,158),(1350,158),(1383,173),(1397,200),(1394,221),(1377,238),(1348,254),(1322,258),(1293,250),(1278,229)],
-         [(1266,205),(1279,179),(1304,164),(1336,156),(1353,156),(1381,168),(1397,194),(1401,217),(1364,207),(1305,199)],(1295,219))]:
-        sheet('Hand-cut paper eye',contour,-.522,'Die-cut stock','Lid'+label,.004,4)
-        # Carbon bleeds slightly into the paper. The moving disc sits under a separate folded lid.
-        x,y=pupil
-        outline=[(x+15*cos(i*TAU/36)*(1+.017*sin(i*1.7)),y+19*sin(i*TAU/36)) for i in range(36)]
-        sheet('Printed carbon pupil',outline,-.541,'Ink carbon','Iris'+label,0,0)
-        sheet('Half-lidded folded brow',lid,-.551,'Die-cut stock','Brow'+label,.005,4)
-    for label,arm,hand in [
-        ('L',[(1048,472,-.07),(1041,525,-.04),(1013,541,-.09),(990,527,-.11),(973,455,-.21),
-              (983,427,-.24),(1007,401,-.22),(1025,420,-.16)],[(1030,421),(1014,432),(986,453),(970,461),
-              (945,458),(915,448),(901,437),(908,429),(899,424),(901,416),(934,410),(945,406),(935,390),
-              (938,380),(946,370),(958,370),(982,380),(1008,391)]),
-        ('R',[(1431,530,-.055),(1452,514,-.12),(1498,482,-.23),(1514,477,-.24),(1526,511,-.22),
-              (1480,558,-.16),(1448,573,-.10),(1411,570,-.04)],[(1491,488),(1515,467),(1542,445),
-              (1566,431),(1580,435),(1585,443),(1573,462),(1560,479),(1593,492),(1622,508),(1628,521),
-              (1622,530),(1585,518),(1616,539),(1612,549),(1602,554),(1577,538),(1597,555),
-              (1586,566),(1574,565),(1558,551),(1540,547),(1518,538)])]:
-        sheet('Folded forearm',arm,-.15,'Kraft exterior','Fold'+label,.021,5)
-        sheet('Scissor-cut hand',hand,-.25,'Kraft exterior','Fold'+label,.007,4)
+          -.44,'Kraft exterior','UpperJaw')
+    eye('L',1161,249,4)
+    eye('R',1333,213,0)
     rng=random.Random(608)
     for i in range(68):
         t=rng.random()
         x=1052+402*t
-        y=394-90*t+4*sin(t*17)
+        y=next(y0+(x-x0)/(x1-x0)*(y1-y0) for (x0,y0),(x1,y1) in zip(lip,lip[1:]) if x0<=x<=x1)
         p=Vector(project(x,y,-.478))
         hair('Frayed pulp',[p,p+Vector((.003,-.004,-.007)),p+Vector((rng.uniform(-.009,.010),-.006,-rng.uniform(.008,.027)))],
-             [.0016,.0011,.0001],'Unprinted kraft','Aim')
+             [.0016,.0011,.0001],'Unprinted kraft','UpperJaw')
     # Two unobtrusive printer's register marks on the gusset stay independent of the face stock.
     for i,material in enumerate(['Primary','Secondary']):
         x,y,z=project(1098+i*15,681,-.398)

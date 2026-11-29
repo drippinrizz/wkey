@@ -4,7 +4,9 @@
 
 Open `animations.html` from a local checkout to play the three characters side by side, choose any of the twelve moods, or click a diamond on a character’s timeline. Arrow keys step one frame. Shift with an arrow jumps to the next or previous key on the selected character. The shorter clips hold their final frame so you can compare the three original tempos.
 
-The 33.625-second authored reel renders every frame at 24 fps through the overlay’s camera and materials. Its 236 markers are the unique keyed frame numbers per character and action in the packed Blender sources. The review uses a full-frame bake. The shipping GLBs sample every other frame. The 17.5-second runtime reel shows those shipping GLBs blinking, looking at chat, turning their backs, talking through a wave and settling into sleep. Both reels use scripted playback. [Source and export timings](./animation-frames.json)
+The 34.5-second reel renders the shipping GLBs through the overlay’s camera and materials. All 238 keyed frame positions from Blender are present in the 24 fps exports. The 17.5-second runtime reel shows the same models blinking, looking at chat, turning their backs, talking through a wave and settling into sleep. Both reels use scripted playback. [Source and export timings](./animation-frames.json)
+
+Visit `/buddy/motion` on a running checkout to play with the actual cursor, change performance, or type a line for the puppet. The gel spreads at the boundary of its source and draws itself back together after a reach. The bag brings one wrist up beside the face to wave, folds both arms for grumpy and rests a hand at its chin to think. [Liquid reaching and releasing](./gel-flow.mp4) · [Paper puppet acting](./paper-acting.mp4) · [Twelve paper poses](./paper-performances.jpg)
 
 ![The translucent slime, kraft-paper puppet and steel paperclip rendered in WebGL](./family.jpg)
 
@@ -22,7 +24,9 @@ These are captures of the browser assets used by the overlay. The slime deforms 
 
 ## OBS recordings
 
-The slime listened to real `summit1g` chat for ten minutes in a single transparent OBS browser source. At 3:52.588 it glanced toward chat and laughed at a **KEKW**. The CAM clip comes from a separate session with four synthetic observations and Twitch disabled. A live run with both inputs awaits the fine-tuned CPU model. [Real Twitch highlight](./live-twitch.mp4) · [Full Twitch recording](./full-live-twitch.mp4) · [Synthetic CAM recording](./synthetic-cam.mp4) · [Setup and measurements](./OBS-RUN.md)
+The revised gel ran in one transparent 640 × 720 browser source on OBS 32.2.2 and an RTX 3060. The browser measured 60.00 fps over 12.016 seconds of idle, reaches and release. OBS drew 722 frames with zero late frames. [Recorded motion and edge measurements](./gel-flow-check.json) · [Slime and bag playback](./flow-and-acting.webp)
+
+The earlier slime rig listened to real `summit1g` chat for ten minutes in the same single-source setup. At 3:52.588 it glanced toward chat and laughed at a **KEKW**. The CAM clip comes from a separate session with four synthetic observations and Twitch disabled. A live run with both inputs awaits the fine-tuned CPU model. [Real Twitch highlight](./live-twitch.mp4) · [Full Twitch recording](./full-live-twitch.mp4) · [Synthetic CAM recording](./synthetic-cam.mp4) · [Original setup and measurements](./OBS-RUN.md)
 
 ## Design progression
 

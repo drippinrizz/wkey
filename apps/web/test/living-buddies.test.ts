@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { BUDDY_ACCESSORIES, BUDDY_BODIES, BUDDY_MOODS, BuddyConfig } from '@/lib/buddy/schema';
 import { acceptsCue, cameraCue, CamInput, noticeCue } from '@/lib/buddy/signals';
 import { parseTwitchNotice } from '@/lib/buddy/twitch';
-import { parseSourcePointer } from '@/lib/buddy/pointer';
+import { parseSourcePointer, pointerInCanvas } from '@/lib/buddy/pointer';
+import { typedJawOpening } from '@/lib/buddy/articulation';
+import { createGelFlow } from '@/lib/buddy/gel-flow';
 
 const dir = resolve('apps/web/public/buddies');
 describe('shipped rigs', () => {
@@ -41,6 +43,36 @@ describe('shipped rigs', () => {
 });
 
 describe('live signal contract', () => {
+  it('transfers gel between lobes, reaches both walls and releases without losing material', () => {
+    const body = createGelFlow();
+    const advance = (pointer?: { u: number; v: number }) => {
+      for (let n=0; n<180; n++) {
+        body.step(1/60, .36, false, { halfWidth:2.84, halfHeight:3.2, roaming:true, sleeping:false, pointer }, 6.8);
+      }
+      expect(body.depth.reduce((a,b)=>a+b,0)).toBeCloseTo(body.depth.length,4);
+      expect(Math.min(...body.depth)).toBeGreaterThan(0);
+    };
+    advance();
+    expect(Math.max(...body.depth)-Math.min(...body.depth)).toBeGreaterThan(.1);
+    advance({ u:1.2, v:.5 });
+    expect(body.center.x).toBeGreaterThan(1.5);
+    advance({ u:-.2, v:.5 });
+    expect(body.center.x).toBeLessThan(-1.5);
+    advance();
+    expect(body.center.x).toBeGreaterThan(-1.2);
+  });
+  it('maps a viewport pointer onto an inset or resized liquid stage, including its outside edges', () => {
+    const area = { left: 200, top: 100, width: 400, height: 200 };
+    expect(pointerInCanvas({ u:.4, v:.4 }, area, 1000, 500)).toEqual({ u:.5, v:.5 });
+    expect(pointerInCanvas({ u:0, v:1 }, area, 1000, 500)).toEqual({ u:-.5, v:2 });
+    expect(pointerInCanvas(undefined, area, 1000, 500)).toBeUndefined();
+  });
+  it('closes the jaw on bilabial consonants and opens it on vowels during typing', () => {
+    expect(typedJawOpening('Pop!', 1)).toBe(0);
+    expect(typedJawOpening('Pop!', 2)).toBe(1);
+    expect(typedJawOpening('Pop!', 3)).toBe(0);
+    expect(typedJawOpening('Pop!', 4)).toBe(0);
+  });
   it('accepts finite OBS cursor coordinates outside the source viewport and releases inactive pointers', () => {
     expect(parseSourcePointer({u:-2.5,v:1.7})).toEqual({u:-2.5,v:1.7});
     for (const value of [null,{}, {u:0,v:Infinity},{u:'1',v:1},{active:false,u:0,v:0}]) {

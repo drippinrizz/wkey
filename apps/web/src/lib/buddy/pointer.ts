@@ -12,16 +12,30 @@ export function parseSourcePointer(detail: unknown): SourcePointer | undefined {
   }
 }
 
-/** Coordinates stay in the overlay. The OBS script also sends points outside this viewport. */
+export function pointerInCanvas(point: SourcePointer | undefined,
+  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, viewportWidth: number, viewportHeight: number) {
+  if (!point || rect.width <= 0 || rect.height <= 0) return;
+  return {
+    u: (point.u * viewportWidth - rect.left) / rect.width,
+    v: (point.v * viewportHeight - rect.top) / rect.height,
+  };
+}
+
+/** Desktop samples expire if OBS stops sending. A local cursor can hold still over a puddle. */
 export function listenForPointer(signal: AbortSignal) {
-  let point: SourcePointer | undefined, expires = 0;
+  let desktop: SourcePointer | undefined, desktopExpires = 0;
+  let local: SourcePointer | undefined;
   window.addEventListener('wkeyclub:pointer', event => {
-    point = parseSourcePointer((event as CustomEvent<unknown>).detail);
-    expires = performance.now()+1500;
+    desktop = parseSourcePointer((event as CustomEvent<unknown>).detail);
+    desktopExpires = performance.now() + 1500;
+    local = undefined;
   }, { signal });
   window.addEventListener('pointermove', event => {
-    point = { u:event.clientX/Math.max(1,window.innerWidth), v:event.clientY/Math.max(1,window.innerHeight) };
-    expires = performance.now()+1500;
-  }, { signal, passive:true });
-  return () => performance.now()<expires ? point : undefined;
+    local = { u: event.clientX / Math.max(1, window.innerWidth), v: event.clientY / Math.max(1, window.innerHeight) };
+  }, { signal, passive: true });
+  const forgetLocal = () => { local = undefined; };
+  window.addEventListener('pointerout', event => { if (!event.relatedTarget) forgetLocal(); }, { signal });
+  window.addEventListener('pointercancel', forgetLocal, { signal });
+  window.addEventListener('blur', forgetLocal, { signal });
+  return () => desktop && performance.now() < desktopExpires ? desktop : local;
 }

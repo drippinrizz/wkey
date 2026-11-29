@@ -1,47 +1,248 @@
 [
   {
     "model": "gelatinous-slime",
-    "changedPixelsAtFrozenPose": {
-      "color": 1748,
-      "accent": 1857,
-      "blink": 365,
-      "talking": 329,
-      "headphones": 7951,
-      "cap": 5340,
-      "crown": 4248,
-      "glasses": 2158,
-      "bow": 2731,
-      "screenTurn": 107272
-    }
+    "changedPixelsAtMatchedPose": {
+      "color": 887,
+      "accent": 951,
+      "blink": 322,
+      "talking": 121,
+      "screenTurn": 47063,
+      "headphones": 4198,
+      "cap": 2445,
+      "crown": 1729,
+      "glasses": 1113,
+      "bow": 1578
+    },
+    "controlPairBaselinePixels": 0,
+    "blinkAtExtremePalettes": {
+      "white": 261,
+      "black": 263
+    },
+    "skinAnchorAncestry": {
+      "glasses": "Socket_glasses",
+      "headphones": "Socket_headphones",
+      "cap": "Socket_cap",
+      "crown": "Socket_crown",
+      "bow": "Socket_bow"
+    },
+    "accessoryDifferenceByMood": {
+      "headphones": {
+        "idle": 4198,
+        "wave": 4128,
+        "hype": 4682
+      },
+      "cap": {
+        "idle": 2445,
+        "wave": 2395,
+        "hype": 2730
+      },
+      "crown": {
+        "idle": 1729,
+        "wave": 1741,
+        "hype": 1991
+      },
+      "glasses": {
+        "idle": 1113,
+        "wave": 1085,
+        "hype": 1233
+      },
+      "bow": {
+        "idle": 1578,
+        "wave": 1548,
+        "hype": 1761
+      }
+    },
+    "accessoryChangedPixelsWithinSixPixelsOfBody": {
+      "headphones": {
+        "idle": 1791,
+        "wave": 923,
+        "hype": 1800
+      },
+      "cap": {
+        "idle": 1602,
+        "wave": 1863,
+        "hype": 2130
+      },
+      "crown": {
+        "idle": 800,
+        "wave": 949,
+        "hype": 1073
+      },
+      "glasses": {
+        "idle": 1113,
+        "wave": 997,
+        "hype": 1226
+      },
+      "bow": {
+        "idle": 1493,
+        "wave": 1491,
+        "hype": 1751
+      }
+    },
+    "method": "Two synchronized release players compared the isolated face and color controls. Each accessory also rendered with and without its mesh on one frozen frame in three body poses."
   },
   {
     "model": "paperbag",
-    "changedPixelsAtFrozenPose": {
-      "color": 31,
-      "accent": 31,
-      "blink": 5546,
-      "talking": 5401,
-      "headphones": 7277,
-      "cap": 9874,
-      "crown": 6506,
-      "glasses": 4623,
-      "bow": 3275,
-      "screenTurn": 142388
-    }
+    "changedPixelsAtMatchedPose": {
+      "color": 26,
+      "accent": 24,
+      "blink": 3606,
+      "talking": 41700,
+      "screenTurn": 100574,
+      "headphones": 5813,
+      "cap": 7144,
+      "crown": 4602,
+      "glasses": 3641,
+      "bow": 2374
+    },
+    "controlPairBaselinePixels": 0,
+    "blinkAtExtremePalettes": {
+      "white": 3618,
+      "black": 3618
+    },
+    "skinAnchorAncestry": {
+      "glasses": "Socket_glasses",
+      "headphones": "Socket_headphones",
+      "cap": "Socket_cap",
+      "crown": "Socket_crown",
+      "bow": "Socket_bow"
+    },
+    "accessoryDifferenceByMood": {
+      "headphones": {
+        "idle": 5813,
+        "wave": 4657,
+        "hype": 4716
+      },
+      "cap": {
+        "idle": 7144,
+        "wave": 5233,
+        "hype": 5141
+      },
+      "crown": {
+        "idle": 4602,
+        "wave": 4023,
+        "hype": 3979
+      },
+      "glasses": {
+        "idle": 3641,
+        "wave": 2993,
+        "hype": 3147
+      },
+      "bow": {
+        "idle": 2374,
+        "wave": 2364,
+        "hype": 2355
+      }
+    },
+    "accessoryChangedPixelsWithinSixPixelsOfBody": {
+      "headphones": {
+        "idle": 2805,
+        "wave": 1929,
+        "hype": 1780
+      },
+      "cap": {
+        "idle": 4397,
+        "wave": 2648,
+        "hype": 2569
+      },
+      "crown": {
+        "idle": 2249,
+        "wave": 1480,
+        "hype": 1350
+      },
+      "glasses": {
+        "idle": 3641,
+        "wave": 2993,
+        "hype": 3147
+      },
+      "bow": {
+        "idle": 2108,
+        "wave": 1966,
+        "hype": 2029
+      }
+    },
+    "method": "Two synchronized release players compared the isolated face and color controls. Each accessory also rendered with and without its mesh on one frozen frame in three body poses."
   },
   {
     "model": "wireclip",
-    "changedPixelsAtFrozenPose": {
-      "color": 471,
-      "accent": 201,
-      "blink": 1821,
-      "talking": 73,
-      "headphones": 6655,
-      "cap": 2655,
-      "crown": 2649,
-      "glasses": 1415,
-      "bow": 3118,
-      "screenTurn": 42310
-    }
+    "changedPixelsAtMatchedPose": {
+      "color": 322,
+      "accent": 152,
+      "blink": 1239,
+      "talking": 187,
+      "screenTurn": 26755,
+      "headphones": 4550,
+      "cap": 1732,
+      "crown": 1738,
+      "glasses": 914,
+      "bow": 2111
+    },
+    "controlPairBaselinePixels": 0,
+    "blinkAtExtremePalettes": {
+      "white": 1231,
+      "black": 1225
+    },
+    "skinAnchorAncestry": {
+      "glasses": "Socket_glasses",
+      "headphones": "Socket_headphones",
+      "cap": "Socket_cap",
+      "crown": "Socket_crown",
+      "bow": "Socket_bow"
+    },
+    "accessoryDifferenceByMood": {
+      "headphones": {
+        "idle": 4550,
+        "wave": 4521,
+        "hype": 4515
+      },
+      "cap": {
+        "idle": 1732,
+        "wave": 1593,
+        "hype": 1489
+      },
+      "crown": {
+        "idle": 1738,
+        "wave": 1690,
+        "hype": 1657
+      },
+      "glasses": {
+        "idle": 914,
+        "wave": 985,
+        "hype": 981
+      },
+      "bow": {
+        "idle": 2111,
+        "wave": 1977,
+        "hype": 1983
+      }
+    },
+    "accessoryChangedPixelsWithinSixPixelsOfBody": {
+      "headphones": {
+        "idle": 2376,
+        "wave": 2395,
+        "hype": 2379
+      },
+      "cap": {
+        "idle": 1584,
+        "wave": 1460,
+        "hype": 1355
+      },
+      "crown": {
+        "idle": 932,
+        "wave": 837,
+        "hype": 827
+      },
+      "glasses": {
+        "idle": 845,
+        "wave": 939,
+        "hype": 947
+      },
+      "bow": {
+        "idle": 1107,
+        "wave": 1020,
+        "hype": 1015
+      }
+    },
+    "method": "Two synchronized release players compared the isolated face and color controls. Each accessory also rendered with and without its mesh on one frozen frame in three body poses."
   }
 ]

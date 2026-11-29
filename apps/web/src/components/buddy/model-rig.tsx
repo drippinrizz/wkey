@@ -29,7 +29,8 @@ export function ModelRig({ look, state }: { look: BuddyConfig['look']; state: Pe
   }, [manifest]);
   return <div className="relative h-full w-full">
     {model && loaded !== manifest && <img alt={model.label} src={'/buddies/'+model.poster} className="absolute inset-0 h-full w-full object-contain" />}
-    <canvas key={manifest} ref={canvas} aria-label={modelFor(look.body)?.label} data-model={loaded}
+    <canvas key={manifest} ref={canvas} aria-label={model?.label} data-model={loaded}
+      data-gel-roam={model?.stageArea === 'source' || undefined}
       className="pointer-events-none absolute inset-0 h-full w-full" />
   </div>;
 }

@@ -2,14 +2,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gelSurface } from './gel';
+import { createGelLobe } from './gel-lobe';
 import { secondaryMotion, type BendSpring } from './springs';
-import type { SourcePointer } from './pointer';
+import { pointerInCanvas, type SourcePointer } from './pointer';
 import { BUDDY_MOODS, type BuddyMood } from './schema';
 
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
 export interface PerformanceState {
   mood: BuddyMood;
+  /** A studio replay request can restart the same clip. */
+  take?: number;
   talking: boolean;
+  /** Jaw opening from the currently typed character, before smoothing. */
+  speechOpen?: number;
   energy: number;
   gaze: Gaze;
   gameplaySide?: 'left' | 'right';
@@ -31,7 +36,10 @@ interface Manifest {
   gel?: { surface: string; resonance: number };
   springs?: BendSpring[];
   clips: Record<BuddyMood, { name: string; loop: boolean }>;
-  face: { aim: string; mouth: string; lids: string[]; irises: string[] };
+  face: { aim: string; mouth: string; lids: string[]; irises: string[];
+    irisLandmark?: [number, number, number];
+    hinges?: { upperJaw: string; upperRadians: number; lowerRadians: number; lidRadians: number;
+      lidPoses?: string[]; lidLimit?: number; gazeOrbitRadians?: number } };
   colors: { color: string; accent: string };
   accessories: Record<string, { anchor: string; node: string }>;
 }
@@ -87,6 +95,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
   let renderer: THREE.WebGLRenderer | undefined;
   let reflections: THREE.WebGLRenderTarget | undefined;
   let gel: ReturnType<typeof gelSurface> | undefined;
+  let lobe: ReturnType<typeof createGelLobe> | undefined;
   let resize: ResizeObserver | undefined;
   let raf = 0;
   function dispose() {
@@ -97,6 +106,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     disposeScene(root);
     reflections?.dispose();
     gel?.dispose();
+    lobe?.dispose();
     key.shadow.dispose();
     renderer?.dispose();
     renderer?.forceContextLoss();
@@ -108,6 +118,10 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       return obj;
     };
     const aim = byName(m.face.aim), mouth = byName(m.face.mouth);
+    const hinges = m.face.hinges;
+    const upperJaw = hinges && byName(hinges.upperJaw);
+    const lidPoses = hinges?.lidPoses?.map(byName);
+    let hingedOpening = 0;
     const springs = m.springs?.length ? secondaryMotion(m.springs, byName) : undefined;
     const mouthRest = mouth.position.clone(), eyeTravel = m.studio?.irisTravel ?? .075;
     const lids = m.face.lids.map(byName);
@@ -115,6 +129,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       const node = byName(name);
       return { node, rest: node.position.clone() };
     });
+    const irisLandmark = new THREE.Vector3(...(m.face.irisLandmark ?? [0, 0, 0]));
     const accessories = Object.entries(m.accessories).map(([id, slot]) => {
       const node = byName(slot.node);
       if (!byName(slot.anchor).getObjectByName(slot.node)) throw new Error('Unbound accessory ' + id);
@@ -135,7 +150,13 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     if (!primary || !secondary) throw new Error('Missing buddy palette');
     const wetSurface = m.gel && paint.get(m.gel.surface);
     if (m.gel && !wetSurface) throw new Error('Missing gel surface');
-    if (wetSurface && m.gel) gel = gelSurface(wetSurface, m.gel.resonance);
+    if (wetSurface && m.gel) gel = gelSurface(wetSurface, paint.values(), m.gel.resonance, accessories.map(slot=>slot.node));
+    if (gel && wetSurface && playback === 'live' && canvas.dataset.gelRoam === 'true') {
+      lobe = createGelLobe(wetSurface);
+      gel.attachSurface(lobe.mesh);
+      scene.add(lobe.mesh);
+    }
+    const pool = new THREE.Vector3();
     const actions = new Map<BuddyMood, THREE.AnimationAction>();
     for (const mood of BUDDY_MOODS) {
       const spec = m.clips[mood];
@@ -177,7 +198,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     function fit() {
       rect = canvas.getBoundingClientRect();
       const width = Math.max(canvas.clientWidth, 1), height = Math.max(canvas.clientHeight, 1);
-      const half = m.height / 2;
+      // A roaming body occupies about 44% of a portrait source's width at rest.
+      const roam = gel && playback==='live' && canvas.dataset.gelRoam==='true';
+      const half = roam ? Math.max(2.1,2.84*height/width) : m.height / 2;
       camera.top = half; camera.bottom = -half;
       camera.left = -half * width / height; camera.right = -camera.left;
       camera.updateProjectionMatrix();
@@ -187,6 +210,7 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     resize.observe(canvas);
     fit();
     let previousMood: BuddyMood | undefined;
+    let previousTake: number | undefined;
     let last = performance.now(), t = Math.random()*2, focus = 0;
     let nextBlink = t + 2.5, gazeY = 0, lastCue = '';
     let pendingCue: PerformanceState['cue'];
@@ -201,9 +225,19 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         oldAccessory = s.accessory;
       }
     }
+    let lobePrepared=false;
     function renderScene() {
+      // Compile the extra unskinned optical/depth variants while the lobe is still collapsed.
+      // Waiting until the first reach would stall the browser mid-animation.
+      const primeLobe = !!lobe && !lobePrepared;
+      const lobeVisible = lobe?.mesh.visible ?? false;
+      if (primeLobe) lobe!.mesh.visible=true;
       gel?.beforeDraw(draw, scene, camera);
       draw.render(scene, camera);
+      if (primeLobe) {
+        lobe!.mesh.visible=lobeVisible;
+        lobePrepared=true;
+      }
     }
     signal.addEventListener('abort', dispose, { once: true });
     if (playback === 'authored') {
@@ -223,17 +257,25 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     }
     function frame(now: number) {
       const s = read();
+      if (s.pointer) rect = canvas.getBoundingClientRect();
       const dt = Math.min(.08, Math.max(0, (now-last)/1000));
       last = now; t += dt;
       const energy = THREE.MathUtils.clamp(s.energy, 0, 1);
       const action = actions.get(s.mood)!;
       const impulse = (previousMood !== undefined && previousMood !== s.mood) || (!!s.cue && s.cue.id !== lastCue);
-      gel?.advance(dt, energy, impulse);
+      const liquidPointer = gel && s.mood !== 'sleep' && s.gaze === 'viewer'
+        ? pointerInCanvas(s.pointer, rect, window.innerWidth, window.innerHeight) : undefined;
+      if (gel) {
+        gel.advance(dt,energy,impulse,{ halfWidth:camera.right,halfHeight:camera.top,
+          roaming:canvas.dataset.gelRoam==='true',sleeping:s.mood==='sleep',pointer:liquidPointer },pivot,camera);
+      }
       springs?.restore();
-      if (previousMood !== s.mood) {
-        if (previousMood) actions.get(previousMood)!.fadeOut(.14);
-        action.reset().setEffectiveWeight(1).fadeIn(previousMood ? .14 : 0).play();
+      if (previousMood !== s.mood || previousTake !== s.take) {
+        const previous = previousMood && previousMood !== s.mood ? actions.get(previousMood) : undefined;
+        previous?.fadeOut(.14);
+        action.reset().setEffectiveWeight(1).fadeIn(previous ? .14 : 0).play();
         previousMood = s.mood;
+        previousTake = s.take;
       }
       const quiet = s.mood === 'idle' || s.mood === 'sleep';
       action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
@@ -253,18 +295,44 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       gazeY = THREE.MathUtils.damp(gazeY, cursorY ?? (s.gaze === 'gameplay' ? .35 : s.gaze === 'chat' ? -.12 : .10*Math.cos(t*.63)), 15, dt);
       aim.rotation.y = focus*.27*(watching ? Math.max(0,1-Math.abs(pivot.rotation.y)/Math.PI) : 1);
       aim.rotation.x = -gazeY*.14;
-      for (const { node, rest } of irises) node.position.set(rest.x+focus*eyeTravel, rest.y+gazeY*eyeTravel*.52, rest.z);
+      for (const { node, rest } of irises) {
+        if (hinges?.gazeOrbitRadians) {
+          node.rotation.y = focus * hinges.gazeOrbitRadians;
+          node.rotation.x = -gazeY * hinges.gazeOrbitRadians * .6;
+        } else {
+          node.position.set(rest.x + focus * eyeTravel, rest.y + gazeY * eyeTravel * .52, rest.z);
+        }
+      }
       if (t > nextBlink+.15) nextBlink = t + 2.2 + Math.random()*3.8;
       const blink = s.blink ?? (s.mood === 'sleep' ? .94 : t > nextBlink ? Math.sin(Math.PI*(t-nextBlink)/.15) : 0);
-      for (const lid of lids) lid.scale.y = 1-.94*THREE.MathUtils.clamp(blink,0,1);
+      const closure = THREE.MathUtils.clamp(blink, 0, 1);
+      for (const [i, lid] of lids.entries()) {
+        if (hinges) {
+          const remaining = Math.max(0, (hinges.lidLimit ?? Math.PI / 2) - (lidPoses?.[i]?.rotation.x ?? 0));
+          lid.rotation.x = Math.min(remaining, closure * hinges.lidRadians);
+        }
+        else lid.scale.y = 1 - .94 * closure;
+      }
       const aperture = s.talking ? .5+.5*Math.sin(t*28+.55*Math.sin(t*13)) : s.mood === 'surprised' ? .72 : 0;
-      if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - aperture*m.studio.jawDrop;
+      if (hinges && upperJaw) {
+        const opening = s.talking ? s.speechOpen ?? aperture : 0;
+        hingedOpening = THREE.MathUtils.damp(hingedOpening, opening, opening > hingedOpening ? 25 : 38, dt);
+        upperJaw.rotation.x = hinges.upperRadians * hingedOpening;
+        mouth.rotation.x = hinges.lowerRadians * hingedOpening;
+      } else if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - aperture*m.studio.jawDrop;
       else mouth.scale.y = s.talking ? .75 + 1.2*aperture : s.mood === 'surprised' ? 1.8 : 1;
       applyAppearance(s);
       springs?.step(aim,dt,impulse);
+      if (gel && lobe) {
+        pool.set(0,m.centerY*.82,0);
+        root.localToWorld(pool).project(camera);
+        gel.projectLandmark(pool,camera);
+        lobe.step(dt,pool,camera,liquidPointer);
+      }
       renderScene();
       // Track an actual rendered landmark in CSS pixels for receipt-to-motion measurements.
-      irises[0].node.getWorldPosition(eye).project(camera);
+      irises[0].node.localToWorld(eye.copy(irisLandmark)).project(camera);
+      gel?.projectLandmark(eye,camera);
       eye.set(eye.x * canvas.clientWidth / 2, eye.y * canvas.clientHeight / 2, 0);
       if (s.cue && s.cue.id !== lastCue) {
         lastCue = s.cue.id;

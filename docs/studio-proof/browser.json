@@ -2,397 +2,901 @@
   {
     "model": "gelatinous-slime",
     "mood": "idle",
-    "changedPixels": 48115,
+    "changedPixels": 37055,
     "bounds": [
-      37,
-      131,
-      523,
-      434
+      95,
+      159,
+      392,
+      353
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      104,
+      163,
+      405,
+      353
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "happy",
-    "changedPixels": 78621,
+    "changedPixels": 42510,
     "bounds": [
-      32,
-      144,
-      532,
-      434
+      107,
+      168,
+      394,
+      356
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      185,
+      115,
+      450,
+      354
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "hype",
-    "changedPixels": 90701,
+    "changedPixels": 47161,
     "bounds": [
-      32,
-      142,
-      532,
-      436
+      31,
+      137,
+      356,
+      361
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      63,
+      144,
+      390,
+      361
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "laugh",
-    "changedPixels": 79893,
+    "changedPixels": 49709,
     "bounds": [
-      35,
-      131,
-      520,
-      443
+      122,
+      145,
+      435,
+      357
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      115,
+      206,
+      488,
+      357
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "love",
-    "changedPixels": 81454,
+    "changedPixels": 35848,
     "bounds": [
-      38,
-      131,
-      535,
-      431
+      87,
+      165,
+      408,
+      344
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      73,
+      141,
+      390,
+      342
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "surprised",
-    "changedPixels": 77762,
+    "changedPixels": 60772,
     "bounds": [
-      55,
-      87,
-      517,
-      437
+      168,
+      86,
+      425,
+      353
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      102,
+      150,
+      409,
+      350
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "think",
-    "changedPixels": 78179,
+    "changedPixels": 36949,
     "bounds": [
-      33,
-      144,
-      518,
-      438
+      55,
+      215,
+      376,
+      361
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      66,
+      218,
+      385,
+      362
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "sad",
-    "changedPixels": 74581,
+    "changedPixels": 40306,
     "bounds": [
-      34,
-      144,
-      530,
-      437
+      43,
+      238,
+      408,
+      366
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      37,
+      252,
+      418,
+      363
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "grumpy",
-    "changedPixels": 81588,
+    "changedPixels": 34590,
     "bounds": [
-      29,
-      155,
-      536,
-      437
+      71,
+      205,
+      423,
+      359
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      104,
+      204,
+      477,
+      352
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "wave",
-    "changedPixels": 84204,
+    "changedPixels": 46468,
     "bounds": [
-      45,
-      118,
-      532,
-      431
+      56,
+      83,
+      334,
+      345
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      87,
+      103,
+      355,
+      343
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "dance",
-    "changedPixels": 91538,
+    "changedPixels": 43870,
     "bounds": [
-      53,
-      93,
-      522,
-      430
+      48,
+      149,
+      381,
+      348
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      85,
+      216,
+      443,
+      352
     ]
   },
   {
     "model": "gelatinous-slime",
     "mood": "sleep",
-    "changedPixels": 31038,
+    "changedPixels": 28364,
     "bounds": [
-      24,
-      159,
-      527,
+      32,
+      230,
+      432,
+      359
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      31,
+      237,
+      438,
+      361
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "idle",
+    "changedPixels": 4775,
+    "bounds": [
+      83,
+      43,
+      407,
+      442
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      81,
+      43,
+      407,
+      442
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "happy",
+    "changedPixels": 86840,
+    "bounds": [
+      78,
+      36,
+      407,
+      433
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      89,
+      48,
+      409,
+      431
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "hype",
+    "changedPixels": 105372,
+    "bounds": [
+      85,
+      37,
+      484,
+      430
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      64,
+      33,
+      407,
+      425
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "laugh",
+    "changedPixels": 94020,
+    "bounds": [
+      101,
+      51,
+      408,
+      441
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      111,
+      46,
+      465,
+      438
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "love",
+    "changedPixels": 86773,
+    "bounds": [
+      111,
+      66,
+      432,
+      444
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      111,
+      66,
+      432,
       444
     ]
   },
   {
     "model": "paperbag",
-    "mood": "idle",
-    "changedPixels": 13444,
-    "bounds": [
-      74,
-      46,
-      495,
-      501
-    ]
-  },
-  {
-    "model": "paperbag",
-    "mood": "happy",
-    "changedPixels": 72907,
-    "bounds": [
-      80,
-      46,
-      491,
-      502
-    ]
-  },
-  {
-    "model": "paperbag",
-    "mood": "hype",
-    "changedPixels": 104280,
-    "bounds": [
-      110,
-      64,
-      488,
-      504
-    ]
-  },
-  {
-    "model": "paperbag",
-    "mood": "laugh",
-    "changedPixels": 47262,
-    "bounds": [
-      84,
-      34,
-      483,
-      503
-    ]
-  },
-  {
-    "model": "paperbag",
-    "mood": "love",
-    "changedPixels": 71694,
-    "bounds": [
-      85,
-      70,
-      496,
-      503
-    ]
-  },
-  {
-    "model": "paperbag",
     "mood": "surprised",
-    "changedPixels": 53107,
+    "changedPixels": 57268,
     "bounds": [
-      121,
-      72,
-      474,
-      503
+      30,
+      29,
+      442,
+      428
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      51,
+      39,
+      413,
+      433
     ]
   },
   {
     "model": "paperbag",
     "mood": "think",
-    "changedPixels": 71608,
+    "changedPixels": 80078,
     "bounds": [
-      68,
-      37,
-      472,
-      502
+      96,
+      58,
+      419,
+      447
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      96,
+      58,
+      419,
+      447
     ]
   },
   {
     "model": "paperbag",
     "mood": "sad",
-    "changedPixels": 70683,
-    "bounds": [
-      72,
-      49,
-      497,
-      504
-    ]
-  },
-  {
-    "model": "paperbag",
-    "mood": "grumpy",
-    "changedPixels": 69241,
+    "changedPixels": 89223,
     "bounds": [
       77,
-      42,
-      497,
-      503
+      40,
+      407,
+      455
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      70,
+      41,
+      407,
+      457
+    ]
+  },
+  {
+    "model": "paperbag",
+    "mood": "grumpy",
+    "changedPixels": 82268,
+    "bounds": [
+      111,
+      58,
+      426,
+      448
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      112,
+      60,
+      427,
+      444
     ]
   },
   {
     "model": "paperbag",
     "mood": "wave",
-    "changedPixels": 62030,
+    "changedPixels": 63390,
     "bounds": [
       83,
-      70,
-      469,
-      503
+      59,
+      430,
+      439
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      79,
+      60,
+      448,
+      439
     ]
   },
   {
     "model": "paperbag",
     "mood": "dance",
-    "changedPixels": 64720,
+    "changedPixels": 96060,
     "bounds": [
-      122,
-      73,
-      499,
-      504
+      39,
+      24,
+      405,
+      448
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      47,
+      26,
+      425,
+      436
     ]
   },
   {
     "model": "paperbag",
     "mood": "sleep",
-    "changedPixels": 10576,
+    "changedPixels": 37061,
     "bounds": [
-      67,
-      31,
-      494,
-      503
+      111,
+      81,
+      440,
+      463
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      111,
+      78,
+      437,
+      462
     ]
   },
   {
     "model": "wireclip",
     "mood": "idle",
-    "changedPixels": 11940,
+    "changedPixels": 18814,
     "bounds": [
-      184,
-      43,
-      372,
-      517
+      168,
+      62,
+      328,
+      449
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      163,
+      63,
+      326,
+      449
     ]
   },
   {
     "model": "wireclip",
     "mood": "happy",
-    "changedPixels": 29925,
+    "changedPixels": 29030,
     "bounds": [
-      184,
-      43,
-      372,
-      517
+      169,
+      30,
+      375,
+      405
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      166,
+      28,
+      384,
+      398
     ]
   },
   {
     "model": "wireclip",
     "mood": "hype",
-    "changedPixels": 42499,
+    "changedPixels": 29255,
     "bounds": [
-      191,
-      57,
-      470,
-      513
+      169,
+      28,
+      381,
+      400
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      113,
+      66,
+      387,
+      445
     ]
   },
   {
     "model": "wireclip",
     "mood": "laugh",
-    "changedPixels": 28590,
+    "changedPixels": 28306,
     "bounds": [
-      182,
-      43,
-      364,
-      517
+      163,
+      51,
+      335,
+      438
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      153,
+      101,
+      344,
+      449
     ]
   },
   {
     "model": "wireclip",
     "mood": "love",
-    "changedPixels": 32854,
+    "changedPixels": 29726,
     "bounds": [
-      188,
-      57,
-      435,
-      514
+      172,
+      73,
+      415,
+      444
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      191,
+      75,
+      401,
+      444
     ]
   },
   {
     "model": "wireclip",
     "mood": "surprised",
-    "changedPixels": 29681,
+    "changedPixels": 15291,
     "bounds": [
-      190,
-      47,
-      422,
-      515
+      31,
+      59,
+      360,
+      430
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      114,
+      69,
+      387,
+      445
     ]
   },
   {
     "model": "wireclip",
     "mood": "think",
-    "changedPixels": 28527,
+    "changedPixels": 22034,
     "bounds": [
-      184,
-      45,
-      342,
-      518
+      174,
+      59,
+      328,
+      447
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      178,
+      71,
+      343,
+      445
     ]
   },
   {
     "model": "wireclip",
     "mood": "sad",
-    "changedPixels": 22210,
+    "changedPixels": 22594,
     "bounds": [
-      186,
-      58,
-      399,
-      515
+      147,
+      103,
+      343,
+      449
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      136,
+      117,
+      320,
+      452
     ]
   },
   {
     "model": "wireclip",
     "mood": "grumpy",
-    "changedPixels": 23698,
+    "changedPixels": 25324,
     "bounds": [
-      182,
-      54,
-      387,
-      516
+      150,
+      74,
+      353,
+      446
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      130,
+      81,
+      361,
+      446
     ]
   },
   {
     "model": "wireclip",
     "mood": "wave",
-    "changedPixels": 18862,
+    "changedPixels": 23322,
     "bounds": [
-      189,
-      47,
-      415,
-      514
+      79,
+      68,
+      379,
+      448
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      101,
+      68,
+      371,
+      446
     ]
   },
   {
     "model": "wireclip",
     "mood": "dance",
-    "changedPixels": 20083,
+    "changedPixels": 30273,
     "bounds": [
-      193,
-      66,
-      460,
-      513
+      168,
+      62,
+      436,
+      431
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      171,
+      68,
+      443,
+      435
     ]
   },
   {
     "model": "wireclip",
     "mood": "sleep",
-    "changedPixels": 7891,
+    "changedPixels": 10393,
     "bounds": [
-      181,
-      54,
-      341,
-      519
+      95,
+      141,
+      275,
+      466
+    ],
+    "viewport": [
+      500,
+      500
+    ],
+    "sampleFrames60fps": [
+      10,
+      26
+    ],
+    "lateBounds": [
+      92,
+      144,
+      275,
+      467
     ]
   }
 ]

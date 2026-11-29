@@ -1,0 +1,73 @@
+{
+  "model": "gelatinous-slime",
+  "footage": "Scripted WebGL input sequence captured from the release player and production GLB. The input positions are scripted.",
+  "sourceViewportPx": [
+    640,
+    720
+  ],
+  "capture": {
+    "file": "gel-flow.mp4",
+    "sizePx": [
+      640,
+      768
+    ],
+    "fps": 24,
+    "frames": 480,
+    "durationSeconds": 20,
+    "footerPx": 48
+  },
+  "alphamaskMethod": "Every sixth captured frame, count rows or columns with alpha > 28/255 within six pixels of an edge.",
+  "maxWettedEdgeExtent": {
+    "left": {
+      "maxLengthPx": 172,
+      "sampleAtSeconds": 12.75
+    },
+    "right": {
+      "maxLengthPx": 145,
+      "sampleAtSeconds": 6.0
+    },
+    "top": {
+      "maxLengthPx": 108,
+      "sampleAtSeconds": 16.0
+    },
+    "bottom": {
+      "maxLengthPx": 226,
+      "sampleAtSeconds": 7.5
+    }
+  },
+  "quietCentroidDistanceAfter3sPx": 18.1,
+  "release": {
+    "noContactOnLastSample": true,
+    "lastSampleSeconds": 19.75,
+    "silhouetteBoundsPx": [
+      349,
+      356,
+      607,
+      492
+    ]
+  },
+  "browserExceptionsOrShaderErrorsDuringCapture": 0,
+  "separateRealTimeObsMeasurement": {
+    "obs": "32.2.2",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "baseCanvasPx": [
+      640,
+      720
+    ],
+    "sourceViewportPx": [
+      640,
+      720
+    ],
+    "configuredFps": 60.0,
+    "durationSeconds": 12.016,
+    "browserFrames": 721,
+    "browserMeanFps": 60.0,
+    "browserP95IntervalMs": 16.7,
+    "browserIntervalsOver25ms": 0,
+    "browserMaxIntervalMs": 16.8,
+    "activeFps": 60.0000024000001,
+    "obsRenderedFrames": 722,
+    "obsLateFrames": 0,
+    "method": "One local portable OBS browser source, 4 s free crawl, 6 s pointer reaches, 2 s release. Real CEF requestAnimationFrame callbacks and OBS GetStats; no recording or stream."
+  }
+}

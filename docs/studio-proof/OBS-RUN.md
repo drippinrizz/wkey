@@ -1,5 +1,7 @@
 # OBS verification
 
+This ten-minute Twitch capture used the earlier rig and renderer. The revised liquid and paper performances have their own [browser recordings](./README.md).
+
 On November 28, 2026 at 8:48 p.m. Arizona time, one transparent WKeyClub browser source rendered the gelatinous slime for 605.48 seconds while the API listened to real Twitch chat from `summit1g`. The isolated scene used a 640 × 720 canvas and a 60 fps source in OBS 32.2.2 on Windows, with CEF 127, WebGL 2 and an NVIDIA RTX 3060. The recorded source used the local development server and the accessory fit from the start of the run. The recording and release asset hashes are in the [measurements](./measurements.json).
 
 | Observation | Result |

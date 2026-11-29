@@ -18,453 +18,455 @@ window.BUDDY_ANIMATIONS = {
     {
       "id": "idle",
       "startFrame": 0,
-      "frameCount": 107,
+      "frameCount": 108,
       "keys": {
         "gelatinous-slime": [
           1,
-          32,
-          35,
-          61,
-          64,
-          86,
-          89,
-          107
+          25,
+          50,
+          72,
+          88,
+          108
         ],
         "paperbag": [
           1,
-          28,
-          54,
-          75,
-          94
+          29,
+          51,
+          69,
+          91
         ],
         "wireclip": [
           1,
-          25,
-          48,
-          67,
-          83
+          18,
+          24,
+          58,
+          71,
+          86
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 107,
-        "paperbag": 94,
-        "wireclip": 83
+        "gelatinous-slime": 108,
+        "paperbag": 91,
+        "wireclip": 86
       }
     },
     {
       "id": "happy",
-      "startFrame": 107,
-      "frameCount": 43,
-      "keys": {
-        "gelatinous-slime": [
-          1,
-          6,
-          9,
-          18,
-          21,
-          30,
-          33,
-          43
-        ],
-        "paperbag": [
-          1,
-          6,
-          16,
-          26,
-          38
-        ],
-        "wireclip": [
-          1,
-          5,
-          15,
-          23,
-          34
-        ]
-      },
-      "endFrames": {
-        "gelatinous-slime": 43,
-        "paperbag": 38,
-        "wireclip": 34
-      }
-    },
-    {
-      "id": "hype",
-      "startFrame": 150,
-      "frameCount": 47,
+      "startFrame": 108,
+      "frameCount": 45,
       "keys": {
         "gelatinous-slime": [
           1,
           7,
-          10,
-          16,
-          19,
-          27,
-          30,
-          38,
-          41,
-          47
+          17,
+          25,
+          34,
+          45
         ],
         "paperbag": [
           1,
           6,
-          14,
+          12,
+          19,
+          25,
+          39
+        ],
+        "wireclip": [
+          1,
+          6,
+          13,
+          17,
           24,
           33,
+          42
+        ]
+      },
+      "endFrames": {
+        "gelatinous-slime": 45,
+        "paperbag": 39,
+        "wireclip": 42
+      }
+    },
+    {
+      "id": "hype",
+      "startFrame": 153,
+      "frameCount": 50,
+      "keys": {
+        "gelatinous-slime": [
+          1,
+          6,
+          13,
+          22,
+          29,
+          35,
+          42,
+          50
+        ],
+        "paperbag": [
+          1,
+          6,
+          12,
+          20,
+          28,
           41
         ],
         "wireclip": [
           1,
           5,
-          12,
+          11,
+          16,
           21,
-          29,
-          36
+          27,
+          34,
+          42
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 47,
+        "gelatinous-slime": 50,
         "paperbag": 41,
-        "wireclip": 36
+        "wireclip": 42
       }
     },
     {
       "id": "laugh",
-      "startFrame": 197,
-      "frameCount": 52,
+      "startFrame": 203,
+      "frameCount": 54,
       "keys": {
         "gelatinous-slime": [
           1,
-          10,
-          13,
+          7,
+          12,
           17,
-          20,
-          25,
-          28,
-          32,
-          35,
-          41,
-          44,
-          52
+          24,
+          30,
+          36,
+          45,
+          54
         ],
         "paperbag": [
           1,
           8,
           15,
           22,
-          27,
-          35,
-          45
+          29,
+          36,
+          48
         ],
         "wireclip": [
           1,
-          8,
-          13,
-          19,
-          24,
-          31,
-          40
+          7,
+          12,
+          17,
+          21,
+          27,
+          32,
+          43
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 52,
-        "paperbag": 45,
-        "wireclip": 40
+        "gelatinous-slime": 54,
+        "paperbag": 48,
+        "wireclip": 43
       }
     },
     {
       "id": "love",
-      "startFrame": 249,
+      "startFrame": 257,
       "frameCount": 67,
       "keys": {
         "gelatinous-slime": [
           1,
-          14,
-          17,
-          30,
-          33,
-          51,
-          54,
+          10,
+          24,
+          40,
+          52,
           67
         ],
         "paperbag": [
           1,
-          12,
-          27,
-          45,
-          59
-        ],
-        "wireclip": [
-          1,
           11,
-          23,
-          40,
-          52
-        ]
-      },
-      "endFrames": {
-        "gelatinous-slime": 67,
-        "paperbag": 59,
-        "wireclip": 52
-      }
-    },
-    {
-      "id": "surprised",
-      "startFrame": 316,
-      "frameCount": 40,
-      "keys": {
-        "gelatinous-slime": [
-          1,
-          5,
-          8,
-          13,
-          16,
-          29,
-          32,
-          40
+          22,
+          36,
+          50,
+          60
         ],
-        "paperbag": [
+        "wireclip": [
           1,
-          4,
           12,
-          25,
-          35
-        ],
-        "wireclip": [
-          1,
-          4,
-          10,
-          23,
-          31
-        ]
-      },
-      "endFrames": {
-        "gelatinous-slime": 40,
-        "paperbag": 35,
-        "wireclip": 31
-      }
-    },
-    {
-      "id": "think",
-      "startFrame": 356,
-      "frameCount": 73,
-      "keys": {
-        "gelatinous-slime": [
-          1,
-          18,
           21,
-          46,
-          49,
-          59,
-          62,
-          73
-        ],
-        "paperbag": [
-          1,
-          16,
-          41,
-          52,
-          64
-        ],
-        "wireclip": [
-          1,
-          14,
           36,
           46,
           57
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 73,
-        "paperbag": 64,
+        "gelatinous-slime": 67,
+        "paperbag": 60,
         "wireclip": 57
       }
     },
     {
-      "id": "sad",
-      "startFrame": 429,
-      "frameCount": 77,
+      "id": "surprised",
+      "startFrame": 324,
+      "frameCount": 41,
       "keys": {
         "gelatinous-slime": [
           1,
-          20,
+          4,
+          9,
+          15,
           23,
-          50,
-          53,
-          65,
-          68,
-          77
+          32,
+          41
         ],
         "paperbag": [
           1,
+          4,
+          8,
           17,
-          43,
-          56,
-          67
+          29,
+          39
         ],
         "wireclip": [
           1,
-          15,
+          4,
+          11,
+          16,
+          23,
+          34
+        ]
+      },
+      "endFrames": {
+        "gelatinous-slime": 41,
+        "paperbag": 39,
+        "wireclip": 34
+      }
+    },
+    {
+      "id": "think",
+      "startFrame": 365,
+      "frameCount": 74,
+      "keys": {
+        "gelatinous-slime": [
+          1,
+          13,
+          31,
+          49,
+          59,
+          74
+        ],
+        "paperbag": [
+          1,
+          12,
+          22,
           38,
+          47,
+          65
+        ],
+        "wireclip": [
+          1,
+          11,
+          21,
+          39,
+          44,
           50,
           59
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 77,
-        "paperbag": 67,
+        "gelatinous-slime": 74,
+        "paperbag": 65,
         "wireclip": 59
       }
     },
     {
-      "id": "grumpy",
-      "startFrame": 506,
-      "frameCount": 59,
+      "id": "sad",
+      "startFrame": 439,
+      "frameCount": 78,
       "keys": {
         "gelatinous-slime": [
           1,
-          9,
-          12,
-          21,
-          24,
-          45,
-          48,
-          59
+          14,
+          33,
+          49,
+          66,
+          78
         ],
         "paperbag": [
           1,
-          7,
-          18,
-          39,
-          51
+          12,
+          28,
+          48,
+          64
         ],
         "wireclip": [
           1,
-          7,
-          16,
-          35,
-          46
+          13,
+          27,
+          49,
+          65
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 59,
-        "paperbag": 51,
-        "wireclip": 46
+        "gelatinous-slime": 78,
+        "paperbag": 64,
+        "wireclip": 65
+      }
+    },
+    {
+      "id": "grumpy",
+      "startFrame": 517,
+      "frameCount": 60,
+      "keys": {
+        "gelatinous-slime": [
+          1,
+          8,
+          16,
+          25,
+          33,
+          46,
+          60
+        ],
+        "paperbag": [
+          1,
+          8,
+          17,
+          26,
+          43,
+          55
+        ],
+        "wireclip": [
+          1,
+          8,
+          13,
+          30,
+          35,
+          42,
+          52
+        ]
+      },
+      "endFrames": {
+        "gelatinous-slime": 60,
+        "paperbag": 55,
+        "wireclip": 52
       }
     },
     {
       "id": "wave",
-      "startFrame": 565,
-      "frameCount": 62,
+      "startFrame": 577,
+      "frameCount": 68,
       "keys": {
         "gelatinous-slime": [
           1,
-          10,
-          13,
-          21,
-          24,
-          31,
+          9,
+          18,
+          26,
           34,
-          41,
-          44,
+          42,
           51,
-          54,
-          62
+          58,
+          68
         ],
         "paperbag": [
           1,
-          9,
-          18,
-          27,
+          8,
+          15,
+          22,
+          29,
           36,
-          45,
-          55
+          44,
+          54
         ],
         "wireclip": [
+          1,
+          9,
+          14,
+          20,
+          26,
+          33,
+          43,
+          52
+        ]
+      },
+      "endFrames": {
+        "gelatinous-slime": 68,
+        "paperbag": 54,
+        "wireclip": 52
+      }
+    },
+    {
+      "id": "dance",
+      "startFrame": 645,
+      "frameCount": 54,
+      "keys": {
+        "gelatinous-slime": [
+          1,
+          7,
+          15,
+          23,
+          30,
+          37,
+          44,
+          54
+        ],
+        "paperbag": [
           1,
           8,
           16,
           24,
           32,
           40,
-          48
-        ]
-      },
-      "endFrames": {
-        "gelatinous-slime": 62,
-        "paperbag": 55,
-        "wireclip": 48
-      }
-    },
-    {
-      "id": "dance",
-      "startFrame": 627,
-      "frameCount": 52,
-      "keys": {
-        "gelatinous-slime": [
-          1,
-          10,
-          13,
-          20,
-          23,
-          32,
-          35,
-          43,
-          46,
-          52
-        ],
-        "paperbag": [
-          1,
-          9,
-          17,
-          27,
-          37,
-          45
+          49
         ],
         "wireclip": [
           1,
-          8,
-          15,
-          24,
-          33,
-          40
+          6,
+          13,
+          20,
+          28,
+          34,
+          42,
+          49
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 52,
-        "paperbag": 45,
-        "wireclip": 40
+        "gelatinous-slime": 54,
+        "paperbag": 49,
+        "wireclip": 49
       }
     },
     {
       "id": "sleep",
-      "startFrame": 679,
-      "frameCount": 128,
+      "startFrame": 699,
+      "frameCount": 129,
       "keys": {
         "gelatinous-slime": [
           1,
-          47,
-          50,
-          95,
-          98,
-          128
+          34,
+          60,
+          83,
+          106,
+          129
         ],
         "paperbag": [
           1,
-          41,
-          83,
-          112
+          36,
+          56,
+          78,
+          94,
+          113
         ],
         "wireclip": [
           1,
           36,
-          74,
-          99
+          54,
+          97
         ]
       },
       "endFrames": {
-        "gelatinous-slime": 128,
-        "paperbag": 112,
-        "wireclip": 99
+        "gelatinous-slime": 129,
+        "paperbag": 113,
+        "wireclip": 97
       }
     }
   ]

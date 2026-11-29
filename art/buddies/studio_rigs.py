@@ -56,66 +56,26 @@ def fittings(fit,model):
         if name=='bow' and model=='paperbag': delta=(-.14,-.48,-.23)
         if name=='glasses' and model=='gelatinous-slime': delta=(-.09,-.06,0)
         parent='Crest' if model=='gelatinous-slime' and name!='glasses' else 'Aim'
+        if model=='paperbag': parent='UpperJaw'
         a.BONES[a.GEAR[group]]=(Vector(p)+Vector(delta),parent)
         for piece in P[group]:piece.location+=Vector(delta)
 
 
-def movement(rig,model):
-    # Separate tracks for the rigid base, neck and appendages keep the face controls additive.
-    pb=rig.pose.bones
-    rig.animation_data_create()
-    tempos={'gelatinous-slime':1.18,'paperbag':1.03,'wireclip':.91}
-    for mood,beats in a.BEATS.items():
-        act=bpy.data.actions.new(mood)
-        act.use_fake_user=True
-        rig.animation_data.action=act
-        duration=round(a.FRAMES[mood]*tempos[model]) + 1
-        def turn(name,pitch,yaw,roll):
-            ctrl=pb[name]
-            ctrl.rotation_euler=(radians(pitch),radians(yaw),radians(roll))
-            ctrl.keyframe_insert('rotation_euler',frame=frame,group=name)
-        def stretch(name,s):
-            ctrl=pb[name]
-            ctrl.scale=(1/sqrt(s),s,1/sqrt(s))
-            ctrl.keyframe_insert('scale',frame=frame,group=name)
-        for portion,(bounce,roll,nod,yaw,left,right,cant) in beats:
-            frame=round(portion*(duration-1))+1
-            if model=='gelatinous-slime':
-                stretch('Head',1+bounce*.92+nod*.002)
-                stretch('Crest',1+bounce*.42)
-                turn('Head',nod*.46,yaw*.32,roll*.88)
-                turn('Crest',nod*.57+left*.08,yaw*.59,roll*.74+right*.08)
-                turn('Skirt',-nod*.24,-yaw*.10,-roll*.52)
-                # A second crest key sets the lag between the pooling base and the moving surface.
-                if 0<portion<.96:
-                    ctrl=pb['Crest']
-                    ctrl.location=(roll*.004,bounce*.23,nod*.002)
-                    ctrl.keyframe_insert('location',frame=min(frame+3,duration-1),group='Crest')
-                elif portion in (0,1):
-                    pb['Crest'].location=(0,0,0)
-                    pb['Crest'].keyframe_insert('location',frame=frame,group='Crest')
-            elif model=='wireclip':
-                turn('Spine',nod*.29,yaw*.35,roll*.68)
-                turn('Head',nod*.44,yaw*.53,roll*.58+(right-left)*.07)
-                turn('Tip',left*.18-right*.10,-yaw*.17,right*.33)
-                stretch('Head',1+bounce*.27)
-            else:
-                turn('Head',nod*.59,yaw*.62,roll*.68)
-                turn('Spine',nod*.15,yaw*.07,roll*.14)
-                turn('FoldL',-left*.16,left*.12,-left*.67)
-                turn('FoldR',-right*.17,-right*.10,right*.78)
-                turn('BrowL',0,0,-cant*.63)
-                turn('BrowR',0,0,cant*.79)
-        for fc in act.fcurves:
-            for k in fc.keyframe_points:k.handle_left_type=k.handle_right_type='AUTO_CLAMPED'
-    rig.animation_data.action=bpy.data.actions['idle']
-    bpy.context.scene.frame_set(1)
+def movement(rig,model,skins):
+    if model == 'gelatinous-slime':
+        from gel_performance import animate_gel
+        return animate_gel(rig,skins[0])
+    if model == 'wireclip':
+        from wire_performance import animate_wire
+        return animate_wire(rig)
+    from paper_performance import animate_paper
+    return animate_paper(rig)
 
 
 MODELS = {
-    'gelatinous-slime': (jelly, .92, 2.86, .11, .032, 0),
-    'paperbag': (paperbag, 1.34, 3.02, .12, .053, .085),
-    'wireclip': (wireclip, 1.35, 2.98, 1.20, .029, .029),
+    'gelatinous-slime': (jelly, .86, 3.56, .11, .032, 0),
+    'paperbag': (paperbag, 1.32, 3.08, .74, .047, 0),
+    'wireclip': (wireclip, 1.37, 3.22, 1.20, .029, .029),
 }
 
 
@@ -140,7 +100,7 @@ def build(model):
             skin.parent=rig
             mod=skin.modifiers.new('Graded soft tissue','ARMATURE')
             mod.object=rig
-    movement(rig,model)
+    movement(rig,model,skins)
     bpy.context.scene.render.fps=24
     bpy.context.scene.frame_end=round(bpy.data.actions['idle'].frame_range.y)
     for area in bpy.context.screen.areas:
@@ -156,7 +116,7 @@ def build(model):
     bpy.ops.wm.save_as_mainfile(filepath=str(a.ART/(model+'.blend')),compress=True)
     for name in a.GEAR:bpy.data.objects[name].hide_set(False)
     bpy.ops.export_scene.gltf(filepath=str(a.PUBLIC/(model+'.glb')),export_animation_mode='ACTIONS',
-                              export_force_sampling=True,export_frame_step=2,export_anim_slide_to_zero=True,
+                              export_force_sampling=True,export_frame_step=1,export_anim_slide_to_zero=True,
                               export_yup=True,export_texcoords=True,export_image_format='AUTO')
     manifest=dict(version=1,id=model,asset=model+'.glb',height=height,centerY=center,
         studio=dict(cameraX=angle,cameraLift=.085,irisTravel=travel,jawDrop=jaw,idleLift=.12),
@@ -168,6 +128,9 @@ def build(model):
     if model=='wireclip':
         manifest['springs']=[dict(node='Tip',frequencyHz=2.0,dampingRatio=.18,gain=1.5)]
     if model=='paperbag':
+        manifest['face']['hinges']=dict(upperJaw='UpperJaw',upperRadians=-.15,lowerRadians=.39,lidRadians=1.64,
+                                        lidPoses=['LidPoseL','LidPoseR'],lidLimit=1.64,gazeOrbitRadians=.43)
+        manifest['face']['irisLandmark']=[-.012,-.021,sqrt(.1475**2-.012**2-.021**2)]
         manifest['springs']=[dict(node='FoldL',frequencyHz=2.8,dampingRatio=.32,gain=.81),
                              dict(node='FoldR',frequencyHz=3.1,dampingRatio=.35,gain=-.66)]
     (a.PUBLIC/(model+'.json')).write_text(json.dumps(manifest,indent=2)+'\n')
