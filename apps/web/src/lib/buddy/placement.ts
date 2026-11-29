@@ -2,7 +2,8 @@ export type HomeCorner = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-righ
 export interface HudRegion { x:number; y:number; w:number; h:number; confidence?:number; label?:string }
 const corners: HomeCorner[] = ['bottom-left','bottom-right','top-left','top-right'];
 export const homeForGameplay = (side?:'left'|'right'): HomeCorner => side === 'left' ? 'bottom-right' : 'bottom-left';
-export const gelBodyPixels = (width:number, height:number) => Math.min(.39*width,.57*height,152+.105*width);
+/** On-stream body size of the roaming gel in source pixels (Cam 2026-11-29: a third bigger than the first tuning). */
+export const gelBodyPixels = (width:number, height:number) => Math.min(.52*width,.76*height,202+.14*width);
 
 // Use the same world-to-source scale as the live orthographic camera, with room for a duck.
 function obstruction(corner:HomeCorner, regions:HudRegion[], width:number, height:number) {

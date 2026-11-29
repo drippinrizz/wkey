@@ -110,3 +110,14 @@ describe('the slime is a proper size on screen', () => {
     expect(fill('gelatinous-slime')).toBeLessThan(.8); // room left for its bounce and wobble
   });
 });
+
+describe('the slime is big on stream', () => {
+  it('stands over 30% of a 1080p source and keeps its footprint inside the frame', async () => {
+    const { gelBodyPixels } = await import('@/lib/buddy/placement');
+    const body = gelBodyPixels(1920, 1080);
+    // the dome is ~0.82 of the body footprint tall at the player's roam zoom
+    expect(body * .82 / 1080).toBeGreaterThan(.3);
+    expect(body).toBeLessThan(.6 * 1080);
+    for (const [w, h] of [[1280, 720], [640, 720], [309, 300]]) expect(gelBodyPixels(w, h)).toBeLessThan(.8 * Math.min(w, h));
+  });
+});
