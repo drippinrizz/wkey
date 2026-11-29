@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
+import { QUIP_PACE } from '@/lib/credits';
 import {
   BUDDY_ACCESSORIES,
   BUDDY_BODIES,
@@ -315,7 +316,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           />
           {config.brain && (
             <>
-              <Range label="Chattiness" value={config.quipsPerHour} min={6} max={60} onChange={(quipsPerHour) => set({ quipsPerHour: Math.round(quipsPerHour) })} unit=" quips/hour max" />
+              <Range label="Chattiness" value={config.quipsPerHour} min={QUIP_PACE.min} max={QUIP_PACE.max} onChange={(quipsPerHour) => set({ quipsPerHour: Math.round(quipsPerHour) })} unit=" quips/hour max" />
               <p className="text-[13px] text-mute">
                 Each quip costs 1 credit. You have <span className="tabular-nums text-bone-2">{balance.toLocaleString('en-US')}</span> credits —{' '}
                 <Link href="/credits" target="_blank" className="text-bone-2 underline underline-offset-2 hover:text-bone">

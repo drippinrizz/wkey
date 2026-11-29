@@ -4,6 +4,7 @@
  * Stored in browser_sources.config as { v: 1, buddy: BuddyConfig, live: BuddyLive }.
  */
 import { z } from 'zod';
+import { QUIP_PACE } from '@/lib/credits';
 import catalog from '../../../public/buddies/catalog.json';
 import accessoryCatalog from '../../../public/buddies/accessories.json';
 
@@ -66,7 +67,7 @@ export const BuddyConfig = z.object({
   /** AI quips on/off (off = rig reactions only, zero credits) */
   brain: z.boolean().default(true),
   /** how chatty the AI side is; also the per-hour credit ceiling */
-  quipsPerHour: z.number().int().min(6).max(60).default(20),
+  quipsPerHour: z.number().int().min(QUIP_PACE.min).max(QUIP_PACE.max).default(QUIP_PACE.default),
 });
 export type BuddyConfig = z.infer<typeof BuddyConfig>;
 export type BuddyConfigInput = z.input<typeof BuddyConfig>;

@@ -7,6 +7,7 @@ import { JsonLdScript } from '@/components/store/bits';
 import { UtmCapture } from '@/components/store/utm-capture';
 import { BuddyHero } from '@/components/buddy/hero';
 import { CREDIT_PACKS } from '@/lib/credits';
+import { BurnCalculator } from '@/components/site/burn-calculator';
 
 export const metadata: Metadata = pageMetadata({
   title: `${SITE.name}: the AI buddy that lives on your stream`,
@@ -120,6 +121,9 @@ export default function Home() {
               <p className="mt-1 text-[14px] text-bone-2">${(p.priceCents / 100).toFixed(0)}</p>
             </div>
           ))}
+        </div>
+        <div className="mt-8 rounded-[12px] bg-acid px-6 pb-8 text-[#111110] selection:bg-[#111110] selection:text-acid sm:px-8 [&>div]:mt-0 [&>div]:border-t-0">
+          <BurnCalculator />
         </div>
         <Link href="/credits" className="mt-6 inline-block text-[14px] font-semibold text-bone underline underline-offset-4 hover:text-bone-2">
           Get credits

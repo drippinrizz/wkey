@@ -7,7 +7,7 @@ import { serverEnv } from '@/lib/env';
 import { HttpError, notFound } from '@/server/http';
 import { randomToken, sha256 } from '@/server/crypto';
 import { refundCredits, trySpendCredits } from '@/server/credits';
-import { CREDIT_COSTS } from '@/lib/credits';
+import { CREDIT_COSTS, OWNER_DAILY_QUIP_LIMIT } from '@/lib/credits';
 import { track } from '@/server/analytics';
 import {
   BUDDY_MOODS,
@@ -31,7 +31,7 @@ export const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const BRAIN_FEATURE = 'buddy_quip';
 /** server floor between quips for one buddy, whatever the config says */
 const BRAIN_MIN_GAP_MS = 15_000;
-const OWNER_DAILY_LIMIT = 600;
+const OWNER_DAILY_LIMIT = OWNER_DAILY_QUIP_LIMIT;
 
 export function buddyUrl(token: string): string {
   return `${serverEnv().siteUrl}/s/${token}`;
