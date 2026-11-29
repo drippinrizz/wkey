@@ -60,12 +60,13 @@ export function createGelFlow() {
     }
     reflex.sense(bounds.sleeping?undefined:bounds.pointer,center,w,h);
     const rate=bounds.sleeping?.28:.82+.37*energy;
-    if (impulse) kickSpeed=clamp(kickSpeed+3.8,-4,5);
+    // A reaction nudges the body; it never slams it (Cam 2026-11-29: keep the geometry kind).
+    if (impulse) kickSpeed=clamp(kickSpeed+1.5,-2,2.2);
     const steps=Math.max(1,Math.ceil(dt*100)), tick=dt/steps;
     for (let sub=0;sub<steps;sub++) {
       phase+=tick*rate;
       reflex.step(tick);
-      kickSpeed-=tick*(resonance*resonance*kick+4.5*kickSpeed);
+      kickSpeed-=tick*(resonance*resonance*kick+7*kickSpeed);
       kick+=tick*kickSpeed;
       const t=phase;
       const duck=reflex.strength;
@@ -92,17 +93,17 @@ export function createGelFlow() {
         const wave=Math.sin(.76*t-2.9*x-1.45*y);
         const roll=Math.sin(.68*t+2.2*x-3.1*y);
         const bulge=reflex.shoulder(x);
-        const restX=x*(1+.35*cap-.16*side+.205*duck)+(.064+.10*skirt)*wave+.045*Math.sin(2*t+3.8*y)
-                    +x*(.055*roll-.25*kick)+.11*bulge*reflex.away.x;
+        const restX=x*(1+.35*cap-.16*side+.10*duck)+(.064+.10*skirt)*wave+.045*Math.sin(2*t+3.8*y)
+                    +x*(.055*roll-.16*kick)+.11*bulge*reflex.away.x;
         const restingY=y*(1+.54*side-.21*cap)+(.04+.055*(1-skirt))*roll+.055*Math.sin(2.2*t-3*x)*skirt
-                    +(y+.30)*(.26*Math.cos(2.9*x-.74*t)+.45*(p.fill-1))+(.22+y*.7)*kick;
+                    +(y+.30)*(.26*Math.cos(2.9*x-.74*t)+.45*(p.fill-1))+(.14+y*.45)*kick;
         // Keep the meniscus on its feet while the crest drains into the far shoulder.
-        const restY=(restingY+.57)*(1-.62*duck)-.57+.15*bulge;
+        const restY=(restingY+.57)*(1-.24*duck)-.57+.10*bulge;
         // Equal and opposite transfers keep the mass constant as the far shoulder fills.
         p.pressure=p.fill+.34*Math.cos(2.9*x-.74*t+1.2*y)
             +.28*(side*Math.sign(drive.x)*x+cap*Math.sign(drive.y)*y)-.40*bulge;
         p.exchanged=0;
-        const elasticity=18+16*front+72*duck, drag=6.1+2.5*front+7*duck;
+        const elasticity=18+16*front+26*duck, drag=6.1+2.5*front+5*duck;
         const lead=(front*front-.38)*.13;
         p.ax=elasticity*(drive.x+restX+dx*lead-p.x)-drag*p.vx;
         p.ay=elasticity*(drive.y+restY+dy*lead-p.y)-drag*p.vy;

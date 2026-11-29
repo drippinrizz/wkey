@@ -87,7 +87,9 @@ describe('live signal contract', () => {
       const pointer={u:.5+(resting.center.x+side*.65)/(2*bounds.halfWidth),v:.5-resting.center.y/(2*bounds.halfHeight)};
       advance(ducking,.5,{pointer}); advance(resting,.5);
       expect((ducking.center.x-resting.center.x)*side).toBeLessThan(-.12);
-      expect(height(ducking)).toBeLessThan(.85*height(resting));
+      // it visibly ducks, but kindly: no crushing flat (Cam 2026-11-29)
+      expect(height(ducking)).toBeLessThan(.92*height(resting));
+      expect(height(ducking)).toBeGreaterThan(.72*height(resting));
       advance(ducking,2,{pointer}); advance(resting,2);
       expect((ducking.center.x-resting.center.x)*side).toBeLessThan(-.20);
       expect(ducking.depth.reduce((a,b)=>a+b,0)).toBeCloseTo(ducking.depth.length,4);

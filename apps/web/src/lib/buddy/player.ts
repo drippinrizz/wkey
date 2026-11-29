@@ -2,11 +2,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gelSurface } from './gel';
+import { gelPoseSoftener } from './gel-pose';
 import { gelBodyPixels, homeForGameplay, type HomeCorner } from './placement';
 import type { SpeakerAnchors } from './speech-placement';
 import { secondaryMotion, type BendSpring } from './springs';
 import { pointerInCanvas, type SourcePointer } from './pointer';
 import { BUDDY_MOODS, type BuddyMood } from './schema';
+
+/** Cross-fade between performances, in seconds. */
+const CLIP_BLEND_S = .4;
 
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
 export interface PerformanceState {
@@ -169,6 +173,10 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     const wetSurface = m.gel && paint.get(m.gel.surface);
     if (m.gel && !wetSurface) throw new Error('Missing gel surface');
     if (wetSurface && m.gel) gel = gelSurface(wetSurface, paint.values(), m.gel.resonance, accessories.map(slot=>slot.node));
+    // The slime's bones glide toward each authored keyframe and its body squash stays in a kind range.
+    const gelBones: THREE.Object3D[] = [];
+    if (m.gel) root.traverse((node) => { if ((node as THREE.Bone).isBone) gelBones.push(node); });
+    const softenGel = m.gel ? gelPoseSoftener(gelBones) : undefined;
     const actions = new Map<BuddyMood, THREE.AnimationAction>();
     for (const mood of BUDDY_MOODS) {
       const spec = m.clips[mood];
@@ -281,14 +289,16 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       springs?.restore();
       if (previousMood !== s.mood || previousTake !== s.take) {
         const previous = previousMood && previousMood !== s.mood ? actions.get(previousMood) : undefined;
-        previous?.fadeOut(.14);
-        action.reset().setEffectiveWeight(1).fadeIn(previous ? .14 : 0).play();
+        // Blend poses over 0.4 s: a shorter fade snaps the body from one keyframe pose to the next.
+        previous?.fadeOut(CLIP_BLEND_S);
+        action.reset().setEffectiveWeight(1).fadeIn(previous ? CLIP_BLEND_S : 0).play();
         previousMood = s.mood;
         previousTake = s.take;
       }
       const quiet = s.mood === 'idle' || s.mood === 'sleep';
       action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
       mixer.update(dt);
+      softenGel?.(dt);
       root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;
       const inward = gel && s.homeCorner ? (s.homeCorner.endsWith('left') ? 1 : -1) : s.gameplaySide === 'left' ? -1 : 1;
       const cursor = !gel && s.gaze === 'viewer' && s.mood !== 'sleep' ? s.pointer : undefined;

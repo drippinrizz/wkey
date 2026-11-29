@@ -28,7 +28,8 @@ export function createDuckReflex() {
     target=.54+.46*(1-MathUtils.smoothstep(proximity,.18,1.22));
   }
   function step(dt:number) {
-    strength=MathUtils.damp(strength,target,target>strength?20:1.75,dt);
+    // ease into the duck instead of snapping flat the instant a cursor arrives
+    strength=MathUtils.damp(strength,target,target>strength?5:1.75,dt);
   }
   // Smooth lift along the retreating shoulder, sampled across the original continuous skin.
   function shoulder(x:number) {
