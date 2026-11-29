@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site';
 import { pageMetadata, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { JsonLdScript } from '@/components/store/bits';
 import { UtmCapture } from '@/components/store/utm-capture';
-import { LandingDemo } from '@/components/buddy/landing-demo';
+import { BuddyHero } from '@/components/buddy/hero';
 import { CREDIT_PACKS } from '@/lib/credits';
 
 export const metadata: Metadata = pageMetadata({
@@ -36,31 +36,8 @@ export default function Home() {
       <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
       <UtmCapture />
 
-      {/* hero: the product, running, right here */}
-      <Container className="pt-12 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <h1 className="display text-[44px] leading-[0.98] tracking-[-0.03em] sm:text-[64px]">
-              A lil buddy
-              <br />
-              for your stream
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-bone-2">
-              It sits in the corner of your stream, watches your chat, hears your mic, and <em>reacts</em> — poses, particles, sleep, chaos — with an AI mouth on it. Your chat will talk to it more than to you.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/buddy" className="inline-flex h-12 items-center rounded-[8px] bg-acid px-6 text-[16px] font-bold text-acid-ink transition-colors hover:bg-acid-2">
-                Make your buddy
-              </Link>
-              <span className="text-[14px] text-mute">Free to set up · reflexes cost nothing · AI quips run on credits</span>
-            </div>
-          </div>
-          <div className="rounded-[12px] bg-ink-2 p-5 sm:p-7">
-            <p className="mb-2 text-center text-[13px] font-semibold uppercase tracking-wide text-mute">Live demo — this is the actual rig</p>
-            <LandingDemo />
-          </div>
-        </div>
-      </Container>
+      {/* hero: the acid field, the W drip, the keycap wordmark, and the live buddy on stage */}
+      <BuddyHero />
 
       {/* how it works */}
       <Container className="mt-24">
