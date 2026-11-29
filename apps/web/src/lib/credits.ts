@@ -13,9 +13,10 @@ export const QUIP_PACE = { min: 6, max: 60, default: 20 } as const;
 export const OWNER_DAILY_QUIP_LIMIT = 600;
 
 export const CREDIT_PACKS = [
-  { id: 'starter', label: 'Starter', credits: 500, priceCents: 500 },
-  { id: 'creator', label: 'Creator', credits: 1200, priceCents: 1000, note: '20% bonus' },
-  { id: 'pro', label: 'Pro', credits: 3000, priceCents: 2000, note: '50% bonus' },
+  // 3¢ a line on Starter; the bigger packs keep their bonus against that rate
+  { id: 'starter', label: 'Starter', credits: 500, priceCents: 1500 },
+  { id: 'creator', label: 'Creator', credits: 1200, priceCents: 3000, note: '20% bonus' },
+  { id: 'pro', label: 'Pro', credits: 3000, priceCents: 6000, note: '50% bonus' },
 ] as const;
 export type CreditPackId = (typeof CREDIT_PACKS)[number]['id'];
 

@@ -8,12 +8,13 @@ describe('estimateBurn (landing burn-rate calculator)', () => {
     expect(e.creditsPerStream).toBe(60);
     expect(e.creditsPerWeek).toBe(240);
     expect(e.creditsPerMonth).toBe(1040); // 240 × 52/12
-    expect(e.monthCentsHigh).toBeCloseTo(1040); // Starter: 1¢ a credit
-    expect(e.monthCentsLow).toBeCloseTo(1040 * (2000 / 3000)); // Pro: ⅔¢ a credit
+    const rate = (id: string) => { const p = CREDIT_PACKS.find((x) => x.id === id)!; return p.priceCents / p.credits; };
+    expect(e.monthCentsHigh).toBeCloseTo(1040 * rate('starter'));
+    expect(e.monthCentsLow).toBeCloseTo(1040 * rate('pro'));
     const starter = e.packs.find((p) => p.id === 'starter')!;
-    expect(starter.streams).toBeCloseTo(500 / 60);
-    expect(starter.weeks).toBeCloseTo(500 / 240);
-    expect(starter.centsPerHour).toBeCloseTo(20);
+    expect(starter.streams).toBeCloseTo(starter.credits / 60);
+    expect(starter.weeks).toBeCloseTo(starter.credits / 240);
+    expect(starter.centsPerHour).toBeCloseTo(20 * rate('starter'));
   });
 
   it('clamps the pace to what the builder allows', () => {
@@ -32,6 +33,15 @@ describe('estimateBurn (landing burn-rate calculator)', () => {
     const e = estimateBurn({ quipsPerHour: 20, hoursPerStream: 0, streamsPerWeek: 0 });
     expect(e.creditsPerMonth).toBe(0);
     expect(e.packs.every((p) => p.streams === Infinity && p.weeks === Infinity)).toBe(true);
+  });
+
+  it('keeps every pack bonus label true against the Starter rate', () => {
+    const base = CREDIT_PACKS[0].priceCents / CREDIT_PACKS[0].credits;
+    for (const p of CREDIT_PACKS) {
+      if (!('note' in p)) continue;
+      const bonus = Math.round((p.credits / (p.priceCents / base) - 1) * 100);
+      expect(p.note).toBe(`${bonus}% bonus`);
+    }
   });
 
   it('covers every pack, cheapest-per-credit last', () => {
