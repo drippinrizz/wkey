@@ -5,7 +5,7 @@ import { Field, Input } from '@/components/ui/primitives';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { safeNextPath } from '@/lib/site';
 
-export function LoginForm({ mode, next, error }: { mode: 'supabase' | 'dev'; next: string; error?: string }) {
+export function LoginForm({ mode, google: googleOn = false, next, error }: { mode: 'supabase' | 'dev'; google?: boolean; next: string; error?: string }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>(error ? 'error' : 'idle');
   const [message, setMessage] = useState(error ? 'That sign-in link has expired or was already used. Enter your email to get a new one.' : '');
@@ -53,7 +53,7 @@ export function LoginForm({ mode, next, error }: { mode: 'supabase' | 'dev'; nex
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {mode === 'supabase' && (
+          {mode === 'supabase' && googleOn && (
             <>
               <Button variant="secondary" size="lg" onClick={google} disabled={state === 'busy'}>
                 Continue with Google
