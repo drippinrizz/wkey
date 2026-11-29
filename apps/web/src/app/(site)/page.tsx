@@ -8,6 +8,7 @@ import { UtmCapture } from '@/components/store/utm-capture';
 import { BuddyHero } from '@/components/buddy/hero';
 import { CREDIT_PACKS } from '@/lib/credits';
 import { BurnCalculator } from '@/components/site/burn-calculator';
+import { DripLines } from '@/components/brand/drip-lines';
 
 export const metadata: Metadata = pageMetadata({
   title: `${SITE.name}: the AI buddy that lives on your stream`,
@@ -122,7 +123,11 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="mt-8 rounded-[12px] bg-acid px-6 pb-8 text-[#111110] selection:bg-[#111110] selection:text-acid sm:px-8 [&>div]:mt-0 [&>div]:border-t-0">
+        <div className="relative mt-8 overflow-hidden rounded-[18px] bg-acid px-6 pb-8 text-[#111110] selection:bg-[#111110] selection:text-acid sm:px-8 [&>div]:relative [&>div]:mt-0 [&>div]:border-t-0">
+          {/* the hero's W drip at its own aspect: covers the card like background-size: cover, sized by width so the W reads on phones too, tilted so it is not a copy of the hero */}
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 block aspect-[1153/822] w-[170%] -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] sm:w-[135%] lg:w-[112%]">
+            <DripLines tone="acid" className="absolute inset-0" />
+          </span>
           <BurnCalculator />
         </div>
         <Link href="/credits" className="mt-6 inline-block text-[14px] font-semibold text-bone underline underline-offset-4 hover:text-bone-2">
