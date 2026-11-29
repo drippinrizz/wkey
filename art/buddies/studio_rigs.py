@@ -80,7 +80,7 @@ def movement(rig,model,skins):
 
 
 MODELS = {
-    'gelatinous-slime': (jelly, .86, 3.56, .11, .032, 0),
+    'gelatinous-slime': (jelly, 1.0, 2.3, .11, .032, 0),
     'paperbag': (paperbag, 1.32, 3.08, .74, .047, 0),
     'wireclip': (wireclip, 1.37, 3.22, 1.20, .029, .029),
     'toast': (toast, 1.12, 2.86, .62, .047, 0),

@@ -89,3 +89,25 @@ describe('the slime clips are kind at the source', () => {
     for (let i = 1; i < peaks.length; i++) expect(peaks[i] - peaks[i - 1]).toBe(12);
   });
 });
+
+describe('the slime is a proper size on screen', () => {
+  it('fills its framed view about as much as the other bodies do', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const dir = resolve(__dirname, '../public/buddies');
+    const meshHeight = (id: string) => {
+      const b = readFileSync(resolve(dir, id + '.glb'));
+      const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'));
+      let lo = Infinity, hi = -Infinity;
+      for (const m of g.meshes) {
+        if (/socket|hand|smoke|puppeteer|cap|crown|bow|glasses|headphone/i.test(m.name ?? '')) continue;
+        for (const p of m.primitives) { const a = g.accessors[p.attributes.POSITION]; lo = Math.min(lo, a.min[1]); hi = Math.max(hi, a.max[1]); }
+      }
+      return hi - lo;
+    };
+    const fill = (id: string) => meshHeight(id) / JSON.parse(readFileSync(resolve(dir, id + '.json'), 'utf8')).height;
+    expect(fill('gelatinous-slime')).toBeGreaterThan(.6);
+    expect(fill('gelatinous-slime')).toBeGreaterThan(fill('toast') - .1);
+    expect(fill('gelatinous-slime')).toBeLessThan(.8); // room left for its bounce and wobble
+  });
+});

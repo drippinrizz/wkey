@@ -7,7 +7,7 @@ export const gelBodyPixels = (width:number, height:number) => Math.min(.39*width
 // Use the same world-to-source scale as the live orthographic camera, with room for a duck.
 function obstruction(corner:HomeCorner, regions:HudRegion[], width:number, height:number) {
   const pixels = gelBodyPixels(width,height);
-  const w = pixels/width + .025, h = pixels*.65/height + .035, inset = .023;
+  const w = pixels/width + .025, h = pixels*.85/height + .035, inset = .023;
   const x = corner.endsWith('left') ? inset : 1-inset-w;
   const y = corner.startsWith('top') ? inset : 1-inset-h;
   let score = 0;

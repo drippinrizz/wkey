@@ -76,7 +76,7 @@ export function footprintFor(body: string, source: boolean, width: number, heigh
   if (source) {
     // the same box the corner planner scores (placement.ts)
     const px = gelBodyPixels(width, height);
-    return { w: px / width + .025, h: px * .65 / height + .035, inset: .023 };
+    return { w: px / width + .025, h: px * .85 / height + .035, inset: .023 };
   }
   const frame = roamFrame(width, height);
   return { w: (BODY_SPAN[body] ?? .62) * frame / width, h: (frame * FRAME_FOOT + NAMEPLATE_PX) / height, inset: .012 };

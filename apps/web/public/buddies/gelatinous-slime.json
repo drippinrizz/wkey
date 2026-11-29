@@ -2,8 +2,8 @@
   "version": 1,
   "id": "gelatinous-slime",
   "asset": "gelatinous-slime.glb",
-  "height": 3.56,
-  "centerY": 0.86,
+  "height": 2.3,
+  "centerY": 1.0,
   "studio": {
     "cameraX": 0.11,
     "cameraLift": 0.085,

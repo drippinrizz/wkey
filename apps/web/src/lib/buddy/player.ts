@@ -11,6 +11,8 @@ import { BUDDY_MOODS, type BuddyMood } from './schema';
 
 /** Cross-fade between performances, in seconds. */
 const CLIP_BLEND_S = .4;
+/** World-to-pixel zoom of a roaming gel on a full source (smaller = bigger on screen). */
+const GEL_ROAM_ZOOM = .94;
 
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
 export interface PerformanceState {
@@ -223,7 +225,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       const bodyPixels = gelBodyPixels(width,height);
       const framing = hand?.visible && m.puppeteer ? m.puppeteer : m;
       camera.position.y = framing.centerY + (m.studio?.cameraLift ?? .73);
-      const half = anchored ? 1.255*height/bodyPixels : framing.height / 2;
+      // The gel's on-stream zoom: the dome (1.5 wide) spans ~0.8 of its body footprint, ~1/3 bigger than
+      // the old slug's tuning (1.255) gave it. Framed views use the manifest's height instead.
+      const half = anchored ? GEL_ROAM_ZOOM*height/bodyPixels : framing.height / 2;
       camera.top = half; camera.bottom = -half;
       camera.left = -half * width / height; camera.right = -camera.left;
       camera.updateProjectionMatrix();
