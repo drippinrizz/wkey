@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createGelFlow } from '@/lib/buddy/gel-flow';
 import { kindSpineScale } from '@/lib/buddy/gel-pose';
@@ -46,24 +48,44 @@ describe('the slime stays kind to look at', () => {
   });
 });
 
-describe('the slime dance grooves', () => {
-  it('bounces on the beat, squashes kindly, shuffles without rotating, and is silent at weight 0', async () => {
-    const { Object3D } = await import('three');
-    const { gelGroove, GEL_GROOVE_BPS } = await import('@/lib/buddy/gel-pose');
-    const sample = (t: number, w = 1) => { const s = new Object3D(); gelGroove(s, t, w); return s; };
-    const beat = 1 / GEL_GROOVE_BPS;
-    const landed = sample(2 * beat), mid = sample(2.5 * beat);
-    expect(landed.position.y).toBeCloseTo(0, 5);          // on the floor on the beat
-    expect(mid.position.y).toBeGreaterThan(.05);           // up between beats
-    expect(landed.scale.y).toBeGreaterThan(.92);           // a small squash, never a pancake
-    expect(landed.scale.x * landed.scale.y * landed.scale.z).toBeCloseTo(1, 5);
-    // shuffles side to side, and never rotates the body on any axis
-    expect(Math.sign(sample(.5 * beat).position.x)).toBe(-Math.sign(sample(1.5 * beat).position.x));
-    for (let i = 0; i < 40; i++) {
-      const r = sample(i * beat / 7).rotation;
-      expect([r.x, r.y, r.z]).toEqual([0, 0, 0]);
+describe('the slime clips are kind at the source', () => {
+  const dir = resolve('apps/web/public/buddies');
+  const manifest = JSON.parse(readFileSync(resolve(dir, 'gelatinous-slime.json'), 'utf8'));
+  const blob = readFileSync(resolve(dir, manifest.asset));
+  const size = blob.readUInt32LE(12);
+  const gltf = JSON.parse(blob.toString('utf8', 20, 20 + size));
+  const read = (index: number) => {
+    const accessor = gltf.accessors[index], view = gltf.bufferViews[accessor.bufferView];
+    const width = ({ SCALAR: 1, VEC3: 3, VEC4: 4 } as Record<string, number>)[accessor.type];
+    const start = 28 + size + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+    return Array.from({ length: accessor.count }, (_, i) =>
+      Array.from({ length: width }, (_, k) => blob.readFloatLE(start + 4 * (i * width + k))));
+  };
+  const spine = gltf.nodes.findIndex((n: { name: string }) => n.name === 'Spine');
+  const clip = (name: string) => gltf.animations.find((a: { name: string }) => a.name === name);
+  const track = (anim: { channels: { sampler: number; target: { node: number; path: string } }[]; samplers: { output: number }[] }, path: string) =>
+    read(anim.samplers[anim.channels.find((c) => c.target.node === spine && c.target.path === path)!.sampler].output);
+
+  it('never squashes below 0.85 height or jumps between frames (Cam 2026-11-29: less jarring keyframes)', () => {
+    for (const anim of gltf.animations) {
+      const heights = track(anim, 'scale').map(([, y]) => y);
+      expect(Math.min(...heights), anim.name).toBeGreaterThan(.85);
+      expect(Math.max(...heights), anim.name).toBeLessThan(1.1);
+      const jump = Math.max(...heights.slice(1).map((h: number, i: number) => Math.abs(h - heights[i])));
+      expect(jump, anim.name).toBeLessThan(.03);
     }
-    const still = sample(.7, 0);
-    expect([still.position.x, still.position.y, still.scale.y]).toEqual([0, 0, 1]);
+  });
+
+  it('dances without turning: no bone rotates, the body bounces every 12 frames', () => {
+    const dance = clip(manifest.clips.dance.name);
+    for (const channel of dance.channels.filter((c: { target: { path: string } }) => c.target.path === 'rotation')) {
+      const keys = read(dance.samplers[channel.sampler].output);
+      for (const q of keys) q.forEach((v, k) => expect(v).toBeCloseTo(keys[0][k], 5));
+    }
+    const lift = track(dance, 'translation').map(([, y]) => y);
+    expect(Math.max(...lift) - Math.min(...lift)).toBeGreaterThan(.04);
+    const peaks = lift.flatMap((y, i) => i > 0 && i < lift.length - 1 && y > lift[i - 1] && y >= lift[i + 1] ? [i] : []);
+    expect(peaks.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < peaks.length; i++) expect(peaks[i] - peaks[i - 1]).toBe(12);
   });
 });

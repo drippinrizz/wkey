@@ -1,17 +1,13 @@
 /**
- * Runtime limits on the slime's authored body pose. The exported clips squash the Spine to 54% height
- * (the `puddle` pose in art/buddies/gel_performance.py) and reach it in under a second, which reads as
- * a flattened pancake on stream. These keep every pose a soft slump and ease between keyframes, without
- * re-exporting the GLB.
+ * Runtime safety net on the slime's authored body pose. The clips (art/buddies/gel_performance.py) are
+ * authored kind: a round dome, no pose below 0.87 height. These limits and the follower keep any future
+ * clip from pancaking and ease between keyframes.
  */
 import type { Object3D } from 'three';
 
 /** Lowest body height and widest body spread a pose may reach (fractions of rest). */
 export const GEL_MIN_HEIGHT = .86;
 export const GEL_MAX_SPREAD = 1.10;
-/** The slime's resting posture on top of every clip: a rounder, taller dome instead of a low slug
- *  (~same volume: 0.9 x 1.16 x 0.9). Applied to the Spine before the limits. */
-export const GEL_POSTURE = { x: .9, y: 1.16, z: .9 } as const;
 /** How quickly the smoothed pose follows the clip, per second (~1/9 s lag). */
 const FOLLOW = 9;
 
@@ -49,10 +45,7 @@ export function gelPoseSoftener(bones: Object3D[], spineName = 'Spine') {
       shaped.x = b.restS.x + (sc.x - b.restS.x) * amplitude;
       shaped.y = b.restS.y + (sc.y - b.restS.y) * amplitude;
       shaped.z = b.restS.z + (sc.z - b.restS.z) * amplitude;
-      if (b.spine) {
-        kindSpineScale(shaped, kind);
-        kind.x *= GEL_POSTURE.x; kind.y *= GEL_POSTURE.y; kind.z *= GEL_POSTURE.z;
-      }
+      if (b.spine) kindSpineScale(shaped, kind);
       else { kind.x = shaped.x; kind.y = shaped.y; kind.z = shaped.z; }
       b.s.x += (kind.x - b.s.x) * k; b.s.y += (kind.y - b.s.y) * k; b.s.z += (kind.z - b.s.z) * k;
       ps.set(b.restP.x + (ps.x - b.restP.x) * amplitude, b.restP.y + (ps.y - b.restP.y) * amplitude,
@@ -62,26 +55,4 @@ export function gelPoseSoftener(bones: Object3D[], spineName = 'Spine') {
       ps.copy(b.p);
     }
   };
-}
-
-/** Dance tempo in beats per second (about 114 bpm). */
-export const GEL_GROOVE_BPS = 1.9;
-
-/**
- * A steady groove for the slime's dance, applied on top of the softened clip: a bounce that lands on
- * every beat with a small volume-preserving squash, and a side-to-side shuffle. It never rotates the body.
- * `weight` 0..1 fades it in and out with the clip. Pure apart from writing to `spine`.
- */
-export function gelGroove(spine: Object3D, t: number, weight: number) {
-  if (weight <= 0) return;
-  const beat = t * GEL_GROOVE_BPS;
-  const hop = Math.abs(Math.sin(Math.PI * beat));              // 0 on the beat (landed), 1 mid-air
-  const land = Math.pow(1 - hop, 6);                           // a short squash right on the beat
-  const squash = 1 - .07 * land * weight;
-  spine.scale.y *= squash;
-  const widen = 1 / Math.sqrt(squash);
-  spine.scale.x *= widen; spine.scale.z *= widen;
-  spine.position.y += .055 * hop * weight;
-  // shuffle: a step to one side, then the other, each beat. No rotation of any kind.
-  spine.position.x += .05 * Math.sin(Math.PI * beat) * weight;
 }

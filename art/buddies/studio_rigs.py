@@ -47,8 +47,9 @@ def fittings(fit,model):
                 a.badge('Ribbon weave',[(x,z),(x+s*.16,z+.09),(x+s*.18,z-.052)],y+.011,.04,'Primary',group,.013)
             ball('Silk knot',p,(.045,.045,.055),'Secondary',group)
         if model=='gelatinous-slime':
-            delta=(-.09,0,0) if name=='glasses' else (-.39,-.065,.022)
-            if name=='bow': delta=(-.30,-.35,-.095)
+            # The dome is centred: gear sits on its crown, the bow on the left shoulder.
+            delta={'glasses':(0,-.02,0),'headphones':(0,0,-.02),'cap':(0,0,-.04),'crown':(0,0,-.05),
+                   'bow':(.02,-.27,-.10)}[name]
         elif model=='wireclip':
             delta=(.154,0,0) if name=='glasses' else (.215,0,0)
             if name=='bow': delta=(.092,-.04,-.084)
@@ -58,7 +59,6 @@ def fittings(fit,model):
         else:
             delta=(0,-.48,-.23) if name=='bow' else (0,-.08,0) if name=='headphones' else (0,0,0)
         if name=='bow' and model=='paperbag': delta=(-.14,-.48,-.23)
-        if name=='glasses' and model=='gelatinous-slime': delta=(-.09,-.06,0)
         parent='Crest' if model=='gelatinous-slime' and name!='glasses' else 'Aim'
         if model=='paperbag': parent='UpperJaw'
         a.BONES[a.GEAR[group]]=(Vector(p)+Vector(delta),parent)

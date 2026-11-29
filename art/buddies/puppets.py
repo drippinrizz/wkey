@@ -5,32 +5,26 @@ import numpy as np
 
 
 def gel_field(x,y,z):
-    """An overtaking crest pours over a lower shoulder into a thin, scalloped contact line."""
-    # Bend the whole sheet into a shallow S. Its lip and underside then share the same curvature.
+    """A friendly dome of gel: about as tall as it is wide, settled on a short skirt that tucks under.
+
+    Kept round on purpose (Cam 2026-11-29): the earlier slug with a long tail and long fold bands read as a
+    flat smeared puddle, and its narrow folds streaked the refraction. Only a faint, broad wobble remains.
+    """
     angle=np.arctan2(y,x)
-    radial=np.sqrt(x*x+y*y)
-    skirt=np.exp(-((z-.22)/.21)**2)*np.minimum(1,radial)**2
-    stretch=1+skirt*(.073*np.cos(5*angle+.72)+.033*np.sin(8*angle-.30))
-    x,y=x/stretch,y/stretch
-    x=x+.105*np.sin(2.45*z-.65)+.052*np.sin(3.25*y+.25)
-    y=y-.12*np.sin(2.75*x+1.60*z)
-    z=z+.045*np.sin(3.6*x+2.0*y)*np.exp(-((z-.62)/.50)**2)
-    shapes=[((-.22,.09,.69),(.69,.62,.60)), ((-.43,.08,1.00),(.49,.46,.36)),
-            ((.32,-.02,.50),(.62,.55,.39)), ((.68,.14,.35),(.48,.36,.25)),
-            ((-.13,-.06,.30),(1.03,.70,.22)), ((-.67,-.23,.25),(.48,.46,.18)),
-            ((.58,-.34,.22),(.52,.38,.145)), ((.29,.47,.28),(.52,.43,.22)),
-            ((-.59,.34,.29),(.48,.42,.21)), ((.03,-.58,.22),(.47,.31,.15))]
-    d=10
-    for (cx,cy,cz),(sx,sy,sz) in shapes:
-        q=(np.sqrt(((x-cx)/sx)**2+((y-cy)/sy)**2+((z-cz)/sz)**2)-1)*min(sx,sy,sz)
-        h=np.maximum(.22-abs(d-q),0)/.22
-        d=np.minimum(d,q)-h*h*.055
-    # A pair of long rolling compression folds crosses the slope where the crest meets the skirt.
-    # Their falloff is continuous all the way around the mass, including the unseen rear.
-    band=z-.48+.27*x+.145*np.sin(3.15*x-2.25*y)+.085*np.cos(4.2*y+.5*x)
-    relief=np.exp(-((x-.11)/1.02)**4)*np.exp(-((z-.53)/.55)**4)
-    d+=relief*(.061*np.exp(-(band/.095)**2)-.039*np.exp(-((band-.13)/.095)**2)
-               +.019*np.sin(5.8*x+3.6*y-1.6*z)*np.sin(4.2*z-2.3*y))
+    # A soft, irregular outline: low-order lobes only, so highlights stay broad.
+    lobe=1+.035*np.cos(3*angle+.6)+.022*np.sin(2*angle-.4)
+    xs,ys=x/lobe,y/lobe
+    def blob(cx,cy,cz,sx,sy,sz):
+        return (np.sqrt(((xs-cx)/sx)**2+((ys-cy)/sy)**2+((z-cz)/sz)**2)-1)*min(sx,sy,sz)
+    body=blob(0,0,.62,.67,.57,.86)       # a gumdrop dome, full to the floor, crown at about 1.48
+    skirt=blob(0,0,.21,.71,.61,.15)      # a short skirt tucked just under the dome
+    crown=blob(-.04,.02,1.15,.40,.35,.30)  # a gentle rounded crown, slightly off-centre
+    d=body
+    for part,k in [(skirt,.20),(crown,.16)]:
+        h=np.maximum(k-abs(d-part),0)/k
+        d=np.minimum(d,part)-h*h*k*.25
+    # A faint, broad surface wobble (millimetres), never a fold or a crease.
+    d+=.010*np.sin(3.1*x+1.7*y+.4)*np.sin(2.6*z-1.1*y)+.006*np.cos(4.3*y-2.2*x+1.3*z)
     # A curved contact meniscus avoids a razor edge where a hard clipping plane hits the skin.
     floor=.125-z
     return np.maximum(d,floor)+np.maximum(.092-abs(d-floor),0)**2/(4*.092)
@@ -46,8 +40,8 @@ def jelly():
             if gel_field(x,y,z)<0: b=y
             else: a0=y
         return (x,b+.033,z)
-    eyes=[(*face_point(-.38,.82),'L'),(*face_point(-.055,.84),'R')]
-    mouth=face_point(-.18,.69)
+    eyes=[(*face_point(-.20,.88),'L'),(*face_point(.19,.90),'R')]
+    mouth=face_point(0,.71)
     face_joints(eyes[0][:3],eyes[1][:3],mouth)
     gel=M['Jelly']
     bsdf=gel.node_tree.nodes.get('Principled BSDF')
@@ -59,7 +53,7 @@ def jelly():
     th=np.tile(np.arange(n)*TAU/n,rings)
     phi=np.repeat(np.linspace(-pi/2+.008,pi/2-.008,rings),n)
     rays=np.array([np.cos(th)*np.cos(phi),np.sin(th)*np.cos(phi),np.sin(phi)])
-    start=np.array([-.14,.0,.48])[:,None]
+    start=np.array([0,.0,.58])[:,None]
     lo=np.zeros(n*rings)
     hi=np.full(n*rings,2.6)
     for _ in range(21):
@@ -75,13 +69,13 @@ def jelly():
     weight_gel(skin)
     count=0
     while count<25:
-        x,y,z=rng.uniform(-1,.85),rng.uniform(-.72,.72),rng.uniform(.23,1.73)
+        x,y,z=rng.uniform(-.85,.85),rng.uniform(-.65,.65),rng.uniform(.22,1.36)
         r=.010+.033*rng.random()**3
         if gel_field(x,y,z)>-1.35*r:continue
         ball('Entrained air',(x,y,z),(r,r,r*(.96+.13*rng.random())),'Vesicle','Optics')
         count+=1
     # Two suspended pigment blooms: irregular clusters with depth and gaps between the flecks.
-    for material,cx,cy,cz in [('Primary',-.34,-.16,.59),('Secondary',.32,-.12,.43)]:
+    for material,cx,cy,cz in [('Primary',-.36,-.14,.50),('Secondary',.26,-.10,.40)]:
         for i in range(8):
             t=i/7
             radius=.012+.013*(1-t)
@@ -97,4 +91,4 @@ def jelly():
         ball('Suspended mica',(x,y-.029,z),(.022,.009,.025),'Dark mica','Iris'+label)
     arc=[face_point(mouth[0]+dx,mouth[2]+dz) for dx,dz in [(-.094,.012),(-.036,0),(.045,.004),(.09,.02)]]
     hair('Acoustic ripple',arc,[.001,.009,.007,.001],'Smoky lens','Mouth')
-    return [skin,inclusions],(.49,1.355,-.61,.87,.18,0.)
+    return [skin,inclusions],(.50,1.50,-.56,.89,.195,0.)

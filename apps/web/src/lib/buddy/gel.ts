@@ -189,7 +189,7 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
           vec3 throughput=exp(-vec3(1.08,.79,3.40)*distanceInGel);
           // A warm grazing source behind the pour forms a refracted fold at its far interface.
           vec2 rearStrip=stripLight(outRay,normalize(vec3(-.37,.40,-.84)),vec3(.87,.31,.12),vec2(.77,.095));
-          vec2 lowCard=stripLight(outRay,normalize(vec3(.18,-.42,-.91)),vec3(.98,.15,.05),vec2(1.28,.080));
+          vec2 lowCard=stripLight(outRay,normalize(vec3(.18,-.42,-.91)),vec3(.98,.15,.05),vec2(1.28,.17));
           float bounced=smoothstep(-.70,.63,outRay.y+.22*outRay.x);
           vec3 interior=vec3(.018,.024,.002)*(1.0-throughput)
                        +throughput*(vec3(.025,.037,.003)+.19*room+vec3(.095,.091,.024)*bounced
@@ -199,8 +199,9 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
           float fold=1.55*depthPoint.y+.72*depthPoint.x-.51*depthPoint.z
                     +.37*sin(2.6*depthPoint.x-1.4*depthPoint.z+.26*gelTime);
           float farFold=fold+.23+.11*sin(3.1*depthPoint.x+2.6*outRay.y-.19*gelTime);
-          float amberFold=.59*exp(-38.0*fold*fold)+.25*exp(-9.6*fold*fold)
-                         +.25*exp(-95.0*farFold*farFold);
+          // A faint, broad inner glow. Narrow cores here streaked a bright diagonal through the dome.
+          float amberFold=.12*exp(-14.0*fold*fold)+.16*exp(-5.0*fold*fold)
+                         +.05*exp(-30.0*farFold*farFold);
           interior+=vec3(.25,.23,.045)*amberFold*(1.0-exp(-1.25*distanceInGel));
           // Sparse air inclusions inside the transmitted ray. A meniscus cuts them off when
           // the surface thins; the small specular crescent remains separate from the outer skin.
@@ -211,22 +212,23 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
                    +airBubble(gelPoint,transmitted,pathLength,vec3(.47,-.36,.12),.041);
           interior+=vec3(.32,.36,.20)*air*(.22+.78*throughput);
           vec3 r=reflect(-geometryViewDir,normal);
-          vec2 keyCard=stripLight(r,normalize(vec3(-.53,.62,.64)),vec3(.94,.19,.09),vec2(1.92,.041));
-          vec2 rimCard=stripLight(r,normalize(vec3(.78,.22,.58)),vec3(.12,.97,.10),vec2(1.06,.031));
+          vec2 keyCard=stripLight(r,normalize(vec3(-.53,.62,.64)),vec3(.94,.19,.09),vec2(1.30,.10));
+          // The upright rim card is a soft panel: as a narrow strip it drew a hairline down the dome.
+          vec2 rimCard=stripLight(r,normalize(vec3(.78,.22,.58)),vec3(.12,.97,.10),vec2(.80,.16));
           vec2 highCard=stripLight(r,normalize(vec3(.11,.78,-.57)),vec3(.98,.10,.05),vec2(1.76,.051));
           float sky=.51+.49*smoothstep(-.76,-.32,gelPoint.y);
-          float keyEnergy=(keyCard.x*13.6+keyCard.y*1.94)*sky;
-          float rimEnergy=(rimCard.x*9.5+rimCard.y*1.30)*sky+highCard.x*2.8+highCard.y*.44;
+          float keyEnergy=(keyCard.x*6.2+keyCard.y*1.2)*sky;
+          float rimEnergy=(rimCard.x*2.4+rimCard.y*.55)*sky+highCard.x*2.8+highCard.y*.44;
           outgoingLight=(1.0-fresnel)*interior+fresnel*(.37*reflectedRoom
                          +keyEnergy*vec3(1.0,.95,.82)+rimEnergy*vec3(.84,.94,1.0))
                         +.016*totalSpecular+gelContact*vec3(.040,.049,.014);
-          coverage+=.26*max(keyCard.x,max(.86*rimCard.x,.71*highCard.x))+.15*fresnel;
+          coverage+=.26*max(keyCard.x,max(.30*rimCard.x,.71*highCard.x))+.15*fresnel;
         #endif
         diffuseColor.a=clamp(coverage,.05,.97);
         #include <opaque_fragment>
       `);
   };
-  material.customProgramCacheKey = () => 'wkey-gel-surface-3';
+  material.customProgramCacheKey = () => 'wkey-gel-surface-4';
   function advance(dt:number,energy:number,impulse:boolean,bounds:FlowBounds,pivot:Object3D,camera:OrthographicCamera) {
     flow.step(dt,energy,impulse,bounds,resonance);
     phase.value=flow.phase;

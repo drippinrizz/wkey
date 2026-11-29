@@ -5,18 +5,18 @@ from studio import bone, bpy
 
 
 # Contact, shoulder, waist and crown remain independently editable in the armature.
-# Each entry gives a guide's rest centre and the radius of its influence in XYZ.
+# Each entry gives a guide's rest centre and the radius of its influence in XYZ. The dome is centred.
 GUIDES = {
-    'Skirt': ((-.04, .02, .18), (.69, .52, .20)),
-    'ToeL': ((-.91,-.07, .22), (.37, .61, .25)),
-    'ToeR': (( .91,-.09, .23), (.36, .59, .26)),
-    'LipFront': ((-.06,-.60,.21), (.52,.30,.22)),
-    'LipRear': (( .13, .53,.24), (.59,.30,.25)),
-    'MidLeft': ((-.60,.01,.70), (.41,.70,.33)),
-    'MidRight': ((.58,-.01,.72), (.35,.70,.41)),
-    'Waist': ((.17,.05,.91), (.24,.68,.47)),
-    'Aim': ((-.13,-.34,.86), (.33,.36,.44)),
-    'Crest': ((-.39,.04,1.28), (.38,.65,.31)),
+    'Skirt': ((0, 0, .18), (.70, .58, .20)),
+    'ToeL': ((-.72, 0, .22), (.32, .52, .24)),
+    'ToeR': (( .72, 0, .22), (.32, .52, .24)),
+    'LipFront': ((0, -.58, .22), (.50, .28, .22)),
+    'LipRear': ((0, .56, .24), (.50, .28, .24)),
+    'MidLeft': ((-.58, 0, .74), (.36, .60, .38)),
+    'MidRight': ((.58, 0, .74), (.36, .60, .38)),
+    'Waist': ((0, 0, .86), (.30, .60, .42)),
+    'Aim': ((0, -.42, .90), (.34, .34, .42)),
+    'Crest': ((0, 0, 1.32), (.46, .55, .32)),
 }
 
 
@@ -60,60 +60,73 @@ class Pose:
     front: float=0
     yaw: float=0
     height: float=1
+    # The whole body leaves the floor by this much (a bounce), in Blender units.
+    hop: float=0
 
 
+# Kind by construction (Cam 2026-11-29: "keyframes less jarring and the geometry more kind"):
+# no pose below 0.87 height, no forward/back `front` rocking, small crown travel, and at least
+# ten frames between the large poses. The dance bounces on every 12th frame (120 BPM at 24 fps)
+# and shuffles left and right in between.
 rest=Pose()
-creep=Pose(crown=(.22,.04),shoulder=(.12,-.12),neck=(.18,-.06),toes=(.07,.14),drift=.03,front=.05)
-ebb=Pose(crown=(-.12,-.14),shoulder=(-.18,.15),neck=(-.08,.03),toes=(-.08,-.06),front=-.05)
-gather=Pose(crown=(.28,-.25),shoulder=(-.16,-.17),neck=(.03,-.20),toes=(.20,-.14),front=.12)
-surge=Pose(crown=(.45,.51),shoulder=(.24,.18),neck=(.28,.17),toes=(.33,-.02),lift=(.14,0),drift=.10,front=-.13)
-land=Pose(crown=(.28,-.14),shoulder=(.16,-.06),neck=(.19,-.11),toes=(.13,.16),drift=.11,front=.25,height=.72)
-right_wave=Pose(crown=(.43,-.36),shoulder=(.08,.60),neck=(.22,-.18),toes=(.20,.10),lift=(0,.10),front=-.06)
-left_wave=Pose(crown=(-.31,.40),shoulder=(-.29,-.24),neck=(-.20,-.14),toes=(-.12,-.23),lift=(.08,0),front=.09)
-split=Pose(crown=(-.29,.22),shoulder=(.14,.40),neck=(0,-.43),toes=(-.09,.15),front=.22)
-merge=Pose(crown=(.34,.13),shoulder=(-.27,.24),neck=(.02,.30),toes=(.13,-.16),front=-.12)
-spout=Pose(crown=(.16,.62),shoulder=(-.26,-.10),neck=(.03,.27),toes=(.22,-.23),front=-.20)
-puddle=Pose(crown=(.16,-.06),shoulder=(.12,-.02),neck=(.08,-.11),toes=(-.08,.08),front=.15,height=.54)
-curl=Pose(crown=(.49,.22),shoulder=(.17,-.23),neck=(.19,-.12),toes=(.20,-.04),drift=.04,front=-.04,yaw=.13)
-withdraw=Pose(crown=(-.33,-.26),shoulder=(-.28,-.21),neck=(-.27,-.08),toes=(-.08,-.22),drift=-.09,front=.15,yaw=-.14)
-point=Pose(crown=(-.13,-.32),shoulder=(.30,.05),neck=(.10,-.28),toes=(.10,.21),lift=(.05,.16),drift=-.06,front=.13,yaw=.19)
-bow=Pose(crown=(-.25,-.16),shoulder=(-.24,-.07),neck=(-.24,-.13),toes=(-.08,-.13),drift=-.05,front=.16,height=.74)
-smoulder=Pose(crown=(-.15,-.13),shoulder=(.12,-.05),neck=(-.06,-.09),toes=(-.09,.08),front=.15,yaw=.11,height=.80)
-sleep_in=Pose(crown=(.08,-.02),shoulder=(.10,.02),neck=(.02,-.09),toes=(-.08,.06),front=.12,height=.63)
-sleep_out=Pose(crown=(.24,-.06),shoulder=(.02,-.05),neck=(.16,-.14),toes=(-.08,.07),front=.13,height=.56)
+creep=Pose(crown=(.08,.03),shoulder=(.04,0),neck=(.05,.01),toes=(-.02,.04),yaw=.04)
+ebb=Pose(crown=(-.08,.02),shoulder=(-.04,.02),neck=(-.05,.01),toes=(-.04,.02),yaw=-.04)
+gather=Pose(crown=(0,-.08),neck=(0,-.05),toes=(-.05,.05),height=.92)
+surge=Pose(crown=(.02,.12),shoulder=(.03,.06),neck=(.01,.08),height=1.05,hop=.10)
+land=Pose(crown=(0,-.05),neck=(0,-.04),toes=(-.05,.05),height=.91)
+merge=Pose(crown=(0,.06),shoulder=(0,.04),neck=(0,.04),height=1.03)
+giggle_dn=Pose(crown=(.03,-.07),neck=(.02,-.05),toes=(-.03,.03),height=.91)
+giggle_up=Pose(crown=(-.03,.07),neck=(-.02,.05),height=1.03,hop=.03)
+sway_l=Pose(crown=(-.14,.03),shoulder=(-.06,.02),neck=(-.08,.02),toes=(-.04,-.02),yaw=-.05)
+sway_r=Pose(crown=(.14,.03),shoulder=(.08,.04),neck=(.08,.02),toes=(.02,.04),yaw=.05)
+swell=Pose(crown=(0,.10),shoulder=(0,.06),neck=(0,.06),height=1.05)
+spout=Pose(crown=(0,.13),shoulder=(.02,.07),neck=(0,.09),height=1.06,hop=.06)
+stare=Pose(crown=(0,.09),shoulder=(0,.05),neck=(0,.06),height=1.04)
+curl=Pose(crown=(.16,.02),shoulder=(.06,-.03),neck=(.08,-.02),yaw=.08)
+curl2=Pose(crown=(.19,.05),shoulder=(.08,-.02),neck=(.10,0),yaw=.10)
+droop=Pose(crown=(-.04,-.10),shoulder=(-.02,-.06),neck=(-.03,-.07),toes=(-.04,.04),height=.89)
+droop2=Pose(crown=(-.06,-.12),shoulder=(-.03,-.07),neck=(-.04,-.08),toes=(-.05,.05),height=.87)
+withdraw=Pose(crown=(-.12,-.06),shoulder=(-.06,-.04),neck=(-.08,-.04),toes=(-.04,-.04),height=.92,yaw=-.06)
+point=Pose(crown=(.12,-.02),shoulder=(.14,.06),neck=(.06,-.02),toes=(.03,.05),height=.95,yaw=.07)
+smoulder=Pose(crown=(-.04,-.07),neck=(-.03,-.05),height=.90,yaw=.05)
+right_wave=Pose(crown=(.08,.04),shoulder=(.10,.24),neck=(.04,0),lift=(0,.05))
+right_wave2=Pose(crown=(.10,.02),shoulder=(.16,.12),neck=(.05,0),lift=(0,.02))
+up=Pose(crown=(0,.06),shoulder=(0,.03),neck=(0,.04),height=1.03,hop=.07)
+dip_l=Pose(crown=(-.08,-.04),shoulder=(-.03,-.02),neck=(-.05,-.03),toes=(-.06,.02),height=.92)
+dip_r=Pose(crown=(.08,-.04),shoulder=(.05,-.01),neck=(.05,-.03),toes=(-.02,.06),height=.92)
+sleep_in=Pose(crown=(0,-.06),neck=(0,-.05),toes=(-.03,.03),height=.90)
+sleep_out=Pose(crown=(.02,-.09),neck=(.01,-.07),toes=(-.04,.04),height=.88)
 
-# A single line of action for each performance. The wave, doublet, travelling crest and
-# recoil all change which part of the surface carries the apparent mass.
 CLIPS = {
-    'idle':[(1,rest),(25,creep),(50,ebb),(72,rest),(88,ebb),(108,rest)],
-    'happy':[(1,rest),(7,gather),(17,surge),(25,land),(34,merge),(45,rest)],
-    'hype':[(1,rest),(6,gather),(13,left_wave),(22,right_wave),(29,surge),(35,land),(42,split),(50,rest)],
-    'laugh':[(1,rest),(7,bow),(12,merge),(17,land),(24,right_wave),(30,bow),(36,merge),(45,ebb),(54,rest)],
-    'love':[(1,rest),(10,gather),(24,split),(40,merge),(52,split),(67,rest)],
-    'surprised':[(1,rest),(4,spout),(9,surge),(15,split),(23,puddle),(32,ebb),(41,rest)],
-    'think':[(1,rest),(13,gather),(31,curl),(49,curl),(59,creep),(74,rest)],
-    'sad':[(1,rest),(14,bow),(33,puddle),(49,sleep_out),(66,bow),(78,rest)],
-    'grumpy':[(1,rest),(8,withdraw),(16,point),(25,smoulder),(33,point),(46,withdraw),(60,rest)],
-    'wave':[(1,rest),(9,left_wave),(18,merge),(26,right_wave),(34,merge),(42,left_wave),(51,merge),(58,right_wave),(68,rest)],
-    'dance':[(1,rest),(7,left_wave),(15,land),(23,right_wave),(30,gather),(37,surge),(44,bow),(54,rest)],
-    'sleep':[(1,sleep_in),(34,sleep_out),(60,sleep_in),(83,puddle),(106,sleep_out),(129,sleep_in)],
+    'idle':[(1,rest),(28,creep),(54,rest),(80,ebb),(108,rest)],
+    'happy':[(1,rest),(10,gather),(21,surge),(32,land),(44,merge),(56,rest)],
+    'hype':[(1,rest),(9,gather),(20,surge),(31,land),(42,surge),(53,land),(64,rest)],
+    'laugh':[(1,rest),(9,giggle_dn),(19,giggle_up),(29,giggle_dn),(39,giggle_up),(51,rest)],
+    'love':[(1,rest),(12,sway_l),(26,swell),(40,sway_r),(54,swell),(68,rest)],
+    'surprised':[(1,rest),(10,spout),(22,stare),(36,rest)],
+    'think':[(1,rest),(14,curl),(32,curl2),(50,curl),(66,rest)],
+    'sad':[(1,rest),(16,droop),(36,droop2),(56,droop),(76,rest)],
+    'grumpy':[(1,rest),(10,withdraw),(22,point),(34,smoulder),(46,point),(60,rest)],
+    'wave':[(1,rest),(10,right_wave),(20,right_wave2),(30,right_wave),(40,right_wave2),(52,rest)],
+    'dance':[(1,up),(7,dip_l),(13,up),(19,dip_r),(25,up),(31,dip_l),(37,up),(43,dip_r),(49,up)],
+    'sleep':[(1,sleep_in),(36,sleep_out),(72,sleep_in)],
 }
 
 # Contact creeps along the floor before the heavier upper mass follows. These X marks
 # are separate from the internal shape poses so each performance has its own path.
 TRAVEL = {
-    'idle':(0,.15,.22,-.07,-.14,0),
-    'happy':(0,-.25,.18,.17,.07,0),
-    'hype':(0,-.24,-.28,.21,.09,.17,.08,0),
-    'laugh':(0,-.12,.11,.07,.19,-.17,.09,-.04,0),
-    'love':(0,-.10,-.18,.17,.06,0),
-    'surprised':(0,-.24,.17,.13,.06,-.08,0),
-    'think':(0,-.19,.15,.15,.05,0),
-    'sad':(0,-.17,-.12,-.10,-.13,0),
-    'grumpy':(0,-.18,.16,-.11,.17,-.15,0),
-    'wave':(0,-.19,-.05,.19,.04,-.19,-.04,.17,0),
-    'dance':(0,-.20,-.12,.20,.05,.16,-.17,0),
-    'sleep':(0,.06,0,-.04,.05,0),
+    'idle':(0,.08,0,-.08,0),
+    'happy':(0,-.03,.05,.06,.02,0),
+    'hype':(0,-.04,.07,.09,.02,-.05,0),
+    'laugh':(0,.02,-.02,.02,-.02,0),
+    'love':(0,-.06,0,.06,0,0),
+    'surprised':(0,-.04,-.03,0),
+    'think':(0,.05,.07,.05,0),
+    'sad':(0,-.03,-.04,-.03,0),
+    'grumpy':(0,-.05,.05,-.03,.05,0),
+    'wave':(0,.03,.04,.03,.04,0),
+    'dance':(0,-.08,0,.08,0,-.08,0,.08,0),
+    'sleep':(0,.02,0),
 }
 
 
@@ -181,7 +194,7 @@ def animate_gel(rig,skin):
             bones['Spine'].scale=(width,pose.height,depth)
             bones['Spine'].keyframe_insert('scale',frame=frame,group='Spine')
             drift=np.clip(travel+pose.drift,-1.53-width*shape[:,0].min(),1.53-width*shape[:,0].max())
-            move('Spine',(drift,0,0),frame)
+            move('Spine',(drift,0,pose.hop),frame)
             move('Head',delta['Aim'],frame)
             for name,influence in face_patch.items():
                 move(name,influence@shifts-delta['Aim'],frame)
