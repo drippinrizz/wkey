@@ -63,17 +63,15 @@ export function ModelRig({ look, state, onAnchors, contained = false }: { look: 
   }, [failures]);
 
   const ready = Boolean(manifest) && loaded === manifest;
-  const roaming = !contained && model?.stageArea === 'source';
   const fallback = !model || failures > 0;
   return <div className="relative h-full w-full">
     {fallback ? (
       <BuddyRig look={look} mood={state.mood} talking={state.talking} energy={state.energy} className="absolute inset-0 h-full w-full" />
     ) : (
-      // A roaming body lives at a small size in its corner, so a full-box poster would flash big then shrink.
-      !ready && !roaming && <img alt={model.label} src={'/buddies/'+model.poster} className="absolute inset-0 h-full w-full object-contain" />
+      !ready && <img alt={model.label} src={'/buddies/'+model.poster} className="absolute inset-0 h-full w-full object-contain" />
     )}
     {manifest && <canvas key={`${manifest}:${attempt}`} ref={canvas} aria-label={model?.label} data-model={loaded}
-      data-gel-roam={roaming || undefined}
+      data-gel-roam={(!contained && model?.stageArea === 'source') || undefined}
       className={`pointer-events-none absolute inset-0 h-full w-full ${ready ? '' : 'invisible'}`} />}
   </div>;
 }
