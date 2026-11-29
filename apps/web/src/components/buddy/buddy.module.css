@@ -1,0 +1,181 @@
+/* The buddy rig's motion. Poses are driven by [data-mood] on the root; chat velocity sets --energy
+   (0..1) which speeds up idle life. Everything runs on CSS so OBS renders it at 60 fps for free. */
+
+.root {
+  --energy: 0.3;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.inner {
+  transform-origin: 200px 352px;
+  animation: breathe calc(4s - var(--energy) * 2s) ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.035) scaleX(0.99); }
+}
+
+.root[data-body='ghost'] .inner {
+  animation: float calc(3.4s - var(--energy) * 1.2s) ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+
+/* ---------------------------------------------------------------- poses */
+
+.root[data-mood='hype'] .inner { animation: bounce 0.5s ease-in-out infinite; }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-30px) scale(0.97, 1.05); }
+  60% { transform: translateY(0) scale(1.05, 0.93); }
+  75% { transform: translateY(-8px) scale(1, 1.01); }
+}
+
+.root[data-mood='laugh'] .inner { animation: giggle 0.16s linear infinite; }
+@keyframes giggle {
+  0%, 100% { transform: rotate(-1.8deg) scaleY(0.99); }
+  50% { transform: rotate(1.8deg) scaleY(1.01); }
+}
+
+.root[data-mood='dance'] .inner { animation: groove 0.7s ease-in-out infinite; }
+@keyframes groove {
+  0%, 100% { transform: translateX(-16px) rotate(-5deg); }
+  50% { transform: translateX(16px) rotate(5deg); }
+}
+
+.root[data-mood='surprised'] .inner { animation: jump 0.45s ease-out 1; }
+@keyframes jump {
+  0% { transform: translateY(0) scale(1.06, 0.92); }
+  45% { transform: translateY(-34px) scale(0.96, 1.06); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.root[data-mood='love'] .inner { animation: swoon 1.4s ease-in-out infinite; }
+@keyframes swoon {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.03); }
+}
+
+.root[data-mood='sad'] .inner,
+.root[data-mood='grumpy'] .inner {
+  animation: droop 3.5s ease-in-out infinite;
+}
+@keyframes droop {
+  0%, 100% { transform: translateY(10px) scaleY(0.965); }
+  50% { transform: translateY(8px) scaleY(0.975); }
+}
+
+.root[data-mood='think'] .inner { animation: ponder 2.6s ease-in-out infinite; }
+@keyframes ponder {
+  0%, 100% { transform: rotate(1.5deg); }
+  50% { transform: rotate(-1deg) translateY(-4px); }
+}
+
+.root[data-mood='sleep'] .inner { animation: snooze 4.5s ease-in-out infinite; }
+@keyframes snooze {
+  0%, 100% { transform: translateY(14px) scaleY(0.95); }
+  50% { transform: translateY(10px) scaleY(0.985); }
+}
+
+/* ---------------------------------------------------------------- arms */
+
+.armL, .armR { transition: transform 0.3s ease; }
+.armR { transform-origin: 322px 252px; }
+.armL { transform-origin: 78px 252px; }
+
+.root[data-mood='wave'] .armR { animation: wave 0.55s ease-in-out 4; }
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-130deg); }
+}
+.root[data-mood='hype'] .armL { animation: flailL 0.5s ease-in-out infinite; }
+.root[data-mood='hype'] .armR { animation: flailR 0.5s ease-in-out infinite; }
+@keyframes flailL {
+  0%, 100% { transform: rotate(10deg); }
+  40% { transform: rotate(120deg); }
+}
+@keyframes flailR {
+  0%, 100% { transform: rotate(-10deg); }
+  40% { transform: rotate(-120deg); }
+}
+.root[data-mood='dance'] .armL { animation: flailL 0.7s ease-in-out infinite; }
+.root[data-mood='dance'] .armR { animation: flailR 0.7s ease-in-out infinite reverse; }
+
+/* ---------------------------------------------------------------- face */
+
+.lid { transform-origin: center 0; transform: scaleY(0); transition: transform 0.07s ease-in; }
+.root[data-blink='1'] .lid,
+.root[data-mood='sleep'] .lid,
+.root[data-mood='laugh'] .lid { transform: scaleY(1); }
+
+.pupils { transition: transform 0.3s ease; }
+.root[data-mood='think'] .pupils { transform: translate(-9px, -11px) !important; }
+.root[data-mood='sleep'] .pupils { opacity: 0; }
+
+.brows { transition: transform 0.25s ease; opacity: 0; }
+.root[data-mood='grumpy'] .brows,
+.root[data-mood='sad'] .brows,
+.root[data-mood='think'] .brows,
+.root[data-mood='surprised'] .brows { opacity: 1; }
+.root[data-mood='surprised'] .brows { transform: translateY(-14px); }
+.root[data-mood='think'] .brows { transform: translateY(-8px) rotate(-4deg); }
+
+.mouth { transform-origin: 200px 236px; transition: transform 0.15s ease; }
+.root[data-talking='1'] .mouth { animation: chatter 0.24s steps(2, jump-none) infinite; }
+@keyframes chatter {
+  0% { transform: scaleY(0.45); }
+  100% { transform: scaleY(1.05); }
+}
+
+.blush { opacity: 0; transition: opacity 0.3s ease; }
+.root[data-mood='love'] .blush,
+.root[data-mood='happy'] .blush,
+.root[data-mood='laugh'] .blush { opacity: 0.85; }
+
+.shadow { transform-origin: 200px 368px; transition: transform 0.3s ease; }
+.root[data-mood='hype'] .shadow { animation: shadowPulse 0.5s ease-in-out infinite; }
+@keyframes shadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.35; }
+  30% { transform: scaleX(0.82); opacity: 0.2; }
+}
+
+/* ---------------------------------------------------------------- stage bits */
+
+.bubble {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  transform-origin: bottom center;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.bubbleOn { opacity: 1; transform: translateX(-50%) scale(1); }
+
+.particle {
+  position: absolute;
+  bottom: 38%;
+  animation: rise 1.6s ease-out forwards;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+@keyframes rise {
+  0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(-240px) scale(1.25) rotate(var(--spin, 14deg)); opacity: 0; }
+}
+
+.zzz {
+  position: absolute;
+  animation: drift 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translate(34px, -70px) scale(1.2); opacity: 0; }
+}

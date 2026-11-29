@@ -2,29 +2,24 @@
   "name": "wkeyclub",
   "private": true,
   "version": "0.1.0",
-  "description": "WKeyClub — Everything outside the game. Creator commerce platform.",
+  "description": "WKeyClub — the AI buddy that lives on your stream.",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @wkey/web",
     "build": "npm run build -w @wkey/web",
     "start": "npm run start -w @wkey/web",
-    "typecheck": "tsc -p packages/templates --noEmit && tsc -p packages/renderer --noEmit && npm run typecheck -w @wkey/web",
+    "typecheck": "npm run typecheck -w @wkey/web",
     "test": "vitest run",
     "db:setup": "node scripts/db-setup.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs",
-    "db:seed": "tsx scripts/seed.ts",
-    "previews": "tsx scripts/render-previews.ts",
-    "worker": "tsx scripts/render-worker.ts"
+    "db:migrate": "node scripts/db-migrate.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "three": "^0.170.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

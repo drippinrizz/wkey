@@ -10,29 +10,13 @@ export const ADMIN_NAV: { group: string; items: { href: string; label: string }[
     group: 'Business',
     items: [
       { href: '/admin', label: 'Overview' },
-      { href: '/admin/orders', label: 'Orders' },
       { href: '/admin/customers', label: 'Customers' },
       { href: '/admin/analytics', label: 'Analytics' },
     ],
   },
-  {
-    group: 'Catalog',
-    items: [
-      { href: '/admin/products', label: 'Products' },
-      { href: '/admin/templates', label: 'Templates' },
-      { href: '/admin/market', label: 'Creator market' },
-      { href: '/admin/categories', label: 'Categories' },
-      { href: '/admin/promos', label: 'Promo codes' },
-    ],
-  },
-  { group: 'Operations', items: [{ href: '/admin/exports', label: 'Exports and AI' }] },
 ];
 
-const BADGE_TITLES: Record<string, string> = {
-  '/admin/orders': 'Paid orders that are not fulfilled',
-  '/admin/exports': 'Export jobs that failed in the last 24 hours',
-  '/admin/market': 'Listings waiting for review, open reports and payout requests',
-};
+const BADGE_TITLES: Record<string, string> = {};
 
 function isActive(path: string, href: string) {
   return href === '/admin' ? path === '/admin' : path === href || path.startsWith(href + '/');
@@ -42,8 +26,7 @@ export function AdminSidebar({ email, badges, role = 'admin' }: { email: string 
   const path = usePathname() ?? '/admin';
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
-  // moderators see only the safety queue
-  const groups = role === 'admin' ? ADMIN_NAV : ADMIN_NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.href === '/admin/market') })).filter((g) => g.items.length);
+  const groups = role === 'admin' ? ADMIN_NAV : [];
   const current = groups.flatMap((g) => g.items).find((i) => isActive(path, i.href));
 
   const nav = (

@@ -2,14 +2,10 @@ import Link from 'next/link';
 import { Logo } from './logo';
 import { getUser } from '@/server/auth';
 import { getBalance } from '@/server/credits';
-import { CartButton, MobileMenu, HeaderFrame } from './header-client';
+import { MobileMenu, HeaderFrame } from './header-client';
 
 export const NAV = [
-  { href: '/shop', label: 'Shop' },
-  { href: '/market', label: 'Creator market' },
-  { href: '/tools', label: 'Free tools' },
-  { href: '/shop/creator-branding', label: 'Brand kits' },
-  { href: '/guides', label: 'OBS guides' },
+  { href: '/buddy', label: 'Your buddy' },
   { href: '/merch', label: 'Merch' },
 ];
 
@@ -32,12 +28,6 @@ export async function SiteHeader() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link href="/brand" className="hidden text-[14px] font-medium text-bone-2 hover:text-bone lg:block">
-                Brand vault
-              </Link>
-              <Link href="/library" className="hidden px-3 text-[14px] font-medium text-bone-2 hover:text-bone sm:block">
-                Library
-              </Link>
               <Link
                 href="/credits"
                 className="flex h-8 items-center gap-1.5 rounded-full bg-ink-3 px-3 text-[13px] font-semibold tabular-nums text-bone-2 hover:bg-ink-4 hover:text-bone"
@@ -59,11 +49,15 @@ export async function SiteHeader() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="whitespace-nowrap px-3 text-[14px] font-medium text-bone-2 hover:text-bone">
-              Sign in
-            </Link>
+            <>
+              <Link href="/login" className="whitespace-nowrap px-3 text-[14px] font-medium text-bone-2 hover:text-bone">
+                Sign in
+              </Link>
+              <Link href="/buddy" className="hidden h-9 items-center rounded-[6px] bg-acid px-4 text-[14px] font-bold text-acid-ink hover:bg-acid-2 sm:flex">
+                Make your buddy
+              </Link>
+            </>
           )}
-          <CartButton />
           <MobileMenu nav={NAV} signedIn={!!user} />
         </div>
       </div>

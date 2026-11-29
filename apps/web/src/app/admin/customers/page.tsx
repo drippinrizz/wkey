@@ -35,11 +35,10 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <tr>
               <Th>Customer</Th>
               <Th>Role</Th>
-              <Th align="right">Orders</Th>
               <Th align="right">Spent</Th>
-              <Th align="right">Products owned</Th>
-              <Th align="right">Projects</Th>
-              <Th align="right">Last order</Th>
+              <Th align="right">Credits</Th>
+              <Th align="right">Buddy</Th>
+              <Th align="right">Last purchase</Th>
               <Th align="right">Joined</Th>
             </tr>
           </thead>
@@ -55,27 +54,24 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <Td>
                   <Pill status={c.role} />
                 </Td>
-                <Td align="right" num>
-                  {num(c.orders)}
-                </Td>
                 <Td align="right" num className={c.spentCents ? 'text-bone' : 'text-mute'}>
                   {money(c.spentCents)}
                 </Td>
                 <Td align="right" num>
-                  {num(c.entitlements)}
+                  {num(c.creditBalance)}
                 </Td>
                 <Td align="right" num>
-                  {num(c.projects)}
+                  {c.hasBuddy ? 'Yes' : <None />}
                 </Td>
                 <Td align="right" num className="text-mute">
-                  {c.lastOrderAt ? ago(c.lastOrderAt) : <None />}
+                  {c.lastPurchaseAt ? ago(c.lastPurchaseAt) : <None />}
                 </Td>
                 <Td align="right" num className="text-mute">
                   {ymd(c.createdAt)}
                 </Td>
               </Tr>
             ))}
-            {!rows.length && <EmptyRow cols={8}>{filtered ? 'No customers match' : 'No customers yet'}</EmptyRow>}
+            {!rows.length && <EmptyRow cols={7}>{filtered ? 'No customers match' : 'No customers yet'}</EmptyRow>}
           </tbody>
         </Table>
       </Section>

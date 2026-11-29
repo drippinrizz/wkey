@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clientIp } from '@/server/http';
-import { HttpError } from '@/server/http';
+import { clientIp, HttpError } from '@/server/http';
 import { rateLimit } from '@/server/rate-limit';
-import { getPublicSource, touchLastSeen, TOKEN_RE } from '@/server/sources';
+import { TOKEN_RE, getPublicBuddy, touchLastSeen } from '@/server/buddy';
 
 /**
  * GET /api/s/[token] — public, cross-origin (OBS / Streamlabs / any browser). No cookies are read.
- * 200 → render payload · 304 → unchanged (If-None-Match) · 404 → unknown/disabled (render nothing).
+ * 200 → buddy render payload · 304 → unchanged (If-None-Match) · 404 → unknown/disabled (render nothing).
  */
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -31,13 +30,13 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   try {
     const { token } = await ctx.params;
     const ip = clientIp(req);
-    // per-IP ceiling (also bounds token guessing) + per-token+IP (a few scenes polling every ~5 s)
+    // per-IP ceiling (also bounds token guessing) + per-token+IP (a scene polling every ~5 s)
     await rateLimit(`s:ip:${ip}`, 600, 60);
-    if (!TOKEN_RE.test(token)) return error(404, 'not_found', 'Source not found');
+    if (!TOKEN_RE.test(token)) return error(404, 'not_found', 'Buddy not found');
     await rateLimit(`s:tok:${token.slice(0, 24)}:${ip}`, 90, 60);
 
-    const result = await getPublicSource(token);
-    if (!result) return error(404, 'not_found', 'Source not found');
+    const result = await getPublicBuddy(token);
+    if (!result) return error(404, 'not_found', 'Buddy not found');
     void touchLastSeen(result.sourceId, result.lastSeenAt);
 
     const headers = { ...BASE_HEADERS, ETag: result.etag };

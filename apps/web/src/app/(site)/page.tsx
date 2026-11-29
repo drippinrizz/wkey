@@ -1,155 +1,130 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { STYLES } from '@wkey/templates';
 import { Container } from '@/components/ui/primitives';
 import { SITE } from '@/lib/site';
 import { pageMetadata, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
-import { UtmCapture } from '@/components/store/utm-capture';
 import { JsonLdScript } from '@/components/store/bits';
-import { ProductCard, toCardProduct } from '@/components/store/product-card';
-import { ProductImage } from '@/components/store/product-image';
-import { Hero } from '@/components/store/hero';
-import { MerchMarquee } from '@/components/store/merch-marquee';
-import { DropClub } from '@/components/store/drop-club';
-import { heroData, HERO_AI_TEMPLATE_ID } from '@/components/store/hero-data';
-import { products, storeCategories } from '@/components/store/queries';
-import { TOOL_BY_SLUG, FEATURED_TOOL_SLUGS } from '@/content/tools';
-import type { Product } from '@/server/types';
+import { UtmCapture } from '@/components/store/utm-capture';
+import { LandingDemo } from '@/components/buddy/landing-demo';
+import { CREDIT_PACKS } from '@/lib/credits';
 
 export const metadata: Metadata = pageMetadata({
-  title: `${SITE.name}: stream overlays, screens, thumbnails and brand kits`,
+  title: `${SITE.name}: the AI buddy that lives on your stream`,
   absoluteTitle: true,
   description: SITE.description,
   path: '/',
 });
 
-/** Plain-language names for the shop categories (the DB names are used on the category pages). */
-const CATEGORY_COPY: Record<string, { name: string; line: string }> = {
-  'stream-essentials': { name: 'Overlays and stream screens', line: 'Webcam frames, full overlays, Starting Soon and BRB screens, Twitch panels.' },
-  'content-creation': { name: 'Thumbnails and end cards', line: 'YouTube thumbnails, closing cards in 16:9, 9:16 and 1:1, channel banners.' },
-  'creator-branding': { name: 'Brand kits', line: 'Every template in one style, sold together for less.' },
-  business: { name: 'Sponsorship', line: 'Media kits, rate cards and pitch decks.' },
-  widgets: { name: 'OBS widgets', line: 'Countdowns, goal bars, tickers and timers you add as a browser source.' },
-};
+const STEPS = [
+  { title: 'Make your buddy', body: 'Pick a body, colors and an accessory, name it, give it a personality — hype beast to deadpan — and your own quirks.' },
+  { title: 'One link into OBS', body: 'Add a single browser source. The buddy reads your Twitch chat right from the overlay — no Twitch login, no permissions, no downloads.' },
+  { title: 'It just… lives there', body: 'It waves at new chatters, loses it when chat spams LUL, dances, falls asleep when chat dies and wakes up screaming. Chat says its name, it answers.' },
+] as const;
 
-function firstImage(list: Product[]) {
-  for (const p of list) {
-    const img = p.media.find((m) => m.kind === 'image');
-    if (img) return img;
-  }
-  return null;
-}
+const MOMENTS = [
+  ['Chat spams POG', 'It bounces off the screen with star eyes'],
+  ['Someone says its name', 'It answers them, by name, in character'],
+  ['You whiff the play', 'A deadpan buddy sighs. A gremlin celebrates'],
+  ['Chat goes quiet', 'It falls asleep on stream until someone types'],
+  ['You talk on mic', 'It hears you and reacts to what you said'],
+  ['New chatter says hi', 'It waves and makes them feel seen'],
+] as const;
 
-export default async function Home() {
-  const [hero, featured, all, categories] = await Promise.all([heroData(), products({ featured: true, limit: 8 }), products({ limit: 500 }), storeCategories()]);
-  const freeCount = all.filter((p) => p.priceCents === 0).length;
-  const picks = (featured.length ? featured : all).slice(0, 8).map(toCardProduct);
-  const aiProduct = all.find((p) => p.kind !== 'bundle' && p.templateIds.includes(HERO_AI_TEMPLATE_ID));
-
+export default function Home() {
   return (
     <>
       <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
       <UtmCapture />
 
-      {hero.sets.length > 0 ? (
-        <Hero
-          sets={hero.sets}
-          initial={hero.initial}
-          ai={hero.ai}
-          aiProduct={aiProduct ? { slug: aiProduct.slug, priceCents: aiProduct.priceCents } : null}
-        />
-      ) : (
-        <Container className="pb-16 pt-14">
-          <h1 className="text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">Design your whole stream in one place</h1>
-        </Container>
-      )}
-
-      <MerchMarquee />
-
-      <DropClub />
-
-      {categories.length > 0 && (
-        <Container className="pb-12 pt-16">
-          <h2 className="display text-3xl">Shop by what you need</h2>
-          <div className="mt-6 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
-            {categories.map((c) => {
-              const inCat = all.filter((p) => p.categorySlug === c.slug);
-              const img = firstImage(inCat.filter((p) => p.featured).concat(inCat));
-              const copy = CATEGORY_COPY[c.slug] ?? { name: c.name, line: c.tagline };
-              // branded tile per category (scripts/render-category-tiles.ts); product preview for custom DB categories
-              const tile = CATEGORY_COPY[c.slug] ? `/previews/categories/${c.slug}.webp` : undefined;
-              return (
-                <Link key={c.slug} href={`/shop/${c.slug}`} className="group">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-ink-2">
-                    <ProductImage src={tile ?? img?.url} alt={tile ? copy.name : (img?.alt ?? copy.name)} name={copy.name} style={null} sizes="(min-width: 1024px) 20vw, 50vw" />
-                  </div>
-                  <h3 className="mt-3 font-semibold group-hover:underline group-hover:underline-offset-4">{copy.name}</h3>
-                  <p className="mt-1 text-[14px] text-mute">{copy.line}</p>
-                  {inCat.length > 0 && <p className="mt-1 text-[13px] text-mute-2">{inCat.length} products</p>}
-                </Link>
-              );
-            })}
-          </div>
-        </Container>
-      )}
-
-      {picks.length > 0 && (
-        <Container className="py-12">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="display text-3xl">Featured</h2>
-            <Link href="/shop" className="text-[15px] font-medium text-bone-2 hover:text-bone">
-              See all {all.length} products
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {picks.map((p, i) => (
-              <ProductCard key={p.slug} product={p} preload={i < 4} />
-            ))}
-          </div>
-        </Container>
-      )}
-
-      <Container className="py-12">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="display text-3xl">Free tools</h2>
-            <p className="mt-3 text-bone-2">
-              Every tool works without paying. Make an account to save projects and download.{freeCount > 0 ? ` ${freeCount} templates are free to keep.` : ''}
+      {/* hero: the product, running, right here */}
+      <Container className="pt-12 sm:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <h1 className="display text-[44px] leading-[0.98] tracking-[-0.03em] sm:text-[64px]">
+              A lil buddy
+              <br />
+              for your stream
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-bone-2">
+              It sits in the corner of your stream, watches your chat, hears your mic, and <em>reacts</em> — poses, particles, sleep, chaos — with an AI mouth on it. Your chat will talk to it more than to you.
             </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/buddy" className="inline-flex h-12 items-center rounded-[8px] bg-acid px-6 text-[16px] font-bold text-acid-ink transition-colors hover:bg-acid-2">
+                Make your buddy
+              </Link>
+              <span className="text-[14px] text-mute">Free to set up · reflexes cost nothing · AI quips run on credits</span>
+            </div>
           </div>
-          <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
-            {FEATURED_TOOL_SLUGS.map((slug) => {
-              const t = TOOL_BY_SLUG[slug];
-              if (!t) return null;
-              return (
-                <li key={slug} className="border-t border-line py-4">
-                  <Link href={`/tools/${t.slug}`} className="group block">
-                    <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{t.name}</span>
-                    <span className="mt-1 block text-[14px] text-mute">{t.makes}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="rounded-[12px] bg-ink-2 p-5 sm:p-7">
+            <p className="mb-2 text-center text-[13px] font-semibold uppercase tracking-wide text-mute">Live demo — this is the actual rig</p>
+            <LandingDemo />
+          </div>
         </div>
       </Container>
 
-      <Container className="py-12">
-        <h2 className="display text-3xl">Browse by style</h2>
-        <p className="mt-3 max-w-xl text-bone-2">Each style is a full set: thumbnails, stream screens, an overlay, closing cards and more, designed to match.</p>
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {STYLES.map((s) => {
-            // branded tile per style (scripts/render-style-tiles.ts); ProductImage falls back to the typographic poster
-            return (
-              <Link key={s.key} href={`/styles/${s.key}`} className="group">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-ink-2">
-                  <ProductImage src={`/previews/styles/${s.key}.webp`} alt={`${s.name} templates`} name={s.name} style={s.key} sizes="(min-width: 1024px) 20vw, 50vw" />
-                </div>
-                <h3 className="mt-2.5 font-semibold group-hover:underline group-hover:underline-offset-4">{s.name}</h3>
-                <p className="mt-0.5 text-[14px] text-mute">{s.blurb}</p>
-              </Link>
-            );
-          })}
+      {/* how it works */}
+      <Container className="mt-24">
+        <h2 className="display text-3xl sm:text-4xl">Three steps, then it never shuts up</h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <div key={s.title} className="rounded-[10px] bg-ink-2 p-6">
+              <div className="mb-3 grid size-8 place-items-center rounded-full bg-acid text-[15px] font-bold text-acid-ink">{i + 1}</div>
+              <h3 className="text-lg font-bold">{s.title}</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-bone-2">{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </Container>
+
+      {/* the moments */}
+      <Container className="mt-24">
+        <h2 className="display text-3xl sm:text-4xl">Built for clips</h2>
+        <p className="mt-3 max-w-2xl text-bone-2">Every reaction is a reason for chat to type, and everything chat types is a reason for the buddy to react. That loop is the product.</p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MOMENTS.map(([cause, effect]) => (
+            <div key={cause} className="rounded-[10px] border border-line bg-ink-2 p-5">
+              <p className="text-[14px] font-semibold text-bone">{cause}</p>
+              <p className="mt-1 text-[14px] text-bone-2">→ {effect}</p>
+            </div>
+          ))}
+        </div>
+      </Container>
+
+      {/* pricing */}
+      <Container className="mt-24">
+        <h2 className="display text-3xl sm:text-4xl">Pricing that matches how it talks</h2>
+        <p className="mt-3 max-w-2xl text-bone-2">
+          The buddy itself is free: reflexes, poses, chat awareness, the OBS link. Its AI mouth runs on credits — 1 credit per quip, and you set the max pace per hour.
+        </p>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {CREDIT_PACKS.map((p) => (
+            <div key={p.id} className="flex flex-col rounded-[10px] bg-ink-2 p-6">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-lg font-bold">{p.label}</h3>
+                {'note' in p && p.note && <span className="rounded-[4px] bg-acid px-2 py-0.5 text-[12px] font-bold text-acid-ink">{p.note}</span>}
+              </div>
+              <p className="mt-2 text-3xl font-extrabold tabular-nums">
+                {p.credits.toLocaleString('en-US')} <span className="text-base font-semibold text-mute">quips</span>
+              </p>
+              <p className="mt-1 text-[14px] text-bone-2">${(p.priceCents / 100).toFixed(0)}</p>
+            </div>
+          ))}
+        </div>
+        <Link href="/credits" className="mt-6 inline-block text-[14px] font-semibold text-bone underline underline-offset-4 hover:text-bone-2">
+          Get credits
+        </Link>
+      </Container>
+
+      {/* merch */}
+      <Container className="mb-8 mt-24">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[12px] bg-ink-2 p-8 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="display text-2xl sm:text-3xl">The merch stays</h2>
+            <p className="mt-2 max-w-xl text-[14px] text-bone-2">W key forever. Shirts, caps and keycaps from the club.</p>
+          </div>
+          <Link href="/merch" className="inline-flex h-11 items-center rounded-[8px] bg-bone px-5 text-[15px] font-bold text-ink transition-colors hover:bg-bone-2">
+            Browse merch
+          </Link>
         </div>
       </Container>
     </>

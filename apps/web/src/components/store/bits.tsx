@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { STYLE_MAP, type StyleKey } from '@wkey/templates';
 import { formatPrice } from '@/lib/site';
 import { serializeJsonLd, faqJsonLd, type FaqItem, type JsonLd, type BreadcrumbItem } from '@/lib/seo';
 import { cn } from '@/lib/cn';
@@ -20,18 +19,6 @@ export function Price({ cents, compareAt, currency = 'usd', className, size = 'm
           {formatPrice(compareAt, currency)}
         </s>
       ) : null}
-    </span>
-  );
-}
-
-export function SwatchDots({ style, className }: { style?: string | null; className?: string }) {
-  const info = style ? STYLE_MAP[style as StyleKey] : undefined;
-  if (!info) return null;
-  return (
-    <span className={cn('inline-flex', className)} aria-hidden>
-      {info.swatch.map((c, i) => (
-        <span key={i} className="-ml-1 size-2.5 rounded-full ring-1 ring-ink first:ml-0" style={{ background: c }} />
-      ))}
     </span>
   );
 }

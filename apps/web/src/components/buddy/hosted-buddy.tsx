@@ -1,0 +1,130 @@
+'use client';
+/**
+ * The hosted OBS browser source (/s/<token>): the buddy, live. Polls GET /api/s/<token> (ETag) for
+ * config + owner pushes, reads the streamer's Twitch chat straight from the page (anonymous IRC —
+ * zero setup), reacts instantly with reflexes and asks the brain endpoint for AI quips. Renders
+ * nothing (fully transparent) for unknown/disabled tokens, backing off so a dead URL costs nothing.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { BuddyQuip, PublicBuddyPayload } from '@/lib/buddy/schema';
+import type { ChatLine } from '@/lib/buddy/reactions';
+import { connectTwitchChat } from '@/lib/buddy/twitch';
+import { BuddyStage } from './stage';
+import { useBuddyMind, type QuipTrigger } from './use-buddy-mind';
+
+const POLL_MS = 5000;
+const MAX_BACKOFF_MS = 60000;
+
+export function HostedBuddy({ token }: { token: string }) {
+  const [payload, setPayload] = useState<PublicBuddyPayload | null>(null);
+  const etag = useRef<string | null>(null);
+  const brainDownUntil = useRef(0);
+
+  const cfg = payload?.buddy ?? null;
+
+  const requestQuip = useRef(async (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine): Promise<BuddyQuip | null> => {
+    if (Date.now() < brainDownUntil.current) return null;
+    const res = await fetch(`/api/s/${encodeURIComponent(token)}/brain`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        trigger,
+        lines: lines.slice(-14).map((l) => ({ user: l.user.slice(0, 40), text: l.text.slice(0, 200) })),
+        mention: mention ? { user: mention.user.slice(0, 40), text: mention.text.slice(0, 200) } : undefined,
+      }),
+    });
+    if (res.ok) return (await res.json()) as BuddyQuip;
+    // 402 no credits / 429 pace / 5xx: back off and let the reflexes carry it
+    const retry = parseInt(res.headers.get('Retry-After') ?? '', 10);
+    brainDownUntil.current = Date.now() + (Number.isFinite(retry) ? retry * 1000 : res.status === 402 ? 600_000 : 60_000);
+    return null;
+  });
+
+  const mind = useBuddyMind({
+    buddyName: cfg?.buddyName ?? 'Buddy',
+    brainEnabled: cfg?.brain ?? false,
+    quipsPerHour: cfg?.quipsPerHour ?? 20,
+    requestQuip: (t, l, m) => requestQuip.current(t, l, m),
+  });
+  const mindRef = useRef(mind);
+  mindRef.current = mind;
+
+  // poll config + owner pushes
+  const seenSayAt = useRef<string | null>(null);
+  const seenHeardAt = useRef<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let backoff = POLL_MS;
+    const poll = async () => {
+      let next = POLL_MS;
+      try {
+        const res = await fetch(`/api/s/${encodeURIComponent(token)}`, {
+          cache: 'no-store',
+          headers: etag.current ? { 'If-None-Match': etag.current } : {},
+        });
+        if (res.status === 200) {
+          etag.current = res.headers.get('ETag');
+          const body = (await res.json()) as PublicBuddyPayload;
+          if (!cancelled) {
+            setPayload(body);
+            if (seenSayAt.current === null) {
+              // first load: remember what's already there so stale pushes don't replay
+              seenSayAt.current = body.data.sayAt ?? '';
+              seenHeardAt.current = body.data.heardAt ?? '';
+            } else {
+              // owner typed a line → say it (once)
+              if (body.data.say && body.data.sayAt && body.data.sayAt !== seenSayAt.current) {
+                seenSayAt.current = body.data.sayAt;
+                mindRef.current.speak({ say: body.data.say, mood: 'happy' });
+              }
+              // streamer spoke (mic page) → react
+              if (body.data.heardAt && body.data.heardAt !== seenHeardAt.current) {
+                seenHeardAt.current = body.data.heardAt;
+                mindRef.current.onHeard();
+              }
+            }
+          }
+          backoff = POLL_MS;
+        } else if (res.status === 304) {
+          backoff = POLL_MS;
+        } else if (res.status === 404) {
+          etag.current = null;
+          if (!cancelled) setPayload(null);
+          backoff = Math.min(MAX_BACKOFF_MS, backoff * 2);
+          next = backoff;
+        } else {
+          const retry = parseInt(res.headers.get('Retry-After') ?? '', 10);
+          backoff = Math.min(MAX_BACKOFF_MS, Math.max(backoff * 2, Number.isFinite(retry) ? retry * 1000 : 0));
+          next = backoff;
+        }
+      } catch {
+        backoff = Math.min(MAX_BACKOFF_MS, backoff * 2);
+        next = backoff;
+      }
+      if (!cancelled) timer = setTimeout(poll, document.hidden ? Math.max(next, 15000) : next);
+    };
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [token]);
+
+  // Twitch chat: (re)connect when the channel changes
+  const channel = cfg?.channel ?? '';
+  useEffect(() => {
+    if (!channel) return;
+    const handle = connectTwitchChat(channel, (m) => {
+      mindRef.current.onChat({ user: m.user, text: m.text, at: m.at });
+    });
+    return () => handle.close();
+  }, [channel]);
+
+  if (!cfg) return <div className="fixed inset-0" aria-hidden />;
+  return (
+    <div className="fixed inset-0">
+      <BuddyStage config={cfg} state={mind.state} bursts={mind.bursts} />
+    </div>
+  );
+}

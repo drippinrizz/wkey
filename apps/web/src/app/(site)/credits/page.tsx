@@ -41,8 +41,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="display text-[32px] sm:text-[40px]">AI credits</h1>
           <p className="mt-3 max-w-[560px] text-[16px] text-bone-2">
-            One balance for every AI feature on WKeyClub: the thumbnail generator in the editor and AI chat questions in your OBS sources. Credits don’t expire, and a failed AI run is refunded
-            automatically.
+            Credits are your buddy’s voice: every AI quip it says on stream costs one. They don’t expire, and a failed AI run is refunded automatically.
           </p>
         </div>
         <div className="rounded-[10px] bg-ink-2 px-6 py-4 text-right">
@@ -76,7 +75,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 <div className="mt-1 text-[14px] text-mute">credits</div>
               </div>
               <div className="text-[13px] text-bone-2">
-                About {Math.floor(p.credits / CREDIT_COSTS.thumbnail_fill)} thumbnail generations, or {Math.floor(p.credits / CREDIT_COSTS.chat_prompts / 12)} hours of AI chat questions.
+                {p.credits.toLocaleString('en-US')} quips — about {Math.round(p.credits / CREDIT_COSTS.buddy_quip / 20)} hours of a buddy talking at the default pace.
               </div>
               <div className="mt-auto">
                 <BuyCreditsButton pack={p.id} label={`Buy for ${money(p.priceCents)}`} primary={i === 1} />
@@ -95,23 +94,16 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           <ul className="mt-5 divide-y divide-line rounded-[8px] bg-ink-2 px-4">
             <li className="flex items-baseline justify-between gap-4 py-3 text-[14px]">
               <span>
-                <span className="text-bone">AI thumbnail generator</span>
-                <span className="block text-[13px] text-mute">3 complete designs per run</span>
+                <span className="text-bone">One buddy quip on stream</span>
+                <span className="block text-[13px] text-mute">A reaction it says out loud — mentions by name, chat vibes, reacting to your mic</span>
               </span>
-              <span className="shrink-0 tabular-nums text-bone-2">{CREDIT_COSTS.thumbnail_fill} credits</span>
-            </li>
-            <li className="flex items-baseline justify-between gap-4 py-3 text-[14px]">
-              <span>
-                <span className="text-bone">AI chat questions in OBS</span>
-                <span className="block text-[13px] text-mute">12 fresh questions per batch, every 5 to 30 minutes while live</span>
-              </span>
-              <span className="shrink-0 tabular-nums text-bone-2">{CREDIT_COSTS.chat_prompts} credit</span>
+              <span className="shrink-0 tabular-nums text-bone-2">{CREDIT_COSTS.buddy_quip} credit</span>
             </li>
           </ul>
           <p className="mt-4 text-[13px] text-mute">
-            Repeating the same request within 10 minutes is free. Out of credits, your OBS questions switch to your backup list instead of stopping.{' '}
-            <Link href="/tools" className="text-bone-2 underline underline-offset-4 hover:text-bone">
-              Open the tools
+            You set a max pace per hour in the buddy settings. Reflexes — poses, waves, particles, sleep — are always free, so out of credits the buddy keeps reacting, it just stops talking.{' '}
+            <Link href="/buddy" className="text-bone-2 underline underline-offset-4 hover:text-bone">
+              Open your buddy
             </Link>
           </p>
         </section>

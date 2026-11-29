@@ -4,36 +4,21 @@ import { SITE } from '@/lib/site';
 
 const COLS = [
   {
-    title: 'Shop',
-    links: [
-      ['Overlays and stream screens', '/shop/stream-essentials'],
-      ['Thumbnails and end cards', '/shop/content-creation'],
-      ['Brand kits', '/shop/creator-branding'],
-      ['Media kits and sponsorship', '/shop/business'],
-      ['OBS widgets', '/shop/widgets'],
-      ['Free templates', '/shop?price=free'],
-      ['Merch', '/merch'],
-    ],
+    title: 'The buddy',
+    links: [['Make your buddy', '/buddy']],
   },
   {
-    title: 'Free tools',
+    title: 'Club',
     links: [
-      ['Thumbnail maker', '/tools/thumbnail-maker'],
-      ['Stream screen generator', '/tools/stream-screens'],
-      ['Closing card maker', '/tools/closing-cards'],
-      ['OBS overlay builder', '/tools/overlay-builder'],
-      ['OBS widgets', '/tools/widgets'],
-      ['Media kit builder', '/tools/media-kit'],
+      ['Merch', '/merch'],
+      ['The original W key game', '/play/index.html'],
     ],
   },
   {
     title: 'Account',
     links: [
-      ['Brand vault', '/brand'],
-      ['Library', '/library'],
-      ['OBS setup guides', '/guides'],
-      ['License', '/licensing'],
-      ['The original W key game', '/play/index.html'],
+      ['Your account', '/account'],
+      ['AI credits', '/credits'],
     ],
   },
 ];
@@ -45,7 +30,7 @@ export function SiteFooter() {
         <div className="max-w-xs">
           <Logo />
           <p className="mt-4 text-[14px] text-bone-2">
-            Templates and browser tools for streamers. Every design is original and licensed for monetized channels. For clipping and captions, see{' '}
+            {SITE.tagline} An AI buddy that lives on your stream and reacts to everything. For clipping and captions, see{' '}
             <a href={SITE.sister.url} className="text-bone underline underline-offset-4" rel="noopener">
               {SITE.sister.name}
             </a>
@@ -71,9 +56,7 @@ export function SiteFooter() {
         <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-5 text-[13px] text-mute sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <span>© {new Date().getFullYear()} WKeyClub. Fonts are SIL Open Font License.</span>
           <div className="flex gap-5">
-            <Link href="/licensing" className="hover:text-bone">License</Link>
             <a href="/play/pp.html" className="hover:text-bone">Privacy</a>
-            <Link href="/guides" className="hover:text-bone">Help</Link>
           </div>
         </div>
       </div>

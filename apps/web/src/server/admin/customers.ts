@@ -1,6 +1,8 @@
 import 'server-only';
 import { sql } from '@/server/db';
-import { HttpError, badRequest, notFound } from '@/server/http';
+import { HttpError, notFound } from '@/server/http';
+
+/** Admin customer views since the pivot: profile, credits, buddy, AI usage, merch orders. */
 
 export interface CustomerRow {
   id: string;
@@ -8,30 +10,26 @@ export interface CustomerRow {
   displayName: string | null;
   role: string;
   createdAt: Date;
-  orders: number;
+  creditBalance: number;
   spentCents: number;
-  entitlements: number;
-  projects: number;
-  lastOrderAt: Date | null;
+  hasBuddy: boolean;
+  lastPurchaseAt: Date | null;
 }
 
 export async function searchCustomers(opts: { q?: string; role?: string; limit?: number } = {}): Promise<CustomerRow[]> {
   const q = opts.q?.trim();
   const like = q ? `%${q.replace(/[%_\\]/g, (m) => '\\' + m)}%` : null;
-  const rows = await sql<{ id: string; email: string | null; display_name: string | null; role: string; created_at: Date; orders: number; spent: string; ents: number; projects: number; last_order: Date | null }[]>`
+  const rows = await sql<{ id: string; email: string | null; display_name: string | null; role: string; created_at: Date; balance: number; spent: string; buddy: boolean; last_purchase: Date | null }[]>`
     select p.id, p.email, p.display_name, p.role, p.created_at,
-      coalesce(o.n, 0)::int as orders, coalesce(o.spent, 0) as spent, o.last_order,
-      (select count(*) from entitlements e where e.user_id = p.id and e.revoked_at is null)::int as ents,
-      (select count(*) from projects pr where pr.user_id = p.id and pr.deleted_at is null)::int as projects
+      coalesce((select balance from credit_balances b where b.user_id = p.id), 0)::int as balance,
+      coalesce((select sum(amount_cents) from credit_purchases cp where cp.user_id = p.id and cp.status = 'paid'), 0) as spent,
+      exists(select 1 from browser_sources s where s.user_id = p.id and s.kind = 'avatar') as buddy,
+      (select max(created_at) from credit_purchases cp where cp.user_id = p.id and cp.status = 'paid') as last_purchase
     from profiles p
-    left join lateral (
-      select count(*) as n, sum(total_cents) filter (where status in ('paid','fulfilled')) as spent, max(created_at) as last_order
-      from orders where user_id = p.id and status in ('paid','fulfilled','refunded')
-    ) o on true
     where true
       ${like ? sql`and (p.email ilike ${like} or p.display_name ilike ${like} or p.id::text = ${q!})` : sql``}
       ${opts.role ? sql`and p.role = ${opts.role}` : sql``}
-    order by coalesce(o.spent, 0) desc, p.created_at desc
+    order by spent desc, p.created_at desc
     limit ${Math.min(opts.limit ?? 100, 500)}`;
   return rows.map((r) => ({
     id: r.id,
@@ -39,20 +37,19 @@ export async function searchCustomers(opts: { q?: string; role?: string; limit?:
     displayName: r.display_name,
     role: r.role,
     createdAt: r.created_at,
-    orders: r.orders,
+    creditBalance: r.balance,
     spentCents: Number(r.spent),
-    entitlements: r.ents,
-    projects: r.projects,
-    lastOrderAt: r.last_order,
+    hasBuddy: r.buddy,
+    lastPurchaseAt: r.last_purchase,
   }));
 }
 
 export interface CustomerDetail {
   profile: { id: string; email: string | null; displayName: string | null; avatarUrl: string | null; role: string; marketingOptIn: boolean; createdAt: Date; externalIds: Record<string, unknown> };
-  orders: { id: string; status: string; provider: string; totalCents: number; items: number; createdAt: Date }[];
-  entitlements: { id: string; productId: string; productName: string; productSlug: string; source: string; orderId: string | null; createdAt: Date; revokedAt: Date | null }[];
-  counts: { projects: number; exports: number; exportsFailed: number; assets: number; sources: number; mediaKits: number; aiRequests: number; aiCostMicros: number };
-  membership: { plan: string; status: string; currentPeriodEnd: Date | null } | null;
+  credits: { balance: number; purchases: { id: string; pack: string; credits: number; priceCents: number; status: string; createdAt: Date }[] };
+  buddy: { name: string; enabled: boolean; channel: string; personality: string; brain: boolean; lastSeenAt: Date | null; createdAt: Date } | null;
+  merchOrders: { id: string; status: string; totalCents: number; createdAt: Date }[];
+  counts: { aiRequests: number; aiCostMicros: number; quips24h: number };
   spentCents: number;
 }
 
@@ -60,57 +57,45 @@ export async function getCustomer(id: string): Promise<CustomerDetail | null> {
   const [p] = await sql<{ id: string; email: string | null; display_name: string | null; avatar_url: string | null; role: string; marketing_opt_in: boolean; created_at: Date; external_ids: Record<string, unknown> }[]>`
     select id, email, display_name, avatar_url, role, marketing_opt_in, created_at, external_ids from profiles where id = ${id}`;
   if (!p) return null;
-  const [orders, ents, [counts], [membership]] = await Promise.all([
-    sql<{ id: string; status: string; provider: string; total_cents: number; items: number; created_at: Date }[]>`
-      select o.id, o.status, o.provider, o.total_cents, o.created_at, (select count(*) from order_items oi where oi.order_id = o.id)::int as items
-      from orders o where o.user_id = ${id} order by o.created_at desc limit 100`,
-    sql<{ id: string; product_id: string; name: string; slug: string; source: string; order_id: string | null; created_at: Date; revoked_at: Date | null }[]>`
-      select e.id, e.product_id, pr.name, pr.slug, e.source, e.order_id, e.created_at, e.revoked_at
-      from entitlements e join products pr on pr.id = e.product_id where e.user_id = ${id} order by e.revoked_at nulls first, e.created_at desc`,
-    sql<{ projects: number; exports: number; failed: number; assets: number; sources: number; kits: number; ai: number; ai_cost: string }[]>`
+  const [[bal], purchases, [buddy], merch, [ai]] = await Promise.all([
+    sql<{ balance: number }[]>`select balance::int from credit_balances where user_id = ${id}`,
+    sql<{ id: string; pack: string; credits: number; price_cents: number; status: string; created_at: Date }[]>`
+      select id, pack, credits, amount_cents as price_cents, status, created_at from credit_purchases where user_id = ${id} order by created_at desc limit 50`,
+    sql<{ name: string; enabled: boolean; config: unknown; last_seen_at: Date | null; created_at: Date }[]>`
+      select name, enabled, config, last_seen_at, created_at from browser_sources where user_id = ${id} and kind = 'avatar' limit 1`,
+    // merch checkouts are keyed by email, not account
+    sql<{ id: string; status: string; total_cents: number; created_at: Date }[]>`
+      select m.id, m.status, (m.subtotal_cents + m.shipping_cents) as total_cents, m.created_at
+      from merch_orders m join profiles p on p.id = ${id} and p.email is not null and lower(m.email) = lower(p.email)
+      order by m.created_at desc limit 50`.catch(() => []),
+    sql<{ ai: number; ai_cost: string; quips: number }[]>`
       select
-        (select count(*) from projects where user_id = ${id} and deleted_at is null)::int as projects,
-        (select count(*) from export_jobs where user_id = ${id})::int as exports,
-        (select count(*) from export_jobs where user_id = ${id} and status = 'failed')::int as failed,
-        (select count(*) from user_assets where user_id = ${id} and status <> 'deleted')::int as assets,
-        (select count(*) from browser_sources where user_id = ${id})::int as sources,
-        (select count(*) from media_kits where user_id = ${id})::int as kits,
         (select count(*) from ai_usage where user_id = ${id})::int as ai,
-        (select coalesce(sum(cost_micros), 0) from ai_usage where user_id = ${id}) as ai_cost`,
-    sql<{ plan: string; status: string; current_period_end: Date | null }[]>`select plan, status, current_period_end from memberships where user_id = ${id}`,
+        (select coalesce(sum(cost_micros), 0) from ai_usage where user_id = ${id}) as ai_cost,
+        (select count(*) from ai_usage where user_id = ${id} and feature = 'buddy_quip' and created_at > now() - interval '1 day')::int as quips`,
   ]);
+  const cfg = (buddy?.config as { buddy?: { channel?: string; personality?: string; brain?: boolean } } | null)?.buddy;
   return {
     profile: { id: p.id, email: p.email, displayName: p.display_name, avatarUrl: p.avatar_url, role: p.role, marketingOptIn: p.marketing_opt_in, createdAt: p.created_at, externalIds: p.external_ids ?? {} },
-    orders: orders.map((o) => ({ id: o.id, status: o.status, provider: o.provider, totalCents: o.total_cents, items: o.items, createdAt: o.created_at })),
-    entitlements: ents.map((e) => ({ id: e.id, productId: e.product_id, productName: e.name, productSlug: e.slug, source: e.source, orderId: e.order_id, createdAt: e.created_at, revokedAt: e.revoked_at })),
-    counts: {
-      projects: counts.projects,
-      exports: counts.exports,
-      exportsFailed: counts.failed,
-      assets: counts.assets,
-      sources: counts.sources,
-      mediaKits: counts.kits,
-      aiRequests: counts.ai,
-      aiCostMicros: Number(counts.ai_cost),
+    credits: {
+      balance: bal?.balance ?? 0,
+      purchases: purchases.map((x) => ({ id: x.id, pack: x.pack, credits: x.credits, priceCents: x.price_cents, status: x.status, createdAt: x.created_at })),
     },
-    membership: membership ? { plan: membership.plan, status: membership.status, currentPeriodEnd: membership.current_period_end } : null,
-    spentCents: orders.filter((o) => o.status === 'paid' || o.status === 'fulfilled').reduce((a, o) => a + o.total_cents, 0),
+    buddy: buddy
+      ? {
+          name: buddy.name,
+          enabled: buddy.enabled,
+          channel: cfg?.channel ?? '',
+          personality: cfg?.personality ?? 'hype',
+          brain: cfg?.brain ?? false,
+          lastSeenAt: buddy.last_seen_at,
+          createdAt: buddy.created_at,
+        }
+      : null,
+    merchOrders: merch.map((m) => ({ id: m.id, status: m.status, totalCents: m.total_cents, createdAt: m.created_at })),
+    counts: { aiRequests: ai.ai, aiCostMicros: Number(ai.ai_cost), quips24h: ai.quips },
+    spentCents: purchases.filter((x) => x.status === 'paid').reduce((a, x) => a + x.price_cents, 0),
   };
-}
-
-/** Manual grant (support, giveaways, sponsor comps). Reactivates a revoked entitlement. */
-export async function grantProduct(userId: string, productId: string): Promise<{ id: string; created: boolean }> {
-  const [u] = await sql`select 1 from profiles where id = ${userId}`;
-  if (!u) throw notFound('Customer');
-  const [p] = await sql`select 1 from products where id = ${productId}`;
-  if (!p) throw badRequest('Unknown product');
-  const [row] = await sql<{ id: string; created: boolean }[]>`
-    insert into entitlements (user_id, product_id, source) values (${userId}, ${productId}, 'grant')
-    on conflict (user_id, product_id) do update set
-      revoked_at = null,
-      source = case when entitlements.revoked_at is not null then 'grant' else entitlements.source end
-    returning id, (xmax = 0) as created`;
-  return row;
 }
 
 /** Set a role (customer / moderator / admin). Admins cannot change their own role (no self-lockout / self-promotion). */

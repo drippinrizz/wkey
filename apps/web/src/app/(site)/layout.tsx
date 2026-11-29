@@ -1,7 +1,6 @@
 import { SiteHeader } from '@/components/site/header';
 import { SiteFooter } from '@/components/site/footer';
 import { GoogleAnalytics } from '@/components/site/google-analytics';
-import { WelcomeCrate } from '@/components/store/welcome-crate';
 import { SurfaceTheme } from '@/components/site/surface-theme';
 
 // Set the inverse surface before first paint on hard loads (every route except the homepage) so inner
@@ -19,7 +18,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
-      <WelcomeCrate />
       <GoogleAnalytics />
     </>
   );

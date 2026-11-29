@@ -2,38 +2,20 @@ import 'server-only';
 import { sql } from './db';
 
 /**
- * First-party product analytics (no third-party trackers). Funnel events:
- *   view_product, add_to_cart, begin_checkout, purchase, claim_free,
- *   open_tool, project_saved, export_requested, export_succeeded, export_failed,
- *   widget_created, ai_concepts, signup
+ * First-party product analytics (no third-party trackers). Events since the pivot:
+ *   page_view, signup, buddy_created, buddy_quip, purchase (credits/merch), admin_action.
  */
 export type AnalyticsEvent =
   | 'page_view'
-  | 'view_product'
-  | 'add_to_cart'
-  | 'begin_checkout'
   | 'purchase'
-  | 'claim_free'
-  | 'open_tool'
-  | 'project_saved'
-  | 'export_requested'
-  | 'export_succeeded'
-  | 'export_failed'
-  | 'widget_created'
-  | 'ai_concepts'
-  | 'ai_fill'
-  | 'chat_prompts_generated'
   | 'signup'
-  | 'paywall_shown'
-  /** creator marketplace */
-  | 'seller_opened'
-  | 'listing_created'
-  | 'listing_submitted'
-  | 'payout_requested'
+  /** the buddy */
+  | 'buddy_created'
+  | 'buddy_quip'
   /** admin mutations (audit trail): props = { action, adminId, target… } */
   | 'admin_action';
 
-export const CLIENT_EVENTS: AnalyticsEvent[] = ['page_view', 'view_product', 'add_to_cart', 'open_tool', 'paywall_shown'];
+export const CLIENT_EVENTS: AnalyticsEvent[] = ['page_view'];
 
 export async function track(
   name: AnalyticsEvent,

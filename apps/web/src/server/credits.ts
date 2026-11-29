@@ -169,7 +169,7 @@ export async function createCreditCheckout(user: { id: string; email: string | n
         price_data: {
           currency: 'usd',
           unit_amount: pack.priceCents,
-          product_data: { name: `${pack.credits.toLocaleString('en-US')} AI credits`, description: `WKeyClub AI credits (${pack.label} pack). Used by the AI thumbnail generator and AI chat questions.` },
+          product_data: { name: `${pack.credits.toLocaleString('en-US')} AI credits`, description: `WKeyClub AI credits (${pack.label} pack). Your stream buddy's AI quips run on these.` },
         },
       },
     ],

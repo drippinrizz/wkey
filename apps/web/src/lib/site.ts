@@ -1,9 +1,9 @@
 /** Public, client-safe site constants. */
 export const SITE = {
   name: 'WKeyClub',
-  tagline: 'Everything outside the game.',
+  tagline: 'A lil buddy for your stream.',
   description:
-    'Stream overlays, Starting Soon screens, YouTube thumbnails, OBS widgets and media kits for Twitch, YouTube and Kick creators. Edit in your browser and download, or add a live link to OBS.',
+    'An AI buddy that lives on your stream: it watches your Twitch chat, hears you, reacts with real animations and talks back. One browser source in OBS — no Twitch login, no downloads.',
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   twitter: '@wkeyclub',
   sister: { name: 'ChatClipThat', url: 'https://chatclipthat.com' },
