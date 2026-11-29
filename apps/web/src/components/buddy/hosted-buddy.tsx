@@ -1,14 +1,14 @@
 'use client';
 /**
  * The hosted OBS browser source (/s/<token>): the buddy, live. Polls GET /api/s/<token> (ETag) for
- * config + owner pushes, reads the streamer's Twitch chat straight from the page (anonymous IRC —
- * zero setup), reacts instantly with reflexes and asks the brain endpoint for AI quips. Renders
+ * config + owner pushes, subscribes to the API's Twitch and CAM feed, and asks the brain
+ * endpoint for AI quips. Renders
  * nothing (fully transparent) for unknown/disabled tokens, backing off so a dead URL costs nothing.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { BuddyQuip, PublicBuddyPayload } from '@/lib/buddy/schema';
 import type { ChatLine } from '@/lib/buddy/reactions';
-import { connectTwitchChat } from '@/lib/buddy/twitch';
+import type { Signal } from '@/lib/buddy/signals';
 import { BuddyStage } from './stage';
 import { useBuddyMind, type QuipTrigger } from './use-buddy-mind';
 
@@ -111,15 +111,14 @@ export function HostedBuddy({ token }: { token: string }) {
     };
   }, [token]);
 
-  // Twitch chat: (re)connect when the channel changes
-  const channel = cfg?.channel ?? '';
+  // One API stream carries both inputs, including CAM-only sources with chat disabled.
+  const channel = cfg?.channel;
   useEffect(() => {
-    if (!channel) return;
-    const handle = connectTwitchChat(channel, (m) => {
-      mindRef.current.onChat({ user: m.user, text: m.text, at: m.at });
-    });
-    return () => handle.close();
-  }, [channel]);
+    if (channel === undefined) return;
+    const stream = new EventSource(`/api/s/${encodeURIComponent(token)}/signals`);
+    stream.onmessage = (e) => mindRef.current.onSignal(JSON.parse(e.data) as Signal);
+    return () => stream.close();
+  }, [channel, token]);
 
   if (!cfg) return <div className="fixed inset-0" aria-hidden />;
   return (

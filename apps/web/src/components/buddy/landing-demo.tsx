@@ -12,10 +12,9 @@ import { BuddyStage } from './stage';
 import { useBuddyMind } from './use-buddy-mind';
 
 const DEMO_LOOKS: Partial<BuddyConfig['look']>[] = [
-  { body: 'blob', color: '#C6FF3D', accent: '#0B0B0C', accessory: 'headphones' },
-  { body: 'ghost', color: '#9D8CFF', accent: '#14140F', accessory: 'crown' },
-  { body: 'bean', color: '#FF8FAE', accent: '#14140F', accessory: 'bow' },
-  { body: 'boxy', color: '#5DD3FF', accent: '#0B0B0C', accessory: 'glasses' },
+  { body: 'keycap-gremlin', color: '#C6FF3D', accent: '#4A405D', accessory: 'headphones' },
+  { body: 'crt-moth', color: '#78D7BF', accent: '#77649B', accessory: 'none' },
+  { body: 'hoodie-ghost', color: '#B5A1F4', accent: '#68578A', accessory: 'bow' },
 ];
 
 const TRY_THESE = ['LUL', 'POGGERS', 'hi buddy!', 'this is so cute ❤️', 'rip the run'];

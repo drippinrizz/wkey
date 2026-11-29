@@ -10,7 +10,7 @@ import { createFreshAfterIdleSql } from './db-watchdog';
  * timeout, and the page hangs to Vercel's 300s limit. SESSION mode (port 5432, same host and
  * credentials) passes the protocol through untouched, so connect there instead.
  */
-function sessionModeUrl(url: string): string {
+export function sessionModeUrl(url: string): string {
   try {
     const u = new URL(url);
     if (/\.pooler\.supabase\.com$/.test(u.hostname) && u.port === '6543') {

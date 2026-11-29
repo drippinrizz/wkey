@@ -194,7 +194,7 @@ export function BuddyRig({ look, mood, talking = false, energy = 0.3, className 
         <ellipse className={css.armL} cx={64} cy={252} rx={22} ry={34} fill={look.color} />
         <ellipse className={css.armR} cx={336} cy={252} rx={22} ry={34} fill={look.color} />
 
-        <path d={BODY_PATHS[look.body]} fill={`url(#${grad})`} />
+        <path d={BODY_PATHS[look.body] ?? BODY_PATHS.blob} fill={`url(#${grad})`} />
 
         {/* face */}
         <g>

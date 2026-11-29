@@ -5,7 +5,7 @@
  * and the landing-page demo.
  */
 import type { BuddyConfig } from '@/lib/buddy/schema';
-import { BuddyRig } from './rig';
+import { ModelRig } from './model-rig';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
 import css from './buddy.module.css';
 
@@ -76,7 +76,7 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
       )}
 
       <div className="mx-auto aspect-square w-full max-w-[560px]">
-        <BuddyRig look={look} mood={state.mood} talking={state.talking} energy={state.energy} />
+        <ModelRig look={look} state={{ ...state, ...look }} />
       </div>
 
       {/* name tag */}

@@ -1,0 +1,8 @@
+[
+  {"value":"none","label":"Nothing"},
+  {"value":"headphones","label":"Headphones"},
+  {"value":"cap","label":"Cap"},
+  {"value":"crown","label":"Crown"},
+  {"value":"glasses","label":"Glasses"},
+  {"value":"bow","label":"Bow"}
+]

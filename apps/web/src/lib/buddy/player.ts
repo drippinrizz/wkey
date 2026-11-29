@@ -1,0 +1,196 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { BUDDY_MOODS, type BuddyMood } from './schema';
+
+export type Gaze = 'viewer' | 'chat' | 'gameplay';
+export interface PerformanceState {
+  mood: BuddyMood;
+  talking: boolean;
+  energy: number;
+  gaze: Gaze;
+  /** Optional fractional eyelid closure. Unset lets the rig blink naturally. */
+  blink?: number;
+  color: string;
+  accent: string;
+  accessory: string;
+  cue?: { id: string; source: 'twitch' | 'cam'; receivedAt: number };
+}
+
+interface Manifest {
+  version: 1;
+  asset: string;
+  height: number;
+  centerY: number;
+  clips: Record<BuddyMood, { name: string; loop: boolean }>;
+  face: { aim: string; mouth: string; lids: string[]; irises: string[] };
+  colors: { color: string; accent: string };
+  accessories: Record<string, { anchor: string; node: string }>;
+}
+
+function disposeScene(root: THREE.Object3D) {
+  const materials = new Set<THREE.Material>();
+  const geometries = new Set<THREE.BufferGeometry>();
+  const skeletons = new Set<THREE.Skeleton>();
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    geometries.add(node.geometry);
+    for (const material of [node.material].flat()) materials.add(material);
+    if (node instanceof THREE.SkinnedMesh) skeletons.add(node.skeleton);
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+  for (const skeleton of skeletons) skeleton.dispose();
+}
+
+/** The renderer owns one transparent canvas. Application state is sampled once per frame. */
+export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string, read: () => PerformanceState, signal: AbortSignal) {
+  const res = await fetch(manifestUrl, { signal });
+  if (!res.ok) throw new Error('Buddy manifest unavailable');
+  const m: Manifest = await res.json();
+  if (m.version !== 1) throw new Error('Unsupported buddy manifest');
+  const asset = new URL(m.asset, res.url);
+  const binary = await fetch(asset, { signal });
+  if (!binary.ok) throw new Error('Buddy asset unavailable');
+  const gltf = await new GLTFLoader().parseAsync(await binary.arrayBuffer(), new URL('.', asset).href);
+  const root = gltf.scene;
+  if (signal.aborted) { disposeScene(root); return; }
+
+  const scene = new THREE.Scene();
+  scene.add(root);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 25);
+  camera.position.set(.58, m.centerY + .73, 8);
+  camera.lookAt(0, m.centerY, 0);
+  scene.add(new THREE.HemisphereLight(0xfff9ed, 0xb6c8ee, 2.0));
+  const key = new THREE.DirectionalLight(0xfff2df, 2.0);
+  key.position.set(-3, 5, 4);
+  const rim = new THREE.DirectionalLight(0xc2dcff, 1.65);
+  rim.position.set(2, 3, -3);
+  scene.add(key, rim);
+  const mixer = new THREE.AnimationMixer(root);
+  let renderer: THREE.WebGLRenderer | undefined;
+  let resize: ResizeObserver | undefined;
+  let raf = 0;
+  function dispose() {
+    cancelAnimationFrame(raf);
+    resize?.disconnect();
+    mixer.stopAllAction();
+    mixer.uncacheRoot(root);
+    disposeScene(root);
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+  }
+  try {
+    const byName = (name: string) => {
+      const obj = root.getObjectByName(name);
+      if (!obj) throw new Error('Missing buddy control ' + name);
+      return obj;
+    };
+    const aim = byName(m.face.aim), mouth = byName(m.face.mouth);
+    const lids = m.face.lids.map(byName);
+    const irises = m.face.irises.map((name) => {
+      const node = byName(name);
+      return { node, rest: node.position.clone() };
+    });
+    const accessories = Object.entries(m.accessories).map(([id, slot]) => {
+      const node = byName(slot.node);
+      if (!byName(slot.anchor).getObjectByName(slot.node)) throw new Error('Unbound accessory ' + id);
+      return { id, node };
+    });
+    const paint = new Map<string, THREE.MeshStandardMaterial>();
+    root.traverse((node) => {
+      if (node instanceof THREE.Mesh) {
+        for (const mat of [node.material].flat()) paint.set(mat.name, mat);
+        node.frustumCulled = false;
+      }
+    });
+    const primary = paint.get(m.colors.color), secondary = paint.get(m.colors.accent);
+    if (!primary || !secondary) throw new Error('Missing buddy palette');
+    const actions = new Map<BuddyMood, THREE.AnimationAction>();
+    for (const mood of BUDDY_MOODS) {
+      const spec = m.clips[mood];
+      const clip = THREE.AnimationClip.findByName(gltf.animations, spec.name);
+      if (!clip) throw new Error('Missing buddy clip ' + mood);
+      const action = mixer.clipAction(clip);
+      action.setLoop(spec.loop ? THREE.LoopRepeat : THREE.LoopOnce, spec.loop ? Infinity : 1);
+      action.clampWhenFinished = !spec.loop;
+      actions.set(mood, action);
+    }
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    const draw = renderer;
+    draw.setClearColor(0x000000, 0);
+    draw.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    function fit() {
+      const width = Math.max(canvas.clientWidth, 1), height = Math.max(canvas.clientHeight, 1);
+      const half = m.height / 2;
+      camera.top = half; camera.bottom = -half;
+      camera.left = -half * width / height; camera.right = -camera.left;
+      camera.updateProjectionMatrix();
+      draw.setSize(width, height, false);
+    }
+    resize = new ResizeObserver(fit);
+    resize.observe(canvas);
+    fit();
+    let previousMood: BuddyMood | undefined;
+    let last = performance.now(), t = Math.random()*2, focus = 0;
+    let nextBlink = t + 2.5, gazeY = 0, lastCue = '';
+    let pendingCue: PerformanceState['cue'];
+    let hasPreviousFrame = false;
+    const previousEye = new THREE.Vector3(), eye = new THREE.Vector3(), cueStart = new THREE.Vector3();
+    let oldPrimary = '', oldSecondary = '', oldAccessory: string | undefined;
+    function frame(now: number) {
+      const s = read();
+      const dt = Math.min(.08, Math.max(0, (now-last)/1000));
+      last = now; t += dt;
+      const energy = THREE.MathUtils.clamp(s.energy, 0, 1);
+      const action = actions.get(s.mood)!;
+      if (previousMood !== s.mood) {
+        if (previousMood) actions.get(previousMood)!.fadeOut(.14);
+        action.reset().setEffectiveWeight(1).fadeIn(previousMood ? .14 : 0).play();
+        previousMood = s.mood;
+      }
+      const quiet = s.mood === 'idle' || s.mood === 'sleep';
+      action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
+      mixer.update(dt);
+      root.position.y = quiet ? (.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69) : 0;
+      const target = s.gaze === 'viewer' ? .11*Math.sin(t*.86) : s.gaze === 'chat' ? -.85 : .92;
+      focus = THREE.MathUtils.damp(focus, target, 16, dt);
+      gazeY = THREE.MathUtils.damp(gazeY, s.gaze === 'gameplay' ? .35 : s.gaze === 'chat' ? -.12 : .10*Math.cos(t*.63), 15, dt);
+      aim.rotation.y = focus*.27;
+      aim.rotation.x = -gazeY*.14;
+      for (const { node, rest } of irises) node.position.set(rest.x+focus*.075, rest.y+gazeY*.039, rest.z);
+      if (t > nextBlink+.15) nextBlink = t + 2.2 + Math.random()*3.8;
+      const blink = s.blink ?? (s.mood === 'sleep' ? .94 : t > nextBlink ? Math.sin(Math.PI*(t-nextBlink)/.15) : 0);
+      for (const lid of lids) lid.scale.y = 1-.94*THREE.MathUtils.clamp(blink,0,1);
+      mouth.scale.y = s.talking ? .75 + 1.2*(.5+.5*Math.sin(t*28+.55*Math.sin(t*13))) : s.mood === 'surprised' ? 1.8 : 1;
+      if (oldPrimary !== s.color) { primary!.color.set(s.color); oldPrimary = s.color; }
+      if (oldSecondary !== s.accent) { secondary!.color.set(s.accent); oldSecondary = s.accent; }
+      if (oldAccessory !== s.accessory) {
+        for (const { id, node } of accessories) node.visible = s.accessory === id;
+        oldAccessory = s.accessory;
+      }
+      draw.render(scene, camera);
+      // Track an actual rendered landmark in CSS pixels for receipt-to-motion measurements.
+      irises[0].node.getWorldPosition(eye).project(camera);
+      eye.set(eye.x * canvas.clientWidth / 2, eye.y * canvas.clientHeight / 2, 0);
+      if (s.cue && s.cue.id !== lastCue) {
+        lastCue = s.cue.id;
+        cueStart.copy(previousEye);
+        pendingCue = hasPreviousFrame ? s.cue : undefined;
+      }
+      const motionPx = pendingCue ? eye.distanceTo(cueStart) : 0;
+      if (pendingCue && motionPx >= 1) {
+        canvas.dispatchEvent(new CustomEvent('buddy:frame', { bubbles:true, detail:{
+          ...pendingCue, drawnAt:Date.now(), motionPx, mood:s.mood, gaze:s.gaze } }));
+        pendingCue = undefined;
+      }
+      previousEye.copy(eye);
+      hasPreviousFrame = true;
+      raf = requestAnimationFrame(frame);
+    }
+    frame(performance.now());
+    signal.addEventListener('abort', dispose, { once:true });
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

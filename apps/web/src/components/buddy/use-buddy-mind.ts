@@ -7,6 +7,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BuddyMood, BuddyQuip } from '@/lib/buddy/schema';
 import { type ChatLine, type Reflex, cleanForBubble, energyOf, isNoise, mayQuip, reflexFor, shouldSleep } from '@/lib/buddy/reactions';
+import { acceptsCue, cameraCue, noticeCue, type Cue, type Signal } from '@/lib/buddy/signals';
+import type { PerformanceState } from '@/lib/buddy/player';
 
 export interface Burst {
   id: number;
@@ -27,6 +29,8 @@ export interface BuddyMindState {
   talking: boolean;
   energy: number;
   asleep: boolean;
+  gaze: PerformanceState['gaze'];
+  cue?: PerformanceState['cue'];
 }
 
 export type QuipTrigger = 'chat' | 'mention' | 'streamer';
@@ -48,6 +52,9 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const [energy, setEnergy] = useState(0.2);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const [asleep, setAsleep] = useState(false);
+  const [gaze, setGaze] = useState<PerformanceState['gaze']>('viewer');
+  const [cue, setCue] = useState<PerformanceState['cue']>();
+  const busy = useRef({ priority: 0, until: 0, mood: 'idle' as BuddyMood });
 
   const lines = useRef<ChatLine[]>([]);
   const seenUsers = useRef(new Set<string>());
@@ -56,6 +63,9 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const lastMentionAt = useRef(0);
   const freshSinceQuip = useRef(0);
   const poseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const leadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const recent = useRef(new Set<string>());
   const burstSeq = useRef(0);
   const inFlight = useRef(false);
   const o = useRef(opts);
@@ -67,27 +77,37 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1800);
   }, []);
 
-  const holdPose = useCallback((m: BuddyMood, ms: number) => {
+  const perform = useCallback((next: Cue, receipt?: PerformanceState['cue']) => {
+    const now = Date.now();
+    if (!acceptsCue(busy.current, next, now)) return;
+    busy.current = { priority: next.priority, until: now + next.holdMs, mood: next.mood };
+    clearTimeout(leadTimer.current);
     clearTimeout(poseTimer.current);
-    setMood(m);
-    poseTimer.current = setTimeout(() => setMood('idle'), ms);
-  }, []);
+    setGaze(next.gaze);
+    setCue(receipt);
+    const pose = () => {
+      setMood(next.mood);
+      if (next.burst) fireBurst(next.burst);
+    };
+    if (next.leadMs) leadTimer.current = setTimeout(pose, next.leadMs);
+    else pose();
+    poseTimer.current = setTimeout(() => { setMood('idle'); setGaze('viewer'); }, next.holdMs);
+  }, [fireBurst]);
 
   /** show a line in the bubble with the typewriter, in a pose */
   const speak = useCallback(
     (quip: BuddyQuip, to: string | null = null) => {
       const text = cleanForBubble(quip.say);
       if (!text) return;
-      clearTimeout(poseTimer.current);
-      setMood(quip.mood);
+      setAsleep(false);
+      lastEventAt.current = Date.now();
+      clearTimeout(bubbleTimer.current);
       setBubble({ to, text, shown: 0 });
       const holdMs = Math.max(2600, text.length * TYPE_MS + 2200);
-      poseTimer.current = setTimeout(() => {
-        setMood('idle');
-        setBubble(null);
-      }, holdMs);
+      perform({ mood:quip.mood, holdMs, priority:2, gaze:to ? 'chat' : 'viewer', leadMs:0 });
+      bubbleTimer.current = setTimeout(() => setBubble(null), holdMs);
     },
-    [],
+    [perform],
   );
 
   // typewriter
@@ -101,11 +121,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
 
   const wake = useCallback(() => {
     lastEventAt.current = Date.now();
-    if (asleep) {
-      setAsleep(false);
-      holdPose('surprised', 1600);
-    }
-  }, [asleep, holdPose]);
+    setAsleep(false);
+  }, []);
 
   const askBrain = useCallback(
     async (trigger: QuipTrigger, mention?: ChatLine) => {
@@ -128,35 +145,46 @@ export function useBuddyMind(opts: BuddyMindOptions) {
 
   /** one chat message in */
   const onChat = useCallback(
-    (line: ChatLine) => {
-      wake();
+    (line: ChatLine, receipt?: PerformanceState['cue']) => {
       if (isNoise(line)) return;
+      wake();
       lines.current = [...lines.current.slice(-39), line];
       freshSinceQuip.current += 1;
       setEnergy(energyOf(lines.current, Date.now()));
       const reflex = reflexFor(line, o.current.buddyName, seenUsers.current);
       seenUsers.current.add(line.user.toLowerCase());
-      if (!reflex) return;
-      if (reflex.mention) {
+      if (seenUsers.current.size > 4000) seenUsers.current.delete(seenUsers.current.values().next().value!);
+      if (reflex?.mention) {
         if (Date.now() - lastMentionAt.current > MENTION_GAP_MS) {
           lastMentionAt.current = Date.now();
-          holdPose('think', 2500);
+          perform({ mood:'think', holdMs:2500, gaze:'chat', priority:3, leadMs:90 }, receipt);
           void askBrain('mention', reflex.mention);
         }
         return;
       }
-      if (!bubble) holdPose(reflex.mood, reflex.holdMs);
-      if (reflex.burst) fireBurst(reflex.burst);
+      perform({ mood:reflex?.mood ?? 'idle', holdMs:reflex?.holdMs ?? 1000,
+        gaze:'chat', priority:reflex ? 2 : 1, leadMs:120, burst:reflex?.burst }, receipt);
     },
-    [wake, holdPose, fireBurst, askBrain, bubble],
+    [wake, perform, askBrain],
   );
+
+  const onSignal = useCallback((signal: Signal) => {
+    const key = signal.source + ':' + signal.id;
+    if (recent.current.has(key)) return;
+    recent.current.add(key);
+    if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
+    const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt };
+    if (signal.source === 'twitch' && 'line' in signal) { onChat(signal.line, receipt); return; }
+    const next = signal.source === 'cam' ? cameraCue(signal.observation.action) : noticeCue(signal.event);
+    if (next) { wake(); perform(next, receipt); }
+  }, [onChat, perform, wake]);
 
   /** the streamer said something (mic page) */
   const onHeard = useCallback(() => {
     wake();
-    if (!bubble) holdPose('think', 1800);
+    perform({ mood:'think', holdMs:1800, gaze:'viewer', priority:2, leadMs:0 });
     if (Date.now() - lastQuipAt.current > 45_000) void askBrain('streamer');
-  }, [wake, holdPose, askBrain, bubble]);
+  }, [wake, perform, askBrain]);
 
   // ambient life: decay energy, drift to sleep, offer unprompted quips when chat is moving
   useEffect(() => {
@@ -176,7 +204,11 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     return () => clearInterval(t);
   }, [askBrain]);
 
-  useEffect(() => () => clearTimeout(poseTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(poseTimer.current);
+    clearTimeout(leadTimer.current);
+    clearTimeout(bubbleTimer.current);
+  }, []);
 
   const state: BuddyMindState = {
     mood: asleep ? 'sleep' : mood,
@@ -184,6 +216,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     talking: !!bubble && bubble.shown < bubble.text.length,
     energy,
     asleep,
+    gaze,
+    cue,
   };
-  return { state, bursts, onChat, onHeard, speak, fireBurst };
+  return { state, bursts, onChat, onSignal, onHeard, speak, fireBurst };
 }
