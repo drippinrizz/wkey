@@ -6,16 +6,12 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/primitives';
-import { BuddyConfig, BUDDY_PERSONALITIES } from '@/lib/buddy/schema';
+import { BuddyConfig, BUDDY_BODIES, BUDDY_PERSONALITIES } from '@/lib/buddy/schema';
 import { reflexFor } from '@/lib/buddy/reactions';
 import { BuddyStage } from './stage';
 import { useBuddyMind } from './use-buddy-mind';
 
-const DEMO_LOOKS: Partial<BuddyConfig['look']>[] = [
-  { body: 'keycap-gremlin', color: '#C6FF3D', accent: '#4A405D', accessory: 'headphones' },
-  { body: 'crt-moth', color: '#78D7BF', accent: '#77649B', accessory: 'none' },
-  { body: 'hoodie-ghost', color: '#B5A1F4', accent: '#68578A', accessory: 'bow' },
-];
+const DEMO_LOOKS = BUDDY_BODIES.map(({value,color,accent}) => ({body:value,color,accent,accessory:'none'}));
 
 const TRY_THESE = ['LUL', 'POGGERS', 'hi buddy!', 'this is so cute ❤️', 'rip the run'];
 

@@ -50,16 +50,18 @@ export const BuddyConfig = z.object({
   look: z
     .object({
       body: BuddyBody.default(catalog[0].value),
-      color: HexColor.default('#C6FF3D'),
-      accent: HexColor.default('#0B0B0C'),
-      accessory: BuddyAccessory.default('headphones'),
+      color: HexColor.default(catalog[0].color),
+      accent: HexColor.default(catalog[0].accent),
+      accessory: BuddyAccessory.default('none'),
     })
-    .default({ body: catalog[0].value, color: '#C6FF3D', accent: '#0B0B0C', accessory: 'headphones' }),
+    .default({ body: catalog[0].value, color: catalog[0].color, accent: catalog[0].accent, accessory: 'none' }),
   personality: BuddyPersonality.default('hype'),
   /** creator's own words layered on the personality ("obsessed with speedruns", "afraid of spiders") */
   quirks: z.string().trim().max(200).default(''),
   /** Twitch channel whose chat the buddy watches */
   channel: TwitchChannel,
+  /** Which side of the buddy faces the game after the creator places the OBS source. */
+  gameplaySide: z.enum(['left','right']).optional(),
   /** AI quips on/off (off = rig reactions only, zero credits) */
   brain: z.boolean().default(true),
   /** how chatty the AI side is; also the per-hour credit ceiling */

@@ -1,9 +1,16 @@
 {
   "version": 1,
-  "id": "hoodie-ghost",
-  "asset": "hoodie-ghost.glb",
-  "height": 3.75,
-  "centerY": 1.53,
+  "id": "wireclip",
+  "asset": "wireclip.glb",
+  "height": 2.98,
+  "centerY": 1.35,
+  "studio": {
+    "cameraX": 1.2,
+    "cameraLift": 0.085,
+    "irisTravel": 0.029,
+    "jawDrop": 0.029,
+    "idleLift": 0.12
+  },
   "clips": {
     "idle": {
       "name": "idle",
@@ -71,6 +78,14 @@
     "accent": "Secondary"
   },
   "accessories": {
+    "glasses": {
+      "anchor": "Socket_glasses",
+      "node": "Wear_glasses"
+    },
+    "headphones": {
+      "anchor": "Socket_headphones",
+      "node": "Wear_headphones"
+    },
     "cap": {
       "anchor": "Socket_cap",
       "node": "Wear_cap"
@@ -82,14 +97,14 @@
     "bow": {
       "anchor": "Socket_bow",
       "node": "Wear_bow"
-    },
-    "glasses": {
-      "anchor": "Socket_glasses",
-      "node": "Wear_glasses"
-    },
-    "headphones": {
-      "anchor": "Socket_headphones",
-      "node": "Wear_headphones"
     }
-  }
+  },
+  "springs": [
+    {
+      "node": "Tip",
+      "frequencyHz": 2.0,
+      "dampingRatio": 0.18,
+      "gain": 1.5
+    }
+  ]
 }

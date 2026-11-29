@@ -15,6 +15,7 @@ import {
   BUDDY_PERSONALITIES,
   BUDDY_SIZE,
   BuddyConfig,
+  modelFor,
   type OwnerBuddy,
 } from '@/lib/buddy/schema';
 import { BuddyStage } from './stage';
@@ -106,6 +107,11 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
 
   const set = (patch: Partial<BuddyConfig>) => setConfig((c) => ({ ...c, ...patch }));
   const setLook = (patch: Partial<BuddyConfig['look']>) => setConfig((c) => ({ ...c, look: { ...c.look, ...patch } }));
+  function chooseBody(body: string) {
+    const before = modelFor(config.look.body), after = modelFor(body);
+    const defaultPalette = config.look.color === before?.color && config.look.accent === before?.accent;
+    setLook(after && defaultPalette ? { body, color:after.color, accent:after.accent } : { body });
+  }
 
   const persist = useCallback(async (cfg: BuddyConfig, on: boolean) => {
     const snapshot = JSON.stringify({ config: cfg, enabled: on });
@@ -268,7 +274,8 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
         </Section>
 
         <Section title="The look">
-          <Segmented label="Body" value={config.look.body} onChange={(body) => setLook({ body })} options={BUDDY_BODIES.map((b) => ({ value: b.value, label: b.label }))} />
+          <Segmented label="Body" value={config.look.body} onChange={chooseBody} options={BUDDY_BODIES.map((b) => ({ value: b.value, label: b.label }))} />
+          <Segmented label="Game is on the buddy’s" value={config.gameplaySide ?? 'right'} onChange={(gameplaySide) => setConfig(c=>({...c,gameplaySide}))} options={[{value:'left',label:'Left'},{value:'right',label:'Right'}]} />
           <div className="grid grid-cols-2 gap-3">
             <ColorField label="Color" value={config.look.color} onChange={(color) => setLook({ color: color.slice(0, 7) })} />
             <ColorField label="Accent" value={config.look.accent} onChange={(accent) => setLook({ accent: accent.slice(0, 7) })} />

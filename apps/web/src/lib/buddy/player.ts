@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { gelSurface } from './gel';
+import { secondaryMotion, type BendSpring } from './springs';
 import { BUDDY_MOODS, type BuddyMood } from './schema';
 
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
@@ -8,6 +11,7 @@ export interface PerformanceState {
   talking: boolean;
   energy: number;
   gaze: Gaze;
+  gameplaySide?: 'left' | 'right';
   /** Optional fractional eyelid closure. Unset lets the rig blink naturally. */
   blink?: number;
   color: string;
@@ -21,6 +25,9 @@ interface Manifest {
   asset: string;
   height: number;
   centerY: number;
+  studio?: { cameraX: number; cameraLift?: number; irisTravel: number; jawDrop: number; idleLift: number };
+  gel?: { surface: string; resonance: number };
+  springs?: BendSpring[];
   clips: Record<BuddyMood, { name: string; loop: boolean }>;
   face: { aim: string; mouth: string; lids: string[]; irises: string[] };
   colors: { color: string; accent: string };
@@ -31,6 +38,7 @@ function disposeScene(root: THREE.Object3D) {
   const materials = new Set<THREE.Material>();
   const geometries = new Set<THREE.BufferGeometry>();
   const skeletons = new Set<THREE.Skeleton>();
+  const textures = new Set<THREE.Texture>();
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     geometries.add(node.geometry);
@@ -38,7 +46,11 @@ function disposeScene(root: THREE.Object3D) {
     if (node instanceof THREE.SkinnedMesh) skeletons.add(node.skeleton);
   });
   for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
+  for (const material of materials) {
+    for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+    material.dispose();
+  }
+  for (const texture of textures) texture.dispose();
   for (const skeleton of skeletons) skeleton.dispose();
 }
 
@@ -56,18 +68,22 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
   if (signal.aborted) { disposeScene(root); return; }
 
   const scene = new THREE.Scene();
-  scene.add(root);
+  const pivot = new THREE.Group();
+  pivot.add(root);
+  scene.add(pivot);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 25);
-  camera.position.set(.58, m.centerY + .73, 8);
+  camera.position.set(m.studio?.cameraX ?? .58, m.centerY + (m.studio?.cameraLift ?? .73), 8);
   camera.lookAt(0, m.centerY, 0);
-  scene.add(new THREE.HemisphereLight(0xfff9ed, 0xb6c8ee, 2.0));
-  const key = new THREE.DirectionalLight(0xfff2df, 2.0);
+  scene.add(new THREE.HemisphereLight(0xfff9ed, 0xb6c8ee, m.studio ? .46 : 2.0));
+  const key = new THREE.DirectionalLight(0xfff2df, m.studio ? 1.36 : 2.0);
   key.position.set(-3, 5, 4);
   const rim = new THREE.DirectionalLight(0xc2dcff, 1.65);
   rim.position.set(2, 3, -3);
   scene.add(key, rim);
   const mixer = new THREE.AnimationMixer(root);
   let renderer: THREE.WebGLRenderer | undefined;
+  let reflections: THREE.WebGLRenderTarget | undefined;
+  let gel: ReturnType<typeof gelSurface> | undefined;
   let resize: ResizeObserver | undefined;
   let raf = 0;
   function dispose() {
@@ -76,6 +92,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     mixer.stopAllAction();
     mixer.uncacheRoot(root);
     disposeScene(root);
+    reflections?.dispose();
+    gel?.dispose();
+    key.shadow.dispose();
     renderer?.dispose();
     renderer?.forceContextLoss();
   }
@@ -86,6 +105,8 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       return obj;
     };
     const aim = byName(m.face.aim), mouth = byName(m.face.mouth);
+    const springs = m.springs?.length ? secondaryMotion(m.springs, byName) : undefined;
+    const mouthRest = mouth.position.clone(), eyeTravel = m.studio?.irisTravel ?? .075;
     const lids = m.face.lids.map(byName);
     const irises = m.face.irises.map((name) => {
       const node = byName(name);
@@ -99,12 +120,19 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     const paint = new Map<string, THREE.MeshStandardMaterial>();
     root.traverse((node) => {
       if (node instanceof THREE.Mesh) {
-        for (const mat of [node.material].flat()) paint.set(mat.name, mat);
+        for (const mat of [node.material].flat()) {
+          paint.set(mat.name, mat);
+          if (mat.name === m.gel?.surface) node.layers.enable(4);
+        }
+        if (m.studio && !m.gel) { node.castShadow = true; node.receiveShadow = true; }
         node.frustumCulled = false;
       }
     });
     const primary = paint.get(m.colors.color), secondary = paint.get(m.colors.accent);
     if (!primary || !secondary) throw new Error('Missing buddy palette');
+    const wetSurface = m.gel && paint.get(m.gel.surface);
+    if (m.gel && !wetSurface) throw new Error('Missing gel surface');
+    if (wetSurface && m.gel) gel = gelSurface(wetSurface, m.gel.resonance);
     const actions = new Map<BuddyMood, THREE.AnimationAction>();
     for (const mood of BUDDY_MOODS) {
       const spec = m.clips[mood];
@@ -117,6 +145,29 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     }
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     const draw = renderer;
+    if (m.studio) {
+      const room = new RoomEnvironment();
+      const pmrem = new THREE.PMREMGenerator(draw);
+      try {
+        reflections = pmrem.fromScene(room, .025);
+        scene.environment = reflections.texture;
+        scene.environmentIntensity = .82;
+      } finally {
+        room.dispose();
+        pmrem.dispose();
+      }
+      draw.toneMapping = THREE.ACESFilmicToneMapping;
+      if (!m.gel) {
+        draw.shadowMap.enabled = true;
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024,1024);
+        Object.assign(key.shadow.camera, { left:-2, right:2, top:2, bottom:-2, near:.2, far:12 });
+        key.shadow.camera.updateProjectionMatrix();
+        key.shadow.normalBias = .007;
+        key.shadow.bias = -.00025;
+        scene.environmentIntensity = .59;
+      }
+    }
     draw.setClearColor(0x000000, 0);
     draw.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     function fit() {
@@ -143,6 +194,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       last = now; t += dt;
       const energy = THREE.MathUtils.clamp(s.energy, 0, 1);
       const action = actions.get(s.mood)!;
+      const impulse = (previousMood !== undefined && previousMood !== s.mood) || (!!s.cue && s.cue.id !== lastCue);
+      gel?.advance(dt, energy, impulse);
+      springs?.restore();
       if (previousMood !== s.mood) {
         if (previousMood) actions.get(previousMood)!.fadeOut(.14);
         action.reset().setEffectiveWeight(1).fadeIn(previousMood ? .14 : 0).play();
@@ -151,23 +205,31 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       const quiet = s.mood === 'idle' || s.mood === 'sleep';
       action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
       mixer.update(dt);
-      root.position.y = quiet ? (.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69) : 0;
-      const target = s.gaze === 'viewer' ? .11*Math.sin(t*.86) : s.gaze === 'chat' ? -.85 : .92;
+      root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;
+      const inward = s.gameplaySide === 'left' ? -1 : 1;
+      const target = s.gaze === 'viewer' ? .11*Math.sin(t*.86) : inward*(s.gaze === 'chat' ? -.85 : .92);
+      const watching = s.gaze === 'gameplay';
+      const watchAngle = watching ? inward*Math.PI + Math.atan2(camera.position.x,camera.position.z) : s.gaze === 'chat' ? -inward*.12 : 0;
+      pivot.rotation.y = THREE.MathUtils.damp(pivot.rotation.y,watchAngle,s.gaze === 'gameplay' ? 4.8 : 5.9,dt);
       focus = THREE.MathUtils.damp(focus, target, 16, dt);
       gazeY = THREE.MathUtils.damp(gazeY, s.gaze === 'gameplay' ? .35 : s.gaze === 'chat' ? -.12 : .10*Math.cos(t*.63), 15, dt);
-      aim.rotation.y = focus*.27;
+      aim.rotation.y = focus*.27*(watching ? Math.max(0,1-Math.abs(pivot.rotation.y)/Math.PI) : 1);
       aim.rotation.x = -gazeY*.14;
-      for (const { node, rest } of irises) node.position.set(rest.x+focus*.075, rest.y+gazeY*.039, rest.z);
+      for (const { node, rest } of irises) node.position.set(rest.x+focus*eyeTravel, rest.y+gazeY*eyeTravel*.52, rest.z);
       if (t > nextBlink+.15) nextBlink = t + 2.2 + Math.random()*3.8;
       const blink = s.blink ?? (s.mood === 'sleep' ? .94 : t > nextBlink ? Math.sin(Math.PI*(t-nextBlink)/.15) : 0);
       for (const lid of lids) lid.scale.y = 1-.94*THREE.MathUtils.clamp(blink,0,1);
-      mouth.scale.y = s.talking ? .75 + 1.2*(.5+.5*Math.sin(t*28+.55*Math.sin(t*13))) : s.mood === 'surprised' ? 1.8 : 1;
+      const aperture = s.talking ? .5+.5*Math.sin(t*28+.55*Math.sin(t*13)) : s.mood === 'surprised' ? .72 : 0;
+      if (m.studio?.jawDrop) mouth.position.y = mouthRest.y - aperture*m.studio.jawDrop;
+      else mouth.scale.y = s.talking ? .75 + 1.2*aperture : s.mood === 'surprised' ? 1.8 : 1;
       if (oldPrimary !== s.color) { primary!.color.set(s.color); oldPrimary = s.color; }
       if (oldSecondary !== s.accent) { secondary!.color.set(s.accent); oldSecondary = s.accent; }
       if (oldAccessory !== s.accessory) {
         for (const { id, node } of accessories) node.visible = s.accessory === id;
         oldAccessory = s.accessory;
       }
+      springs?.step(aim,dt,impulse);
+      gel?.beforeDraw(draw, scene, camera);
       draw.render(scene, camera);
       // Track an actual rendered landmark in CSS pixels for receipt-to-motion measurements.
       irises[0].node.getWorldPosition(eye).project(camera);

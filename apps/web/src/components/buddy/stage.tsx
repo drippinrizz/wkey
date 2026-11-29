@@ -76,7 +76,7 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
       )}
 
       <div className="mx-auto aspect-square w-full max-w-[560px]">
-        <ModelRig look={look} state={{ ...state, ...look }} />
+        <ModelRig look={look} state={{ ...state, ...look, gameplaySide:config.gameplaySide ?? 'right' }} />
       </div>
 
       {/* name tag */}

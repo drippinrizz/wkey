@@ -29,7 +29,8 @@ The API uses PostgreSQL LISTEN/NOTIFY on a session connection. Both inputs share
 | --- | --- |
 | `mood` | One body clip. `idle`, `happy`, `hype`, `laugh`, `love`, `surprised`, `think`, `sad`, `grumpy`, `wave`, `dance`, `sleep`. |
 | `talking`, `blink`, `gaze` | Boolean mouth activity follows the bubble’s typing interval. Optional eyelid closure runs from 0 to 1, with automatic blinking when omitted. Gaze aims at `viewer`, `chat` or `gameplay`. All three layer over the body clip. |
-| `energy` | 0–1 chat activity changes quiet motion speed and amplitude. Breathing and gaze vary over time. Four quiet minutes lead to a looping sleep performance. |
+| `energy` | 0–1 chat activity changes quiet motion speed and amplitude. Awake buddies occasionally look into the game during quiet stretches. Four quiet minutes lead to looping sleep. |
+| `gameplaySide` | The owner chooses `left` or `right` in the builder according to the placement of their OBS source. A gameplay cue turns the body toward that side and the eyes lead the turn. Chat draws a shorter glance in the opposite direction. |
 | `color`, `accent`, `accessory` | Two independent hex material colors and one fitted accessory ID or `none`. The eye whites, pupils, highlights and mouth use fixed materials. |
 | `cue` | Optional `{id, source, receivedAt}` telemetry. The canvas emits `buddy:frame` after rendering at least one CSS pixel of iris-landmark displacement from the frame before the cue. Compare on synchronized clocks. |
 
@@ -37,4 +38,6 @@ The API uses PostgreSQL LISTEN/NOTIFY on a session connection. Both inputs share
 
 Add a self-contained GLB and a version-1 manifest under [public/buddies](../apps/web/public/buddies). Register its label and manifest filename in `catalog.json`. Existing body IDs resolve through aliases. The manifest names each clip and its loop flag, two materials, the aim/mouth/lid/iris nodes, accessory node/anchor pairs, orthographic height and vertical center. Controls use glTF Y-up, +Z toward the viewer, local X for horizontal pupil travel and local Y for mouth opening and eyelid scale. Keep live face controls at unit rest scale.
 
-For new gear, fit the mesh in Blender, parent it to its named socket on the tracking head, and put the exported anchor and child node names in the model manifest. Add the selectable ID to `accessories.json`. The player toggles visibility without reloading the rig. [Blender sources and authoring script](../art/buddies) contain the editable armatures, weighted mesh parts and actions. Rebuild with Blender 4.3 using `blender -b -P art/buddies/author.py`.
+The catalog also supplies the transparent loading poster and default accent colors. The optional `studio` block sets camera position, eye travel, jaw travel and idle lift. A `gel` entry selects the wet material and its spring resonance. It uses the distance between front and rear surfaces, a baked internal light field and live environment reflections. Optional `springs` entries specify each secondary bone, frequency in hertz, damping ratio and response gain. The paper folds and wire tip follow the authored body pose with angular inertia.
+
+Fit new gear in Blender and parent it to a named socket on the rig. Add the socket and child mesh to the model manifest and the selectable ID to `accessories.json`. The player selects gear without reloading. Run `blender -b -P art/buddies/studio_rigs.py` to rebuild all three packed sources, GLBs and manifests. [Blender sources](../art/buddies)

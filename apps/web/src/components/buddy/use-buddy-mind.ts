@@ -63,6 +63,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const lastMentionAt = useRef(0);
   const freshSinceQuip = useRef(0);
   const poseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastScreenLook = useRef(Date.now());
   const leadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const recent = useRef(new Set<string>());
@@ -197,12 +198,16 @@ export function useBuddyMind(opts: BuddyMindOptions) {
         setMood('sleep');
         return;
       }
+      if (now-lastEventAt.current>14_000 && now-lastScreenLook.current>23_000 && now>busy.current.until) {
+        lastScreenLook.current=now;
+        perform({mood:'idle',holdMs:1550,priority:0,gaze:'gameplay',leadMs:0});
+      }
       if (mayQuip({ quipsPerHour: o.current.quipsPerHour, lastQuipAt: lastQuipAt.current, freshLines: freshSinceQuip.current, now })) {
         void askBrain('chat');
       }
     }, 5000);
     return () => clearInterval(t);
-  }, [askBrain]);
+  }, [askBrain,perform]);
 
   useEffect(() => () => {
     clearTimeout(poseTimer.current);

@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { modelFor } from '@/lib/buddy/schema';
 import type { PerformanceState } from '@/lib/buddy/player';
-import { BuddyRig } from './rig';
 import type { BuddyConfig } from '@/lib/buddy/schema';
 
 export function ModelRig({ look, state }: { look: BuddyConfig['look']; state: PerformanceState }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef(state);
   latest.current = state;
-  const manifest = modelFor(look.body)?.manifest;
+  const model = modelFor(look.body);
+  const manifest = model?.manifest;
   const [loaded, setLoaded] = useState<string>();
   useEffect(() => {
     const controller = new AbortController();
@@ -26,7 +26,7 @@ export function ModelRig({ look, state }: { look: BuddyConfig['look']; state: Pe
     return () => controller.abort();
   }, [manifest]);
   return <div className="relative h-full w-full">
-    {loaded !== manifest && <BuddyRig look={look} mood={state.mood} talking={state.talking} energy={state.energy} />}
+    {model && loaded !== manifest && <img alt={model.label} src={'/buddies/'+model.poster} className="absolute inset-0 h-full w-full object-contain" />}
     <canvas key={manifest} ref={canvas} aria-label={modelFor(look.body)?.label} data-model={loaded}
       className="pointer-events-none absolute inset-0 h-full w-full" />
   </div>;

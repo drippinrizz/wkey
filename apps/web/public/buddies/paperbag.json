@@ -1,9 +1,16 @@
 {
   "version": 1,
-  "id": "crt-moth",
-  "asset": "crt-moth.glb",
-  "height": 4.45,
-  "centerY": 1.53,
+  "id": "paperbag",
+  "asset": "paperbag.glb",
+  "height": 3.02,
+  "centerY": 1.34,
+  "studio": {
+    "cameraX": 0.12,
+    "cameraLift": 0.085,
+    "irisTravel": 0.053,
+    "jawDrop": 0.085,
+    "idleLift": 0.12
+  },
   "clips": {
     "idle": {
       "name": "idle",
@@ -71,6 +78,14 @@
     "accent": "Secondary"
   },
   "accessories": {
+    "glasses": {
+      "anchor": "Socket_glasses",
+      "node": "Wear_glasses"
+    },
+    "headphones": {
+      "anchor": "Socket_headphones",
+      "node": "Wear_headphones"
+    },
     "cap": {
       "anchor": "Socket_cap",
       "node": "Wear_cap"
@@ -82,14 +97,20 @@
     "bow": {
       "anchor": "Socket_bow",
       "node": "Wear_bow"
-    },
-    "glasses": {
-      "anchor": "Socket_glasses",
-      "node": "Wear_glasses"
-    },
-    "headphones": {
-      "anchor": "Socket_headphones",
-      "node": "Wear_headphones"
     }
-  }
+  },
+  "springs": [
+    {
+      "node": "FoldL",
+      "frequencyHz": 2.8,
+      "dampingRatio": 0.32,
+      "gain": 0.81
+    },
+    {
+      "node": "FoldR",
+      "frequencyHz": 3.1,
+      "dampingRatio": 0.35,
+      "gain": -0.66
+    }
+  ]
 }
