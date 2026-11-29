@@ -18,8 +18,10 @@ export function rendererRetryDelay(failures: number) {
  * a failed GLB fetch) or the GPU drops its context mid-stream, the animated SVG buddy takes over so the
  * stream never shows a frozen image, and the 3D renderer is retried on a fresh canvas with backoff.
  */
-export function ModelRig({ look, state, onAnchors }: { look: BuddyConfig['look']; state: PerformanceState;
-  onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement)=>void }) {
+export function ModelRig({ look, state, onAnchors, contained = false }: { look: BuddyConfig['look']; state: PerformanceState;
+  onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement)=>void;
+  /** keep a free-roaming body (the jelly) framed in its own box, like a product shot */
+  contained?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef(state);
   latest.current = state;
@@ -69,7 +71,7 @@ export function ModelRig({ look, state, onAnchors }: { look: BuddyConfig['look']
       !ready && <img alt={model.label} src={'/buddies/'+model.poster} className="absolute inset-0 h-full w-full object-contain" />
     )}
     {manifest && <canvas key={`${manifest}:${attempt}`} ref={canvas} aria-label={model?.label} data-model={loaded}
-      data-gel-roam={model?.stageArea === 'source' || undefined}
+      data-gel-roam={(!contained && model?.stageArea === 'source') || undefined}
       className={`pointer-events-none absolute inset-0 h-full w-full ${ready ? '' : 'invisible'}`} />}
   </div>;
 }

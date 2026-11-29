@@ -4,14 +4,10 @@
  * Visitors type at it and it reacts — the product selling itself.
  */
 import { useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/primitives';
-import { BuddyConfig, BUDDY_BODIES, BUDDY_PERSONALITIES } from '@/lib/buddy/schema';
+import { BuddyConfig, BUDDY_PERSONALITIES } from '@/lib/buddy/schema';
 import { reflexFor } from '@/lib/buddy/reactions';
-import { BuddyStage } from './stage';
+import { RunwayStage, RUNWAY_LOOKS } from './runway-stage';
 import { useBuddyMind } from './use-buddy-mind';
-
-const DEMO_LOOKS = BUDDY_BODIES.map(({value,color,accent}) => ({body:value,color,accent,accessory:'none'}));
 
 const TRY_THESE = ['LUL', 'POGGERS', 'hi buddy!', 'this is so cute ❤️', 'rip the run'];
 
@@ -25,18 +21,19 @@ const DEMO_LINES: Record<BuddyConfig['personality'], Record<string, string>> = {
 };
 
 export function LandingDemo({ buddyName = 'Buddy' }: { buddyName?: string } = {}) {
-  const [lookIdx, setLookIdx] = useState(0);
   const [personality, setPersonality] = useState<BuddyConfig['personality']>('hype');
   const [text, setText] = useState('');
   const seq = useRef(0);
+  const [pokedAt, setPokedAt] = useState(0);
 
-  const config = BuddyConfig.parse({ buddyName, personality, look: DEMO_LOOKS[lookIdx] });
+  const config = BuddyConfig.parse({ buddyName, personality, look: RUNWAY_LOOKS[0] });
   const mind = useBuddyMind({ buddyName, brainEnabled: false, quipsPerHour: 20 });
 
   const send = (t: string) => {
     const msg = t.trim();
     if (!msg) return;
     seq.current += 1;
+    setPokedAt(Date.now());
     const line = { user: `viewer_${(seq.current % 3) + 1}`, text: msg, at: Date.now() };
     const reflex = reflexFor(line, buddyName, new Set());
     mind.onChat(line);
@@ -48,14 +45,12 @@ export function LandingDemo({ buddyName = 'Buddy' }: { buddyName?: string } = {}
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative mx-auto aspect-[8/9] w-full max-w-[420px]">
-        <BuddyStage config={config} state={mind.state} bursts={mind.bursts} />
-      </div>
+      <RunwayStage config={config} state={mind.state} bursts={mind.bursts} pokedAt={pokedAt} />
       <div className="flex flex-wrap items-center justify-center gap-2">
         {TRY_THESE.map((t) => t.replace('buddy', buddyName)).map((t) => (
-          <Button key={t} size="sm" variant="secondary" onClick={() => send(t)}>
+          <button key={t} type="button" onClick={() => send(t)} className="h-9 rounded-full bg-[#111110] px-4 text-[14px] font-semibold text-acid transition-colors hover:bg-black">
             {t}
-          </Button>
+          </button>
         ))}
       </div>
       <form
@@ -66,28 +61,31 @@ export function LandingDemo({ buddyName = 'Buddy' }: { buddyName?: string } = {}
           setText('');
         }}
       >
-        <Input value={text} maxLength={200} placeholder="Type like you're chat…" onChange={(e) => setText(e.target.value)} aria-label="Pretend chat message" />
-        <Button type="submit" size="md" disabled={!text.trim()}>
+        <input
+          value={text}
+          maxLength={200}
+          placeholder="Type like you're chat…"
+          onChange={(e) => setText(e.target.value)}
+          aria-label="Pretend chat message"
+          className="h-11 min-w-0 flex-1 rounded-full border-2 border-[#111110] bg-transparent px-4 text-[15px] font-medium text-[#111110] outline-none placeholder:text-[#111110]/45 focus:bg-[#111110]/[0.04]"
+        />
+        <button type="submit" disabled={!text.trim()} className="h-11 rounded-full bg-[#111110] px-6 text-[15px] font-semibold text-acid transition-colors hover:bg-black disabled:opacity-40">
           Send
-        </Button>
-      </form>
-      <div className="flex flex-wrap items-center justify-center gap-2 text-[13px] text-mute">
-        <button type="button" onClick={() => setLookIdx((i) => (i + 1) % DEMO_LOOKS.length)} className="rounded-full bg-ink-3 px-3 py-1 font-semibold text-bone-2 hover:bg-ink-4 hover:text-bone">
-          New look
         </button>
+      </form>
+      <div className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
         {BUDDY_PERSONALITIES.map((p) => (
           <button
             key={p.value}
             type="button"
             aria-pressed={personality === p.value}
             onClick={() => setPersonality(p.value)}
-            className={`rounded-full px-3 py-1 font-semibold transition-colors ${personality === p.value ? 'bg-bone text-ink' : 'bg-ink-3 text-bone-2 hover:bg-ink-4 hover:text-bone'}`}
+            className={`rounded-full border-2 border-[#111110] px-3 py-0.5 font-semibold transition-colors ${personality === p.value ? 'bg-[#111110] text-acid' : 'text-[#111110] hover:bg-[#111110]/10'}`}
           >
             {p.label}
           </button>
         ))}
       </div>
-      <p className="text-center text-[13px] text-mute">Leave it alone for a few minutes and it falls asleep. Say anything to wake it up.</p>
     </div>
   );
 }
