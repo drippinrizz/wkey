@@ -181,8 +181,13 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     const actions = new Map<BuddyMood, THREE.AnimationAction>();
     for (const mood of BUDDY_MOODS) {
       const spec = m.clips[mood];
-      const clip = THREE.AnimationClip.findByName(gltf.animations, spec.name);
-      if (!clip) throw new Error('Missing buddy clip ' + mood);
+      const authored = THREE.AnimationClip.findByName(gltf.animations, spec.name);
+      if (!authored) throw new Error('Missing buddy clip ' + mood);
+      // The slime's authored dance rocks its mass forward and back every beat, which reads as the body
+      // twisting. Live, it dances on its calm idle body instead and gelGroove carries the beat.
+      const gelDance = m.gel && mood === 'dance' && playback !== 'authored';
+      const idleClip = gelDance ? THREE.AnimationClip.findByName(gltf.animations, m.clips.idle.name) : undefined;
+      const clip = idleClip ? Object.assign(idleClip.clone(), { name: 'gel-dance' }) : authored;
       const action = mixer.clipAction(clip);
       action.setLoop(spec.loop ? THREE.LoopRepeat : THREE.LoopOnce, spec.loop ? Infinity : 1);
       action.clampWhenFinished = !spec.loop;
@@ -298,10 +303,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       }
       const quiet = s.mood === 'idle' || s.mood === 'sleep';
       // The slime's authored dance is six unrelated morphs; play it slower and let the groove carry the beat.
-      const gelDance = !!softenGel && s.mood === 'dance';
-      action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : gelDance ? .65 : 1;
+      action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
       mixer.update(dt);
-      softenGel?.(dt, gelDance ? .45 : 1);
+      softenGel?.(dt);
       const dance = actions.get('dance')!;
       if (gelSpine) gelGroove(gelSpine, t, dance.isRunning() ? dance.getEffectiveWeight() : 0);
       root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;

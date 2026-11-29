@@ -63,7 +63,7 @@ export const GEL_GROOVE_BPS = 1.9;
 
 /**
  * A steady groove for the slime's dance, applied on top of the softened clip: a bounce that lands on
- * every beat with a small volume-preserving squash, and a sway that changes side every beat.
+ * every beat with a small volume-preserving squash, and a side-to-side shuffle. It never rotates the body.
  * `weight` 0..1 fades it in and out with the clip. Pure apart from writing to `spine`.
  */
 export function gelGroove(spine: Object3D, t: number, weight: number) {
@@ -76,5 +76,6 @@ export function gelGroove(spine: Object3D, t: number, weight: number) {
   const widen = 1 / Math.sqrt(squash);
   spine.scale.x *= widen; spine.scale.z *= widen;
   spine.position.y += .055 * hop * weight;
-  spine.rotation.z += .07 * Math.sin(Math.PI * beat) * weight;           // leans left, then right, each beat
+  // shuffle: a step to one side, then the other, each beat. No rotation of any kind.
+  spine.position.x += .05 * Math.sin(Math.PI * beat) * weight;
 }

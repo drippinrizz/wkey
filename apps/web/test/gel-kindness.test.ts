@@ -47,7 +47,7 @@ describe('the slime stays kind to look at', () => {
 });
 
 describe('the slime dance grooves', () => {
-  it('bounces on the beat, squashes kindly, sways side to side, and is silent at weight 0', async () => {
+  it('bounces on the beat, squashes kindly, shuffles without rotating, and is silent at weight 0', async () => {
     const { Object3D } = await import('three');
     const { gelGroove, GEL_GROOVE_BPS } = await import('@/lib/buddy/gel-pose');
     const sample = (t: number, w = 1) => { const s = new Object3D(); gelGroove(s, t, w); return s; };
@@ -57,8 +57,13 @@ describe('the slime dance grooves', () => {
     expect(mid.position.y).toBeGreaterThan(.05);           // up between beats
     expect(landed.scale.y).toBeGreaterThan(.92);           // a small squash, never a pancake
     expect(landed.scale.x * landed.scale.y * landed.scale.z).toBeCloseTo(1, 5);
-    expect(Math.sign(sample(.5 * beat).rotation.z)).toBe(-Math.sign(sample(1.5 * beat).rotation.z));
+    // shuffles side to side, and never rotates the body on any axis
+    expect(Math.sign(sample(.5 * beat).position.x)).toBe(-Math.sign(sample(1.5 * beat).position.x));
+    for (let i = 0; i < 40; i++) {
+      const r = sample(i * beat / 7).rotation;
+      expect([r.x, r.y, r.z]).toEqual([0, 0, 0]);
+    }
     const still = sample(.7, 0);
-    expect([still.position.y, still.rotation.z, still.scale.y]).toEqual([0, 0, 1]);
+    expect([still.position.x, still.position.y, still.scale.y]).toEqual([0, 0, 1]);
   });
 });
