@@ -4,14 +4,21 @@ import type { ChatLine, Reflex } from './reactions';
 
 const actionLevel = z.number().int().min(0).max(3);
 const eventId = z.string().regex(/^[A-Za-z0-9:_-]{1,96}$/);
+const unit = z.number().min(0).max(1);
+const hud = z.array(z.object({x:unit, y:unit, w:unit.positive(), h:unit.positive(),
+  confidence:unit.optional(), label:z.string().max(48).optional()})
+  .refine(r => r.x+r.w <= 1.000001 && r.y+r.h <= 1.000001,'HUD box outside frame')).max(12).optional();
 export const CamScreen = z.object({
   kind: z.literal('screen'), start: z.number().nonnegative(), end: z.number().nonnegative(),
   action: actionLevel, text: z.string().max(512), game: z.string().max(100).optional(),
+  hud,
 }).refine(row => row.end >= row.start, 'end precedes start');
 export const CamInput = z.union([
   z.object({ id: eventId, observation: CamScreen }),
-  z.object({ id: eventId, action: actionLevel }).strict().transform(({ id, action }) => ({
-    id, observation: { kind: 'screen' as const, action },
+  z.object({ id:eventId, action:actionLevel.optional(), hud }).strict()
+    .refine(row => row.action !== undefined || row.hud !== undefined)
+    .transform(({ id, action, hud }) => ({
+    id, observation: { kind: 'screen' as const, action:action ?? 0, ...(hud && {hud}) },
   })),
 ]);
 export type ChatNotice = 'raid' | 'sub' | 'resub' | 'subgift' | 'submysterygift' | 'bits';

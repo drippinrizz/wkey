@@ -1,5 +1,5 @@
 [
-  {"value":"keycap-gremlin","label":"Keycap gremlin","aliases":["blob","boxy"],"manifest":"keycap-gremlin.json"},
-  {"value":"crt-moth","label":"CRT moth","aliases":["bean"],"manifest":"crt-moth.json"},
-  {"value":"hoodie-ghost","label":"Hoodie ghost","aliases":["ghost"],"manifest":"hoodie-ghost.json"}
+  {"value":"gelatinous-slime","label":"Gelatinous slime","aliases":["blob","bean","hoodie-ghost","ghost","studio-tabby"],"manifest":"gelatinous-slime.json","poster":"gelatinous-slime.webp","color":"#527060","accent":"#D7B876","stageArea":"source"},
+  {"value":"paperbag","label":"Paper bag","aliases":["boxy","keycap-gremlin","crt-moth","copper-bullet","field-monitor","steamboat-willie"],"manifest":"paperbag.json","poster":"paperbag.webp","color":"#334941","accent":"#8A462E","puppeteer":true},
+  {"value":"wireclip","label":"Paperclip","aliases":[],"manifest":"wireclip.json","poster":"wireclip.webp","color":"#9B292B","accent":"#C19B71"}
 ]

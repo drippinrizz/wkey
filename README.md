@@ -8,12 +8,14 @@ waving, falling asleep) and talks with AI quips paid in credits. Plus merch. Eve
 ```
 apps/web            Next.js 16 app: landing + demo, /buddy builder, /s/<token> OBS page, credits, merch, admin
   src/lib/buddy     schema, reflex engine, Twitch IRC client (all client-safe, unit-tested)
-  src/components/buddy  the SVG rig, the mind hook, stage, builder, landing demo
+  src/components/buddy  WebGL rig, mind hook, stage, builder, landing demo
   src/server/buddy.ts   ownership, public payload, the credit-guarded AI brain
 supabase/migrations Postgres schema (RLS on every table)
 scripts/            db setup/migrate
 docs/               ARCHITECTURE · CONTRACTS · SETUP · INTEGRATIONS (pre-pivot docs describe the old product)
 ```
+
+The gelatinous slime, paper bag and wire paperclip ship as editable Blender rigs and animated GLBs. The proof gallery includes their full rear turns and a ten-minute single-source OBS recording with real Twitch chat. [Gallery and OBS evidence](docs/studio-proof/README.md) · [Overlay and CAM contract](docs/BUDDY-PERFORMANCE.md) · [Blender sources](art/buddies)
 
 Quick start (no credentials needed):
 

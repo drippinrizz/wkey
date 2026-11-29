@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Animation capture</title>
+<style>
+  @font-face { font-family: Archivo; src: url('/fonts/archivo-600.ttf'); }
+  @font-face { font-family: Mono; src: url('/fonts/jetbrains-mono-400.ttf'); }
+  body { margin: 0; background: #202321; }
+  #rigs { display: flex; }
+  #rigs canvas { width: 384px; height: 384px; }
+</style>
+<div id="rigs"></div>
+<canvas id="sheet" width="1152" height="522"></canvas>
+<script src="player.js"></script>
+<script>
+  const sheet = document.querySelector('#sheet');
+  const ctx = sheet.getContext('2d', {alpha: false});
+  const panels = ['#323a36', '#d8d6cc', '#343b3e'];
+  const rigs = [];
+  const titleCase = str => str.slice(0, 1).toUpperCase() + str.slice(1);
+  window.loadReview = async models => {
+    await Promise.all([document.fonts.load('26px Archivo'), document.fonts.load('14px Mono')]);
+    for (const model of models) {
+      const canvas = document.createElement('canvas');
+      document.querySelector('#rigs').append(canvas);
+      const controller = new AbortController();
+      const look = {color: model.color, accent: model.accent, accessory: 'none', mood: 'idle',
+        gaze: 'viewer', energy: 0, talking: false};
+      const sample = await Buddy.mountPlayer(canvas, '/buddies/' + model.manifest,
+        () => look, controller.signal, 'authored');
+      rigs.push({model, canvas, sample, controller});
+    }
+  };
+  window.capturePose = (clip, index, count, frame, fps) => {
+    ctx.fillStyle = '#212522';
+    ctx.fillRect(0, 0, sheet.width, sheet.height);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f5f4ed';
+    ctx.font = '28px Archivo';
+    ctx.fillText(titleCase(clip.id), 18, 27);
+    ctx.textAlign = 'right';
+    ctx.font = '15px Mono';
+    ctx.fillStyle = '#c5cbc0';
+    ctx.fillText((index+1) + ' / ' + count + '   ·   ' + fps + ' fps', sheet.width-18, 27);
+    ctx.textAlign = 'left';
+    for (const [i, {model, canvas, sample}] of rigs.entries()) {
+      const col = i*384, keys = clip.keys[model.value], end = clip.endFrames[model.value];
+      const pose = Math.min(frame, end);
+      sample(clip.id, (pose-1)/fps);
+      ctx.fillStyle = panels[i];
+      ctx.fillRect(col, 54, 384, 384);
+      ctx.drawImage(canvas, col, 54, 384, 384);
+      ctx.font = '20px Archivo';
+      ctx.fillStyle = '#f4f3ed';
+      ctx.fillText(model.label, col+15, 466);
+      const onKey = frame <= end && keys.includes(pose);
+      ctx.font = '13px Mono';
+      ctx.fillStyle = onKey ? '#e5de89' : '#bbc1b8';
+      ctx.textAlign = 'right';
+      ctx.fillText((onKey ? '◆ ' : frame > end ? 'Hold  ' : '') + pose + ' / ' + end, col+369, 466);
+      ctx.textAlign = 'left';
+      const x = f => col+16+350*(f-1)/(clip.frameCount-1);
+      ctx.fillStyle = '#50564f';
+      ctx.fillRect(x(1), 494, 350, 2);
+      ctx.fillStyle = '#c5cba5';
+      ctx.fillRect(x(1), 494, x(pose)-x(1), 2);
+      for (const k of keys) {
+        ctx.fillStyle = k === pose ? '#f3ed9e' : '#a0a69a';
+        ctx.beginPath();
+        ctx.arc(x(k), 495, k === pose ? 4.5 : 2.4, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#f5f4ed';
+      ctx.fillRect(x(pose)-1, 486, 2, 18);
+    }
+    return sheet.toDataURL('image/jpeg', .97).split(',')[1];
+  };
+</script>
+</html>

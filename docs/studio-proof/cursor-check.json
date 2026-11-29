@@ -1,0 +1,20 @@
+{
+  "platform": "Windows",
+  "obsVersion": "32.2.2",
+  "source": { "kind": "browser_source", "width": 640, "height": 720, "model": "wireclip" },
+  "input": "Real Windows desktop pointer, read by the Lua script",
+  "method": "Moved the isolated scene item to reverse the relative cursor direction. Compared CEF events to an independent Win32 reader within 120 ms before to 8 ms after event arrival. Sampled the eye projection after the model's WebGL draw.",
+  "eventsReceivedIn1250ms": 6,
+  "medianMaxCoordinateErrorSourcePx": {
+    "identity": 0.667,
+    "rotation90Scale0_7AndCrop": 0,
+    "outsideViewport": 0
+  },
+  "medianMaxNormalizedCoordinateErrorUpperBound": {
+    "identity": 0.00105,
+    "rotation90Scale0_7AndCrop": 0,
+    "outsideViewport": 0
+  },
+  "rightMinusLeftEyeTravelCssPx": [14.26, 17.27],
+  "hiddenSourceEmittedInactive": true
+}

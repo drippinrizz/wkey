@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "browser": "Chrome 158.0.8127.37",
+    "mode": "Headless Chrome, local production build, WebGL2, 640x720",
+    "route": "/s/<token>",
+    "twitch": "disconnected",
+    "cam": "separate synthetic fixture",
+    "voice": "AI disabled. The overlay displayed owner-authored text."
+  },
+  "modelSwap": {
+    "navigationCount": 1,
+    "timeOriginUnchanged": true,
+    "observations": [
+      {
+        "model": "gelatinous-slime",
+        "pixelsWithAlphaAbove32": 93997
+      },
+      {
+        "model": "wireclip",
+        "pixelsWithAlphaAbove32": 24090
+      },
+      {
+        "model": "paperbag",
+        "pixelsWithAlphaAbove32": 133195
+      }
+    ],
+    "method": "Changed each published source configuration. Waited for the canvas manifest and counted painted pixels in a transparent canvas screenshot."
+  },
+  "independentSpeech": {
+    "model": "paperbag",
+    "action": 3,
+    "gaze": "gameplay",
+    "initialMotionPx": 12.57,
+    "sampledSkinUploads": 191,
+    "intervalMs": 1094,
+    "visibleCharacters": [
+      2,
+      31
+    ],
+    "finalCharacters": 135,
+    "idleJawExcursion": 0.0,
+    "typingJawExcursion": 0.08498,
+    "headRotationDegrees": 166.6,
+    "method": "Sampled WebGL skinning matrices during typewriter updates and the posted gameplay cue. Jaw excursion is the peak-to-peak displacement in GLB units relative to Aim. Head rotation is the maximum angular displacement from the first sampled Head transform."
+  },
+  "sleep": {
+    "model": "paperbag",
+    "clockAdvanceSeconds": 245,
+    "observedSleepIndicator": true,
+    "pixelsChangedAfterOneSecond": 59019,
+    "method": "Advanced browser Date.now by 245 seconds after the fixture, leaving animation frames and application timers at real speed. Compared two model-only canvas captures with a per-channel difference greater than eight."
+  }
+}

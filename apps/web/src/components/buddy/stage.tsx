@@ -4,7 +4,10 @@
  * default so OBS composites it straight over gameplay. Used by /s/<token>, the builder preview
  * and the landing-page demo.
  */
-import type { BuddyConfig } from '@/lib/buddy/schema';
+import { modelFor, type BuddyConfig } from '@/lib/buddy/schema';
+import { typedJawOpening } from '@/lib/buddy/articulation';
+import { useCallback, useRef } from 'react';
+import { placeSpeech, type SpeakerAnchors } from '@/lib/buddy/speech-placement';
 import { ModelRig } from './model-rig';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
 import css from './buddy.module.css';
@@ -21,28 +24,49 @@ const BURST_GLYPHS: Record<Burst['kind'], string[]> = {
 export function BuddyStage({ config, state, bursts, className }: { config: BuddyConfig; state: BuddyMindState; bursts: Burst[]; className?: string }) {
   const { look } = config;
   const bubble = state.bubble;
+  const freeMoving = modelFor(look.body)?.stageArea === 'source';
+  const stage = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const nameplate = useRef<HTMLDivElement>(null);
+  const onAnchors = useCallback((points:SpeakerAnchors, canvas:HTMLCanvasElement) => {
+    const box=stage.current, label=nameplate.current, el=panel.current;
+    if (!box || (!el && !freeMoving)) return;
+    const rect=box.getBoundingClientRect(), model=canvas.getBoundingClientRect();
+    const dx=model.left-rect.left, dy=model.top-rect.top;
+    if (freeMoving && label) {
+      label.style.left=Math.min(rect.width-label.offsetWidth/2,Math.max(label.offsetWidth/2,dx+points.base.x))+'px';
+      label.style.top=Math.min(rect.height-label.offsetHeight-2,Math.max(0,dy+points.base.y+3))+'px';
+      label.style.visibility='visible';
+    }
+    if (!el) return;
+    const local=(p:{x:number;y:number})=>({x:p.x+dx,y:p.y+dy});
+    const pose=placeSpeech({crown:local(points.crown),mouth:local(points.mouth),base:local(points.base)},
+      rect.width,rect.height,el.offsetWidth,el.offsetHeight);
+    el.dataset.side=pose.side;
+    el.style.transform=`translate3d(${pose.left}px,${pose.top}px,0)`;
+    el.style.setProperty('--tail-x',pose.tailX+'px');
+    if (freeMoving && label && pose.side==='below') label.style.visibility='hidden';
+  },[freeMoving]);
   return (
-    <div className={`relative flex h-full w-full flex-col justify-end ${className ?? ''}`}>
+    <div ref={stage} className={`relative isolate flex h-full w-full flex-col justify-end ${className ?? ''}`} style={{ containerType: 'size' }}>
       {/* speech bubble */}
-      <div className={`${css.bubble} ${bubble ? css.bubbleOn : ''}`} style={{ bottom: '72%', width: 'min(92%, 480px)' }} aria-live="polite">
-        {bubble && (
-          <div className="relative rounded-[18px] border-2 bg-white px-5 py-4 shadow-[0_6px_24px_rgba(0,0,0,0.35)]" style={{ borderColor: look.color }}>
+      {bubble && <div ref={panel} data-buddy-speech="" className={css.bubble} aria-live="polite">
+          <div className="relative rounded-[18px] border-2 bg-white px-4 py-2 shadow-[0_4px_14px_rgba(0,0,0,0.25)]" style={{ borderColor: look.color }}>
             {bubble.to && (
               <span className="mb-1 block text-[13px] font-bold uppercase tracking-wide" style={{ color: '#6b6b60' }}>
                 @{bubble.to}
               </span>
             )}
-            <p className="text-[22px] font-semibold leading-snug text-[#14140F]">
-              {bubble.text.slice(0, bubble.shown)}
-              {bubble.shown < bubble.text.length && <span className="opacity-40">▌</span>}
+            <p className={css.speechText}>
+              <span aria-hidden="true" className="invisible">{bubble.text}▌</span>
+              <span>{bubble.text.slice(0, bubble.shown)}{bubble.shown < bubble.text.length && <span className="opacity-40">▌</span>}</span>
             </p>
             <span
-              className="absolute -bottom-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 bg-white"
+              aria-hidden="true" className={css.speechTail}
               style={{ borderColor: look.color }}
             />
           </div>
-        )}
-      </div>
+      </div>}
 
       {/* particles */}
       {bursts.map((b) =>
@@ -75,12 +99,14 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
         </>
       )}
 
-      <div className="mx-auto aspect-square w-full max-w-[560px]">
-        <ModelRig look={look} state={{ ...state, ...look }} />
+      <div className={freeMoving ? 'pointer-events-none absolute inset-0 -z-10' : 'mx-auto aspect-square shrink-0'}
+        style={freeMoving ? undefined : {width:'min(100%, 560px, max(1px, 100cqh - 34px))'}}>
+        <ModelRig look={look} onAnchors={onAnchors} state={{ ...state, ...look, gameplaySide:config.gameplaySide ?? 'right',
+          speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined }} />
       </div>
 
       {/* name tag */}
-      <div className="pointer-events-none mx-auto -mt-2 mb-1 w-fit rounded-full px-4 py-1 text-[17px] font-bold" style={{ background: look.color, color: look.accent }}>
+      <div ref={nameplate} className={`pointer-events-none w-fit rounded-full px-4 py-1 text-[17px] font-bold ${freeMoving ? 'invisible absolute -translate-x-1/2' : 'mx-auto -mt-2 mb-1'}`} style={{ background: look.color, color: look.accent }}>
         {config.buddyName}
       </div>
     </div>

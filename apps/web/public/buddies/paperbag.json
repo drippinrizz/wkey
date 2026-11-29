@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "id": "paperbag",
+  "asset": "paperbag.glb",
+  "height": 3.08,
+  "centerY": 1.32,
+  "studio": {
+    "cameraX": 0.74,
+    "cameraLift": 0.085,
+    "irisTravel": 0.047,
+    "jawDrop": 0,
+    "idleLift": 0.12
+  },
+  "speechAnchors": {
+    "crown": "Socket_crown",
+    "base": "Spine"
+  },
+  "clips": {
+    "idle": {
+      "name": "idle",
+      "loop": true
+    },
+    "happy": {
+      "name": "happy",
+      "loop": false
+    },
+    "hype": {
+      "name": "hype",
+      "loop": false
+    },
+    "laugh": {
+      "name": "laugh",
+      "loop": false
+    },
+    "love": {
+      "name": "love",
+      "loop": false
+    },
+    "surprised": {
+      "name": "surprised",
+      "loop": false
+    },
+    "think": {
+      "name": "think",
+      "loop": false
+    },
+    "sad": {
+      "name": "sad",
+      "loop": false
+    },
+    "grumpy": {
+      "name": "grumpy",
+      "loop": false
+    },
+    "wave": {
+      "name": "wave",
+      "loop": false
+    },
+    "dance": {
+      "name": "dance",
+      "loop": true
+    },
+    "sleep": {
+      "name": "sleep",
+      "loop": true
+    }
+  },
+  "face": {
+    "aim": "Aim",
+    "mouth": "Mouth",
+    "lids": [
+      "LidL",
+      "LidR"
+    ],
+    "irises": [
+      "IrisL",
+      "IrisR"
+    ],
+    "hinges": {
+      "upperJaw": "UpperJaw",
+      "upperRadians": -0.15,
+      "lowerRadians": 0.39,
+      "lidRadians": 1.64,
+      "lidPoses": [
+        "LidPoseL",
+        "LidPoseR"
+      ],
+      "lidLimit": 1.64,
+      "gazeOrbitRadians": 0.43
+    },
+    "irisLandmark": [
+      -0.012,
+      -0.021,
+      0.14550343638553695
+    ]
+  },
+  "colors": {
+    "color": "Primary",
+    "accent": "Secondary"
+  },
+  "accessories": {
+    "glasses": {
+      "anchor": "Socket_glasses",
+      "node": "Wear_glasses"
+    },
+    "headphones": {
+      "anchor": "Socket_headphones",
+      "node": "Wear_headphones"
+    },
+    "cap": {
+      "anchor": "Socket_cap",
+      "node": "Wear_cap"
+    },
+    "crown": {
+      "anchor": "Socket_crown",
+      "node": "Wear_crown"
+    },
+    "bow": {
+      "anchor": "Socket_bow",
+      "node": "Wear_bow"
+    }
+  },
+  "puppeteer": {
+    "node": "PuppeteerHand",
+    "height": 3.66,
+    "centerY": 1.04
+  },
+  "springs": [
+    {
+      "node": "FoldL",
+      "frequencyHz": 2.8,
+      "dampingRatio": 0.32,
+      "gain": 0.81
+    },
+    {
+      "node": "FoldR",
+      "frequencyHz": 3.1,
+      "dampingRatio": 0.35,
+      "gain": -0.66
+    }
+  ]
+}

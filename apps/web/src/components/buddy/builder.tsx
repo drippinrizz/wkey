@@ -15,9 +15,11 @@ import {
   BUDDY_PERSONALITIES,
   BUDDY_SIZE,
   BuddyConfig,
+  modelFor,
   type OwnerBuddy,
 } from '@/lib/buddy/schema';
 import { BuddyStage } from './stage';
+import { homeForGameplay } from '@/lib/buddy/placement';
 import { useBuddyMind } from './use-buddy-mind';
 import { ColorField, Range, Section, Segmented, Toggle } from './controls';
 
@@ -97,6 +99,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
 
   // demo mind: reflexes are identical to the stream; the brain is simulated for free
   const mind = useBuddyMind({
+    preferredCorner: homeForGameplay(config.gameplaySide),
     buddyName: config.buddyName,
     brainEnabled: false,
     quipsPerHour: config.quipsPerHour,
@@ -106,6 +109,11 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
 
   const set = (patch: Partial<BuddyConfig>) => setConfig((c) => ({ ...c, ...patch }));
   const setLook = (patch: Partial<BuddyConfig['look']>) => setConfig((c) => ({ ...c, look: { ...c.look, ...patch } }));
+  function chooseBody(body: string) {
+    const before = modelFor(config.look.body), after = modelFor(body);
+    const defaultPalette = config.look.color === before?.color && config.look.accent === before?.accent;
+    setLook(after && defaultPalette ? { body, color:after.color, accent:after.accent } : { body });
+  }
 
   const persist = useCallback(async (cfg: BuddyConfig, on: boolean) => {
     const snapshot = JSON.stringify({ config: cfg, enabled: on });
@@ -268,12 +276,16 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
         </Section>
 
         <Section title="The look">
-          <Segmented label="Body" value={config.look.body} onChange={(body) => setLook({ body })} options={BUDDY_BODIES.map((b) => ({ value: b.value, label: b.label }))} />
+          <Segmented label="Body" value={config.look.body} onChange={chooseBody} options={BUDDY_BODIES.map((b) => ({ value: b.value, label: b.label }))} />
+          <Segmented label="Game is on the buddy’s" value={config.gameplaySide ?? 'right'} onChange={(gameplaySide) => setConfig(c=>({...c,gameplaySide}))} options={[{value:'left',label:'Left'},{value:'right',label:'Right'}]} />
+          <p className="text-[13px] text-mute">For desktop mouse tracking, add the <a className="underline" href="/buddies/wkey-pointer.lua" download>WKeyClub pointer script</a> in OBS under Tools → Scripts, then select your buddy source and display.</p>
           <div className="grid grid-cols-2 gap-3">
             <ColorField label="Color" value={config.look.color} onChange={(color) => setLook({ color: color.slice(0, 7) })} />
             <ColorField label="Accent" value={config.look.accent} onChange={(accent) => setLook({ accent: accent.slice(0, 7) })} />
           </div>
           <Segmented label="Accessory" value={config.look.accessory} onChange={(accessory) => setLook({ accessory })} options={BUDDY_ACCESSORIES.map((a) => ({ value: a.value, label: a.label }))} />
+          {modelFor(config.look.body)?.puppeteer &&
+            <Toggle label="Puppeteer’s hand" checked={!!config.look.puppeteerHand} onChange={puppeteerHand=>setLook({puppeteerHand})} hint="Show the wrist and hand operating the paper bag from underneath." />}
         </Section>
 
         <Section title="What it watches">
@@ -340,8 +352,13 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           </div>
           <ol className="list-decimal space-y-1 pl-5 text-[13px] text-bone-2">
             <li>In OBS, add a <span className="font-semibold">Browser</span> source to your scene.</li>
-            <li>Paste the URL. Set the size to {BUDDY_SIZE.width} × {BUDDY_SIZE.height}.</li>
-            <li>Drop it in a corner. Done — it reacts on its own.</li>
+            {modelFor(config.look.body)?.stageArea==='source' ? <>
+              <li>Paste the URL and match the browser width and height to your OBS canvas.</li>
+              <li>Choose Transform → Fit to Screen so the jelly can move between all four game corners.</li>
+            </> : <>
+              <li>Paste the URL. Set the size to {BUDDY_SIZE.width} × {BUDDY_SIZE.height}.</li>
+              <li>Place the source in a corner of your scene.</li>
+            </>}
           </ol>
           <button type="button" onClick={() => void rotate()} className="self-start text-[13px] text-mute underline underline-offset-2 hover:text-bone">
             Reset the URL (the old one stops working)
@@ -356,6 +373,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
             <span className="font-semibold text-bone">Live preview</span>
             <span className="ml-2 text-mute">Exactly what OBS shows — poke it.</span>
           </p>
+            <Link href="/buddy/motion" className="text-sm text-bone-2 underline underline-offset-4">Open motion studio</Link>
         </div>
         <div className="checker relative flex aspect-[16/10] max-h-[62vh] w-full items-end justify-center overflow-hidden rounded-[8px]">
           <div className="relative h-full py-4" style={{ aspectRatio: `${BUDDY_SIZE.width} / ${BUDDY_SIZE.height}` }}>
