@@ -6,14 +6,13 @@ import { keyFinishes } from './key-finishes';
 import { ModeTabs } from './mode-tabs';
 import { useClickCounts } from './use-click-counts';
 import s from './clicker.module.css';
-const idle=()=>{};
 const format=new Intl.NumberFormat('en-US');
 
 export function WClicker(){
   const [style,setStyle]=useState(0);
   const totals=useClickCounts(),press=useRef(totals.press);
   press.current=totals.press;
-  const cap=useRef<HTMLSpanElement>(null), emptyRoom=useRef<HTMLDivElement>(null);
+  const cap=useRef<HTMLSpanElement>(null);
   const bounce=useRef<Animation|null>(null);
   function hit(){
     press.current();bounce.current?.cancel();
@@ -48,7 +47,7 @@ export function WClicker(){
       <div title="All players"><dt>Global</dt><dd>{totals.global===null?'—':format.format(totals.global)}</dd></div>
     </dl>
     <button type="button" className={s.key} onClick={hit} aria-label="Press the W key" aria-keyshortcuts="W">
-      <span ref={cap} className={s.cap}><EntranceKey room={emptyRoom} onEntered={idle} opening={false} finish={keyFinishes[style]}/></span>
+      <span ref={cap} className={s.cap}><EntranceKey finish={keyFinishes[style]}/></span>
     </button>
     <div className={s.tray}>
       <div className={s.picker}>

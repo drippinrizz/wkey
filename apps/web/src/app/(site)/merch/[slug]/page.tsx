@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Container } from '@/components/ui/primitives';
 import { MerchBag, MerchPicker } from '@/components/merch/picker';
 import { merchProduct } from '@/server/merch';
+import { lookbook } from '@/lib/merch-lookbook';
+import { SITE } from '@/lib/site';
 import { pageMetadata, clampDescription, productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLdScript } from '@/components/store/bits';
 
@@ -16,7 +18,10 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await merchProduct(slug);
-  if (!p) return {};
+  if (!p) {
+    const piece = lookbook.find(item => item.slug === slug);
+    return piece ? pageMetadata({ title: piece.name, description: piece.description, path: `/merch/${slug}` }) : {};
+  }
   const img = p.images[0];
   return pageMetadata({
     title: p.name,
@@ -29,7 +34,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MerchProductPage({ params }: Props) {
   const { slug } = await params;
   const p = await merchProduct(slug);
-  if (!p) notFound();
+  if (!p) {
+    const piece = lookbook.find(item => item.slug === slug);
+    if (!piece) notFound();
+    return <Container className="pb-16 pt-8">
+      <Link href="/merch" className="text-sm text-bone-2 hover:underline">← Club merch</Link>
+      <div className="mt-6 grid items-center gap-9 md:grid-cols-2 lg:gap-16">
+        <img src={`/merch/${piece.slug}.webp`} alt={piece.name + ' in ' + piece.color}
+          className="max-h-[72svh] w-full rounded-[6px] bg-black object-contain" width="900" height="1150" />
+        <div>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">{piece.name}</h1>
+          <p className="mt-3 text-bone-2">{piece.color} · 16.5 oz oversized fleece</p>
+          <p className="mt-6 max-w-prose">{piece.description}</p>
+          <a className="mt-8 inline-block text-acid underline underline-offset-4"
+            href={`${SITE.merch.url}/products/${piece.slug}`} target="_blank" rel="noopener noreferrer">
+            Check sizes on Fourthwall ↗<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+    </Container>;
+  }
 
   return (
     <Container className="pb-16 pt-8">

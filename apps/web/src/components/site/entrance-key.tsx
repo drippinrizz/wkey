@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useId, useRef, type RefObject } from 'react';
 import s from './club-room.module.css';
 import { buildFlight, ease } from './switch-flight';
 import { keyFinishes, type KeyFinish } from './key-finishes';
@@ -41,71 +41,66 @@ function pose(angle: number, pitch = tilt, depth = 16, finish=keyFinishes[0]) {
 }
 const first = pose(startAngle);
 
-export function EntranceKey({ opening, room, onEntered, finish=keyFinishes[0] }: { opening: boolean; room: RefObject<HTMLDivElement | null>; onEntered: () => void; finish?:KeyFinish }) {
+export function EntranceKey({ travel, room, finish=keyFinishes[0] }: { travel?: number; room?: RefObject<HTMLDivElement | null>; finish?:KeyFinish }) {
+  const opening = travel !== undefined;
+  const seek = useRef<((t: number) => void) | null>(null);
   const gradient = useId();
   const sides = useRef<SVGGElement>(null);
   const top = useRef<SVGGElement>(null);
   const back = useRef<SVGGElement>(null), cap = useRef<SVGGElement>(null), mechanism = useRef<SVGGElement>(null);
   const yaw = useRef(startAngle);
-  useEffect(() => {
-    const group = sides.current, face = top.current;
-    const base = back.current, shell = cap.current, hardware = mechanism.current;
+  useLayoutEffect(() => {
+    const group=sides.current, face=top.current, base=back.current, shell=cap.current, hardware=mechanism.current;
     if (!group || !face || !base || !shell || !hardware) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const paths = Array.from(group.children);
-    const from = yaw.current, club = room.current;
-    const flight = opening && club ? buildFlight(hardware, club, from, (shell.ownerSVGElement?.clientWidth || 300) / 150) : null;
-    let frame = 0, last = 0, elapsed = 0;
-    const draw = (now: number) => {
-      if (!last || now - last >= 1000 / (opening ? 60 : 40) - 1) {
-        const delta = last ? now - last : 0;
-        elapsed += delta;
-        last = now;
-        let pitch=tilt, depth=finish.depth;
-        if (opening) {
-          const quiet = motion.matches;
-          const t = Math.min(1, elapsed / (quiet ? 240 : 1280));
-          // Bottom out, hold against the spring, then release into a ballistic arc.
-          const press = ease(0,.065,t) * (1-ease(.10,.18,t));
-          const kick = Math.max(0, Math.min(1,(t-.10)/.24));
-          const lift = 1-(1-kick)**3, toss=ease(.28,.66,t);
-          yaw.current = from + (quiet ? .06 : 2.00)*lift + (quiet ? 0 : 2.15)*toss;
-          pitch = tilt + (quiet ? .07 : 1.85)*lift + .64*toss;
-          depth -= 5.1*press;
-          const x = quiet ? 0 : -18*lift - 208*toss;
-          const y = 10*press - (quiet ? 1 : 66)*lift - (quiet ? 0 : 111)*toss;
-          shell.setAttribute('transform',`translate(${x} ${y}) rotate(${-37*toss-8*lift}) scale(${1+.17*lift+.66*toss})`);
-          if (!quiet) flight?.(t);
-          if (t >= 1) { onEntered(); return; }
-        } else if (!motion.matches) yaw.current += Math.min(delta,100)*Math.PI/4500;
-        const next = pose(yaw.current,pitch,depth,finish);
-        next.faces.forEach(({ path, color }, i) => {
-          paths[i].setAttribute('d', path);
-          paths[i].setAttribute('fill', color);
-        });
-        face.setAttribute('transform', next.matrix);
-        face.setAttribute('visibility',next.inverted?'hidden':'visible');
-        base.setAttribute('transform',next.bottom);
-        base.setAttribute('visibility',next.inverted?'visible':'hidden');
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const paths=Array.from(group.children), from=yaw.current, club=room?.current;
+    let flight: ReturnType<typeof buildFlight> | undefined;
+    let frame=0, last=0, position=0;
+    function draw(t: number) {
+      position=t;
+      const quiet=motion.matches;
+      let angle=yaw.current, pitch=tilt, depth=finish.depth;
+      if (opening) {
+        const press=ease(0,.065,t)*(1-ease(.10,.18,t));
+        const lift=1-(1-Math.min(1,Math.max(0,(t-.10)/.24)))**3, toss=ease(.28,.66,t);
+        angle=from+(quiet?.06:2)*lift+(quiet?0:2.15)*toss;
+        pitch+=quiet?0:1.85*lift+.64*toss;
+        depth-=5.1*press;
+        shell!.setAttribute('transform',quiet?'':`translate(${-18*lift-208*toss} ${10*press-66*lift-111*toss}) rotate(${-37*toss-8*lift}) scale(${1+.17*lift+.66*toss})`);
+        if (!quiet) flight?.(t);
       }
-      if (opening || !motion.matches) frame = requestAnimationFrame(draw);
+      const next=pose(angle,pitch,depth,finish);
+      next.faces.forEach(({path,color},i)=>{ paths[i].setAttribute('d',path); paths[i].setAttribute('fill',color); });
+      face!.setAttribute('transform',next.matrix);
+      face!.setAttribute('visibility',next.inverted?'hidden':'visible');
+      base!.setAttribute('transform',next.bottom);
+      base!.setAttribute('visibility',next.inverted?'visible':'hidden');
+    }
+    const idle=(now:number)=>{
+      if (!last || now-last>=24) {
+        if(last) yaw.current+=Math.min(now-last,100)*Math.PI/4500;
+        last=now; draw(0);
+      }
+      frame=requestAnimationFrame(idle);
     };
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      last = 0;
-      if (!document.hidden) frame = requestAnimationFrame(draw);
+    function sync(){
+      cancelAnimationFrame(frame); last=0;
+      hardware!.replaceChildren(); club?.style.removeProperty('clip-path');
+      shell!.removeAttribute('transform');
+      flight=opening && club && !motion.matches ? buildFlight(hardware!,club,from,(shell!.ownerSVGElement?.clientWidth||300)/150) : undefined;
+      draw(position);
+      if(!opening && !motion.matches && !document.hidden) frame=requestAnimationFrame(idle);
+    }
+    seek.current=draw; sync();
+    motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
+    if(opening) window.addEventListener('resize',sync);
+    return ()=>{
+      seek.current=null; cancelAnimationFrame(frame); hardware.replaceChildren(); club?.style.removeProperty('clip-path');
+      motion.removeEventListener('change',sync); document.removeEventListener('visibilitychange',sync);
+      window.removeEventListener('resize',sync);
     };
-    sync();
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      cancelAnimationFrame(frame);
-      motion.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
-      hardware.replaceChildren();
-      if (club) club.style.removeProperty('clip-path');
-    };
-  }, [opening, onEntered, room,finish]);
+  }, [opening, room, finish]);
+  useLayoutEffect(()=>{ if(travel!==undefined) seek.current?.(travel); },[travel]);
   const extent=50*finish.deck;
   return (
     <svg className={s.keyDrawing} viewBox="-75 -65 150 130" aria-hidden="true" focusable="false">

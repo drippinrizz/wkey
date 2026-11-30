@@ -71,7 +71,7 @@ export function ClubReceipt() {
             </h2>
             <p>Wear the W off stream.</p>
             <Link className={s.action} href="/merch">
-              Browse merch <span aria-hidden>↗</span>
+              Browse merch <span aria-hidden>→</span>
             </Link>
           </div>
           <img

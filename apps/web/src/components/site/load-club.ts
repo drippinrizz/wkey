@@ -1,7 +1,7 @@
-export type Portrait = { still: HTMLImageElement; animation?: Blob };
+export type Portrait = { still: HTMLImageElement; sheet?: HTMLImageElement };
 
 // The same SVG runs behind both versions of the cast. Preload just the stills
-// for reduced motion, and keep each animated cutout compressed until its cue.
+// for reduced motion. The contact sheets let the fallback seek in either direction.
 export function loadClubArt(ids: string[], animate: boolean, onProgress: (percent: number) => void) {
   const count = ids.length * (animate ? 2 : 1);
   const fractions = Array<number>(count).fill(0);
@@ -30,18 +30,21 @@ export function loadClubArt(ids: string[], animate: boolean, onProgress: (percen
   }
   const ready = Promise.all(ids.map(async (id, index): Promise<Portrait> => {
     const base = '/home/club/' + id + '-intro';
-    const [poster, animation] = await Promise.all([
+    const [poster, frames] = await Promise.all([
       load(base + '.webp', index),
-      animate ? load(base + '-motion.webp', ids.length + index).catch(() => undefined) : undefined,
+      animate ? load(base + '-frames.webp', ids.length + index).catch(() => undefined) : undefined,
     ]);
     if (disposed) throw new Error('Club artwork disposed');
-    const url = URL.createObjectURL(poster);
-    urls.push(url);
-    const still = new Image();
-    still.alt = '';
-    still.src = url;
-    await still.decode();
-    return { still, animation };
+    async function decode(blob: Blob) {
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      const image = new Image();
+      image.alt = ''; image.src = url;
+      await image.decode();
+      return image;
+    }
+    const [still, sheet] = await Promise.all([decode(poster), frames && decode(frames).catch(()=>undefined)]);
+    return { still, sheet };
   }));
   return { ready, dispose() {
     disposed = true;

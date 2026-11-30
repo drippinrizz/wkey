@@ -93,7 +93,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   function frame(now:number) {
     raf=0;
     if(dead || document.hidden)return;
-    const active=mode!=='waiting' && onscreen && !paused && !motion.matches;
+    const active=mode==='room' && onscreen && !paused && !motion.matches;
     const interval=1000/(mode==='room'?30:60);
     if(active && now < nextFrame-.6){raf=requestAnimationFrame(frame);return;}
     nextFrame=nextFrame?Math.max(nextFrame+interval,now+interval*.5):now+interval;
@@ -201,6 +201,11 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     setShot('waiting',0,false);frame(performance.now());progress(100);
     observer.observe(canvas);resize.observe(canvas);
     motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
-    return {setShot,dispose};
+    function seek(seconds:number) {
+      if(dead || mode!=='tour')return;
+      elapsed=seconds;
+      if(onscreen && !document.hidden && !raf) raf=requestAnimationFrame(frame);
+    }
+    return {setShot,seek,dispose};
   }catch(error){dispose();throw error;}
 }

@@ -39,16 +39,14 @@
 .track[data-mode='loading'] .drip :global(.wkey-hero-flow) { stroke: var(--acid); stroke-opacity: .78; }
 .track[data-mode='loading'] .drip g[mask] > rect { fill: #1c2615; fill-opacity: .6; }
 .track:is([data-mode='tour'], [data-mode='complete']) .field { visibility: hidden; }
-:global(body):has(.track:not([data-mode='complete'])) :global(header),
-:global(body):has(.track:not([data-mode='complete'])) :global(footer),
-.track:not([data-mode='complete']) ~ * {
-  display: none;
-}
-.track[data-mode='complete'] .stage {
-  height: auto;
-  min-height: 0;
-  background: var(--color-acid);
-}
+:global(body):has(.track:not([data-mode='complete'])) :global(.header-acid),
+.track:not([data-entered]) ~ *,
+:global(body):has(.track:not([data-entered])) :global(footer) { display: none; }
+:global(body):has(.track[data-entered]) :global(.header-acid) { position: fixed; inset: 0 0 auto; }
+.track[data-entered] .scrollTrack { height: 460vh; height: 460svh; }
+.track[data-entered] .stage { position: sticky; top: 0; }
+.lineup { background: var(--acid); }
+.entrance[hidden], .idleRoom[hidden] { display: none; }
 .idleRoom {
   position: relative;
   isolation: isolate;
@@ -71,7 +69,7 @@
 .castCanvas[hidden] { visibility:hidden; display:block; }
 .groupFrame .castCanvas { object-position: center; }
 @media (max-aspect-ratio: 1/1) {
-  .track[data-mode='complete'] .stage { padding-top: clamp(8px, 2.4vw, 16px); }
+  .lineup { padding-top: clamp(8px, 2.4vw, 16px); }
   .idleRoom {
     width: calc(100% - clamp(16px, 4vw, 32px));
     height: auto;
@@ -168,26 +166,30 @@
 .inkPaint, .inkColor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .inkColor { mix-blend-mode: saturation; }
 .track[data-mode='opening'] .club { visibility: visible; clip-path: circle(0 at 50% 50%); }
-.track[data-mode='tour'] .club { visibility: visible; }
+.track[data-mode='tour'] .club { visibility: visible; clip-path: none !important; }
 .introMark {
   position: absolute; inset: -6%; pointer-events: none;
   transform-origin: 58% 57%;
-  animation: markApproach 15s ease-in-out both;
+  transform: scale(var(--mark-scale, 1));
 }
-.introMark g[mask] > rect { transition: fill 1120ms ease-in-out; }
-.introMark :global(.wkey-hero-flow) { transition: stroke 1120ms ease-in-out, opacity 800ms ease; }
+
+
 /* Fade the ink of the mark over its own opaque fill so the bloom cannot bleed through. */
 .track[data-mode='opening'] .introMark g[mask] > rect { fill: #111110; }
 .track[data-palette='product'] .introMark g[mask] > rect { fill: var(--acid); transition-duration: 480ms; }
 .track:is([data-mode='opening'], [data-palette='product']) .introMark :global(.wkey-hero-flow) { opacity: 0; }
-@keyframes markApproach { from { transform: scale(1); } to { transform: scale(1.14); } }
+
 .portrait, .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait { overflow: hidden; }
-.portrait, .titles { opacity: 0; transition: opacity 480ms ease-in; }
+.portrait, .titles { opacity: 0; }
+.portrait .castCanvas { object-position: 64% 52%; }
 .titles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.track[data-mode='tour']:not([data-leaving]) :is(.portrait,.titles) { opacity: 1; transition: opacity 760ms cubic-bezier(.32,0,.36,1); }
-.productDissolve { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: var(--color-acid); animation: revealProduct 780ms ease-in-out both; }
-@keyframes revealProduct { 0%, 12% { opacity: 1; } to { opacity: 0; } }
+.track[data-mode='tour'] :is(.portrait,.titles) { opacity: var(--cast-opacity); }
+.scrollHint {
+  position: absolute; left: 5%; bottom: 5%; z-index: 2;
+  display: flex; align-items: center; height: 44px;
+  font-size: 15px; font-weight: 600; mix-blend-mode: difference; color: white;
+}
 .portrait img { object-fit: cover; object-position: 64% 52%; }
 @media (min-aspect-ratio: 21/10) {
   .portrait { width: min(86vw, 200svh); left: auto; right: 0; }
@@ -205,14 +207,12 @@
   position: absolute; left: clamp(24px,7vw,138px); top: 50%; translate: 0 -50%; z-index: 1;
   width: max-content; max-width: min(37vw,450px); pointer-events: none;
   color: var(--intro-ink); transform-origin: 12% 65%;
-  animation: nameIn 420ms cubic-bezier(.13,.81,.22,1) both;
+  transform: translateX(var(--name-x, 0px));
 }
 .caption p { margin: 0 0 14px; font: 600 clamp(11px,1.06vw,16px)/1.1 var(--font-archivo),sans-serif; letter-spacing:.12em; text-transform: uppercase; }
 .caption h2 { margin: 0; font-size: clamp(49px,min(6.1vw,11svh),100px); font-weight: 700; line-height:.9; letter-spacing:-.043em; }
 .caption h2 em { font: italic 500 1.05em/.81 Georgia,serif; letter-spacing:-.07em; }
-.caption blockquote { margin: 20px 0 0; max-width: 24ch; font: 500 clamp(15px,1.42vw,21px)/1.26 var(--font-archivo),sans-serif; text-wrap:balance; animation: speak 340ms 330ms both; }
-@keyframes nameIn { from { opacity: 0; transform: translate(-18px,10px) rotate(-2deg); } to { opacity: 1; transform: none; } }
-@keyframes speak { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.caption blockquote { margin: 20px 0 0; max-width: 24ch; font: 500 clamp(15px,1.42vw,21px)/1.26 var(--font-archivo),sans-serif; text-wrap:balance; opacity:var(--quote, 1); }
 .track[data-buddy='toast'] .caption h2 span { font: 800 .9em/.9 var(--font-archivo),sans-serif; text-transform:uppercase; letter-spacing:-.075em; }
 .track[data-buddy='toast'] .caption h2 em { display:block; margin-left:.12em; font-size:1.28em; }
 .track[data-buddy='paperbag'] .caption h2 { font-family:Georgia,serif; }
@@ -234,6 +234,6 @@
  .skip { bottom:2.5%; right:4%; }
 }
 @media (prefers-reduced-motion: reduce) {
- .productDissolve { animation-duration: 1ms; }
+
   .track *, .track *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
