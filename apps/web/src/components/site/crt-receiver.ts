@@ -29,15 +29,11 @@ function aperture() {
   return path;
 }
 export async function openReceiver(canvas: HTMLCanvasElement) {
-  const [shell, lens, cast] = await Promise.all([
-    picture('receiver.webp'),
-    picture('lens.webp'),
-    picture('cast.png'),
-  ]);
+  const [shell, cast] = await Promise.all([picture('receiver.webp'), picture('cast.png')]);
   const g = canvas.getContext('2d', { alpha: false });
   if (!g) throw new Error('Canvas unavailable');
   const glass = aperture(),
-    art = { lens, cast };
+    art = { cast };
   return function paint(w: number, h: number, progress: number, station: number, time: number) {
     if (!w || !h) return;
     const density = Math.min(window.devicePixelRatio || 1, 1.5, 1512 / w, 1260 / h);

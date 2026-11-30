@@ -1,8 +1,8 @@
 import { ease, stations, type DashboardLayout } from './crt-layout';
+import { drawLegend } from './crt-legend';
 
 type Pen = CanvasRenderingContext2D;
-export type BroadcastArt = { lens: HTMLImageElement; cast: HTMLImageElement };
-const tau = Math.PI * 2;
+export type BroadcastArt = { cast: HTMLImageElement };
 const glyphs: Record<string, string> = {
   A: 'M0 7V2L2 0H6L7 1V7M0 4H7',
   B: 'M0 7V0H6L7 1V2.5L6 3.5H0M6 3.5L7 4.5V6L6 7H0',
@@ -64,286 +64,185 @@ function words(g: Pen, text: string, x: number, y: number, width: number, lineHe
   g.fillText(line, x, y);
 }
 
-// A tapered tube sampled in polar slices. Rotating and shearing each depth slice
-// produces the bent wire lattice around the lens and parallax as the camera advances.
-function tunnel(g: Pen, w: number, h: number, cx: number, cy: number, time: number, travel: number) {
-  const radius = Math.hypot(w, h) * 1.08;
-  const light = g.createRadialGradient(cx, cy, 1, cx, cy, radius * 0.82);
-  light.addColorStop(0, '#18430d');
-  light.addColorStop(0.34, '#0b270c');
-  light.addColorStop(0.78, '#021005');
-  light.addColorStop(1, '#010603');
-  g.fillStyle = light;
+// A sync waveform sweeps the glass horizontally. Its vertical deflection is concentrated
+// around the projected legend, like a distorted raster on an analogue receiver.
+function raster(g: Pen, w: number, h: number, cx: number, cy: number, r: number, t: number, p: number) {
+  g.fillStyle = '#090b10';
   g.fillRect(0, 0, w, h);
-  const spokes = 54,
-    layers = 25,
-    sweep = time * 0.027 + travel * 0.73,
-    drift = (time * 0.034 + travel * 1.75) % 1;
-  const xs = new Float32Array((layers + 1) * spokes),
-    ys = new Float32Array(xs.length);
+  const tint = g.createRadialGradient(cx, cy, r * 0.04, cx, cy, r * 2.16);
+  tint.addColorStop(0, '#304638');
+  tint.addColorStop(0.3, '#1e312b');
+  tint.addColorStop(0.63, '#201f31');
+  tint.addColorStop(1, 'rgba(24,20,41,0)');
+  g.fillStyle = tint;
+  g.fillRect(0, 0, w, h);
+  const waves = 37,
+    dx = w / 88;
   g.lineWidth = Math.max(0.7, w / 1500);
-  for (let j = 0; j <= layers; j++) {
-    const depth = (j + drift) / layers,
-      r = radius * 0.052 * Math.exp(depth * 3.27);
-    const ox = cx + r * 0.135 * Math.cos(depth * 4 + sweep),
-      oy = cy + r * 0.11 * Math.sin(depth * 5 - sweep);
-    for (let i = 0; i < spokes; i++) {
-      const a = (i * tau) / spokes + sweep * 0.11 + depth * 0.87 + 0.12 * Math.sin(depth * 6 + sweep);
-      const rr = r * (1 + 0.13 * Math.sin(a * 3 + depth * 5) + 0.055 * Math.cos(a * 5 - depth * 3));
-      const k = j * spokes + i;
-      xs[k] = ox + Math.cos(a) * rr * 1.12;
-      ys[k] = oy + Math.sin(a) * rr * 0.84;
+  for (let i = 0; i < waves; i++) {
+    const band = i / (waves - 1),
+      yy = h * (0.06 + band * 0.94);
+    const pass = (yy - cy) / r;
+    g.beginPath();
+    for (let k = 0; k <= 88; k++) {
+      const x = k * dx,
+        u = (x - cx) / r;
+      const decay = Math.exp(-0.76 * u * u - 0.64 * pass * pass);
+      const y =
+        yy +
+        decay *
+          r *
+          (0.18 * Math.sin(4 * u + pass * 2.9 + t * 0.37 + p * 3) +
+            0.065 * Math.sin(6.2 * u - 3.8 * pass - t * 0.42));
+      if (!k) g.moveTo(x, y);
+      else g.lineTo(x, y);
     }
+    g.strokeStyle = i % 6 === 0 ? 'rgba(145,179,151,.17)' : 'rgba(111,132,151,.095)';
+    g.stroke();
   }
-  g.beginPath();
-  for (let j = 0; j <= layers; j++) {
-    const start = j * spokes;
-    g.moveTo(xs[start], ys[start]);
-    for (let i = 1; i < spokes; i++) g.lineTo(xs[start + i], ys[start + i]);
-    g.closePath();
-  }
-  for (let i = 0; i < spokes; i++) {
-    g.moveTo(xs[i], ys[i]);
-    for (let j = 1; j <= layers; j++) {
-      const k = j * spokes + i;
-      g.lineTo(xs[k], ys[k]);
-    }
-  }
-  g.strokeStyle = 'rgba(97,170,51,.24)';
-  g.stroke();
-  g.beginPath();
-  for (let j = 3; j < layers; j++) {
-    for (let i = j % 2; i < spokes; i += 2) {
-      const a = j * spokes + i,
-        b = (j + 1) * spokes + ((i + 1) % spokes);
-      g.moveTo(xs[a], ys[a]);
-      g.lineTo(xs[b], ys[b]);
-    }
-  }
-  g.strokeStyle = 'rgba(86,157,51,.13)';
-  g.stroke();
 }
-function drawLens(g: Pen, art: BroadcastArt, t: number, x: number, y: number, r: number) {
-  const tile = 384,
-    frame = ((Math.floor(t * 7) % 32) + 32) % 32;
-  g.drawImage(
-    art.lens,
-    (frame % 8) * tile,
-    Math.floor(frame / 8) * tile,
-    tile,
-    tile,
-    x - r,
-    y - r,
-    r * 2,
-    r * 2,
-  );
-}
-function arc(
-  g: Pen,
-  x: number,
-  y: number,
-  r: number,
-  start: number,
-  end: number,
-  width: number,
-  color: string,
-) {
-  g.lineWidth = width;
-  g.strokeStyle = color;
-  g.beginPath();
-  g.arc(x, y, r, start, end);
-  g.stroke();
-}
-const mark = 'M-49 -20H-32L-29 5L-15 -20H1L3 5L17 -20H34L9 24H-7L-9 -2L-23 24H-39Z';
-let stamp: Path2D | undefined;
-function core(
+function transmission(
   g: Pen,
   art: BroadcastArt,
-  x: number,
-  y: number,
+  cx: number,
+  cy: number,
   r: number,
   time: number,
-  menu: number,
+  reveal: number,
   station: number,
-  travel: number,
 ) {
-  const spin = time * 0.07 + travel * 1.4;
-  const halo = g.createRadialGradient(x, y, r * 0.48, x, y, r * 1.31);
-  halo.addColorStop(0, 'rgba(118,255,13,.27)');
-  halo.addColorStop(0.65, 'rgba(64,169,11,.14)');
-  halo.addColorStop(1, 'rgba(14,75,7,0)');
-  g.fillStyle = halo;
-  g.fillRect(x - r * 1.31, y - r * 1.31, r * 2.62, r * 2.62);
-  arc(g, x, y, r * 1.075, 0, tau, r * 0.093, '#041506');
-  for (let i = 0; i < 4; i++) {
-    const a = (i * tau) / 4 + spin;
-    arc(g, x, y, r * 1.072, a, a + 1.29, r * 0.061, i % 2 ? '#193b12' : '#275318');
-    arc(g, x, y, r * 1.104, a + 0.025, a + 0.72, r * 0.005, '#66883a');
-  }
-  for (let i = 0; i < 56; i++) {
-    const a = (i * tau) / 56 - spin * 0.3;
-    arc(
-      g,
-      x,
-      y,
-      r * 1.16,
-      a,
-      a + 0.012,
-      i % 4 === 0 ? r * 0.034 : r * 0.013,
-      i % 4 === 0 ? '#63863c' : '#39552c',
-    );
-  }
-  drawLens(g, art, time, x, y, r);
-  g.save();
-  g.translate(x, y);
-  g.scale(r / 100, r / 100);
-  stamp ??= new Path2D(mark);
-  g.globalAlpha = 1 - menu;
-  g.save();
-  g.translate(2, 2);
-  g.fillStyle = '#c1f54a';
-  g.fill(stamp);
-  g.restore();
-  g.fillStyle = '#245207';
-  g.fill(stamp);
-  g.globalAlpha = 1;
   for (let i = 0; i < stations.length; i++) {
-    const strength = Math.max(0, 1 - Math.abs(station - i)) * menu;
-    if (strength <= 0) continue;
+    const amount = Math.max(0, 1 - Math.abs(station - i)) * reveal;
+    if (amount <= 0.01) continue;
+    const bob = Math.sin(time * 2 + i) * r * 0.008;
+    const height = r * (i === 0 ? 0.99 : 1.13),
+      width = (height * 86) / 88;
+    const x = cx - width * 0.5 - r * 0.025,
+      y = cy + r * 0.41 + bob;
+    const rows = Math.round(88 * ease(0.02, 0.92, amount));
+    if (!rows) continue;
     g.save();
-    g.globalAlpha = strength;
+    g.globalAlpha = amount;
+    const shadow = g.createRadialGradient(cx, y + 2, 1, cx, y + 2, r * 0.63);
+    shadow.addColorStop(0, 'rgba(4,9,10,.80)');
+    shadow.addColorStop(1, 'rgba(4,9,10,0)');
+    g.save();
+    g.translate(cx, y + 2);
+    g.scale(1, 0.135);
+    g.translate(-cx, -y - 2);
+    g.fillStyle = shadow;
+    g.fillRect(cx - r * 0.64, y - r * 0.64, r * 1.28, r * 1.28);
+    g.restore();
     g.imageSmoothingEnabled = false;
-    const bob = Math.sin(time * 2.3 + i) * 1.55;
-    const build = ease(0.18, 0.32, travel) * ease(0.02, 0.88, strength);
-    const spriteHeight = Math.round(88 * build);
-    if (spriteHeight > 0) {
-      const tall = 106 + (i === 0 ? Math.sin(time * 2.4) * 2 : 0);
-      const showHeight = (tall * spriteHeight) / 88;
-      g.drawImage(
-        art.cast,
-        86 * i,
-        88 - spriteHeight,
-        86,
-        spriteHeight,
-        -52,
-        51 + bob - showHeight,
-        104,
-        showHeight,
-      );
+    g.drawImage(
+      art.cast,
+      i * 86,
+      88 - rows,
+      86,
+      rows,
+      x,
+      y - (height * rows) / 88,
+      width,
+      (height * rows) / 88,
+    );
+    if (rows < 88) {
+      g.fillStyle = '#d1ff8e';
+      g.fillRect(x, y - (height * rows) / 88, width, 1.5);
     }
-    if (i === 1) {
-      const k = (time * 0.6) % 1;
-      g.strokeStyle = '#326516';
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.moveTo(-40, 59);
-      g.bezierCurveTo(-12, 68, 22, 52, 40, 58);
-      g.stroke();
-      g.fillStyle = '#d2ff95';
-      g.fillRect(-40 + 80 * k, 57 + 2 * Math.sin(k * tau), 3, 2);
-    }
-    if (i === 2) {
-      g.fillStyle = '#e2f4ae';
-      g.fillRect(23, -50, 30, 13);
-      g.fillRect(25, -38, 4, 4);
-      g.fillStyle = '#1c310e';
-      g.font = 'bold 9px monospace';
-      g.fillText('HEY!', 26, -40);
+    if (i === 2 && rows > 76) {
+      const unit = r / 170;
+      g.save();
+      g.translate(cx + r * 0.13, cy - r * 0.48);
+      g.scale(unit, unit);
+      g.fillStyle = '#efeacf';
+      g.fillRect(0, 0, 50, 21);
+      g.fillRect(4, 20, 6, 5);
+      g.fillStyle = '#241f2b';
+      g.font = 'bold 13px monospace';
+      g.fillText('HEY!', 8, 15);
+      g.restore();
     }
     g.restore();
   }
-  g.restore();
 }
-function railPath(x: number, y: number, w: number, h: number) {
-  const p = new Path2D();
-  p.moveTo(x, y + h * 0.26);
-  p.lineTo(x + 9, y + 6);
-  p.lineTo(x + 31, y + 6);
-  p.lineTo(x + 37, y);
-  p.lineTo(x + w - 11, y);
-  p.lineTo(x + w, y + 10);
-  p.lineTo(x + w, y + h - 8);
-  p.lineTo(x + w - 8, y + h);
-  p.lineTo(x + 22, y + h);
-  p.lineTo(x + 16, y + h - 5);
-  p.lineTo(x + 4, y + h - 5);
-  p.lineTo(x, y + h - 10);
-  p.closePath();
-  return p;
-}
-function controls(
-  g: Pen,
-  l: DashboardLayout,
-  art: BroadcastArt,
-  t: number,
-  station: number,
-  opacity: number,
-) {
-  if (opacity <= 0) return;
-  const { rail, portrait } = l;
-  g.save();
-  g.globalAlpha = opacity;
-  lettering(g, 'BUDDY SETUP', rail.x + 2, rail.y - (portrait ? 28 : 49), portrait ? 11 : 16, '#b6da85');
-  for (let i = 0; i < stations.length; i++) {
-    const y = rail.y + i * rail.pitch,
-      cy = y + rail.h / 2,
-      orbX = rail.x - (portrait ? 32 : 41);
-    const power = 1 - ease(0, 1, Math.abs(station - i));
-    const face = railPath(rail.x, y, rail.w, rail.h);
-    g.lineWidth = 2;
-    g.strokeStyle = '#416d20';
-    g.beginPath();
-    g.moveTo(orbX, cy);
-    g.lineTo(rail.x + 5, cy);
-    g.stroke();
-    const glass = g.createLinearGradient(0, y, 0, y + rail.h);
-    glass.addColorStop(0, 'rgba(57,112,18,.94)');
-    glass.addColorStop(0.17, 'rgba(23,65,13,.87)');
-    glass.addColorStop(1, 'rgba(6,29,10,.9)');
-    g.fillStyle = glass;
-    g.fill(face);
-    g.strokeStyle = '#588928';
-    g.lineWidth = 1.4;
-    g.stroke(face);
-    if (power > 0) {
-      g.save();
-      g.globalAlpha *= power;
-      const active = g.createLinearGradient(0, y, 0, y + rail.h);
-      active.addColorStop(0, '#e0ff80');
-      active.addColorStop(0.12, '#b6ed42');
-      active.addColorStop(0.62, '#91ce24');
-      active.addColorStop(1, '#658f13');
-      g.fillStyle = active;
-      g.fill(face);
-      g.strokeStyle = '#d3f86a';
-      g.stroke(face);
-      g.restore();
-    }
-    drawLens(g, art, t + 1.67 * i, orbX, cy, portrait ? 21 : 26);
-    arc(g, orbX, cy, portrait ? 21 : 26, -1.24, 3.1, 2, power > 0.5 ? '#b6ed54' : '#538b27');
-    const navy = power > 0.5 ? '#183408' : '#b3df72';
-    lettering(g, stations[i].title, rail.x + 18, cy - (portrait ? 6 : 7), portrait ? 10.7 : 14, navy);
-    const ix = rail.x + rail.w - 18;
-    g.strokeStyle = navy;
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(ix - 4, cy - 4);
-    g.lineTo(ix, cy);
-    g.lineTo(ix - 4, cy + 4);
-    g.stroke();
+const titles = [
+  ['MAKE YOUR', 'BUDDY'],
+  ['PASTE THE', 'OBS LINK'],
+  ['GO', 'LIVE'],
+];
+function tuner(g: Pen, l: DashboardLayout, station: number) {
+  const { dial, portrait } = l;
+  const band = g.createLinearGradient(0, dial.y - 4, 0, dial.y + 26);
+  band.addColorStop(0, 'rgba(106,126,118,.18)');
+  band.addColorStop(0.2, 'rgba(39,44,47,.9)');
+  band.addColorStop(0.9, 'rgba(16,17,22,.94)');
+  band.addColorStop(1, 'rgba(93,83,105,.5)');
+  g.fillStyle = band;
+  g.fillRect(dial.x, dial.y, dial.w, 25);
+  g.fillStyle = '#758279';
+  g.fillRect(dial.x, dial.y, dial.w, 1);
+  const count = portrait ? 60 : 120;
+  for (let i = 0; i <= count; i++) {
+    const mx = dial.x + (dial.w * i) / count,
+      h = i % 10 === 0 ? 17 : i % 5 === 0 ? 11 : 5;
+    g.fillStyle = i % 5 === 0 ? '#8da29a' : '#60766b';
+    g.fillRect(mx, dial.y + 1, 1, h);
   }
-  const current = stations[Math.round(station)];
-  g.globalAlpha = opacity * (1 - 0.9 * ease(0.1, 0.5, Math.abs(station - Math.round(station))));
-  g.fillStyle = '#dcead2';
+  const needle = dial.x + (dial.w * (station + 0.5)) / 3;
+  const flare = g.createLinearGradient(needle - 17, 0, needle + 17, 0);
+  flare.addColorStop(0, 'rgba(231,167,104,0)');
+  flare.addColorStop(0.5, 'rgba(242,164,99,.31)');
+  flare.addColorStop(1, 'rgba(231,167,104,0)');
+  g.fillStyle = flare;
+  g.fillRect(needle - 17, dial.y - 5, 34, 32);
+  g.fillStyle = '#ffc789';
+  g.fillRect(needle - 1, dial.y - 7, 2, 35);
+  g.beginPath();
+  g.moveTo(needle - 5, dial.y - 7);
+  g.lineTo(needle + 5, dial.y - 7);
+  g.lineTo(needle, dial.y - 1);
+  g.closePath();
+  g.fill();
+  for (let i = 0; i < 3; i++) {
+    const center = dial.x + (dial.w * (i + 0.5)) / 3;
+    lettering(
+      g,
+      stations[i].channel,
+      center - (portrait ? 22 : 29),
+      dial.y + 37,
+      portrait ? 8.1 : 10.6,
+      Math.round(station) === i ? '#f1ffe1' : '#9ca9a4',
+    );
+  }
+}
+function deck(g: Pen, l: DashboardLayout, station: number, reveal: number) {
+  if (!reveal) return;
+  g.save();
+  g.globalAlpha = reveal;
+  const { portrait, textX, titleY } = l;
+  lettering(g, 'WKEYCLUB', textX, portrait ? 17 : 42, portrait ? 10 : 13, '#c9ef9e');
+  g.fillStyle = '#abbdaf';
+  g.font = (portrait ? '13px' : '15px') + ' Arial, sans-serif';
+  g.textAlign = 'right';
+  g.fillText('Buddy setup', l.width - textX, portrait ? 28 : 54);
+  g.textAlign = 'left';
+  const i = Math.round(station),
+    power = 1 - 0.85 * ease(0.08, 0.5, Math.abs(station - i));
+  g.globalAlpha *= power;
+  const letterH = portrait ? 24 : 29,
+    gap = portrait ? 36 : 44;
+  titles[i].forEach((word, row) =>
+    lettering(g, word, textX, titleY + gap * row, letterH, row ? '#c6ff6c' : '#f2eee2'),
+  );
+  g.fillStyle = '#d5dcd5';
   g.font = (portrait ? '17px' : '18px') + ' Arial, sans-serif';
-  g.textBaseline = 'alphabetic';
-  words(g, current.copy, rail.x, l.detailY, rail.w - 5, portrait ? 22 : 25);
-  g.globalAlpha = opacity;
-  g.fillStyle = '#c6ff6b';
+  words(g, stations[i].copy, textX, l.detailY, l.copyWidth, portrait ? 23 : 26);
+  g.globalAlpha = reveal;
+  g.fillStyle = '#cdfb9b';
   g.font = 'bold ' + (portrait ? 16 : 17) + 'px Arial, sans-serif';
-  g.fillText('Make your buddy', rail.x, l.linkY + 22);
-  const len = g.measureText('Make your buddy').width;
-  g.fillRect(rail.x, l.linkY + 27, len, 1);
+  g.fillText('Make your buddy', textX, l.linkY + 22);
+  g.fillRect(textX, l.linkY + 27, g.measureText('Make your buddy').width, 1);
+  tuner(g, l, station);
   g.restore();
 }
 export function broadcast(
@@ -357,29 +256,18 @@ export function broadcast(
   station: number,
 ) {
   const reveal = ease(0.17, 0.32, travel);
-  const x = w * 0.5 * (1 - reveal) + (l.x + l.orb.x * l.scale) * reveal;
-  const y = h * 0.48 * (1 - reveal) + (l.y + l.orb.y * l.scale) * reveal;
-  const radius = Math.min(w * 0.3, h * 0.365) * (1 - reveal) + l.orb.r * l.scale * reveal;
-  tunnel(g, w, h, x, y, time, travel);
-  core(g, art, x, y, radius, time, reveal, station, travel);
+  const x = w * 0.5 * (1 - reveal) + (l.x + l.display.x * l.scale) * reveal;
+  const y = h * 0.5 * (1 - reveal) + (l.y + l.display.y * l.scale) * reveal;
+  const r = Math.min(w * 0.32, h * 0.43) * (1 - reveal) + l.display.r * l.scale * reveal;
+  raster(g, w, h, x, y, r, time, travel);
+  drawLegend(g, x, y, r, time, station, travel);
+  transmission(g, art, x, y, r, time, reveal, station);
   g.save();
   g.translate(l.x, l.y);
   g.scale(l.scale, l.scale);
-  controls(g, l, art, time, station, ease(0.23, 0.328, travel));
-  if (reveal > 0.02) {
-    g.globalAlpha = reveal;
-    lettering(
-      g,
-      stations[Math.round(station)].channel,
-      l.portrait ? 23 : 36,
-      l.portrait ? 22 : 31,
-      l.portrait ? 12 : 16,
-      '#bee58c',
-    );
-  }
+  deck(g, l, station, ease(0.23, 0.328, travel));
   g.restore();
-  // Fine phosphor lines stay in the signal as the bezel travels past the eye.
-  g.fillStyle = 'rgba(0,17,3,.082)';
-  const gap = Math.max(3, h / 220);
-  for (let yy = 0.5; yy < h; yy += gap) g.fillRect(0, yy, w, Math.min(1.2, gap * 0.3));
+  g.fillStyle = 'rgba(0,8,12,.075)';
+  const gap = Math.max(3, h / 225);
+  for (let yy = 0.5; yy < h; yy += gap) g.fillRect(0, yy, w, Math.min(1.1, gap * 0.29));
 }

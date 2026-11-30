@@ -163,7 +163,7 @@ export function SetupBook() {
     });
   }
   const layout = dashboardLayout(size.w, size.h || 1),
-    { rail } = layout;
+    { dial } = layout;
   function target(x: number, y: number, w: number, h: number) {
     return {
       left: layout.x + x * layout.scale,
@@ -215,7 +215,7 @@ export function SetupBook() {
                     aria-label={step.title + ', ' + step.channel}
                     aria-describedby={'station-copy-' + i}
                     className={s.hit}
-                    style={target(rail.x - 56, rail.y + i * rail.pitch, rail.w + 56, rail.h)}
+                    style={target(dial.x + (i * dial.w) / 3, dial.y - 8, dial.w / 3, dial.h + 8)}
                     onClick={() => tune(i)}
                   >
                     <span id={'station-copy-' + i} className="sr-only">
@@ -223,7 +223,11 @@ export function SetupBook() {
                     </span>
                   </button>
                 ))}
-                <Link className={s.hit} style={target(rail.x - 3, layout.linkY - 6, 165, 48)} href="/buddy">
+                <Link
+                  className={s.hit}
+                  style={target(layout.textX - 3, layout.linkY - 6, 165, 48)}
+                  href="/buddy"
+                >
                   <span className="sr-only">Make your buddy</span>
                 </Link>
               </nav>

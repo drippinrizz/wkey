@@ -32,13 +32,11 @@ export const throughGlass = 0.33;
 export function dashboardLayout(w: number, h: number) {
   const portrait = w / h < 1.08;
   const width = portrait ? 400 : 1000,
-    height = portrait ? 658 : 570;
-  const scale = Math.min(w / width, h / height);
-  const x = (w - width * scale) / 2,
+    height = portrait ? 688 : 570;
+  const scale = Math.min(w / width, h / height),
+    x = (w - width * scale) / 2,
     y = (h - height * scale) / 2;
-  const rail = portrait
-    ? { x: 70, y: 300, w: 306, h: 45, pitch: 51 }
-    : { x: 530, y: 148, w: 408, h: 50, pitch: 66 };
+  const dial = portrait ? { x: 22, y: 603, w: 356, h: 56 } : { x: 54, y: 478, w: 892, h: 60 };
   return {
     portrait,
     scale,
@@ -46,10 +44,13 @@ export function dashboardLayout(w: number, h: number) {
     y,
     width,
     height,
-    rail,
-    orb: portrait ? { x: 194, y: 151, r: 124 } : { x: 260, y: 283, r: 207 },
-    detailY: portrait ? 478 : 376,
-    linkY: portrait ? 604 : 498,
+    dial,
+    display: portrait ? { x: 201, y: 165, r: 152 } : { x: 730, y: 246, r: 225 },
+    textX: portrait ? 25 : 54,
+    titleY: portrait ? 313 : 152,
+    detailY: portrait ? 417 : 282,
+    copyWidth: portrait ? 350 : 373,
+    linkY: portrait ? 536 : 396,
   };
 }
 export type DashboardLayout = ReturnType<typeof dashboardLayout>;
