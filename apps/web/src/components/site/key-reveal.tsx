@@ -1,20 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { DripLines } from '@/components/brand/drip-lines';
 import { EntranceKey } from './entrance-key';
-import { loadClubArt } from './load-club';
+import { loadClubArt, type Portrait } from './load-club';
 import s from './club-room.module.css';
 
 const crew = [
-  { id: 'toast', x: .14, ratio: 240/342, size: 1, name: 'Burnt toast', role: 'At the speaker', line: '“I heard the whole thing. Unfortunately.”' },
-  { id: 'paperbag', x: .39, ratio: 330/319, size: 1.01, name: 'Paper bag', role: 'In the archives', line: '“Yeah, I kept the receipt.”' },
-  { id: 'wireclip', x: .63, ratio: 326/342, size: 1.06, name: 'Paperclip', role: 'On patch duty', line: '“I plugged it back in. Try yelling now.”' },
-  { id: 'gelatinous-slime', x: .88, ratio: 301/293, size: .81, name: 'Gelatinous slime', role: 'Watching chat', line: '“Oh! That one was for me.”' },
+  { id: 'toast', name: 'Burnt toast', first: 'Burnt', last: 'toast', role: 'At the speaker', line: '“I heard the whole thing. Unfortunately.”' },
+  { id: 'paperbag', name: 'Paper bag', first: 'Paper', last: 'bag', role: 'In the archives', line: '“Yeah, I kept the receipt.”' },
+  { id: 'wireclip', name: 'Paperclip', first: 'Paper', last: 'clip', role: 'On patch duty', line: '“I plugged it back in. Try yelling now.”' },
+  { id: 'gelatinous-slime', name: 'Gelatinous slime', first: 'Gelatinous', last: 'slime', role: 'Watching chat', line: '“Oh! That one was for me.”' },
 ];
-const room = '/home/club/room.webp';
-const poses = (id: string) => `/home/club/${id}-poses.webp`;
-const assets = [room, ...crew.map(actor => poses(actor.id))];
 type Mode = 'loading' | 'closed' | 'opening' | 'tour' | 'complete';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,7 +22,10 @@ export function KeyReveal() {
   const [attempt, setAttempt] = useState(0);
   const [stalled, setStalled] = useState(false);
   const key = useRef<HTMLButtonElement>(null);
-  const decoded = useRef<HTMLImageElement[]>([]);
+  const club = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const arrive = useCallback(() => setMode(current => current === 'opening' ? 'tour' : current), []);
+  const decoded = useRef<Portrait[]>([]);
   const pending = useRef<ReturnType<typeof loadClubArt> | null>(null);
   const loading = mode === 'loading';
 
@@ -35,7 +35,8 @@ export function KeyReveal() {
     setStalled(false);
     setProgress(0);
     const watchdog = window.setTimeout(() => setStalled(true), 12000);
-    const job = loadClubArt(assets, setProgress);
+    const format = reduced() || !document.createElement('video').canPlayType('video/mp4') ? 'webp' : 'mp4';
+    const job = loadClubArt(crew.map(actor => `/home/club/${actor.id}-portrait.${format}`), setProgress);
     pending.current = job;
     job.ready.then(images => {
       if (!active) return;
@@ -57,13 +58,12 @@ export function KeyReveal() {
 
   // One timer per shot. Switching tabs pauses the tour on the current character.
   useEffect(() => {
-    if (mode !== 'opening' && mode !== 'tour') return;
-    let remaining = mode === 'opening' ? (reduced() ? 100 : 1500) : 2850;
+    if (mode !== 'tour') return;
+    let remaining = 2880;
     let start = 0;
     let timer = 0;
     const next = () => {
-      if (mode === 'opening') setMode('tour');
-      else if (who < crew.length - 1) setWho(who + 1);
+      if (who < crew.length - 1) setWho(who + 1);
       else setMode('complete');
     };
     const resume = () => {
@@ -81,6 +81,27 @@ export function KeyReveal() {
     resume();
     document.addEventListener('visibilitychange', visibility);
     return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', visibility); };
+  }, [mode, who]);
+
+  useLayoutEffect(() => {
+    const holder = screen.current, portrait = decoded.current[who];
+    if (!holder || !portrait) return;
+    holder.replaceChildren(portrait);
+    if (!(portrait instanceof HTMLVideoElement)) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (mode === 'closed' || mode === 'tour') portrait.currentTime = 0;
+    const sync = () => {
+      if (document.hidden || mode !== 'tour' || motion.matches) portrait.pause();
+      else { portrait.playbackRate = 1.25; void portrait.play().catch(() => {}); }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', sync);
+    return () => {
+      portrait.pause();
+      document.removeEventListener('visibilitychange', sync);
+      motion.removeEventListener('change', sync);
+    };
   }, [mode, who]);
 
   useEffect(() => {
@@ -115,35 +136,25 @@ export function KeyReveal() {
   }
 
   const actor = crew[who];
-  const inside = mode === 'tour' || mode === 'complete';
   return (
-    <section id="inside-the-w" className={s.track} data-mode={mode} data-side={who % 2 ? 'right' : 'left'} aria-label="WKeyClub entrance">
+    <section id="inside-the-w" className={s.track} data-mode={mode} data-buddy={actor.id} aria-label="WKeyClub entrance">
       <div className={s.stage}>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
         <div className={s.field} style={{ '--drawn': `${progress * 1.6}px`, '--gap': `${(100 - progress) * 1.6}px` } as CSSProperties}><DripLines tone="acid" className={s.drip} /></div>
         {!loading && decoded.current.length > 0 && (
-          <div className={s.club} aria-hidden="true" style={{ '--station': inside ? actor.x : .5 } as CSSProperties}>
-            <div className={s.roomPan}>
-              <div className={s.wall} style={{ backgroundImage: `url(${decoded.current[0].src})` }} />
-              {crew.map((buddy, i) => (
-                <div className={s.puppet} key={buddy.id} data-acting={mode === 'tour' && who === i}
-                  style={{ left: `${buddy.x * 100}%`, '--size': buddy.size, aspectRatio: buddy.ratio } as CSSProperties}>
-                  <span className={s.poses} style={{ backgroundImage: `url(${decoded.current[i + 1].src})` }} />
-                </div>
-              ))}
-            </div>
+          <div ref={club} className={s.club} aria-hidden="true">
+            <div ref={screen} key={actor.id} className={s.portrait} />
           </div>
         )}
         {(mode === 'closed' || mode === 'opening') && (
           <div className={s.entrance}>
-            <span className={s.switch} aria-hidden="true"><i /><b /></span>
             <button ref={key} className={s.keyButton} onClick={() => setMode('opening')} disabled={mode !== 'closed'}
-              aria-label="Enter WKeyClub by pressing the W key"><EntranceKey spinning={mode === 'closed'} /></button>
+              aria-label="Enter WKeyClub by pressing the W key"><EntranceKey opening={mode === 'opening'} room={club} onEntered={arrive} /></button>
           </div>
         )}
         {(mode === 'opening' || mode === 'tour') && <button className={s.skip} onClick={() => setMode('complete')}>Skip intro <span aria-hidden>→</span></button>}
-        {mode === 'tour' && <div key={actor.id} className={s.caption} data-side={who % 2 ? 'left' : 'right'} aria-live="polite">
-          <p>{actor.role}</p><h2>{actor.name}</h2><blockquote>{actor.line}</blockquote>
+        {mode === 'tour' && <div key={actor.id} className={s.caption} aria-live="polite">
+          <p>{actor.role}</p><h2 aria-label={actor.name}><span>{actor.first}</span>{actor.id !== 'wireclip' && ' '}<em>{actor.last}</em></h2><blockquote>{actor.line}</blockquote>
         </div>}
         {mode === 'complete' && <div className={s.after}><button onClick={replay}>Replay the intro</button><a href="#product">Meet your co-host ↓</a></div>}
         {loading && <div className={s.sr} role="progressbar" aria-label="Loading the club" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} />}
