@@ -61,8 +61,7 @@ export function KeyReveal() {
           return;
         } catch (error) { if (!active) return; console.warn('Clubhouse using fallback artwork',error); }
       }
-      const format = reduced() || !document.createElement('video').canPlayType('video/mp4') ? 'webp' : 'mp4';
-      job = loadClubArt(crew.map(actor => `/home/club/${actor.id}-portrait.${format}`), setProgress);
+      job = loadClubArt(crew.map(actor => actor.id), !reduced(), setProgress);
       pending.current = job;
       const images = await job.ready;
       if(active){decoded.current=images;setMediaVersion(v=>v+1);}
@@ -120,21 +119,27 @@ export function KeyReveal() {
   useLayoutEffect(() => {
     const holder = screen.current, portrait = decoded.current[who];
     if (!holder || !portrait) return;
-    holder.replaceChildren(portrait);
-    if (!(portrait instanceof HTMLVideoElement)) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (mode === 'closed' || mode === 'tour') portrait.currentTime = 0;
-    const sync = () => {
-      if (document.hidden || mode !== 'tour' || motion.matches) portrait.pause();
-      else { portrait.playbackRate = 1.25; void portrait.play().catch(() => {}); }
+    let url: string | undefined;
+    const show = () => {
+      if (url) { URL.revokeObjectURL(url); url = undefined; }
+      holder.replaceChildren(portrait.still);
+      if (mode !== 'tour' || motion.matches || !portrait.animation || document.hidden) return;
+      const image = new Image();
+      image.alt = '';
+      const source = URL.createObjectURL(portrait.animation);
+      url = source;
+      image.onload = () => { if (url === source) holder.replaceChildren(image); };
+      image.src = source;
     };
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    motion.addEventListener('change', sync);
+    show();
+    document.addEventListener('visibilitychange', show);
+    motion.addEventListener('change', show);
     return () => {
-      portrait.pause();
-      document.removeEventListener('visibilitychange', sync);
-      motion.removeEventListener('change', sync);
+      if (url) URL.revokeObjectURL(url);
+      url = undefined;
+      document.removeEventListener('visibilitychange', show);
+      motion.removeEventListener('change', show);
     };
   }, [mode, who, mediaVersion]);
 
@@ -181,6 +186,7 @@ export function KeyReveal() {
           role={mode==='complete' && live?'img':undefined}
           aria-hidden={mode!=='complete' || !live}
           aria-label={mode==='complete' && live?'Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.':undefined}>
+          {(mode==='opening' || mode==='tour') && <div className={s.introMark}><DripLines tone="intro" /></div>}
           <div className={mode==='complete'?s.groupFrame:s.portrait}>
             <canvas ref={canvas} className={s.castCanvas} hidden={!live} />
             {!live && mode!=='complete' && <div key={actor.id} ref={screen} className={s.fallbackFrame} />}
@@ -192,7 +198,7 @@ export function KeyReveal() {
               aria-label="Enter WKeyClub by pressing the W key"><EntranceKey opening={mode === 'opening'} room={club} onEntered={arrive} /></button>
           </div>
         )}
-        {(mode === 'opening' || mode === 'tour') && <button className={s.skip} onClick={() => setMode('complete')}>Skip intro <span aria-hidden>→</span></button>}
+        {(mode === 'opening' || mode === 'tour') && <button type="button" className={s.skip} onClick={() => setMode('complete')}>Skip intro</button>}
         {mode === 'tour' && <div key={actor.id} className={s.caption} aria-live="polite">
           <p>{actor.role}</p><h2 aria-label={actor.name}><span>{actor.first}</span>{actor.id !== 'wireclip' && ' '}<em>{actor.last}</em></h2><blockquote>{actor.line}</blockquote>
         </div>}

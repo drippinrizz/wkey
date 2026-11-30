@@ -6,13 +6,15 @@ import { CENTERLINE, LINE, rows, VB_W, VB_H } from './drip-geometry';
  * The brand's W drip: one bold meandering ribbon masked out of a field of topographic contour lines
  * that flow continuously downward (wkey-hero-flow in globals.css). Purely decorative.
  *
- * Two tones, each the inverse of the other:
+ * The hero and tour share the same outline and line motion:
  *  - acid: on the acid homepage hero, a slightly darker green body with darker green lines.
  *  - dark: on the near-black inverse pages, a barely lifted body with dark gray lines.
+ *  - intro: the character's title card sets both colors.
  */
 const TONES = {
   acid: { body: '#9ed022', bodyOpacity: 0.3, line: '#5f7d3f', lineOpacity: 0.5 },
   dark: { body: '#ffffff', bodyOpacity: 0.018, line: '#2c2c30', lineOpacity: 0.9 },
+  intro: { body: 'var(--mark-body)', bodyOpacity: 1, line: 'var(--mark-line)', lineOpacity: .75 },
 } as const;
 
 export function DripLines({ tone, className }: { tone: keyof typeof TONES; className?: string }) {

@@ -42,11 +42,12 @@ async function puppet(index: number, progress: (fraction:number)=>void) {
   return {pivot, mixer, height, idle:action('idle'), reaction:action(spec.reaction)};
 }
 
-// All props, shadows and sets are in the six still photographs. Only the four
-// skeletons are drawn. The same puppets keep their place in memory through replay.
+// The intro canvas is transparent over the hero mark. The lineup uses its
+// two room plates and the same four puppets through replay.
 export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:number)=>void, signal:AbortSignal) {
   signal.throwIfAborted();
-  const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
+  const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+  renderer.setClearColor(0,0);
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,5/3,.03,40);
   const studio=new RoomEnvironment(), generator=new T.PMREMGenerator(renderer);
@@ -62,8 +63,8 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const textures:T.Texture[]=[];
   const cast:Awaited<ReturnType<typeof puppet>>[]=[];
-  const fractions=Array<number>(10).fill(0);
-  const report=(i:number,f:number)=>{fractions[i]=f;if(!dead)progress(Math.floor(fractions.reduce((a,b)=>a+b,0)*9.3));};
+  const fractions=Array<number>(actors.length+2).fill(0);
+  const report=(i:number,f:number)=>{fractions[i]=f;if(!dead)progress(Math.floor(fractions.reduce((a,b)=>a+b,0)*93/fractions.length));};
   const release=(root:T.Object3D)=>{
     const owned=new Set<{dispose():void}>();
     root.traverse(node=>{
@@ -125,10 +126,10 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     if(!dead && !document.hidden && onscreen && mode!=='waiting')raf=requestAnimationFrame(frame);
   }
   function layout(){
-    if(dead || cast.length!==4 || textures.length!==6)return;
+    if(dead || cast.length!==4 || textures.length!==2)return;
     const group=mode==='room', tall=group && narrow.matches;
-    const background=textures[group?(tall?5:4):who];
-    const ratio=background.image.width/background.image.height;
+    const background=textures[tall?1:0];
+    const ratio=group?background.image.width/background.image.height:5/3;
     const rect=canvas.getBoundingClientRect();
     if(rect.width<1 || rect.height<1)return;
     const coverWidth=Math.max(rect.width,rect.height*ratio), coverHeight=coverWidth/ratio;
@@ -153,7 +154,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       camera.fov=31;camera.position.set((.65+.42-beat*.56)*dir,1.31+.18*(1-beat),4.95-.43*beat);
       camera.lookAt(-.58,.94,-.02);
     }
-    camera.updateProjectionMatrix();scene.background=background;
+    camera.updateProjectionMatrix();scene.background=group?background:null;
   }
   function setShot(next:Shot,index:number,hold:boolean){
     if(dead)return;
@@ -179,7 +180,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
         const c=await puppet(i,f=>report(i,f));
         if(dead){release(c.pivot);return;}cast[i]=c;scene.add(c.pivot);
       }),
-      ...[...actors.map(a=>a.id),'wide','tall'].map(async(id,i)=>{
+      ...['wide','tall'].map(async(id,i)=>{
         const tex=await loader.loadAsync('/home/club/'+id+'-set.webp');
         if(dead){tex.dispose();return;}tex.colorSpace=T.SRGBColorSpace;textures[i]=tex;report(4+i,1);
       }),
