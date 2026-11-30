@@ -31,8 +31,41 @@ export async function switchScene(canvas) {
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 30);
   camera.position.set(1.5, 2.6, 5.8);
   camera.lookAt(0, 0, 0);
-  const world = new T.Group();
+  const { world, cap, shell, stem, coil, base, board } = await buildSwitch();
   scene.add(world);
+  const ease = (a, b, t) => {
+    const v = Math.max(0, Math.min(1, (t - a) / (b - a)));
+    return v * v * (3 - 2 * v);
+  };
+  return function draw(t) {
+    const pop = ease(0.08, 0.5, t),
+      fan = ease(0.48, 1, t);
+    const press = 0.085 * Math.sin(Math.PI * ease(0, 0.17, t));
+    world.rotation.set(0.12 - 0.08 * pop, -0.57 + 0.5 * pop - 0.2 * fan, -0.08 + 0.04 * pop);
+    cap.position.set(-0.05 * pop - 1.1 * fan, 0.15 - press + 0.69 * pop + 0.2 * fan, -0.1 * fan);
+    cap.rotation.set(0.19 + 0.16 * pop + 0.05 * fan, -0.29 * pop - 0.48 * fan, -0.12 * pop + 0.28 * fan);
+    shell.position.set(0.04 * pop + 0.93 * fan, -0.17 + 0.53 * pop + 0.38 * fan, 0);
+    shell.rotation.set(0.09 * pop, 0.24 * pop + 0.3 * fan, 0.26 * fan);
+    stem.position.set(-0.01 * pop - 0.98 * fan, -0.13 + 0.25 * pop - 0.33 * fan, 0.01);
+    stem.rotation.set(0.13 * fan, -0.26 * pop, 0.49 * fan);
+    coil.position.set(0.99 * fan, -0.23 + 0.02 * pop - 0.16 * fan, 0);
+    coil.scale.y = 0.48 + 0.72 * pop + 0.32 * fan;
+    coil.rotation.set(0.15 * pop, 0.34 * pop, -0.79 * fan);
+    base.position.set(0, -0.33 - 0.15 * pop - 0.25 * fan, 0);
+    base.rotation.y = -0.18 * fan;
+    board.position.set(0.04 * pop + 0.21 * fan, -0.45 - 0.39 * pop - 0.24 * fan, 0);
+    board.rotation.y = 0.24 * pop + 0.14 * fan;
+    const half = 0.86 + 0.57 * pop + 0.4 * fan;
+    camera.left = camera.bottom = -half;
+    camera.right = camera.top = half;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  };
+}
+
+export async function buildSwitch(capMaterial) {
+  const world = new T.Group();
+
   const material = (c, metalness = 0, roughness = 0.45) =>
     new T.MeshStandardMaterial({ color: c, metalness, roughness });
   const graphite = material(0x292d28, 0.42, 0.27),
@@ -93,7 +126,7 @@ export async function switchScene(canvas) {
     parent.add(mesh);
   }
   const cap = group();
-  cap.add(new T.Mesh(keycapGeometry(T), await keycapMaterial(T)));
+  cap.add(new T.Mesh(keycapGeometry(T), capMaterial ?? (await keycapMaterial(T))));
   const shell = group();
   ring(shell, clear, 0.82, 0.79, 0.09, 0.115, 0);
   ring(shell, lip, 0.83, 0.8, 0.016, 0.035, -0.006);
@@ -142,32 +175,5 @@ export async function switchScene(canvas) {
     box(board, gold, x + 0.055, 0.025, z - 0.06, 0.119, 0.003, 0.009, 0.001);
     box(board, graphite, 0.28, 0.04, -0.2 + i * 0.065, 0.068, 0.024, 0.033, 0.004);
   }
-  const ease = (a, b, t) => {
-    const v = Math.max(0, Math.min(1, (t - a) / (b - a)));
-    return v * v * (3 - 2 * v);
-  };
-  return function draw(t) {
-    const pop = ease(0.08, 0.5, t),
-      fan = ease(0.48, 1, t);
-    const press = 0.085 * Math.sin(Math.PI * ease(0, 0.17, t));
-    world.rotation.set(0.12 - 0.08 * pop, -0.57 + 0.5 * pop - 0.2 * fan, -0.08 + 0.04 * pop);
-    cap.position.set(-0.05 * pop - 1.1 * fan, 0.15 - press + 0.69 * pop + 0.2 * fan, -0.1 * fan);
-    cap.rotation.set(0.19 + 0.16 * pop + 0.05 * fan, -0.29 * pop - 0.48 * fan, -0.12 * pop + 0.28 * fan);
-    shell.position.set(0.04 * pop + 0.93 * fan, -0.17 + 0.53 * pop + 0.38 * fan, 0);
-    shell.rotation.set(0.09 * pop, 0.24 * pop + 0.3 * fan, 0.26 * fan);
-    stem.position.set(-0.01 * pop - 0.98 * fan, -0.13 + 0.25 * pop - 0.33 * fan, 0.01);
-    stem.rotation.set(0.13 * fan, -0.26 * pop, 0.49 * fan);
-    coil.position.set(0.99 * fan, -0.23 + 0.02 * pop - 0.16 * fan, 0);
-    coil.scale.y = 0.48 + 0.72 * pop + 0.32 * fan;
-    coil.rotation.set(0.15 * pop, 0.34 * pop, -0.79 * fan);
-    base.position.set(0, -0.33 - 0.15 * pop - 0.25 * fan, 0);
-    base.rotation.y = -0.18 * fan;
-    board.position.set(0.04 * pop + 0.21 * fan, -0.45 - 0.39 * pop - 0.24 * fan, 0);
-    board.rotation.y = 0.24 * pop + 0.14 * fan;
-    const half = 0.86 + 0.57 * pop + 0.4 * fan;
-    camera.left = camera.bottom = -half;
-    camera.right = camera.top = half;
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-  };
+  return { world, cap, shell, stem, coil, base, board };
 }

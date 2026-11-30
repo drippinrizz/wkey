@@ -5,7 +5,6 @@
   font-display: swap;
 }
 
-.track,
 .setup,
 .pricing,
 .merch {
@@ -16,58 +15,6 @@
   --green: #c6ff3d;
   isolation: isolate;
 }
-.track {
-  position: relative;
-  scroll-margin-top: 64px;
-  height: 340vh;
-  height: 340svh;
-  color: var(--bone);
-  background: #171814 url('/home/ink.webp') center/cover;
-}
-.pin {
-  position: sticky;
-  top: 64px;
-  height: calc(100vh - 64px);
-  height: calc(100svh - 64px);
-  min-height: 420px;
-  overflow: clip;
-  background: #171814 url('/home/ink.webp') center/cover;
-}
-.sceneShell {
-  width: min(100%, 1600px);
-  height: 100%;
-  margin: auto;
-  padding: clamp(18px, 3.5vh, 36px) var(--pad) clamp(16px, 3.4vh, 36px);
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-.sceneTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #f3f1ea48;
-  padding-bottom: 12px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.sceneTop a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.sceneBody {
-  position: relative;
-  display: grid;
-  grid-template-columns: 0.87fr 1.13fr;
-  min-height: 0;
-  align-items: center;
-}
-.storyCopy {
-  z-index: 1;
-  padding: 24px 0;
-  max-width: 580px;
-  animation: printIn 0.23s ease-out both;
-}
-.storyCopy h2,
 .headline {
   font-family: var(--display);
   font-weight: 900;
@@ -77,151 +24,12 @@
   word-spacing: 0.07em;
   text-wrap: balance;
 }
-.storyCopy h2 {
-  font-size: clamp(74px, min(9.5vw, 17vh), 153px);
-  max-width: 6ch;
-}
-.sceneDesc,
-.storyCopy blockquote,
 .priceText > p {
   font-size: clamp(17px, 1.45vw, 23px);
   font-weight: 500;
   line-height: 1.33;
   letter-spacing: -0.022em;
   max-width: 32ch;
-}
-.sceneDesc {
-  margin-top: clamp(18px, 3vh, 34px);
-}
-.chatAsk {
-  margin-top: 22px;
-  color: #bfbfb2;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.chatAsk b {
-  display: block;
-  color: var(--bone);
-  font-weight: 600;
-}
-.storyCopy blockquote {
-  margin: 12px 0 0;
-  font-weight: 600;
-}
-.voice {
-  font-size: 13px;
-  color: var(--green);
-  margin-top: 10px;
-}
-.lightLink {
-  display: inline-block;
-  color: var(--green);
-  font-weight: 700;
-  margin-top: 18px;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.stage {
-  position: relative;
-  justify-self: center;
-  width: min(119%, calc(100vh - 235px));
-  width: min(119%, calc(100svh - 235px));
-  max-width: 820px;
-  aspect-ratio: 1;
-  isolation: isolate;
-}
-.disc {
-  position: absolute;
-  inset: 12% 9% 9%;
-  transform: rotate(calc(-18deg + 29deg * var(--reveal, 0))) scaleX(0.94);
-  border-radius: 50%;
-  background: #bcf544 url('/home/acid.webp') center/cover;
-  box-shadow: 0 7px 0 #08090555;
-}
-.disc::after {
-  content: '';
-  position: absolute;
-  inset: -3% 2%;
-  border: 1px solid #e3ebce70;
-  border-radius: 50%;
-  transform: rotate(8deg);
-}
-.motion,
-.poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.motion canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-}
-.timeline {
-  position: relative;
-  z-index: 2;
-}
-.timeline input {
-  display: block;
-  cursor: ew-resize;
-  appearance: none;
-  width: 100%;
-  height: 24px;
-  background: transparent;
-  margin: 0;
-  color: var(--green);
-}
-.timeline input::-webkit-slider-runnable-track {
-  height: 3px;
-  background: linear-gradient(to right, var(--green) calc(var(--reveal, 0) * 100%), #75796a 0);
-}
-.timeline input::-webkit-slider-thumb {
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border: 2px solid var(--black);
-  border-radius: 50%;
-  background: var(--green);
-  margin-top: -6px;
-  box-shadow: 0 0 0 1px var(--green);
-}
-.timeline input::-moz-range-track {
-  height: 3px;
-  background: #75796a;
-}
-.timeline input::-moz-range-progress {
-  height: 3px;
-  background: var(--green);
-}
-.timeline input::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  background: var(--green);
-  border: 2px solid var(--black);
-  border-radius: 50%;
-}
-.stops {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-}
-.stops button {
-  cursor: pointer;
-  min-height: 36px;
-  padding: 3px 5px;
-  color: #bdbeb2;
-  font-size: 14px;
-  font-weight: 600;
-}
-.stops button[aria-pressed='true'] {
-  color: var(--green);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.stops button:hover {
-  color: white;
 }
 .setup,
 .pricing {
@@ -523,77 +331,7 @@
   outline: 3px solid #353d1b;
   outline-offset: 4px;
 }
-@keyframes printIn {
-  from {
-    opacity: 0.25;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @media (max-width: 740px) {
-  .track {
-    height: 295svh;
-  }
-  .sceneShell {
-    padding: 12px 17px 10px;
-  }
-  .sceneTop {
-    font-size: 12px;
-    padding-bottom: 8px;
-  }
-  .sceneBody {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-  }
-  .storyCopy {
-    width: 100%;
-    max-width: none;
-    min-height: clamp(147px, 19svh, 172px);
-    padding: 12px 0 0;
-  }
-  .storyCopy h2 {
-    font-size: clamp(50px, 13.7vw, 81px);
-    max-width: none;
-    line-height: 0.88;
-  }
-  .sceneDesc,
-  .storyCopy blockquote {
-    font-size: 16px;
-    line-height: 1.22;
-    max-width: 41ch;
-    margin-top: 9px;
-  }
-  .chatAsk {
-    margin-top: 9px;
-    font-size: 12px;
-  }
-  .chatAsk b {
-    display: inline;
-  }
-  .voice,
-  .lightLink {
-    font-size: 12px;
-    margin-top: 5px;
-  }
-  .stage {
-    width: min(100%, calc(100svh - 345px));
-    min-width: 165px;
-    max-width: 420px;
-    flex: 0 1 auto;
-  }
-  .stops {
-    gap: 1px;
-  }
-  .stops button {
-    font-size: clamp(10px, 2.75vw, 14px);
-    padding: 2px;
-    min-height: 32px;
-  }
   .spread,
   .priceSpread {
     grid-template-columns: 1fr;
@@ -627,38 +365,10 @@
   }
 }
 @media (max-height: 540px), (prefers-reduced-motion: reduce) {
-  .track {
-    height: auto;
-  }
-  .pin {
-    position: relative;
-    top: 0;
-    height: auto;
-    min-height: 0;
-  }
-  .sceneShell {
-    padding-top: 22px;
-    padding-bottom: 22px;
-  }
-  .sceneBody {
-    min-height: 300px;
-  }
-  .stage {
-    width: min(100%, 530px);
-  }
-  .storyCopy,
   .photoWindow img,
   .button,
   .lightButton {
     transition: none;
     animation: none;
-  }
-}
-@media (max-width: 740px) and (prefers-reduced-motion: reduce), (max-width: 740px) and (max-height: 540px) {
-  .stage {
-    width: min(74%, 310px);
-  }
-  .storyCopy {
-    min-height: 113px;
   }
 }
