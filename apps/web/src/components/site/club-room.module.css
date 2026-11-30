@@ -157,13 +157,14 @@
 .introMark {
   position: absolute; inset: -6%; pointer-events: none;
   transform-origin: 58% 57%;
-  opacity: 0; transition: opacity 800ms ease;
   animation: markApproach 15s ease-in-out both;
 }
-.track[data-mode='tour']:not([data-palette='product']) .introMark { opacity: 1; }
-.track[data-palette='product'] .introMark { transition-duration: 480ms; }
 .introMark g[mask] > rect { transition: fill 1120ms ease-in-out; }
-.introMark :global(.wkey-hero-flow) { transition: stroke 1120ms ease-in-out; }
+.introMark :global(.wkey-hero-flow) { transition: stroke 1120ms ease-in-out, opacity 800ms ease; }
+/* Fade the ink of the mark over its own opaque fill so the bloom cannot bleed through. */
+.track[data-mode='opening'] .introMark g[mask] > rect { fill: #111110; }
+.track[data-palette='product'] .introMark g[mask] > rect { fill: var(--acid); transition-duration: 480ms; }
+.track:is([data-mode='opening'], [data-palette='product']) .introMark :global(.wkey-hero-flow) { opacity: 0; }
 @keyframes markApproach { from { transform: scale(1); } to { transform: scale(1.14); } }
 .portrait, .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait { overflow: hidden; }

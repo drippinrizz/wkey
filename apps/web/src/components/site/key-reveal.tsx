@@ -201,11 +201,14 @@ export function KeyReveal() {
           role={mode==='complete' && live?'img':undefined}
           aria-hidden={mode!=='complete' || !live}
           aria-label={mode==='complete' && live?'Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.':undefined}>
-          {(mode==='opening' || mode==='tour') && <div aria-hidden="true" className={s.introBackdrop}>
-            {mode==='tour' && leaving && <InkBloom key={'paint-' + who} index={who + 1} paint={transitionInk[who]} />}
-            <div className={s.introMark}><DripLines tone="intro" /></div>
-            {mode==='tour' && !leaving && <InkBloom key={actor.id} index={who} />}
-          </div>}
+          {(mode==='opening' || mode==='tour') && <>
+            <div aria-hidden="true" className={s.introBackdrop}>
+              {mode==='tour' && (leaving
+                ? <InkBloom key={'paint-' + who} index={who + 1} paint={transitionInk[who]} />
+                : <InkBloom key={actor.id} index={who} />)}
+            </div>
+            <div aria-hidden="true" className={s.introMark}><DripLines tone="intro" /></div>
+          </>}
           <div className={mode==='complete'?s.groupFrame:s.portrait}>
             <canvas ref={canvas} className={s.castCanvas} hidden={!live} />
             {!live && mode!=='complete' && <div key={actor.id} ref={screen} className={s.fallbackFrame} />}

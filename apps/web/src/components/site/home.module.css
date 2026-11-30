@@ -145,14 +145,15 @@
   width: 94%;
   height: 94%;
   object-fit: contain;
-  opacity: 0;
-  transition: opacity 320ms ease-in-out;
+  visibility: hidden;
 }
+.setupWindow, .setupBelt { position: absolute; inset: 0; }
+.setupWindow { overflow: hidden; }
 .setupCutout { position: absolute; inset: 0; width: 100%; height: 100%; }
 .setupScene[data-playing='false'] .setupCutout :global(.wkey-hero-flow) { animation-play-state: paused; }
-.setupScene img[data-current='true'] { opacity: 1; }
+.setupScene img[data-current='true'], .setupScene img[data-outgoing='true'] { visibility: visible; }
+.setupScene img[data-outgoing='true'] { left: 103%; }
 .setupPlayback { font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .setupScene img { transition: none; } }
 .pricing {
   background: #c6ff3d url('/home/acid.webp') center/cover;
 }

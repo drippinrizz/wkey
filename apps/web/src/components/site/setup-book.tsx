@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { DripLines } from '@/components/brand/drip-lines';
 import s from './home.module.css';
@@ -33,6 +33,9 @@ export function SetupBook() {
   const [paused, setPaused] = useState(false);
   const [reading, setReading] = useState(false);
   const section = useRef<HTMLElement>(null);
+  const clipId = useId();
+  const belt = useRef<HTMLDivElement>(null);
+  const [slide, setSlide] = useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
 
   useEffect(() => {
     const el = section.current;
@@ -59,6 +62,26 @@ export function SetupBook() {
   }, []);
 
   const play = visible && !quiet && !paused;
+  useLayoutEffect(() => {
+    if (!visible || quiet) {
+      if (slide.current !== index || slide.previous !== null) setSlide({ current: index, previous: null });
+    } else if (slide.previous === null && slide.current !== index) {
+      setSlide({ current: index, previous: slide.current });
+    }
+  }, [index, slide, quiet, visible]);
+
+  useLayoutEffect(() => {
+    if (slide.previous === null || !visible || quiet || !belt.current) return;
+    // Both frames ride the same translation, including the last-to-first wrap.
+    // If another step is picked mid-swipe, the latest selection follows this one.
+    const swipe = belt.current.animate(
+      [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }],
+      { duration: 680, easing: 'cubic-bezier(.42,0,.2,1)' },
+    );
+    swipe.onfinish = () => setSlide({ current: slide.current, previous: null });
+    return () => { swipe.onfinish = null; swipe.cancel(); };
+  }, [slide, quiet, visible]);
+
   useEffect(() => {
     if (!play || reading) return;
     const timer = window.setTimeout(() => setIndex(i => (i + 1) % steps.length), 5600);
@@ -90,13 +113,17 @@ export function SetupBook() {
         </div>
         <div id="setup-stage" className={s.setupStage}>
           <div className={s.setupScene} data-playing={play}>
-            <DripLines tone="puddle" className={s.setupCutout} />
-            {steps.map((step, i) => (
-              <img key={step.file} data-current={index === i} aria-hidden={index !== i}
-                src={'/home/' + step.file + (index === i && play ? '-loop.webp' : '.webp')}
-                width="720" height="480" loading="lazy" alt={step.alt}
-                onError={e => { if (e.currentTarget.src.endsWith('-loop.webp')) e.currentTarget.src = '/home/' + step.file + '.webp'; }} />
-            ))}
+            <DripLines tone="puddle" className={s.setupCutout} puddleClipId={clipId} />
+            <div className={s.setupWindow} style={{ clipPath: `url(#${clipId})` }}>
+              <div ref={belt} className={s.setupBelt}>
+                {steps.map((step, i) => (
+                  <img key={step.file} data-current={slide.current === i} data-outgoing={slide.previous === i} aria-hidden={slide.current !== i}
+                    src={'/home/' + step.file + ((slide.current === i || slide.previous === i) && play ? '-loop.webp' : '.webp')}
+                    width="720" height="480" loading="lazy" alt={step.alt}
+                    onError={e => { if (e.currentTarget.src.endsWith('-loop.webp')) e.currentTarget.src = '/home/' + step.file + '.webp'; }} />
+                ))}
+              </div>
+            </div>
           </div>
           {!quiet && <button type="button" className={s.setupPlayback} aria-label={paused ? 'Play setup carousel' : 'Pause setup carousel'}
             onClick={() => setPaused(p => !p)}>{paused ? 'Play' : 'Pause'}</button>}
