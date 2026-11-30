@@ -10,9 +10,9 @@ const cast = [
   { id: 'wireclip', height: 1.91, yaw: .14, phase: .32 },
   { id: 'gelatinous-slime', height: 1.39, yaw: -.16, phase: .74 },
 ];
-function furnish(scene, portrait) {
+function furnish(scene) {
   const paint = color => new T.MeshBasicMaterial({color, toneMapped:false});
-  const wall=paint('#baf136'), floor=paint('#bff638'), step=paint('#b5eb32');
+  const wall=paint('#baf136'), floor=paint('#bff638');
   function box(material, x, y, z, width, height, depth) {
     const mesh=new T.Mesh(new T.BoxGeometry(width,height,depth),material);
     mesh.position.set(x,y,z);
@@ -20,25 +20,21 @@ function furnish(scene, portrait) {
   }
   box(wall,0,3,-3.3,34,10,.1);
   box(floor,0,.1,-.1,34,.2,16);
-  if(portrait){
-    box(step,0,.88,-2.28,34,1.37,3.92);
-    box(floor,0,1.563,-2.28,34,.014,3.92);
-  }
 
   // A shallow ceiling batten and two diffusers pick up just enough light
   // to read from below. The room's paint stays the site green.
   const housing=paint('#a9d734'), diffuser=paint('#ecffbf');
   for(const side of [-1,1]){
-    const x=side*(portrait?1.57:2.63), y=portrait?4.05:2.75, z=-1.92;
-    const width=portrait?1.16:1.48;
+    const x=side*2.63, y=2.75, z=-1.92;
+    const width=1.48;
     box(housing,x,y,z,width,.052,.38);
     for(const offset of [-.115,.115])box(diffuser,x,y-.034,z+offset,width-.09,.025,.076);
   }
 }
 
 export async function groupPortrait(canvas, portrait, empty = false) {
-  const shot=portrait?lineupFraming.tall:lineupFraming.wide;
-  const {width:w,height:h}=shot;
+  const shot=lineupFraming;
+  const w=portrait?shot.mobileWidth:shot.width, h=shot.height;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
   renderer.setSize(w,h,false);
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -47,7 +43,7 @@ export async function groupPortrait(canvas, portrait, empty = false) {
   scene.environment=generator.fromScene(studio,.045).texture; scene.environmentIntensity=.56;
   generator.dispose();studio.dispose();
   scene.background=new T.Color('#baf136');
-  furnish(scene,portrait);
+  furnish(scene);
   scene.add(new T.HemisphereLight('#f5efcd','#465c48',1.1));
   const key=new T.DirectionalLight('#ffe4bb',2.65);
   key.position.set(-3.5,6,4.8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);

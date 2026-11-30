@@ -71,7 +71,22 @@
 .castCanvas[hidden] { visibility:hidden; display:block; }
 .groupFrame .castCanvas { object-position: center; }
 @media (max-aspect-ratio: 1/1) {
-  .idleRoom { height: clamp(30vw, calc(50svh - 59px), 66.6667vw); }
+  .track[data-mode='complete'] .stage { padding-top: clamp(8px, 2.4vw, 16px); }
+  .idleRoom {
+    width: calc(100% - clamp(16px, 4vw, 32px));
+    height: auto;
+    aspect-ratio: 3 / 1;
+    margin-inline: auto;
+    border-radius: 9% 9% 4% 4% / 30% 30% 15% 15%;
+  }
+  .idleRoom::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 2px 4px rgb(62 87 10 / 12%);
+    pointer-events: none;
+  }
 }
 .roomControls {
   position: relative;

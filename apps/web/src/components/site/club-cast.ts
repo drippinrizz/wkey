@@ -45,8 +45,8 @@ async function puppet(index: number, progress: (fraction:number)=>void) {
   return {pivot, mixer, height, idle:action('idle'), reaction:action(spec.reaction), gel:index===3 ? introJelly(root) : undefined};
 }
 
-// The intro canvas is transparent over the hero mark. The lineup uses its
-// two room plates and the same four puppets through replay.
+// The intro canvas is transparent over the hero mark. The lineup reuses the
+// four puppets and crops a single room plate to the opening.
 export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:number)=>void, signal:AbortSignal) {
   signal.throwIfAborted();
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
@@ -65,11 +65,10 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);roomLights.add(key,rim);
   let raf=0,dead=false, onscreen=false, paused=false, elapsed=0, previous=0, nextFrame=0;
   let mode:Shot='waiting', who=0;
-  const narrow=matchMedia('(max-aspect-ratio: 1/1)');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const textures:T.Texture[]=[];
+  let roomPlate:T.Texture | undefined;
   const cast:Awaited<ReturnType<typeof puppet>>[]=[];
-  const fractions=Array<number>(actors.length+2).fill(0);
+  const fractions=Array<number>(actors.length+1).fill(0);
   const report=(i:number,f:number)=>{fractions[i]=f;if(!dead)progress(Math.floor(fractions.reduce((a,b)=>a+b,0)*93/fractions.length));};
   const release=(root:T.Object3D)=>{
     const owned=new Set<{dispose():void}>();
@@ -86,10 +85,10 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   function dispose(){
     if(dead)return;
     dead=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();
-    narrow.removeEventListener('change',layout);motion.removeEventListener('change',sync);
+    motion.removeEventListener('change',sync);
     document.removeEventListener('visibilitychange',sync);
     cast.forEach(c=>{c.gel?.dispose();c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());release(c.pivot);});
-    textures.forEach(t=>t.dispose());reflection.dispose();renderer.dispose();renderer.forceContextLoss();
+    roomPlate?.dispose();reflection.dispose();renderer.dispose();renderer.forceContextLoss();
   }
   function frame(now:number) {
     raf=0;
@@ -104,7 +103,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       const group=mode==='room';
       if(!group && i!==who)return;
       const spec=actors[i], size=(group?spec.group:spec.close)/actor.height;
-      const mark=group?(narrow.matches?lineupFraming.tall:lineupFraming.wide).marks[i]:[.16,0,.13];
+      const mark=group?lineupFraming.marks[i]:[.16,0,.13];
       const action=group?actor.idle:actor.reaction;
       const duration=action.getClip().duration;
       const t=elapsed;
@@ -133,15 +132,17 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     if(!dead && !document.hidden && onscreen && mode!=='waiting')raf=requestAnimationFrame(frame);
   }
   function layout(){
-    if(dead || cast.length!==4 || textures.length!==2)return;
-    const group=mode==='room', tall=group && narrow.matches;
-    const background=textures[tall?1:0];
+    if(dead || cast.length!==4 || !roomPlate)return;
+    const group=mode==='room';
+    const background=roomPlate;
     const ratio=group?background.image.width/background.image.height:5/3;
     const rect=canvas.getBoundingClientRect();
     if(rect.width<1 || rect.height<1)return;
     const coverWidth=Math.max(rect.width,rect.height*ratio), coverHeight=coverWidth/ratio;
     const renderWidth=group?rect.width:coverWidth;
-    const scale=Math.min(devicePixelRatio,1.35,(group?1280:1152)/renderWidth);
+    // The shallow phone opening can spend its pixels on the small faces.
+    const maxDensity=group && rect.width<=768 ? 2 : 1.35;
+    const scale=Math.min(devicePixelRatio,maxDensity,(group?1280:1152)/renderWidth);
     const width=Math.max(4,Math.round(renderWidth*scale));
     const height=Math.max(4,Math.round((group?rect.height:coverHeight)*scale));
     if(canvas.width!==width || canvas.height!==height)renderer.setSize(width,height,false);
@@ -153,7 +154,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       camera.setViewOffset(coverWidth,coverHeight,left,top,rect.width,rect.height);
       background.repeat.set(rect.width/coverWidth,rect.height/coverHeight);
       background.offset.set(left/coverWidth,(coverHeight-rect.height-top)/coverHeight);
-      const shot=tall?lineupFraming.tall:lineupFraming.wide;
+      const shot=lineupFraming;
       camera.fov=shot.fov;camera.position.set(0,shot.cameraY,shot.cameraZ);
       camera.lookAt(0,shot.lookY,-.1);
     }else{
@@ -190,9 +191,8 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
         const c=await puppet(i,f=>report(i,f));
         if(dead){c.gel?.dispose();release(c.pivot);return;}cast[i]=c;scene.add(c.pivot);
       }),
-      ...['wide','tall'].map(async(id,i)=>{
-        const tex=await loader.loadAsync('/home/club/'+id+'-set.webp');
-        if(dead){tex.dispose();return;}tex.colorSpace=T.SRGBColorSpace;textures[i]=tex;report(4+i,1);
+      loader.loadAsync('/home/club/wide-set.webp').then(tex=>{
+        if(dead){tex.dispose();return;}tex.colorSpace=T.SRGBColorSpace;roomPlate=tex;report(actors.length,1);
       }),
     ]);
     signal.throwIfAborted();
@@ -200,7 +200,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     setShot('waiting',3,false);await renderer.compileAsync(scene,jellyCamera);signal.throwIfAborted();
     setShot('waiting',0,false);frame(performance.now());progress(100);
     observer.observe(canvas);resize.observe(canvas);
-    narrow.addEventListener('change',layout);motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
     return {setShot,dispose};
   }catch(error){dispose();throw error;}
 }
