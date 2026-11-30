@@ -45,8 +45,69 @@
   display: none;
 }
 .track[data-mode='complete'] .stage {
-  height: calc(100svh - 64px);
+  height: auto;
+  min-height: 0;
+  background: #10271e;
 }
+.idleRoom {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: min(56.25vw, calc(100svh - 118px));
+  overflow: hidden;
+  background: #11271e;
+}
+.idleRoom picture, .idleRoom img, .idleRoom video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (min-aspect-ratio: 18/9) {
+  .idleRoom::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: center / cover url('/home/club/idle-room-wide.webp');
+    filter: blur(14px) brightness(.52);
+  }
+  .idleRoom img, .idleRoom video {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    mask-image: linear-gradient(90deg,transparent,black 3%,black 97%,transparent);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .idleRoom { height: min(133.333vw, calc(100svh - 118px)); }
+}
+.roomControls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: .3rem;
+  align-items: center;
+  padding: 3px clamp(12px,4vw,70px);
+  background: #10271e;
+  border-top: 1px solid #b1a37a52;
+  color: #e8e9d5;
+}
+.roomControls button, .roomControls a {
+  display: inline-flex;
+  gap: .65rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 44px;
+  padding-inline: .65rem;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.roomControls a { margin-left: auto; }
+.roomControls :is(button,a):hover { color: var(--acid); }
+.roomControls :is(button,a):focus-visible { outline: 2px solid var(--acid); outline-offset: -3px; }
 .sr {
   position: absolute;
   width: 1px;
@@ -84,7 +145,7 @@
 .track[data-buddy='wireclip'] { --booth: #422927; }
 .track[data-buddy='gelatinous-slime'] { --booth: #112f29; }
 .track[data-mode='opening'] .club { visibility: visible; clip-path: circle(0 at 50% 50%); }
-.track:is([data-mode='tour'],[data-mode='complete']) .club { visibility: visible; }
+.track[data-mode='tour'] .club { visibility: visible; }
 .portrait, .portrait video, .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait { overflow: hidden; }
 .portrait video, .portrait img { object-fit: cover; object-position: 64% 52%; }
@@ -96,16 +157,13 @@
   .portrait { width: min(86vw, 200svh); left: auto; right: 0; mask-image: linear-gradient(90deg,transparent,#000 11%); }
   .club::after { background: linear-gradient(90deg,#10151188,transparent 60%); }
 }
-.skip,
-.after {
+.skip {
   position: absolute;
   bottom: 5%;
   right: 5%;
   z-index: 2;
 }
-.skip,
-.after button,
-.after a {
+.skip {
   background: #17170fe8;
   color: var(--bone);
   padding: 11px 17px;
@@ -119,13 +177,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.after {
-  display: flex;
-  gap: 8px;
-}
-.skip:hover,
-.after button:hover,
-.after a:hover {
+.skip:hover {
   background: var(--acid);
   color: #152014;
 }

@@ -93,6 +93,43 @@ function props(scene, i) {
   for(const y of [.63,1.01]) cylinder(scene,brass,1.87,y,-.77,.071,.12);
   return t=>{for(let j=0;j<72;j++){const x=j/71;coords.set([.43+x*1.14,1.06+Math.sin(x*60+t*6)*(.025+.23*Math.exp(-((x-.54)**2)/.014)),-.60],3*j);}g.attributes.position.needsUpdate=true;};
 }
+export async function loadCastMember(id, height, mood) {
+  const [gltf, meta] = await Promise.all([
+    new GLTFLoader().loadAsync('/buddies/'+id+'.glb'),
+    fetch('/buddies/'+id+'.json').then(response => response.json()),
+  ]);
+  const root = gltf.scene;
+  root.traverse(node => {
+    if (node.name.startsWith('Wear_') || node.name === meta.puppeteer?.node) node.visible = false;
+    if (!node.isMesh) return;
+    node.frustumCulled = false;
+    const materials = [node.material].flat();
+    node.castShadow = !materials.some(m => m.transparent || m.transmission > 0);
+    node.receiveShadow = true;
+    for (const material of materials) {
+      if (material.name === 'Jelly') Object.assign(material, {
+        transmission: .92, roughness: .095, thickness: .82,
+        attenuationColor: new T.Color('#a1c16b'), attenuationDistance: 1.75,
+      });
+    }
+  });
+  root.updateMatrixWorld(true);
+  const bounds = new T.Box3();
+  root.traverseVisible(node => {
+    if (!node.isMesh) return;
+    const shape = node.isSkinnedMesh ? node : node.geometry;
+    shape.computeBoundingBox();
+    bounds.union(shape.boundingBox.clone().applyMatrix4(node.matrixWorld));
+  });
+  const scale = height / (bounds.max.y - bounds.min.y);
+  root.scale.setScalar(scale);
+  root.position.y = -bounds.min.y * scale + .006;
+  const mixer = new T.AnimationMixer(root);
+  const clip = T.AnimationClip.findByName(gltf.animations, mood);
+  mixer.clipAction(clip).play();
+  return {root, mixer, duration: clip.duration, scale};
+}
+
 export async function portrait(canvas,index) {
   const shot=shots[index],scene=new T.Scene(), renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
   renderer.setSize(1280,768,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -100,8 +137,7 @@ export async function portrait(canvas,index) {
   const studio=new RoomEnvironment(),gen=new T.PMREMGenerator(renderer),env=gen.fromScene(studio,.035);
   gen.dispose();studio.dispose();scene.environment=env.texture;scene.environmentIntensity=.66;
   scene.background=new T.Color(shot.wall);scene.fog=new T.Fog(shot.wall,5.4,13);
-  const [gltf,meta,room]=await Promise.all([new GLTFLoader().loadAsync('/buddies/'+shot.id+'.glb'),
-    fetch('/buddies/'+shot.id+'.json').then(r=>r.json()),new T.TextureLoader().loadAsync('/home/club/room.webp')]);
+  const [actor,room]=await Promise.all([loadCastMember(shot.id,shot.h,shot.mood),new T.TextureLoader().loadAsync('/home/club/room.webp')]);
   const plate=document.createElement('canvas');plate.width=900;plate.height=510;
   const ctx=plate.getContext('2d'),im=room.image,win=im.width*.49,srcX=T.MathUtils.clamp(im.width*shot.station-win/2,0,im.width-win);
   ctx.filter='blur(4px) saturate(.48)';ctx.drawImage(im,srcX,125,win,545,-5,-5,910,520);ctx.filter='none';ctx.globalAlpha=.37;ctx.fillStyle=shot.wall;ctx.fillRect(0,0,900,510);
@@ -114,20 +150,8 @@ export async function portrait(canvas,index) {
   key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3.4,bottom:-3.4,near:.3,far:13});
   key.shadow.normalBias=.008;key.shadow.bias=-.00025;scene.add(key);
   const rim=new T.DirectionalLight(shot.rim,2.9);rim.position.set(2.2,2.9,-2.1);scene.add(rim);
-  const animateProps=props(scene,index), root=gltf.scene;
-  root.traverse(o=>{
-    if(o.name.startsWith('Wear_')||o.name===meta.puppeteer?.node)o.visible=false;
-    if(o.isMesh){o.frustumCulled=false;const materials=[o.material].flat();
-      o.castShadow=!materials.some(m=>m.transparent||m.transmission>0);o.receiveShadow=true;
-      for(const m of materials)if(m.name==='Jelly'){m.transmission=.92;m.roughness=.095;m.thickness=.82;m.attenuationColor.set('#a1c16b');m.attenuationDistance=1.75;}
-    }
-  });
-  scene.add(root);root.updateMatrixWorld(true);
-  const bounds=new T.Box3();root.traverseVisible(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh)o.computeBoundingBox();else o.geometry.computeBoundingBox();
-    const box=(o.isSkinnedMesh?o.boundingBox:o.geometry.boundingBox).clone().applyMatrix4(o.matrixWorld);bounds.union(box);});
-  const scale=shot.h/(bounds.max.y-bounds.min.y);root.scale.setScalar(scale);root.position.set(.16,-bounds.min.y*scale+.006,.13);
-  const mixer=new T.AnimationMixer(root),action=mixer.clipAction(T.AnimationClip.findByName(gltf.animations,shot.mood));
-  action.play();const duration=action.getClip().duration;
+  const animateProps=props(scene,index), {root, mixer, duration, scale}=actor;
+  root.position.x=.16;root.position.z=.13;scene.add(root);
   const camera=new T.PerspectiveCamera(31,1280/768,.03,40);
   const shadow=new T.Mesh(new T.PlaneGeometry(1.65,.88),new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',

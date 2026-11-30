@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { DripLines } from '@/components/brand/drip-lines';
 import { EntranceKey } from './entrance-key';
+import { IdleRoom } from './idle-room';
 import { loadClubArt, type Portrait } from './load-club';
 import s from './club-room.module.css';
 
@@ -137,11 +138,11 @@ export function KeyReveal() {
 
   const actor = crew[who];
   return (
-    <section id="inside-the-w" className={s.track} data-mode={mode} data-buddy={actor.id} aria-label="WKeyClub entrance">
+    <section id="inside-the-w" className={s.track} data-mode={mode} data-buddy={actor.id} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
       <div className={s.stage}>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
         <div className={s.field} style={{ '--drawn': `${progress * 1.6}px`, '--gap': `${(100 - progress) * 1.6}px` } as CSSProperties}><DripLines tone="acid" className={s.drip} /></div>
-        {!loading && decoded.current.length > 0 && (
+        {!loading && mode !== 'complete' && decoded.current.length > 0 && (
           <div ref={club} className={s.club} aria-hidden="true">
             <div ref={screen} key={actor.id} className={s.portrait} />
           </div>
@@ -156,7 +157,7 @@ export function KeyReveal() {
         {mode === 'tour' && <div key={actor.id} className={s.caption} aria-live="polite">
           <p>{actor.role}</p><h2 aria-label={actor.name}><span>{actor.first}</span>{actor.id !== 'wireclip' && ' '}<em>{actor.last}</em></h2><blockquote>{actor.line}</blockquote>
         </div>}
-        {mode === 'complete' && <div className={s.after}><button onClick={replay}>Replay the intro</button><a href="#product">Meet your co-host ↓</a></div>}
+        {mode === 'complete' && <IdleRoom onReplay={replay} />}
         {loading && <div className={s.sr} role="progressbar" aria-label="Loading the club" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} />}
         {loading && stalled && <div className={s.loadActions}><button onClick={() => setAttempt(a => a + 1)}>Retry loading</button><button onClick={() => { pending.current?.dispose(); pending.current = null; setMode('complete'); }}>Skip to product</button></div>}
         <noscript><a href="/buddy" className={s.noScript}>Meet your buddy</a></noscript>
