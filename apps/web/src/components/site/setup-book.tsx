@@ -10,19 +10,19 @@ const steps = [
     title: 'Make your buddy',
     text: 'Pick a body, colors and an accessory. Give it a name, a personality and a few quirks of its own.',
     file: 'setup-make',
-    alt: 'Slime gently pulses on an operating table under a surgical lamp.',
+    alt: 'Slime squashes, springs up and lands on the exam table as a chrome scanner sweeps overhead.',
   },
   {
     title: 'Paste the OBS link',
     text: 'Add the link as a browser source in OBS. Your buddy reads Twitch chat right from the overlay, without a separate Twitch login or download.',
     file: 'setup-link',
-    alt: 'Paperclip stands beside a CRT monitor as a green scan line rolls across the screen.',
+    alt: 'Paperclip hops toward a purple CRT as two phosphor-green links snap together on screen.',
   },
   {
     title: 'Go live',
     text: 'Your buddy wanders around the stream, moves out of the HUD’s way and answers chat in a speech bubble. It remembers the last exchange so the bit can keep going.',
     file: 'setup-live',
-    alt: 'Paper Bag waves from a streaming desk beside a keyboard, monitor and microphone.',
+    alt: 'Paper Bag dodges a swinging microphone, then leans in as the broadcast desk’s level meters jump.',
   },
 ] as const;
 
