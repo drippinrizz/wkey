@@ -86,7 +86,7 @@ export function SetupBook() {
         el.toggleAttribute('data-pinned', box.top <= 1 && box.bottom >= h - 1);
         progress = quiet
           ? stations[manual].at
-          : Math.max(0, Math.min(1, -box.top / Math.max(1, box.height - h)));
+          : Math.min(1, -box.top / Math.max(1, box.height - h));
         dirty = false;
       }
       if (previous) seconds += Math.min(0.15, (now - previous) / 1000);

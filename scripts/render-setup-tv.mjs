@@ -44,16 +44,47 @@ try {
   });
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:' + server.address().port);
-  const { image, tube } = await page.evaluate(async () => (await import('/receiver.js')).renderReceiver());
-  await writeFile(path.join(target, 'receiver.webp'), Buffer.from(image.split(',')[1], 'base64'));
-  await writeFile(
-    path.join(web, 'src/components/site/crt-projection.json'),
-    JSON.stringify(tube, null, 2) + '\n',
-  );
+  if (process.argv.includes('--turn')) {
+    // Store independently decodable photographs in one fetch. Only the few poses
+    // nearest the playhead need to occupy decoded image memory on the visitor's device.
+    await page.evaluate(async () => {
+      window.shot = (await import('/receiver.js')).createReceiver(true);
+    });
+    const photos = [],
+      frames = [];
+    let bytes = 0,
+      width,
+      height;
+    for (let i = 0; i < 45; i++) {
+      const { image, tube } = await page.evaluate((t) => window.shot(t), i / 44);
+      const photo = await sharp(Buffer.from(image.split(',')[1], 'base64'))
+        .webp({ quality: 87 })
+        .toBuffer();
+      width = tube.width;
+      height = tube.height;
+      frames.push([...tube.center, ...tube.right, tube.down[1], bytes, photo.length]);
+      bytes += photo.length;
+      photos.push(photo);
+    }
+    await writeFile(path.join(target, 'receiver-turn.bin'), Buffer.concat(photos));
+    await writeFile(
+      path.join(web, 'src/components/site/crt-turn.json'),
+      JSON.stringify({ width, height, frames }) + '\n',
+    );
+  } else {
+    const { image, tube } = await page.evaluate(async () => (await import('/receiver.js')).renderReceiver());
+    await writeFile(path.join(target, 'receiver.webp'), Buffer.from(image.split(',')[1], 'base64'));
+    await writeFile(
+      path.join(web, 'src/components/site/crt-projection.json'),
+      JSON.stringify(tube, null, 2) + '\n',
+    );
+  }
 } finally {
   await browser?.close();
   server.close();
 }
+
+if (process.argv.includes('--turn')) process.exit(0);
 
 // Turn the actual buddy renders into limited-ramp broadcast sprites. Ordered dithering
 // keeps the slime's highlights and the folded kraft paper at cartridge resolution.

@@ -1,6 +1,6 @@
-import projection from './crt-projection.json';
 import { broadcast } from './crt-programs';
 import { dashboardLayout, ease, throughGlass } from './crt-layout';
+import { lastView, loadTurn, views } from './crt-turn';
 
 async function picture(src: string) {
   const img = new Image();
@@ -9,36 +9,39 @@ async function picture(src: string) {
   return img;
 }
 
-// This contour uses the cabinet model's measured aperture and camera basis. With
-// both the rim and signal in its coordinates, reversing the journey retraces it.
+// The lip of the model is a seventh-order superellipse. Work in glass coordinates
+// so that rim, reflection and signal describe one surface throughout the move.
 function aperture() {
   const path = new Path2D();
-  const { center, right, down, exponent } = projection;
-  for (let i = 0; i <= 192; i++) {
-    const a = (i * Math.PI) / 96,
+  for (let i = 0; i <= 160; i++) {
+    const a = (i * Math.PI) / 80,
       c = Math.cos(a),
       s = Math.sin(a);
-    const u = Math.sign(c) * Math.abs(c) ** (2 / exponent),
-      v = Math.sign(s) * Math.abs(s) ** (2 / exponent);
-    const x = center[0] + right[0] * u,
-      y = center[1] + right[1] * u + down[1] * v;
+    const x = Math.sign(c) * Math.abs(c) ** (2 / 7),
+      y = Math.sign(s) * Math.abs(s) ** (2 / 7);
     if (i === 0) path.moveTo(x, y);
     else path.lineTo(x, y);
   }
   path.closePath();
   return path;
 }
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
 export async function openReceiver(canvas: HTMLCanvasElement) {
-  const [shell, ...cast] = await Promise.all([
-    picture('/home/tv/receiver.webp'),
-    ...['toast', 'gelatinous-slime', 'wireclip', 'paperbag'].map((name) =>
-      picture('/home/club/' + name + '-poses.webp'),
+  const [turntable, cast] = await Promise.all([
+    loadTurn(),
+    Promise.all(
+      ['toast', 'gelatinous-slime', 'wireclip', 'paperbag'].map((name) =>
+        picture('/home/club/' + name + '-poses.webp'),
+      ),
     ),
   ]);
   const g = canvas.getContext('2d', { alpha: false });
   if (!g) throw new Error('Canvas unavailable');
   const glass = aperture(),
     art = { cast };
+  const [, , faceX, , faceY] = views[lastView];
   return function paint(w: number, h: number, progress: number, station: number, time: number) {
     if (!w || !h) return;
     const density = Math.min(window.devicePixelRatio || 1, 1.5, 1512 / w, 1260 / h);
@@ -49,41 +52,88 @@ export async function openReceiver(canvas: HTMLCanvasElement) {
       canvas.height = py;
     }
     g.setTransform(px / w, 0, 0, py / h, 0, 0);
-    const { center, right, down, width, height } = projection;
-    const camera = ease(0, throughGlass, progress);
-    if (camera === 1) {
+    if (progress >= throughGlass) {
       broadcast(g, dashboardLayout(w, h), w, h, art, time, progress, station);
       return;
     }
+
+    const swivel = ease(-0.25, 0.215, progress);
+    const position = lastView * swivel;
+    const {
+      image,
+      projection: [cx, cy, sourceX, sourceTilt, sourceY],
+    } = turntable(position);
+    const i = Math.floor(position),
+      a = views[i],
+      b = views[Math.min(lastView, i + 1)];
+    const fraction = position - i;
+    const start = Math.max(h / 620, w / 1050);
+    const end = Math.max(w / (2 * faceX), h / (2 * faceY)) * 1.25;
+    // Track out from the seam just far enough to read the machine. The following
+    // push takes over while the camera is still arcing around the cabinet.
+    const pullback = 1 - ease(-0.29, -0.025, progress);
+    const scale = start * (1 + 1.65 * pullback) * (end / start) ** ease(-0.08, throughGlass, progress);
+    const rx = mix(a[2], b[2], fraction) * scale;
+    const tilt = mix(a[3], b[3], fraction) * scale;
+    const ry = mix(a[4], b[4], fraction) * scale;
+    const center = ease(-0.22, 0.21, progress);
+    const x = w * (mix(0.21, 0.5, center) - 0.23 * pullback);
+    const y = h * mix(0.79, 0.5, center);
+
     g.fillStyle = '#000';
     g.fillRect(0, 0, w, h);
-    const start = Math.min(w / width, h / height) * 0.83;
-    const end = Math.max(w / (2 * right[0]), h / (2 * down[1])) * 1.48;
-    const scale = start * (end / start) ** camera;
-    const x = w / 2 + (center[0] - width / 2) * start * (1 - camera);
-    const y = h * 0.5 + (center[1] - height / 2) * start * (1 - camera);
-    const lean = right[1] / right[0];
     g.save();
     g.translate(x, y);
-    g.transform(scale, -scale * lean * camera, 0, scale, 0, 0);
-    g.translate(-center[0], -center[1]);
-    g.drawImage(shell, 0, 0, width, height);
-    g.clip(glass);
-    g.setTransform(px / w, 0, 0, py / h, 0, 0);
-    g.translate(x, y);
-    g.transform(1, lean * (1 - camera), 0, 1, 0, 0);
-    const viewW = Math.min(w, right[0] * scale * 2 + 0.8),
-      viewH = Math.min(h, down[1] * scale * 2 + 0.8);
-    g.translate(-viewW / 2, -viewH / 2);
-    broadcast(g, dashboardLayout(viewW, viewH), viewW, viewH, art, time, progress, station);
+    const ax = rx / sourceX,
+      by = ry / sourceY,
+      ay = (tilt - by * sourceTilt) / sourceX;
+    // Interpolate camera geometry between exposures. Even a sub-frame scroll moves
+    // the glass, and the sidewall carries the parallax of the photographed turn.
+    g.transform(ax, ay, 0, by, 0, 0);
+    g.drawImage(image, -cx, -cy);
     g.restore();
-    if (progress < 0.115) {
+
+    g.save();
+    g.transform(rx, tilt, 0, ry, x, y);
+    g.clip(glass);
+    // A sliver of the preceding green room grazes the unpowered glass.
+    const glint = g.createLinearGradient(-1, -0.75, 0.25 + 0.02 * Math.sin(time * 0.65), 0.55);
+    glint.addColorStop(0, 'rgba(217,235,190,.20)');
+    glint.addColorStop(0.31, 'rgba(161,181,145,.065)');
+    glint.addColorStop(0.34, 'rgba(161,181,145,0)');
+    g.globalAlpha = 1 - ease(-0.025, 0.095, progress);
+    g.fillStyle = glint;
+    g.fillRect(-1, -1, 2, 2);
+    g.globalAlpha = 1;
+    const ignition = ease(-0.08, -0.005, progress);
+    const opening = ease(0.004, 0.093, progress);
+    if (ignition > 0) {
+      const slit = 0.0035 + opening;
+      g.scale(ignition, slit);
+      g.clip(glass);
+      g.scale(1 / ignition, 1 / slit);
+      g.fillStyle = 'rgb(180,204,140)';
+      g.globalAlpha = ignition;
+      g.fillRect(-1, -1, 2, 2);
+      if (opening > 0) {
+        g.globalAlpha = ease(0, 0.13, opening);
+        const facing = rx / (faceX * scale);
+        const viewW = Math.min((2 * Math.max(x, w - x)) / facing, 2 * faceX * scale);
+        const viewH = Math.min(2 * (Math.max(y, h - y) + Math.abs(tilt)), 2 * ry);
+        // Rectify the broadcast as the lens reaches the glass. By the crossing
+        // the screen uses exactly the coordinate system of the dashboard.
+        g.scale(1 / (faceX * scale), 1 / ry);
+        g.translate(-viewW / 2, -viewH / 2);
+        broadcast(g, dashboardLayout(viewW, viewH), viewW, viewH, art, time, progress, station);
+      }
+    }
+    g.restore();
+    if (progress < 0.06) {
       g.save();
-      g.globalAlpha = 1 - ease(0.035, 0.115, progress);
-      g.textAlign = 'center';
-      g.fillStyle = '#d4dec9';
-      g.font = '15px Arial, sans-serif';
-      g.fillText('Scroll into the TV', w / 2, Math.min(h - 27, h / 2 + height * start * 0.5 + 24));
+      g.globalAlpha = 1 - ease(-0.01, 0.06, progress);
+      g.font = '13px Arial, sans-serif';
+      g.fillStyle = '#edece4';
+      g.fillText('↓  Scroll to tune', Math.max(22, w * 0.045), h - 27);
       g.restore();
     }
   };

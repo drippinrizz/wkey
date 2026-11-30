@@ -3,9 +3,9 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export function renderReceiver() {
-  const width = 1040,
-    height = 810;
+export function createReceiver(orbit = false) {
+  const width = orbit ? 832 : 1040,
+    height = orbit ? 648 : 810;
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(width, height);
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -14,7 +14,7 @@ export function renderReceiver() {
   const room = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(room, 0.04).texture;
-  scene.environmentIntensity = 0.58;
+  scene.environmentIntensity = orbit ? 0.22 : 0.58;
   const camera = new T.OrthographicCamera(
     -2.85,
     2.85,
@@ -31,9 +31,9 @@ export function renderReceiver() {
     light.position.set(x, y, z);
     scene.add(light);
   }
-  lamp(-3, 6, 5, '#ffefd5', 2.9);
-  lamp(4, 3, -3, '#cad7f2', 2.2);
-  lamp(2, -2, 4, '#d9d1bb', 0.32);
+  lamp(-3, 6, 5, '#ffefd5', orbit ? 1.1 : 2.9);
+  lamp(4, 3, -3, '#cad7f2', orbit ? 3.6 : 2.2);
+  lamp(2, -2, 4, '#d9d1bb', orbit ? 0.12 : 0.32);
   const plastic = (color, roughness = 0.56, metalness = 0.12) =>
     new T.MeshStandardMaterial({ color, roughness, metalness });
   const shell = plastic('#363b3d'),
@@ -125,7 +125,17 @@ export function renderReceiver() {
     if (i === 0) glassShape.moveTo(x, y);
     else glassShape.lineTo(x, y);
   }
-  part(new T.ShapeGeometry(glassShape), new T.MeshBasicMaterial({ color: '#090e10' }), 0, glassY, z);
+  const glassMaterial = orbit
+    ? new T.MeshPhysicalMaterial({
+        color: '#0b0f0e',
+        metalness: 0.36,
+        roughness: 0.22,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.16,
+        envMapIntensity: 0.45,
+      })
+    : new T.MeshBasicMaterial({ color: '#090e10' });
+  part(new T.ShapeGeometry(glassShape), glassMaterial, 0, glassY, z);
   // The receiver controls are real solids with lathed edges, knurling and engraved legends.
   function wheel(mat, x, y, z, r, length) {
     const points = [
@@ -158,7 +168,7 @@ export function renderReceiver() {
     );
   }
   ink(-1.41, -1.412, 1.139, 1.16, 0.25, (g) => {
-    g.fillStyle = '#dedbc9';
+    g.fillStyle = orbit ? '#898c82' : '#dedbc9';
     g.scale(0.001, 0.001);
     g.font = 'italic 900 170px Arial';
     g.fillText('W KEYCLUB', 10, 180, 1120);
@@ -223,20 +233,33 @@ export function renderReceiver() {
     const p = new T.Vector3(x, y, z).project(camera);
     return [((p.x + 1) * width) / 2, ((1 - p.y) * height) / 2];
   };
-  const center = project(0, glassY, z);
-  const delta = (x, y, z) =>
-    project(x, glassY + y, profiles.at(-1)[3] + z).map((v, i) => +(v - center[i]).toFixed(3));
-  renderer.render(scene, camera);
-  return {
-    image: renderer.domElement.toDataURL('image/webp', 0.94),
-    tube: {
-      width,
-      height,
-      center: center.map((v) => +v.toFixed(3)),
-      right: delta(rx, 0, 0),
-      down: delta(0, -ry, 0),
-      bulge: delta(0, 0, 0.21),
-      exponent: 7,
-    },
+  return (turn = 0) => {
+    if (orbit) {
+      const yaw = ((1 - turn) * 72 * Math.PI) / 180;
+      const pitch = ((19 * (1 - turn) + 2 * Math.sin(turn * Math.PI)) * Math.PI) / 180;
+      camera.position.set(16 * Math.sin(yaw) * Math.cos(pitch), 16 * Math.sin(pitch), 16 * Math.cos(yaw));
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+    }
+    const center = project(0, glassY, z);
+    const delta = (x, y, z) =>
+      project(x, glassY + y, profiles.at(-1)[3] + z).map((v, i) => +(v - center[i]).toFixed(3));
+    renderer.render(scene, camera);
+    return {
+      image: renderer.domElement.toDataURL('image/webp', 0.94),
+      tube: {
+        width,
+        height,
+        center: center.map((v) => +v.toFixed(3)),
+        right: delta(rx, 0, 0),
+        down: delta(0, -ry, 0),
+        bulge: delta(0, 0, 0.21),
+        exponent: 7,
+      },
+    };
   };
+}
+
+export function renderReceiver() {
+  return createReceiver()();
 }
