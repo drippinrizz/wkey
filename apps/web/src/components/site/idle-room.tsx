@@ -40,9 +40,9 @@ export function IdleRoom({ onReplay }: { onReplay: () => void }) {
       void video.play().catch(() => {});
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= .025;
       sync();
-    }, { threshold: 0 });
+    }, { rootMargin: '-64px 0px 0px', threshold: [0, .025] });
     observer.observe(area);
     aspect.addEventListener('change', sync);
     motion.addEventListener('change', sync);
