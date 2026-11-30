@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { DripLines } from '@/components/brand/drip-lines';
 import s from './home.module.css';
 
 const steps = [
@@ -88,11 +89,12 @@ export function SetupBook() {
           <Link className={s.button} href="/buddy">Make your buddy</Link>
         </div>
         <div id="setup-stage" className={s.setupStage}>
-          <div className={s.setupScene}>
+          <div className={s.setupScene} data-playing={play}>
+            <DripLines tone="puddle" className={s.setupCutout} />
             {steps.map((step, i) => (
               <img key={step.file} data-current={index === i} aria-hidden={index !== i}
                 src={'/home/' + step.file + (index === i && play ? '-loop.webp' : '.webp')}
-                width="420" height="280" loading="lazy" alt={step.alt}
+                width="720" height="480" loading="lazy" alt={step.alt}
                 onError={e => { if (e.currentTarget.src.endsWith('-loop.webp')) e.currentTarget.src = '/home/' + step.file + '.webp'; }} />
             ))}
           </div>

@@ -143,6 +143,13 @@
 .club { background-color: var(--acid); isolation: isolate; overflow: hidden; visibility: hidden; }
 .track:is([data-buddy='toast'], [data-buddy='wireclip']) .club { background-color: #111110; }
 .track[data-buddy='gelatinous-slime'] .club { background-color: #baf136; }
+.introBackdrop {
+  position: absolute;
+  inset: 0;
+  background-color: inherit;
+  isolation: isolate;
+  pointer-events: none;
+}
 .inkPaint, .inkColor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .inkColor { mix-blend-mode: saturation; }
 .track[data-mode='opening'] .club { visibility: visible; clip-path: circle(0 at 50% 50%); }

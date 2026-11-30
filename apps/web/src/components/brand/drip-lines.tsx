@@ -15,7 +15,11 @@ const TONES = {
   acid: { body: '#9ed022', bodyOpacity: 0.3, line: '#5f7d3f', lineOpacity: 0.5 },
   dark: { body: '#ffffff', bodyOpacity: 0.018, line: '#2c2c30', lineOpacity: 0.9 },
   intro: { body: 'var(--mark-body)', bodyOpacity: 1, line: 'var(--mark-line)', lineOpacity: .75 },
+  puddle: { body: '#f4f6e8', bodyOpacity: 1, line: '#c2cba5', lineOpacity: .24 },
 } as const;
+
+// Broad liquid shoulders and a shallow sag along the lower edge of the setup stage.
+const PUDDLE = 'M48 334 C53 202 136 90 252 108 C365 132 392 77 502 57 C638 32 672 92 781 76 C916 54 1045 88 1080 208 C1098 269 1081 321 1112 385 C1166 497 1091 611 1005 640 C931 666 950 744 862 755 C787 764 766 706 694 722 C584 746 551 822 447 783 C367 753 382 689 284 692 C163 699 95 654 99 567 C101 495 37 460 48 334 Z';
 
 export function DripLines({ tone, className }: { tone: keyof typeof TONES; className?: string }) {
   const maskId = `wkey-drip-${useId().replace(/:/g, '')}`;
@@ -25,7 +29,8 @@ export function DripLines({ tone, className }: { tone: keyof typeof TONES; class
       <defs>
         <path id={maskId + '-line'} d={LINE} />
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VB_W} height={VB_H}>
-          <path d={CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />
+          {tone === 'puddle' ? <path d={PUDDLE} fill="white" /> :
+            <path d={CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />}
         </mask>
       </defs>
       <g mask={`url(#${maskId})`}>
