@@ -64,12 +64,20 @@
   height: 100%;
   object-fit: contain;
 }
+.inactiveRoom { display:none; }
+.groupFrame, .fallbackFrame { position:absolute; inset:0; }
+.castCanvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:64% 52%; }
+.castCanvas[hidden] { visibility:hidden; display:block; }
+.groupFrame .castCanvas { object-fit:contain; object-position:center; }
+@media (max-width:679px) and (max-aspect-ratio:1/1) {
+  .portrait .castCanvas { object-position:75% 54%; }
+}
 @media (min-aspect-ratio: 18/9) {
   .idleRoom::before {
     content: '';
     position: absolute;
     inset: -20px;
-    background: center / cover url('/home/club/idle-room-wide.webp');
+    background: center / cover url('/home/club/wide-set.webp');
     filter: blur(14px) brightness(.52);
   }
   .idleRoom img, .idleRoom video {

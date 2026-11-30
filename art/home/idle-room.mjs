@@ -88,7 +88,7 @@ function furnish(scene, portrait) {
   }
 }
 
-export async function groupPortrait(canvas, portrait) {
+export async function groupPortrait(canvas, portrait, empty = false) {
   const [w,h] = portrait ? [864,1152] : [1536,864];
   const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
   renderer.setSize(w,h,false);
@@ -112,6 +112,7 @@ export async function groupPortrait(canvas, portrait) {
   actors.forEach(({root},i)=>{
     const [x,y,z]=spots[i];root.position.x=x;root.position.y+=y;root.position.z=z;
     root.rotation.y=cast[i].yaw;scene.add(root);
+    root.visible = !empty;
     const contact=new T.Mesh(new T.PlaneGeometry(i===2?1.05:1.81,.91),new T.ShaderMaterial({
       transparent:true,depthWrite:false,
       vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

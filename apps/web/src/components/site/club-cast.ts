@@ -1,0 +1,184 @@
+import * as T from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { homeModelInstance } from '@/lib/buddy/home-cast';
+
+const actors = [
+  {id:'toast', reaction:'grumpy', close:1.78, group:1.84, yaw:.10, phase:.08},
+  {id:'paperbag', reaction:'wave', close:1.70, group:1.74, yaw:-.19, phase:.53},
+  {id:'wireclip', reaction:'hype', close:1.85, group:1.91, yaw:.19, phase:.32},
+  {id:'gelatinous-slime', reaction:'happy', close:1.48, group:1.39, yaw:-.16, phase:.74},
+];
+const wideMarks = [[-2.98,.20,.04],[-.98,.20,-.12],[.96,.20,.18],[2.81,.20,-.03]];
+const tallMarks = [[-.91,1.57,-.97],[.89,1.57,-1.05],[-.95,.20,.73],[.87,.20,.69]];
+export type Shot = 'waiting' | 'tour' | 'room';
+
+async function puppet(index: number, progress: (fraction:number)=>void) {
+  const spec = actors[index];
+  const {scene:root, animations} = await homeModelInstance(spec.id, progress);
+  root.traverse(node => {
+    if (node.name.startsWith('Wear_') || node.name === 'PuppeteerHand') node.visible = false;
+    if (!(node instanceof T.Mesh)) return;
+    node.frustumCulled = false;
+    for (const material of [node.material].flat()) {
+      if (material.name === 'Jelly' && material instanceof T.MeshPhysicalMaterial) {
+        material.transmission=.92; material.roughness=.095; material.thickness=.82;
+        material.attenuationColor.set('#a1c16b'); material.attenuationDistance=1.75;
+      }
+    }
+  });
+  root.updateMatrixWorld(true);
+  const bounds = new T.Box3();
+  root.traverseVisible(node => {
+    if (!(node instanceof T.Mesh)) return;
+    const shape = node instanceof T.SkinnedMesh ? node : node.geometry;
+    shape.computeBoundingBox();
+    bounds.union(shape.boundingBox!.clone().applyMatrix4(node.matrixWorld));
+  });
+  const height = bounds.max.y - bounds.min.y;
+  root.position.y -= bounds.min.y;
+  const pivot = new T.Group();
+  pivot.add(root);
+  const mixer = new T.AnimationMixer(root);
+  const action = (name:string) => mixer.clipAction(T.AnimationClip.findByName(animations,name));
+  return {pivot, mixer, height, idle:action('idle'), reaction:action(spec.reaction)};
+}
+
+// All props, shadows and sets are in the six still photographs. Only the four
+// skeletons are drawn. The same puppets keep their place in memory through replay.
+export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:number)=>void, signal:AbortSignal) {
+  signal.throwIfAborted();
+  const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:'high-performance'});
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,5/3,.03,40);
+  const studio=new RoomEnvironment(), generator=new T.PMREMGenerator(renderer);
+  const reflection=generator.fromScene(studio,.045);
+  scene.environment=reflection.texture;scene.environmentIntensity=.57;
+  generator.dispose();studio.dispose();
+  scene.add(new T.HemisphereLight('#fff4db','#536453',1.12));
+  const key=new T.DirectionalLight('#ffe7c1',2.6),rim=new T.DirectionalLight('#c1efae',2.4);
+  key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);scene.add(key,rim);
+  let raf=0,dead=false, onscreen=false, paused=false, elapsed=0, previous=0, nextFrame=0;
+  let mode:Shot='waiting', who=0;
+  const narrow=matchMedia('(max-aspect-ratio: 1/1)');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const textures:T.Texture[]=[];
+  const cast:Awaited<ReturnType<typeof puppet>>[]=[];
+  const fractions=Array<number>(10).fill(0);
+  const report=(i:number,f:number)=>{fractions[i]=f;if(!dead)progress(Math.floor(fractions.reduce((a,b)=>a+b,0)*9.3));};
+  const release=(root:T.Object3D)=>{
+    const owned=new Set<{dispose():void}>();
+    root.traverse(node=>{
+      if(!(node instanceof T.Mesh))return;
+      owned.add(node.geometry);
+      if(node instanceof T.SkinnedMesh)owned.add(node.skeleton);
+      for(const m of [node.material].flat()){
+        owned.add(m);for(const tex of Object.values(m))if(tex instanceof T.Texture)owned.add(tex);
+      }
+    });
+    owned.forEach(value=>value.dispose());
+  };
+  function dispose(){
+    if(dead)return;
+    dead=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();
+    narrow.removeEventListener('change',layout);motion.removeEventListener('change',sync);
+    document.removeEventListener('visibilitychange',sync);
+    cast.forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());release(c.pivot);});
+    textures.forEach(t=>t.dispose());reflection.dispose();renderer.dispose();renderer.forceContextLoss();
+  }
+  function frame(now:number) {
+    raf=0;
+    if(dead || document.hidden)return;
+    const active=mode!=='waiting' && onscreen && !paused && !motion.matches;
+    const interval=1000/(mode==='room'?30:60);
+    if(active && now < nextFrame-.6){raf=requestAnimationFrame(frame);return;}
+    nextFrame=nextFrame?Math.max(nextFrame+interval,now+interval*.5):now+interval;
+    if(previous && active) elapsed+=Math.min((now-previous)/1000,.10);
+    previous=now;
+    cast.forEach((actor,i)=>{
+      const group=mode==='room';
+      if(!group && i!==who)return;
+      const spec=actors[i], size=(group?spec.group:spec.close)/actor.height;
+      const mark=group?(narrow.matches?tallMarks:wideMarks)[i]:[.16,0,.13];
+      const action=group?actor.idle:actor.reaction;
+      const duration=action.getClip().duration;
+      const t=elapsed;
+      actor.mixer.setTime(group?(t+spec.phase*duration)%duration:Math.min(t*duration/2.42,duration-.001));
+      actor.pivot.position.set(mark[0],mark[1]+.006,mark[2]);actor.pivot.scale.setScalar(size);
+      actor.pivot.rotation.set(0,spec.yaw,0);
+      if(!group && mode==='tour' && !motion.matches){
+        const kick=Math.exp(-t*6), wobble=Math.sin(t*17)*kick;
+        if(i===0){ actor.pivot.position.x-=.95*kick;actor.pivot.rotation.z=.28*wobble; }
+        if(i===1){ actor.pivot.rotation.y+=.68*Math.sin(t*11)*Math.exp(-t*3.4);actor.pivot.rotation.z=-.16*wobble; }
+        if(i===2){ actor.pivot.position.x+=1.05*Math.cos(t*13)*kick;actor.pivot.rotation.z=-.55*wobble; }
+        if(i===3){
+          const fall=Math.max(0,1-t/.25), impact=Math.max(0,t-.25);
+          const squash=t<.25?0:Math.cos(17*impact)*Math.exp(-7*impact);
+          actor.pivot.position.y+=1.35*fall*fall;
+          actor.pivot.scale.set(size*(1+.18*squash),size*(1-.27*squash),size);
+        }
+      }
+    });
+    renderer.render(scene,camera);
+    if(active)raf=requestAnimationFrame(frame);
+  }
+  function sync(){
+    cancelAnimationFrame(raf);raf=0;previous=0;nextFrame=0;
+    if(!dead && !document.hidden && onscreen && mode!=='waiting')raf=requestAnimationFrame(frame);
+  }
+  function layout(){
+    if(dead || cast.length!==4 || textures.length!==6)return;
+    const group=mode==='room', tall=group && narrow.matches;
+    const ratio=group?(tall?3/4:16/9):5/3;
+    const rect=canvas.getBoundingClientRect();
+    const desired=group?Math.min(rect.width,rect.height*ratio):Math.max(rect.width,rect.height*ratio);
+    const width=Math.max(4,Math.min(Math.round(desired*Math.min(devicePixelRatio,1.35)),group?1280:1152));
+    const height=Math.round(width/ratio);
+    if(canvas.width!==width || canvas.height!==height)renderer.setSize(width,height,false);
+    camera.aspect=ratio;camera.clearViewOffset();
+    if(group){
+      camera.fov=tall?34.7:29.8;camera.position.set(0,tall?3.18:1.69,tall?7.95:8.78);
+      camera.lookAt(0,tall?1.93:1.49,-.1);
+    }else{
+      const dir=who%2?-1:1, fraction=1/3.2, beat=fraction*fraction*(3-2*fraction);
+      camera.fov=31;camera.position.set((.65+.42-beat*.56)*dir,1.31+.18*(1-beat),4.95-.43*beat);
+      camera.lookAt(-.58,.94,-.02);
+    }
+    camera.updateProjectionMatrix();scene.background=textures[group?(tall?5:4):who];
+  }
+  function setShot(next:Shot,index:number,hold:boolean){
+    if(dead)return;
+    if(next!==mode || who!==index)elapsed=0;
+    mode=next;who=index;paused=hold;
+    cast.forEach((c,i)=>{
+      c.pivot.visible=mode==='room'||i===who;c.mixer.stopAllAction();
+      (mode==='room'?c.idle:c.reaction).reset().play();
+    });
+    layout();sync();
+    if(mode==='waiting' && !document.hidden)frame(performance.now());
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+    onscreen=entry.isIntersecting && entry.intersectionRatio>.024;
+    sync();
+  },{threshold:[0,.025],rootMargin:'-64px 0px 0px'});
+  const resize=new ResizeObserver(()=>{layout();sync();if(mode==='waiting')frame(performance.now());});
+  signal.addEventListener('abort',dispose,{once:true});
+  try{
+    const loader=new T.TextureLoader();
+    await Promise.all([
+      ...actors.map(async(_,i)=>{
+        const c=await puppet(i,f=>report(i,f));
+        if(dead){release(c.pivot);return;}cast[i]=c;scene.add(c.pivot);
+      }),
+      ...[...actors.map(a=>a.id),'wide','tall'].map(async(id,i)=>{
+        const tex=await loader.loadAsync('/home/club/'+id+'-set.webp');
+        if(dead){tex.dispose();return;}tex.colorSpace=T.SRGBColorSpace;textures[i]=tex;report(4+i,1);
+      }),
+    ]);
+    signal.throwIfAborted();
+    mode='room';layout();await renderer.compileAsync(scene,camera);signal.throwIfAborted();
+    setShot('waiting',0,false);frame(performance.now());progress(100);
+    observer.observe(canvas);resize.observe(canvas);
+    narrow.addEventListener('change',layout);motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+    return {setShot,dispose};
+  }catch(error){dispose();throw error;}
+}

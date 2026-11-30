@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { DripLines } from '@/components/brand/drip-lines';
 import { EntranceKey } from './entrance-key';
 import { IdleRoom } from './idle-room';
+import type { prepareCast } from './club-cast';
 import { loadClubArt, type Portrait } from './load-club';
 import s from './club-room.module.css';
 
@@ -22,6 +23,12 @@ export function KeyReveal() {
   const [progress, setProgress] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [stalled, setStalled] = useState(false);
+  const [live, setLive] = useState(false);
+  const [mediaVersion,setMediaVersion]=useState(0);
+  const [paused, setPaused] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const engine = useRef<Awaited<ReturnType<typeof prepareCast>> | null>(null);
+  const lost = useRef(false);
   const key = useRef<HTMLButtonElement>(null);
   const club = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
@@ -36,26 +43,51 @@ export function KeyReveal() {
     setStalled(false);
     setProgress(0);
     const watchdog = window.setTimeout(() => setStalled(true), 12000);
-    const format = reduced() || !document.createElement('video').canPlayType('video/mp4') ? 'webp' : 'mp4';
-    const job = loadClubArt(crew.map(actor => `/home/club/${actor.id}-portrait.${format}`), setProgress);
-    pending.current = job;
-    job.ready.then(images => {
+    const abort = new AbortController();
+    canvas.current?.addEventListener('webglcontextlost',event=>{
+      if (!active || !engine.current) return;
+      event.preventDefault();lost.current=true;setLive(false);setAttempt(a=>a+1);
+    },{signal:abort.signal});
+    let job:ReturnType<typeof loadClubArt> | undefined;
+    const prepare = async () => {
+      if (!reduced() && !lost.current && canvas.current) {
+        try {
+          const {prepareCast} = await import('./club-cast');
+          const stage = await prepareCast(canvas.current, setProgress, abort.signal);
+          if (!active) { stage.dispose(); return; }
+          engine.current = stage;
+          setLive(true);
+          return;
+        } catch (error) { if (!active) return; console.warn('Clubhouse using fallback artwork',error); }
+      }
+      const format = reduced() || !document.createElement('video').canPlayType('video/mp4') ? 'webp' : 'mp4';
+      job = loadClubArt(crew.map(actor => `/home/club/${actor.id}-portrait.${format}`), setProgress);
+      pending.current = job;
+      const images = await job.ready;
+      if(active){decoded.current=images;setMediaVersion(v=>v+1);}
+    };
+    prepare().then(() => {
       if (!active) return;
       window.clearTimeout(watchdog);
-      decoded.current = images;
       pending.current = null;
       // Let the final stroke reach its endpoint before the palette changes.
       reveal = window.setTimeout(() => setMode(current => current === 'loading' ? 'closed' : current), reduced() ? 0 : 190);
-    }).catch(() => { if (active && pending.current === job) setStalled(true); });
+    }).catch(() => { if (active) setStalled(true); });
     return () => {
       active = false;
       window.clearTimeout(watchdog);
       window.clearTimeout(reveal);
-      job.dispose();
+      abort.abort();
+      job?.dispose();
+      engine.current=null;
       pending.current = null;
       decoded.current = [];
     };
   }, [attempt]);
+
+  useLayoutEffect(() => {
+    engine.current?.setShot(mode==='complete'?'room':mode==='tour'?'tour':'waiting',who,mode==='complete' && paused);
+  }, [live,mode,who,paused]);
 
   // One timer per shot. Switching tabs pauses the tour on the current character.
   useEffect(() => {
@@ -103,7 +135,7 @@ export function KeyReveal() {
       document.removeEventListener('visibilitychange', sync);
       motion.removeEventListener('change', sync);
     };
-  }, [mode, who]);
+  }, [mode, who, mediaVersion]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -131,22 +163,27 @@ export function KeyReveal() {
   function replay() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setWho(0);
-    if (!decoded.current.length) setAttempt(a => a + 1);
-    setMode(decoded.current.length ? 'closed' : 'loading');
+    setPaused(false);
+    if (!engine.current && !decoded.current.length) setAttempt(a => a + 1);
+    setMode(engine.current || decoded.current.length ? 'closed' : 'loading');
     requestAnimationFrame(() => key.current?.focus({ preventScroll: true }));
   }
 
   const actor = crew[who];
   return (
-    <section id="inside-the-w" className={s.track} data-mode={mode} data-buddy={actor.id} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
+    <section id="inside-the-w" className={s.track} data-mode={mode} data-live={live} data-buddy={actor.id} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
       <div className={s.stage}>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
         <div className={s.field} style={{ '--drawn': `${progress * 1.6}px`, '--gap': `${(100 - progress) * 1.6}px` } as CSSProperties}><DripLines tone="acid" className={s.drip} /></div>
-        {!loading && mode !== 'complete' && decoded.current.length > 0 && (
-          <div ref={club} className={s.club} aria-hidden="true">
-            <div ref={screen} key={actor.id} className={s.portrait} />
+        <div ref={club} className={mode==='complete'?(live?s.idleRoom:s.inactiveRoom):s.club}
+          role={mode==='complete' && live?'img':undefined}
+          aria-hidden={mode!=='complete' || !live}
+          aria-label={mode==='complete' && live?'Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.':undefined}>
+          <div className={mode==='complete'?s.groupFrame:s.portrait}>
+            <canvas ref={canvas} className={s.castCanvas} hidden={!live} />
+            {!live && mode!=='complete' && <div key={actor.id} ref={screen} className={s.fallbackFrame} />}
           </div>
-        )}
+        </div>
         {(mode === 'closed' || mode === 'opening') && (
           <div className={s.entrance}>
             <button ref={key} className={s.keyButton} onClick={() => setMode('opening')} disabled={mode !== 'closed'}
@@ -157,7 +194,7 @@ export function KeyReveal() {
         {mode === 'tour' && <div key={actor.id} className={s.caption} aria-live="polite">
           <p>{actor.role}</p><h2 aria-label={actor.name}><span>{actor.first}</span>{actor.id !== 'wireclip' && ' '}<em>{actor.last}</em></h2><blockquote>{actor.line}</blockquote>
         </div>}
-        {mode === 'complete' && <IdleRoom onReplay={replay} />}
+        {mode === 'complete' && <IdleRoom onReplay={replay} live={live} paused={paused} setPaused={setPaused} />}
         {loading && <div className={s.sr} role="progressbar" aria-label="Loading the club" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} />}
         {loading && stalled && <div className={s.loadActions}><button onClick={() => setAttempt(a => a + 1)}>Retry loading</button><button onClick={() => { pending.current?.dispose(); pending.current = null; setMode('complete'); }}>Skip to product</button></div>}
         <noscript><a href="/buddy" className={s.noScript}>Meet your buddy</a></noscript>

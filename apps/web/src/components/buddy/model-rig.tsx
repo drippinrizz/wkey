@@ -25,7 +25,8 @@ export function bodiesToMount(current: string | undefined, shown: string | undef
 }
 
 /** One body's 3D renderer on its own canvas. It mounts once per body and stays mounted while needed. */
-function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, onAnchors, onReady, onFail, onGone }: {
+function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, onAnchors, onReady, onFail, onGone, homepage }: {
+  homepage: boolean;
   manifest: string; label?: string; roaming: boolean; visible: boolean; attempt: number;
   getState: () => PerformanceState;
   onAnchors: (points: SpeakerAnchors, canvas: HTMLCanvasElement) => void;
@@ -55,11 +56,11 @@ function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, on
     void import('@/lib/buddy/player').then(async ({ mountPlayer }) => {
       if (controller.signal.aborted) return;
       await mountPlayer(el, '/buddies/' + manifest, () => ({ ...calls.current.getState(), pointer: pointer() }),
-        controller.signal, 'live', (points, c) => calls.current.onAnchors(points, c));
+        controller.signal, 'live', (points, c) => calls.current.onAnchors(points, c), homepage);
       if (!controller.signal.aborted) { setLoaded(true); calls.current.onReady(manifest); }
     }).catch(fail);
     return () => controller.abort();
-  }, [manifest, attempt]);
+  }, [manifest, attempt, homepage]);
 
   return <canvas ref={canvas} aria-label={label} data-model={loaded ? manifest : undefined}
     data-gel-roam={roaming || undefined} aria-hidden={!visible || undefined}
@@ -73,7 +74,8 @@ function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, on
  * GLB fetch) or the GPU drops its context mid-stream, the animated SVG buddy takes over so the stream never
  * shows a frozen image, and the 3D renderer is retried on a fresh canvas with backoff.
  */
-export function ModelRig({ look, state, onAnchors, contained = false, next }: { look: Look; state: PerformanceState;
+export function ModelRig({ look, state, onAnchors, contained = false, next, homepage = false }: { look: Look; state: PerformanceState;
+  homepage?: boolean;
   onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement)=>void;
   /** keep a free-roaming body (the jelly) framed in its own box, like a product shot */
   contained?: boolean;
@@ -134,7 +136,7 @@ export function ModelRig({ look, state, onAnchors, contained = false, next }: { 
     {mounted.map((m) => {
       const own = looks.current.get(m);
       const isCurrent = m === manifest;
-      return <PlayerCanvas key={`${m}:${isCurrent ? attempt : 0}`} manifest={m} label={modelFor(own?.body ?? '')?.label}
+      return <PlayerCanvas key={`${m}:${isCurrent ? attempt : 0}`} homepage={homepage} manifest={m} label={modelFor(own?.body ?? '')?.label}
         roaming={!contained && modelFor(own?.body ?? '')?.stageArea === 'source'} visible={m === shown} attempt={isCurrent ? attempt : 0}
         // the current body performs; the others rest in their own colours
         getState={() => {

@@ -130,7 +130,7 @@ export async function loadCastMember(id, height, mood) {
   return {root, mixer, duration: clip.duration, scale};
 }
 
-export async function portrait(canvas,index) {
+export async function portrait(canvas,index, empty = false) {
   const shot=shots[index],scene=new T.Scene(), renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
   renderer.setSize(1280,768,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -152,6 +152,7 @@ export async function portrait(canvas,index) {
   const rim=new T.DirectionalLight(shot.rim,2.9);rim.position.set(2.2,2.9,-2.1);scene.add(rim);
   const animateProps=props(scene,index), {root, mixer, duration, scale}=actor;
   root.position.x=.16;root.position.z=.13;scene.add(root);
+  root.visible = !empty;
   const camera=new T.PerspectiveCamera(31,1280/768,.03,40);
   const shadow=new T.Mesh(new T.PlaneGeometry(1.65,.88),new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',

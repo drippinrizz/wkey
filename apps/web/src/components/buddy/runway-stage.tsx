@@ -68,12 +68,25 @@ export function RunwayStage({
   const [run, setRun] = useState(0);
   const [runwayMood, setRunwayMood] = useState(runwayAt(0).mood);
   const [holding, setHolding] = useState(false);
-  const [picked, setPicked] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [quiet, setQuiet] = useState(prefersReducedMotion);
+  const [selected, setSelected] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const anim = useRef<Animation | null>(null);
   const holdUntil = useRef(0);
   const n = RUNWAY_LOOKS.length;
   const look = RUNWAY_LOOKS[idx];
+  useEffect(() => {
+    if (!stage.current) return;
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotion = () => setQuiet(preference.matches);
+    preference.addEventListener('change', updateMotion);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio > 0),
+      { rootMargin: '-64px 0px 0px' });
+    observer.observe(stage.current);
+    return () => { observer.disconnect(); preference.removeEventListener('change',updateMotion); };
+  }, []);
   const queue = [1, 2].map((step) => (idx + step) % n);
 
   const idxRef = useRef(0);
@@ -88,8 +101,8 @@ export function RunwayStage({
   // one run per buddy: animate the flyer, then hand the stage to the next in line
   useEffect(() => {
     const el = flyer.current;
-    if (!el) return;
-    if (prefersReducedMotion()) {
+    if (!el || !inView) return;
+    if (quiet) {
       const started = performance.now();
       const t = setInterval(() => {
         const ms = (performance.now() - started) % RUNWAY_MS;
@@ -101,9 +114,9 @@ export function RunwayStage({
     const a = el.animate(runwayKeyframes(queueOffset()), { duration: RUNWAY_MS, fill: 'both' });
     anim.current = a;
     a.onfinish = () => advance();
-    return () => { a.onfinish = null; a.cancel(); };
+    return () => { a.onfinish = null; a.cancel(); anim.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run]);
+  }, [run, inView, quiet]);
 
   // follow the run's clock for the mood; a poke holds the buddy on its mark
   useEffect(() => {
@@ -141,13 +154,13 @@ export function RunwayStage({
 
   return (
     <div
+      ref={stage}
       className="relative aspect-[4/3] w-full overflow-hidden"
       // no box: the buddies perform right on the acid field; the exit dissolves off the left edge
       style={{ perspective: '1100px', maskImage: 'linear-gradient(to right, transparent 0, #000 12%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 12%)' }}
       aria-roledescription="carousel"
       aria-label="The buddies"
     >
-      <p className="absolute right-0 top-[27%] z-10 text-[12px] font-bold uppercase tracking-[0.08em] text-[#111110]/60">Demo — not the actual rig</p>
 
       {/* the line: the next two buddies, waiting small in the corner */}
       {queue.map((q, slot) => {
@@ -157,7 +170,7 @@ export function RunwayStage({
           <button
             key={m.value}
             type="button"
-            onClick={() => { setPicked(true); advance(q); }}
+            onClick={() => { setSelected(true); advance(q); }}
             aria-label={`Bring out the ${m.label}`}
             title={m.label}
             className="absolute z-10 aspect-square transition-[left,opacity] duration-500 ease-out hover:scale-110"
@@ -173,7 +186,7 @@ export function RunwayStage({
       <div className="absolute" style={{ left: `${MARK.left}%`, bottom: `${MARK.bottom}%`, width: `${MARK.width}%`, aspectRatio: '1 / 1' }}>
         <div ref={flyer} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
           <div className="absolute bottom-[3%] left-[16%] right-[16%] h-[8%] rounded-[50%] bg-[#111110]/30 blur-[10px]" aria-hidden />
-          {picked || pokedAt > 0 ? <ModelRig
+          {inView && (!quiet || selected || pokedAt>0) ? <ModelRig homepage
             contained
             look={look}
             state={{

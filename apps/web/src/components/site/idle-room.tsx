@@ -6,10 +6,9 @@ import s from './club-room.module.css';
 const narrowRoom = '(max-aspect-ratio: 1/1)';
 const base = '/home/club/idle-room-';
 
-export function IdleRoom({ onReplay }: { onReplay: () => void }) {
+export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () => void; live:boolean; paused:boolean; setPaused:(value:boolean)=>void }) {
   const room = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(false);
   const [playingAllowed, setPlayingAllowed] = useState(true);
 
   useEffect(() => {
@@ -56,10 +55,10 @@ export function IdleRoom({ onReplay }: { onReplay: () => void }) {
       document.removeEventListener('visibilitychange', sync);
       video.pause();
     };
-  }, [paused]);
+  }, [paused,live]);
 
   return <>
-    <div ref={room} className={s.idleRoom} role="img"
+    {!live && <div ref={room} className={s.idleRoom} role="img"
       aria-label="Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.">
       <picture aria-hidden="true">
         <source media={narrowRoom} srcSet={base + 'tall.webp'} />
@@ -68,10 +67,10 @@ export function IdleRoom({ onReplay }: { onReplay: () => void }) {
       <video ref={film} muted playsInline loop preload="none" hidden aria-hidden="true"
         onPlaying={event => { event.currentTarget.hidden = false; }}
         onError={event => { event.currentTarget.hidden = true; }} />
-    </div>
+    </div>}
     <div className={s.roomControls}>
       <button onClick={onReplay}>Replay the intro</button>
-      {playingAllowed && <button aria-label={paused ? 'Play character animations' : 'Pause character animations'}
+      {(live || playingAllowed) && <button aria-label={paused ? 'Play character animations' : 'Pause character animations'}
         title={paused ? 'Play character animations' : 'Pause character animations'}
         onClick={() => setPaused(!paused)}>
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">

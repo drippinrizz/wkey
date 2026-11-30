@@ -39,6 +39,7 @@ export interface PerformanceState {
 }
 
 interface Manifest {
+  id: string;
   version: 1;
   asset: string;
   height: number;
@@ -80,15 +81,18 @@ function disposeScene(root: THREE.Object3D) {
 /** The renderer owns one transparent canvas. Application state is sampled once per frame. */
 export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string, read: () => PerformanceState,
   signal: AbortSignal, playback: 'live' | 'authored' = 'live',
-  onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement) => void) {
+  onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement) => void, homepage = false) {
   const res = await fetch(manifestUrl, { signal });
   if (!res.ok) throw new Error('Buddy manifest unavailable');
   const m: Manifest = await res.json();
   if (m.version !== 1) throw new Error('Unsupported buddy manifest');
   const asset = new URL(m.asset, res.url);
-  const binary = await fetch(asset, { signal });
-  if (!binary.ok) throw new Error('Buddy asset unavailable');
-  const gltf = await new GLTFLoader().parseAsync(await binary.arrayBuffer(), new URL('.', asset).href);
+  const gltf = homepage
+    ? await (await import('./home-cast')).homeModelInstance(m.id)
+    : await fetch(asset, { signal }).then(async binary => {
+        if (!binary.ok) throw new Error('Buddy asset unavailable');
+        return new GLTFLoader().parseAsync(await binary.arrayBuffer(), new URL('.', asset).href);
+      });
   const root = gltf.scene;
   if (signal.aborted) { disposeScene(root); return; }
 
@@ -277,6 +281,10 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       };
     }
     function frame(now: number) {
+      if (homepage && hasPreviousFrame && now-last < 1000/60-.6) {
+        raf=requestAnimationFrame(frame);
+        return;
+      }
       const s = read();
       if (s.pointer) rect = canvas.getBoundingClientRect();
       const dt = Math.min(.08, Math.max(0, (now-last)/1000));
