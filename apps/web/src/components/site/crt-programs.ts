@@ -91,14 +91,14 @@ function field(g: Pen, w: number, h: number, l: DashboardLayout, reveal: number,
   }
   g.fillStyle = ink;
   g.fillRect(0, 0, w, h);
-  flow('rgba(198,255,61,.125)');
+  flow(l.portrait ? 'rgba(198,255,61,.075)' : 'rgba(198,255,61,.125)');
   // Turn one copy of the same curve into the open edge of the acid field.
   // It extends off-screen on both axes, so the character always has a ground.
   const shape = new Path2D();
   const driftEdge = 1.6 * Math.sin(time * 0.6);
   const edge = l.portrait
-    ? h * 1.25 * (1 - reveal) + (l.y + 284 * l.scale) * reveal
-    : w * 1.22 * (1 - reveal) + (l.x + 475 * l.scale) * reveal;
+    ? h * 1.25 * (1 - reveal) + (l.y + l.fieldEdge * l.scale) * reveal
+    : w * 1.22 * (1 - reveal) + (l.x + l.fieldEdge * l.scale) * reveal;
   const matrix = l.portrait
     ? new DOMMatrix([w / VB_W, 0, 0, (-w / VB_W) * 0.76, 0, edge + driftEdge])
     : new DOMMatrix([0, h / VB_W, (-h / VB_W) * 0.86, 0, edge + driftEdge, 0]);
@@ -205,19 +205,19 @@ function menu(g: Pen, l: DashboardLayout, station: number, amount: number) {
   g.save();
   g.globalAlpha = amount;
   const titleHeight = portrait ? 16 : 23;
-  lettering(g, 'BUDDY SETUP', m.x, m.y - (portrait ? 33 : 54), titleHeight, bone);
-  for (let i = 0; i < 3; i++) {
+  lettering(g, 'BUDDY SETUP', m.x, m.y - (portrait ? 43 : 54), titleHeight, bone);
+  if (!portrait) {
     g.fillStyle = 'rgba(243,241,234,.22)';
-    g.fillRect(m.x, m.y + i * m.pitch - 2, m.w, 1);
+    for (let i = 0; i < stations.length; i++) g.fillRect(m.x, m.y + i * m.pitch - 2, m.w, 1);
   }
   const cursor = m.y + station * m.pitch;
   focusStrip(g, m.x, cursor, m.w, m.h);
   function labels(color: string) {
     for (let i = 0; i < stations.length; i++) {
       const cy = m.y + i * m.pitch + m.h / 2;
-      lettering(g, stations[i].channel, m.x + 12, cy - 3.9, portrait ? 6.7 : 8, color);
-      const capHeight = portrait ? 12.4 : 15;
-      lettering(g, stations[i].title, m.x + (portrait ? 70 : 83), cy - capHeight / 2, capHeight, color);
+      lettering(g, stations[i].channel, m.x + (portrait ? 15 : 12), cy - 3.9, portrait ? 6.7 : 8, color);
+      const capHeight = portrait ? 11.8 : 15;
+      lettering(g, stations[i].title, m.x + (portrait ? 73 : 83), cy - capHeight / 2, capHeight, color);
     }
   }
   labels(bone);
@@ -228,20 +228,22 @@ function menu(g: Pen, l: DashboardLayout, station: number, amount: number) {
   g.clip();
   labels(ink);
   g.restore();
-  const notchX = m.x + m.w - 20,
-    notchY = cursor + m.h / 2;
-  g.strokeStyle = ink;
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(notchX - 4, notchY - 4);
-  g.lineTo(notchX, notchY);
-  g.lineTo(notchX - 4, notchY + 4);
-  g.stroke();
+  if (!portrait) {
+    const notchX = m.x + m.w - 20,
+      notchY = cursor + m.h / 2;
+    g.strokeStyle = ink;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(notchX - 4, notchY - 4);
+    g.lineTo(notchX, notchY);
+    g.lineTo(notchX - 4, notchY + 4);
+    g.stroke();
+  }
   const active = Math.round(station);
   g.globalAlpha = amount * (1 - 0.85 * ease(0.1, 0.5, Math.abs(station - active)));
   g.fillStyle = bone;
   g.font = (portrait ? '17px' : '18px') + ' Arial, sans-serif';
-  words(g, stations[active].copy, m.x, l.detailY, m.w - 8, portrait ? 23 : 26);
+  words(g, stations[active].copy, m.x, l.detailY, m.w - 8, 26);
   g.globalAlpha = amount;
   g.font = 'bold ' + (portrait ? 16 : 17) + 'px Arial, sans-serif';
   g.fillStyle = acid;
@@ -269,7 +271,7 @@ export function broadcast(
   g.save();
   g.translate(l.x, l.y);
   g.scale(l.scale, l.scale);
-  lettering(g, 'WKEYCLUB', l.portrait ? 23 : 37, l.portrait ? 16 : 37, l.portrait ? 9 : 11, ink);
+  lettering(g, 'WKEYCLUB', l.portrait ? l.menu.x : 37, l.portrait ? 22 : 37, l.portrait ? 9 : 11, ink);
   if (reveal > 0.01) {
     g.globalAlpha = reveal * (1 - ease(0.1, 0.49, Math.abs(position - Math.round(position))));
     g.fillStyle = ink;
