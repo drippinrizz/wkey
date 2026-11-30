@@ -3,6 +3,8 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { slimeEntrance, toastEntrance } from '../../apps/web/src/components/site/intro-motion.ts';
+import { introJelly, slimePortraitCamera } from '../../apps/web/src/components/site/intro-studio.ts';
+import { buddyStudioLights } from '../../apps/web/src/lib/buddy/studio-lights.ts';
 
 export async function loadCastMember(id, height, mood) {
   const [gltf, meta] = await Promise.all([
@@ -55,17 +57,17 @@ export async function portrait(canvas, index) {
   renderer.setClearColor(0,0);
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const studio=new RoomEnvironment(), gen=new T.PMREMGenerator(renderer);
-  scene.environment=gen.fromScene(studio,.045).texture;scene.environmentIntensity=.57;
+  scene.environment=gen.fromScene(studio,.025).texture;scene.environmentIntensity=index===3?.82:.59;
   gen.dispose();studio.dispose();
-  scene.add(new T.HemisphereLight('#fff4db','#536453',1.12));
-  const key=new T.DirectionalLight('#ffe7c1',2.6),rim=new T.DirectionalLight('#c1efae',2.4);
-  key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);scene.add(key,rim);
+  scene.add(buddyStudioLights().lights);
   const {root,mixer,duration,scale}=await loadCastMember(shot.id,shot.height,shot.mood);
   const floorY=root.position.y;
   scene.add(root);
   const camera=new T.PerspectiveCamera(31,5/3,.03,40);
   const dir=index%2?-1:1;
   camera.position.set(.94*dir,1.45,4.85);camera.lookAt(-.58,.94,-.02);
+  const jelly=index===3?introJelly(root):null, jellyCamera=slimePortraitCamera();
+  jelly?.usePortrait(true);
   return time=>{
     mixer.setTime(Math.min(time*duration/2.42,duration-.001));
     const kick=Math.exp(-time*6),wobble=Math.sin(time*17)*kick;
@@ -78,6 +80,7 @@ export async function portrait(canvas, index) {
       root.position.y+=lift;
       root.scale.set(scale*(1+squash),scale*(1-squash),scale);
     }
-    renderer.render(scene,camera);
+    jelly?.drawDepth(renderer,scene,jellyCamera);
+    renderer.render(scene,jelly?jellyCamera:camera);
   };
 }

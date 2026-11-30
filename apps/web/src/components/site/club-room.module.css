@@ -129,21 +129,22 @@
 .keyButton:enabled:is(:hover,:focus-visible) .keyDrawing { transform: translateY(-2%); }
 .keyButton:active .keyDrawing { transform: translateY(3%); }
 .track {
-  --intro-field: var(--acid);
   --intro-ink: #111110;
   --intro-accent: #22310e;
   --mark-body: #aedf32;
   --mark-line: #617e27;
 }
 .track:is([data-palette='toast'], [data-palette='wireclip']) {
-  --intro-field: #111110;
   --mark-body: #202719;
   --mark-line: #556239;
 }
 .track:is([data-buddy='toast'], [data-buddy='wireclip']) { --intro-ink: #f3f1ea; --intro-accent: var(--acid); }
-.track[data-palette='gelatinous-slime'] { --intro-field: #baf136; --mark-body: #a8d731; }
-.club { background-color: var(--intro-field); overflow: hidden; visibility: hidden; transition: background-color 1120ms ease-in-out; }
-.track[data-palette='product'] .club { transition-duration: 550ms; }
+.track[data-palette='gelatinous-slime'] { --mark-body: #a8d731; }
+.club { background-color: var(--acid); isolation: isolate; overflow: hidden; visibility: hidden; }
+.track:is([data-buddy='toast'], [data-buddy='wireclip']) .club { background-color: #111110; }
+.track[data-buddy='gelatinous-slime'] .club { background-color: #baf136; }
+.inkPaint, .inkColor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.inkColor { mix-blend-mode: saturation; }
 .track[data-mode='opening'] .club { visibility: visible; clip-path: circle(0 at 50% 50%); }
 .track[data-mode='tour'] .club { visibility: visible; }
 .introMark {

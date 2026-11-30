@@ -3,6 +3,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { homeModelInstance } from '@/lib/buddy/home-cast';
 import { lineupFraming } from './lineup-framing';
 import { slimeEntrance, toastEntrance } from './intro-motion';
+import { introJelly, slimePortraitCamera } from './intro-studio';
+import { buddyStudioLights } from '@/lib/buddy/studio-lights';
 
 const actors = [
   {id:'toast', reaction:'grumpy', close:1.78, group:1.84, yaw:.10, phase:.08},
@@ -40,7 +42,7 @@ async function puppet(index: number, progress: (fraction:number)=>void) {
   pivot.add(root);
   const mixer = new T.AnimationMixer(root);
   const action = (name:string) => mixer.clipAction(T.AnimationClip.findByName(animations,name));
-  return {pivot, mixer, height, idle:action('idle'), reaction:action(spec.reaction)};
+  return {pivot, mixer, height, idle:action('idle'), reaction:action(spec.reaction), gel:index===3 ? introJelly(root) : undefined};
 }
 
 // The intro canvas is transparent over the hero mark. The lineup uses its
@@ -51,13 +53,16 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   renderer.setClearColor(0,0);
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,5/3,.03,40);
+  const jellyCamera=slimePortraitCamera();
   const studio=new RoomEnvironment(), generator=new T.PMREMGenerator(renderer);
-  const reflection=generator.fromScene(studio,.045);
+  const reflection=generator.fromScene(studio,.025);
   scene.environment=reflection.texture;scene.environmentIntensity=.57;
   generator.dispose();studio.dispose();
-  scene.add(new T.HemisphereLight('#fff4db','#536453',1.12));
+  const roomLights=new T.Group(), {lights:portraitLights}=buddyStudioLights();
+  scene.add(roomLights,portraitLights);
+  roomLights.add(new T.HemisphereLight('#fff4db','#536453',1.12));
   const key=new T.DirectionalLight('#ffe7c1',2.6),rim=new T.DirectionalLight('#c1efae',2.4);
-  key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);scene.add(key,rim);
+  key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);roomLights.add(key,rim);
   let raf=0,dead=false, onscreen=false, paused=false, elapsed=0, previous=0, nextFrame=0;
   let mode:Shot='waiting', who=0;
   const narrow=matchMedia('(max-aspect-ratio: 1/1)');
@@ -83,7 +88,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     dead=true;cancelAnimationFrame(raf);observer.disconnect();resize.disconnect();
     narrow.removeEventListener('change',layout);motion.removeEventListener('change',sync);
     document.removeEventListener('visibilitychange',sync);
-    cast.forEach(c=>{c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());release(c.pivot);});
+    cast.forEach(c=>{c.gel?.dispose();c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());release(c.pivot);});
     textures.forEach(t=>t.dispose());reflection.dispose();renderer.dispose();renderer.forceContextLoss();
   }
   function frame(now:number) {
@@ -118,7 +123,9 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
         }
       }
     });
-    renderer.render(scene,camera);
+    const jellyShot=mode!=='room' && who===3;
+    if(jellyShot)cast[3].gel?.drawDepth(renderer,scene,jellyCamera);
+    renderer.render(scene,jellyShot?jellyCamera:camera);
     if(active)raf=requestAnimationFrame(frame);
   }
   function sync(){
@@ -160,6 +167,9 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     if(dead)return;
     if(next!==mode || who!==index)elapsed=0;
     mode=next;who=index;paused=hold;
+    roomLights.visible=next==='room';portraitLights.visible=!roomLights.visible;
+    scene.environmentIntensity=next==='room'?.57:index===3?.82:.59;
+    cast[3]?.gel?.usePortrait(next!=='room');
     cast.forEach((c,i)=>{
       c.pivot.visible=mode==='room'||i===who;c.mixer.stopAllAction();
       (mode==='room'?c.idle:c.reaction).reset().play();
@@ -178,7 +188,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     await Promise.all([
       ...actors.map(async(_,i)=>{
         const c=await puppet(i,f=>report(i,f));
-        if(dead){release(c.pivot);return;}cast[i]=c;scene.add(c.pivot);
+        if(dead){c.gel?.dispose();release(c.pivot);return;}cast[i]=c;scene.add(c.pivot);
       }),
       ...['wide','tall'].map(async(id,i)=>{
         const tex=await loader.loadAsync('/home/club/'+id+'-set.webp');
@@ -187,6 +197,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     ]);
     signal.throwIfAborted();
     mode='room';layout();await renderer.compileAsync(scene,camera);signal.throwIfAborted();
+    setShot('waiting',3,false);await renderer.compileAsync(scene,jellyCamera);signal.throwIfAborted();
     setShot('waiting',0,false);frame(performance.now());progress(100);
     observer.observe(canvas);resize.observe(canvas);
     narrow.addEventListener('change',layout);motion.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);

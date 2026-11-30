@@ -51,16 +51,13 @@
   gap: clamp(34px, 5vw, 100px);
 }
 .spread {
-  grid-template-columns: minmax(190px, .74fr) minmax(0, 1.26fr);
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  row-gap: 30px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: 1360px;
 }
 .setup { background: var(--green); }
-.spread > .button { grid-column: 1; justify-self: start; }
+.setupCopy .headline { margin-bottom: clamp(25px, 3vw, 48px); }
+.setupCopy > .button { margin-top: 24px; }
 .steps {
-  grid-column: 2;
-  grid-row: 1 / span 2;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -71,7 +68,7 @@
 }
 .steps button {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) clamp(102px, 11vw, 164px) 16px;
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
   align-items: center;
   gap: 12px;
   text-align: left;
@@ -79,7 +76,7 @@
   line-height: 1.1;
   font-weight: 800;
   width: 100%;
-  min-height: 86px;
+  min-height: 54px;
   padding-block: 6px;
   cursor: pointer;
 }
@@ -105,7 +102,7 @@
 }
 .stepDetail {
   display: block;
-  margin: 8px 0 5px;
+  margin: 0 0 16px 36px;
   max-width: 35ch;
   font-size: 15px;
   font-weight: 400;
@@ -130,17 +127,30 @@
 .lightButton:hover {
   transform: translateY(-2px);
 }
+.setupStage {
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  padding-top: clamp(92px, 11vw, 156px);
+}
 .setupScene {
-  display: block;
-  width: 100%;
+  position: relative;
+  width: min(100%, clamp(200px, 23vw, 302px));
   aspect-ratio: 3 / 2;
 }
 .setupScene img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 320ms ease-in-out;
 }
+.setupScene img[data-current='true'] { opacity: 1; }
+.setupPlayback { font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .setupScene img { transition: none; } }
 .pricing {
   background: #c6ff3d url('/home/acid.webp') center/cover;
 }
@@ -273,11 +283,14 @@
     grid-template-columns: 1fr;
     gap: 34px;
   }
-  .spread { grid-template-rows: auto; }
-  .steps { grid-column: 1; grid-row: auto; }
-  .steps button { grid-template-columns: 18px minmax(0, 1fr) clamp(76px, 21vw, 116px) 12px; gap: 7px; }
+  .setupCopy { display: contents; }
+  .setupCopy > .headline { grid-row: 1; margin: 0; }
+  .setupStage { grid-row: 2; padding-top: 0; }
+  .setupScene { width: min(100%, 204px); }
+  .setupCopy > .button { justify-self: start; margin: 0; }
+  .steps button { grid-template-columns: 18px minmax(0, 1fr) 12px; gap: 7px; }
   .stepNumber { width: 18px; height: 18px; }
-  .stepDetail { font-size: 14px; }
+  .stepDetail { font-size: 14px; margin-left: 25px; }
   .spread .headline br,
   .priceText .headline br {
     display: none;

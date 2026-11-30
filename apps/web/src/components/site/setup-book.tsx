@@ -25,20 +25,29 @@ const steps = [
   },
 ] as const;
 
-function SetupScene({ step, active }: { step: (typeof steps)[number]; active: boolean }) {
-  const figure = useRef<HTMLSpanElement>(null);
-  const [playing, setPlaying] = useState(false);
+export function SetupBook() {
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [quiet, setQuiet] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [reading, setReading] = useState(false);
+  const section = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    const el = figure.current;
+    const el = section.current;
     if (!el) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false;
-    const sync = () => setPlaying(visible && !document.hidden && !motion.matches);
+    let onScreen = false;
+    const sync = () => {
+      setVisible(onScreen && !document.hidden);
+      setQuiet(motion.matches);
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      onScreen = entry.isIntersecting;
       sync();
     });
     observer.observe(el);
+    sync();
     motion.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
     return () => {
@@ -47,48 +56,49 @@ function SetupScene({ step, active }: { step: (typeof steps)[number]; active: bo
       document.removeEventListener('visibilitychange', sync);
     };
   }, []);
-  return <span ref={figure} className={s.setupScene}>
-    <img src={'/home/' + step.file + (active && playing ? '-loop.webp' : '.webp')}
-      width="420" height="280" loading="lazy" alt={step.alt} onError={() => setPlaying(false)} />
-  </span>;
-}
 
-export function SetupBook() {
-  const [index, setIndex] = useState(0);
+  const play = visible && !quiet && !paused;
+  useEffect(() => {
+    if (!play || reading) return;
+    const timer = window.setTimeout(() => setIndex(i => (i + 1) % steps.length), 5600);
+    return () => window.clearTimeout(timer);
+  }, [index, play, reading]);
+
   return (
-    <section id="setup" aria-labelledby="setup-title" className={s.setup}>
+    <section id="setup" ref={section} aria-labelledby="setup-title" aria-roledescription="carousel" className={s.setup}>
       <div className={s.spread}>
-        <h2 className={s.headline} id="setup-title">
-          Build a <br />
-          buddy
-        </h2>
-        <ol className={s.steps}>
-          {steps.map((step, i) => (
-            <li key={step.file}>
-              <button
-                type="button"
-                aria-expanded={index === i}
-                aria-labelledby={'setup-label-' + i}
-                aria-controls={'setup-step-' + i}
-                aria-describedby={index === i ? 'setup-step-' + i : undefined}
-                onClick={() => setIndex(i)}
-              >
-                <span className={s.stepNumber}>{i + 1}</span>
-                <span>
+        <div className={s.setupCopy}>
+          <h2 className={s.headline} id="setup-title">Build a <br />buddy</h2>
+          <ol className={s.steps}
+            onPointerDown={() => setReading(false)}
+            onFocus={event => setReading(event.target.matches(':focus-visible'))}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setReading(false); }}>
+            {steps.map((step, i) => (
+              <li key={step.file}>
+                <button type="button" aria-expanded={index === i} aria-labelledby={'setup-label-' + i}
+                  aria-controls={'setup-step-' + i + ' setup-stage'} onClick={() => setIndex(i)}>
+                  <span className={s.stepNumber}>{i + 1}</span>
                   <span id={'setup-label-' + i}>{step.title}</span>
-                  <span className={s.stepDetail} id={'setup-step-' + i} hidden={index !== i}>{step.text}</span>
-                </span>
-                <SetupScene step={step} active={index === i} />
-                <span className={s.toggleMark} aria-hidden>
-                  {index === i ? '−' : '+'}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <Link className={s.button} href="/buddy">
-          Make your buddy
-        </Link>
+                  <span className={s.toggleMark} aria-hidden>{index === i ? '−' : '+'}</span>
+                </button>
+                <p className={s.stepDetail} id={'setup-step-' + i} hidden={index !== i}>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <Link className={s.button} href="/buddy">Make your buddy</Link>
+        </div>
+        <div id="setup-stage" className={s.setupStage}>
+          <div className={s.setupScene}>
+            {steps.map((step, i) => (
+              <img key={step.file} data-current={index === i} aria-hidden={index !== i}
+                src={'/home/' + step.file + (index === i && play ? '-loop.webp' : '.webp')}
+                width="420" height="280" loading="lazy" alt={step.alt}
+                onError={e => { if (e.currentTarget.src.endsWith('-loop.webp')) e.currentTarget.src = '/home/' + step.file + '.webp'; }} />
+            ))}
+          </div>
+          {!quiet && <button type="button" className={s.setupPlayback} aria-label={paused ? 'Play setup carousel' : 'Pause setup carousel'}
+            onClick={() => setPaused(p => !p)}>{paused ? 'Play' : 'Pause'}</button>}
+        </div>
       </div>
     </section>
   );

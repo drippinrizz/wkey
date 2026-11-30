@@ -9,6 +9,7 @@ import { ModeTabs } from './mode-tabs';
 import type { prepareCast } from './club-cast';
 import { loadClubArt, type Portrait } from './load-club';
 import s from './club-room.module.css';
+import { InkBloom, prepareInk } from './ink-bloom';
 
 const crew = [
   { id: 'toast', name: 'Burnt toast', first: 'Burnt', last: 'toast', role: 'At the speaker', line: '“I heard the whole thing. Unfortunately.”' },
@@ -18,7 +19,9 @@ const crew = [
 ];
 type Mode = 'loading' | 'closed' | 'opening' | 'tour' | 'complete';
 const SHOT_MS = 3240;
-const DISSOLVE_LEAD_MS = 600;
+const DISSOLVE_LEAD_MS = 800;
+// Meet each next shot at its monochrome luminance. The final shot meets the green product page.
+const transitionInk = ['d9d9d9', '111111', 'cdcdcd', 'c6ff3d'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function KeyReveal() {
@@ -42,6 +45,11 @@ export function KeyReveal() {
   const decoded = useRef<Portrait[]>([]);
   const pending = useRef<ReturnType<typeof loadClubArt> | null>(null);
   const loading = mode === 'loading';
+  useEffect(() => {
+    if (mode !== 'closed' || reduced()) return;
+    const timer = window.setTimeout(prepareInk, 0);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
 
   useEffect(() => {
     let active = true;
@@ -193,11 +201,13 @@ export function KeyReveal() {
           role={mode==='complete' && live?'img':undefined}
           aria-hidden={mode!=='complete' || !live}
           aria-label={mode==='complete' && live?'Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.':undefined}>
+          {mode==='tour' && leaving && <InkBloom key={'paint-' + who} index={who + 1} paint={transitionInk[who]} />}
           {(mode==='opening' || mode==='tour') && <div className={s.introMark}><DripLines tone="intro" /></div>}
           <div className={mode==='complete'?s.groupFrame:s.portrait}>
             <canvas ref={canvas} className={s.castCanvas} hidden={!live} />
             {!live && mode!=='complete' && <div key={actor.id} ref={screen} className={s.fallbackFrame} />}
           </div>
+          {mode==='tour' && !leaving && <InkBloom key={actor.id} index={who} />}
         </div>
         {(mode === 'closed' || mode === 'opening') && (
           <div className={s.entrance}>

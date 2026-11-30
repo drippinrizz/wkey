@@ -4,7 +4,7 @@ import { createGelFlow, GEL_PARTICLES, type FlowBounds } from './gel-flow';
 
 /** Measure the gel's optical path against its own back faces on a transparent canvas. */
 export function gelSurface(material: MeshStandardMaterial, materials: Iterable<MeshStandardMaterial>,
-  resonance:number, accessories:Iterable<Object3D>) {
+  resonance:number, accessories:Iterable<Object3D>, portraitCenter?: Vector3) {
   const flow=createGelFlow();
   const phase = { value: 0 }, displacement = { value: 0 };
   const target = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter });
@@ -39,6 +39,19 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
   function deform(shader:WebGLProgramParametersWithUniforms) {
     shader.uniforms.gelTime = phase;
     shader.uniforms.gelStretch = displacement;
+    // The portrait is already posed by its rig. Use the hero's optical surface
+    // in camera space without steering the intro puppet around the stage.
+    if (portraitCenter) {
+      shader.uniforms.gelPortraitCenter = { value: portraitCenter };
+      shader.vertexShader = declarations + 'uniform vec3 gelPortraitCenter;\n' +
+        shader.vertexShader.replace('#include <project_vertex>', `
+          #include <project_vertex>
+          gelSkinView = mvPosition.xyz;
+          gelPoint = mvPosition.xyz - gelPortraitCenter;
+          gelContact = 0.0;
+        `);
+      return;
+    }
     shader.uniforms.gelField={value:flow.field};
     shader.uniforms.gelFill={value:flow.depth};
     shader.uniforms.gelCenter={value:flow.center};
@@ -228,7 +241,7 @@ export function gelSurface(material: MeshStandardMaterial, materials: Iterable<M
         #include <opaque_fragment>
       `);
   };
-  material.customProgramCacheKey = () => 'wkey-gel-surface-4';
+  material.customProgramCacheKey = () => portraitCenter ? 'wkey-gel-portrait-1' : 'wkey-gel-surface-4';
   function advance(dt:number,energy:number,impulse:boolean,bounds:FlowBounds,pivot:Object3D,camera:OrthographicCamera) {
     flow.step(dt,energy,impulse,bounds,resonance);
     phase.value=flow.phase;
