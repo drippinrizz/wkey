@@ -54,6 +54,11 @@ export async function openReceiver(canvas: HTMLCanvasElement) {
     g.setTransform(px / w, 0, 0, py / h, 0, 0);
     if (progress >= throughGlass) {
       broadcast(g, dashboardLayout(w, h), w, h, art, time, progress, station);
+      const exit = ease(1, 1.32, progress);
+      if (exit > 0) {
+        g.fillStyle = `rgba(12, 13, 11, ${exit * 0.78})`;
+        g.fillRect(0, 0, w, h);
+      }
       return;
     }
 

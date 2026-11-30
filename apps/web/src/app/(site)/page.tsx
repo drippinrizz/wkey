@@ -6,7 +6,7 @@ import { UtmCapture } from '@/components/store/utm-capture';
 import { BuddyProduct } from '@/components/buddy/hero';
 import { KeyReveal } from '@/components/site/key-reveal';
 import { SetupBook } from '@/components/site/setup-book';
-import { Pricing, Merch } from '@/components/site/home-sections';
+import { ClubReceipt } from '@/components/site/home-sections';
 
 export const metadata: Metadata = pageMetadata({
   title: `${SITE.name}: the AI buddy that lives on your stream`,
@@ -24,9 +24,7 @@ export default function Home() {
       <KeyReveal />
       <BuddyProduct />
       <SetupBook />
-      <Pricing />
-
-      <Merch />
+      <ClubReceipt />
     </>
   );
 }

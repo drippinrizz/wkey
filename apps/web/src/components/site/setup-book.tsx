@@ -83,10 +83,12 @@ export function SetupBook() {
         const box = el.getBoundingClientRect();
         w = panel.clientWidth;
         h = panel.clientHeight;
-        el.toggleAttribute('data-pinned', box.top <= 1 && box.bottom >= h - 1);
+        // Keep the header off the broadcast until the incoming paper reaches it.
+        const release = quiet ? h - 1 : Math.min(h * 0.1, 100) + 64;
+        el.toggleAttribute('data-pinned', box.top <= 1 && box.bottom >= release);
         progress = quiet
           ? stations[manual].at
-          : Math.min(1, -box.top / Math.max(1, box.height - h));
+          : -box.top / Math.max(1, box.height - h);
         dirty = false;
       }
       if (previous) seconds += Math.min(0.15, (now - previous) / 1000);

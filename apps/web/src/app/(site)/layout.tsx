@@ -1,7 +1,7 @@
 import { SiteHeader } from '@/components/site/header';
 import { SiteFooter } from '@/components/site/footer';
 import { GoogleAnalytics } from '@/components/site/google-analytics';
-import { SurfaceTheme } from '@/components/site/surface-theme';
+import { InnerPageFooter, SurfaceTheme } from '@/components/site/surface-theme';
 
 // Set the inverse surface before first paint on hard loads (every route except the homepage) so inner
 // pages never flash the home theme. SurfaceTheme keeps it in sync across soft client navigations.
@@ -17,7 +17,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </a>
       <SiteHeader />
       <main id="main">{children}</main>
-      <SiteFooter />
+      <InnerPageFooter>
+        <SiteFooter />
+      </InnerPageFooter>
       <GoogleAnalytics />
     </>
   );

@@ -1,80 +1,89 @@
 import Link from 'next/link';
 import { CREDIT_PACKS, CREDIT_COSTS } from '@/lib/credits';
+import { formatPrice } from '@/lib/site';
 import { BurnCalculator } from './burn-calculator';
-import s from './home.module.css';
+import { SiteFooter } from './footer';
+import s from './receipt.module.css';
 
-export function Pricing() {
+export function ClubReceipt() {
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className={s.pricing}>
-      <div className={s.priceSpread}>
-        <div className={s.pricePhoto}>
-          <img
-            src="/home/jars.webp"
-            alt="Burnt toast eating a speech-bubble sticker on top of the biggest credit jar"
-            width="1672"
-            height="941"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className={s.priceText}>
-          <h2 id="pricing-title" className={s.headline}>
-            Keep it <br />
-            talking
-          </h2>
-          <p>
-            Your buddy lives on stream for free. Each AI line costs {CREDIT_COSTS.buddy_quip} credit. You set
-            the pace, and quiet stretches cost nothing.
+    <div className={s.roll}>
+      <div className={s.paper} id="club-receipt">
+        <section className={s.pricing} id="pricing" aria-labelledby="pricing-title">
+          <div className={s.imprint}>
+            <span>WKeyClub</span>
+            <span>Stream credits / USD</span>
+          </div>
+          <div className={s.mast}>
+            <h2 id="pricing-title">
+              Keep it
+              <br />
+              talking.
+            </h2>
+            <figure>
+              <img src="/home/receipt-paperbag.png" alt="Paper Bag" width="270" height="335" loading="lazy" />
+              <figcaption>“Yeah, I kept the receipt.”</figcaption>
+            </figure>
+          </div>
+          <p className={s.lead}>
+            Your buddy hangs out on stream for free. Each AI line costs {CREDIT_COSTS.buddy_quip} credit. You
+            set the pace.
           </p>
-          <ul className={s.packs}>
-            {CREDIT_PACKS.map((pack) => (
-              <li key={pack.id}>
-                <span>
-                  <strong>{pack.label}</strong>
-                  <small>
-                    {pack.credits.toLocaleString('en-US')} lines{'note' in pack && ' · ' + pack.note}
-                  </small>
-                </span>
-                <b>${pack.priceCents / 100}</b>
-              </li>
-            ))}
-          </ul>
-          <Link href="/credits" className={s.button}>
-            Get credits
-          </Link>
-        </div>
+          <table className={s.rates}>
+            <caption className="sr-only">Credit packs</caption>
+            <thead>
+              <tr>
+                <th scope="col">Credit pack</th>
+                <th scope="col">AI lines</th>
+                <th scope="col">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CREDIT_PACKS.map((pack) => (
+                <tr key={pack.id}>
+                  <th scope="row">
+                    {pack.label}
+                    {'note' in pack && <small>{pack.note}</small>}
+                  </th>
+                  <td>{Math.floor(pack.credits / CREDIT_COSTS.buddy_quip).toLocaleString('en-US')}</td>
+                  <td>{formatPrice(pack.priceCents)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={s.terms}>Quiet time is free. Credits never expire.</p>
+          <div className={s.links}>
+            <Link className={s.action} href="/credits">
+              Get credits <span aria-hidden>↗</span>
+            </Link>
+            <a className={s.textLink} href="#stream-estimate">
+              Estimate my stream <span aria-hidden>↓</span>
+            </a>
+          </div>
+        </section>
+        <section id="stream-estimate" className={s.estimate} aria-labelledby="estimate-title">
+          <BurnCalculator />
+        </section>
+        <section id="merch" className={s.merch} aria-labelledby="merch-title">
+          <div>
+            <h2 id="merch-title" className={s.title}>
+              Club merch
+            </h2>
+            <p>Wear the W off stream.</p>
+            <Link className={s.action} href="/merch">
+              Browse merch <span aria-hidden>↗</span>
+            </Link>
+          </div>
+          <img
+            src="/home/receipt-key.png"
+            width="340"
+            height="275"
+            alt="The club’s embroidered W key patch"
+            loading="lazy"
+          />
+        </section>
+        <SiteFooter receipt />
       </div>
-      <details className={s.estimate}>
-        <summary>
-          Estimate my stream cost<span aria-hidden>+</span>
-        </summary>
-        <BurnCalculator />
-      </details>
-    </section>
-  );
-}
-
-export function Merch() {
-  return (
-    <section className={s.merch} aria-labelledby="merch-title">
-      <div className={s.merchInner}>
-        <div>
-          <h2 id="merch-title" className={s.headline}>
-            Club merch
-          </h2>
-          <p>Wear the W off stream.</p>
-          <Link className={s.lightButton} href="/merch">
-            Browse merch
-          </Link>
-        </div>
-        <img
-          alt="The W key patch in cream on black fabric"
-          src="/home/key-patch.webp"
-          width="232"
-          height="337"
-          loading="lazy"
-        />
-      </div>
-    </section>
+    </div>
   );
 }

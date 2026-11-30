@@ -28,3 +28,8 @@ export function SurfaceTheme() {
   if (pathname === '/') return null;
   return <DripLines tone="dark" className="fixed inset-0 -z-10" />;
 }
+
+/** The homepage prints its footer directly on the receipt. */
+export function InnerPageFooter({ children }: { children: React.ReactNode }) {
+  return usePathname() === '/' ? null : children;
+}
