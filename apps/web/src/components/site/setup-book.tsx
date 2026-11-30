@@ -2,126 +2,246 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { dashboardLayout, stations, throughGlass, tuning } from './crt-layout';
 import s from './home.module.css';
 
-const steps = [
-  {
-    channel: 'CH 03', title: 'Make your buddy',
-    text: 'Pick a body, colors and an accessory. Give it a name, a personality and a few quirks of its own.',
-    picture: 'Slime assembles from the bottom up in a ring of light.',
-  },
-  {
-    channel: 'CH 04', title: 'Paste the OBS link',
-    text: 'Add the link as a browser source in OBS. Your buddy reads Twitch chat right from the overlay, without a separate Twitch login or download.',
-    picture: 'A patch cable connects beside Wireclip and carries the signal into OBS.',
-  },
-  {
-    channel: 'AUX 2', title: 'Go live',
-    text: 'Your buddy wanders around the stream, moves out of the HUD’s way and answers chat in a speech bubble. It remembers the last exchange so the bit can keep going.',
-    picture: 'Paper Bag answers chat on air as the audio meter moves.',
-  },
-] as const;
+type Paint = (w: number, h: number, progress: number, station: number, time: number) => void;
 
 export function SetupBook() {
-  const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(false);
-  const [quiet, setQuiet] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const [reading, setReading] = useState(false);
-  const [approaching, setApproaching] = useState(false);
-  const [paint, setPaint] = useState<((channel: number, elapsed: number) => void) | null>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const clock = useRef({ channel: -1, seconds: 0 });
+  const track = useRef<HTMLElement>(null),
+    stage = useRef<HTMLDivElement>(null),
+    screen = useRef<HTMLCanvasElement>(null);
+  const [paint, setPaint] = useState<Paint | null>(null);
+  const [quiet, setQuiet] = useState(false),
+    [manual, setManual] = useState(0);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState({ inside: false, active: 0 });
+  const lastView = useRef(view);
+  const entryFocus = useRef(false);
+  const stationButtons = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
+    const el = track.current,
+      c = screen.current;
+    if (!el || !c) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let inView = false;
-    const sync = () => { setQuiet(motion.matches); setVisible(inView && !document.hidden); };
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting && entry.intersectionRatio >= .18;
-      sync();
-    }, { threshold: [0, .18] });
-    const preload = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setApproaching(true); preload.disconnect(); }
-    }, { rootMargin: '240px' });
-    observer.observe(el); preload.observe(el); sync();
+    const sync = () => setQuiet(motion.matches);
+    sync();
     motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
+    let disposed = false;
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        preload.disconnect();
+        import('./crt-receiver')
+          .then(({ openReceiver }) => openReceiver(c))
+          .then((draw) => {
+            if (!disposed) setPaint(() => draw);
+          })
+          .catch(() => {
+            /* The in-flow instructions remain available if the artwork cannot load. */
+          });
+      },
+      { rootMargin: '1250px' },
+    );
+    preload.observe(el);
     return () => {
-      observer.disconnect(); preload.disconnect();
+      disposed = true;
+      preload.disconnect();
       motion.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
 
   useEffect(() => {
-    const screen = canvas.current;
-    if (!approaching || !screen) return;
-    let disposed = false;
-    import('./crt-receiver').then(({ openReceiver }) => openReceiver(screen)).then(draw => {
-      if (!disposed) setPaint(() => draw);
-    }).catch(() => { /* The receiver photograph and all three text steps are available. */ });
-    return () => { disposed = true; };
-  }, [approaching]);
-
-  useEffect(() => {
-    if (!visible || !paint) return;
-    const time = clock.current;
-    if (time.channel !== index) {
-      time.channel = index;
-      time.seconds = quiet || paused ? 4 : 0;
+    const el = track.current,
+      panel = stage.current;
+    if (!el || !panel || !paint) return;
+    let visible = false,
+      dirty = true,
+      frame = 0,
+      timer = 0,
+      previous = 0,
+      seconds = 0;
+    let w = 0,
+      h = 0,
+      progress = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      frame = 0;
+      timer = 0;
     }
-    if (quiet) time.seconds = 4;
-    paint(index, time.seconds);
-    if (paused || quiet) return;
-    let last = performance.now();
-    const interval = window.setInterval(() => {
-      const now = performance.now();
-      time.seconds += (now - last) / 1000;
-      last = now; paint(index, time.seconds);
-    }, 1000 / 12);
-    return () => window.clearInterval(interval);
-  }, [index, paint, paused, quiet, visible]);
+    function request() {
+      if (!visible || document.hidden || frame) return;
+      clearTimeout(timer);
+      frame = requestAnimationFrame(draw);
+    }
+    function draw(now: number) {
+      frame = 0;
+      if (!el || !panel || !paint || !visible || document.hidden) return;
+      if (dirty) {
+        const box = el.getBoundingClientRect();
+        w = panel.clientWidth;
+        h = panel.clientHeight;
+        el.toggleAttribute('data-pinned', box.top <= 1 && box.bottom >= h - 1);
+        progress = quiet
+          ? stations[manual].at
+          : Math.max(0, Math.min(1, -box.top / Math.max(1, box.height - h)));
+        dirty = false;
+      }
+      if (previous) seconds += Math.min(0.15, (now - previous) / 1000);
+      previous = now;
+      const selection = quiet ? manual : tuning(progress);
+      const active = Math.round(selection),
+        inside = quiet || progress >= throughGlass;
+      if (inside !== lastView.current.inside || active !== lastView.current.active) {
+        lastView.current = { active, inside };
+        setView(lastView.current);
+      }
+      paint(w, h, progress, selection, quiet ? 0 : seconds);
+      if (!quiet) timer = window.setTimeout(request, 1000 / 20);
+    }
+    const geometry = () => {
+      dirty = true;
+      request();
+    };
+    const resize = new ResizeObserver(() => {
+      setSize((prev) =>
+        prev.w === panel.clientWidth && prev.h === panel.clientHeight
+          ? prev
+          : { w: panel.clientWidth, h: panel.clientHeight },
+      );
+      geometry();
+    });
+    const onscreen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      previous = 0;
+      if (visible) geometry();
+      else {
+        stop();
+        el.removeAttribute('data-pinned');
+      }
+    });
+    const visibility = () => {
+      previous = 0;
+      if (document.hidden) stop();
+      else geometry();
+    };
+    resize.observe(panel);
+    resize.observe(el);
+    onscreen.observe(panel);
+    window.addEventListener('scroll', geometry, { passive: true });
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      stop();
+      el.removeAttribute('data-pinned');
+      resize.disconnect();
+      onscreen.disconnect();
+      window.removeEventListener('scroll', geometry);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [paint, quiet, manual]);
 
   useEffect(() => {
-    if (!paint || !visible || quiet || paused || reading) return;
-    const timer = window.setTimeout(() => setIndex(i => (i + 1) % steps.length), 6800);
-    return () => window.clearTimeout(timer);
-  }, [index, paint, paused, quiet, reading, visible]);
-
-  const step = steps[index];
+    if (view.inside && entryFocus.current) {
+      stationButtons.current[view.active]?.focus({ preventScroll: true });
+      entryFocus.current = false;
+    }
+  }, [view]);
+  function tune(index: number, enter = false) {
+    if (quiet) {
+      setManual(index);
+      return;
+    }
+    const el = track.current,
+      panel = stage.current;
+    if (!el || !panel) return;
+    const bounds = el.getBoundingClientRect();
+    window.scrollTo({
+      top: window.scrollY + bounds.top + (bounds.height - panel.clientHeight) * stations[index].at,
+      behavior: enter ? 'smooth' : 'instant',
+    });
+  }
+  const layout = dashboardLayout(size.w, size.h || 1),
+    { rail } = layout;
+  function target(x: number, y: number, w: number, h: number) {
+    return {
+      left: layout.x + x * layout.scale,
+      top: layout.y + y * layout.scale,
+      width: w * layout.scale,
+      height: h * layout.scale,
+    };
+  }
   return (
-    <section id="setup" aria-labelledby="setup-title" className={s.setup}
-      onFocus={event => setReading(event.target.matches(':focus-visible'))}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setReading(false); }}>
-      <div className={s.spread}>
-        <div className={s.setupCopy}>
-          <h2 className={s.headline} id="setup-title">Build a <br />buddy</h2>
-          <ol className={s.steps}>
-            {steps.map((item, i) => (
-              <li key={item.channel}>
-                <button type="button" aria-expanded={index === i} aria-controls={'setup-step-' + i + ' setup-stage'}
-                  aria-label={item.title + ', ' + item.channel} onClick={() => setIndex(i)}>
-                  <span className={s.stepNumber}>{item.channel}</span>{item.title}
-                </button>
-                <p className={s.stepDetail} id={'setup-step-' + i} hidden={index !== i}>{item.text}</p>
-              </li>
+    <section id="setup" ref={track} aria-labelledby="setup-title" className={s.setup} data-ready={!!paint}>
+      <h2 id="setup-title" className="sr-only">
+        Build a buddy
+      </h2>
+      <div
+        ref={stage}
+        className={s.crtStage}
+        id="setup-stage"
+        data-inside={view.inside}
+        data-channel={stations[view.active].channel}
+      >
+        <canvas ref={screen} className={s.crtView} aria-hidden data-crt />
+        {paint && (
+          <>
+            <a className={s.skipJourney} href="#pricing">
+              Skip to pricing
+            </a>
+            {!view.inside && (
+              <button
+                type="button"
+                className={s.enterTube}
+                onClick={(e) => {
+                  entryFocus.current = e.currentTarget.matches(':focus-visible');
+                  tune(0, true);
+                }}
+              >
+                <span className="sr-only">Enter the setup dashboard</span>
+              </button>
+            )}
+            {view.inside && (
+              <nav className={s.dashControls} aria-label="Buddy setup channels">
+                {stations.map((step, i) => (
+                  <button
+                    key={step.channel}
+                    ref={(el) => {
+                      stationButtons.current[i] = el;
+                    }}
+                    type="button"
+                    aria-current={view.active === i ? 'step' : undefined}
+                    aria-label={step.title + ', ' + step.channel}
+                    aria-describedby={'station-copy-' + i}
+                    className={s.hit}
+                    style={target(rail.x - 56, rail.y + i * rail.pitch, rail.w + 56, rail.h)}
+                    onClick={() => tune(i)}
+                  >
+                    <span id={'station-copy-' + i} className="sr-only">
+                      {step.copy}
+                    </span>
+                  </button>
+                ))}
+                <Link className={s.hit} style={target(rail.x - 3, layout.linkY - 6, 165, 48)} href="/buddy">
+                  <span className="sr-only">Make your buddy</span>
+                </Link>
+              </nav>
+            )}
+          </>
+        )}
+        {!paint && (
+          <div className={s.setupFallback}>
+            <h3>Build a buddy</h3>
+            {stations.map((step) => (
+              <div key={step.channel}>
+                <h4>{step.title}</h4>
+                <p>{step.copy}</p>
+              </div>
             ))}
-          </ol>
-          <Link className={s.setupLink} href="/buddy">Make your buddy <span aria-hidden>↗</span></Link>
-        </div>
-        <div id="setup-stage" ref={stage} className={s.setupStage} data-channel={step.channel}>
-          <button className={s.receiver} type="button" aria-label={'Tune next channel. ' + step.channel + '. ' + step.picture}
-            onClick={() => setIndex(i => (i + 1) % steps.length)}>
-            {!paint && <img src="/home/tv/receiver.webp" width={1040} height={810} loading="lazy" alt="" />}
-            <canvas ref={canvas} data-crt width={1040} height={810} hidden={!paint} aria-hidden />
-          </button>
-          {!quiet && <button type="button" className={s.setupPlayback}
-            onClick={() => setPaused(p => !p)}>{paused ? 'Resume tuning' : 'Pause tuning'}</button>}
-        </div>
+            <Link href="/buddy">Make your buddy</Link>
+          </div>
+        )}
       </div>
     </section>
   );
