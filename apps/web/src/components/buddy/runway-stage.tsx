@@ -11,6 +11,7 @@ import { typedJawOpening } from '@/lib/buddy/articulation';
 import { LANDED_MS, EXIT_START_MS, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
 import css from './buddy.module.css';
+import { DripLines } from '@/components/brand/drip-lines';
 
 const ModelRig = dynamic(() => import('./model-rig').then(m => m.ModelRig), { ssr: false });
 
@@ -161,6 +162,7 @@ export function RunwayStage({
       aria-roledescription="carousel"
       aria-label="The buddies"
     >
+      <div aria-hidden="true" className={css.runwayPrint}><DripLines tone="foil" /></div>
 
       {/* the line: the next two buddies, waiting small in the corner */}
       {queue.map((q, slot) => {

@@ -1,0 +1,23 @@
+.tabs {
+  position:absolute; z-index:9; right:max(16px,env(safe-area-inset-right)); top:max(15px,env(safe-area-inset-top));
+  display:flex; align-items:center; padding:2px; border:1px solid #23311d66; border-radius:99px;
+  color:#182415; background:#c6ff3d; font:650 12px/1 var(--font-archivo),sans-serif;
+}
+.tabs a { display:grid; align-items:center; padding:0 12px; min-height:32px; border-radius:99px; }
+.tabs [aria-current='page'] { background:#172014; color:#d0fc63; }
+.tabs a:focus-visible,.picker :focus-visible,.key:focus-visible { outline:2px solid #203526; outline-offset:3px; }
+.clicker { height:100svh; min-height:290px; overflow:hidden; isolation:isolate; position:relative; color:#152012; background:#c6ff3d; }
+.drip { position:absolute; inset:0; pointer-events:none; }
+.scores { position:absolute; left:max(22px,env(safe-area-inset-left)); top:max(20px,env(safe-area-inset-top)); margin:0; display:flex; gap:20px; }
+.scores div { display:flex; flex-direction:column; gap:4px; }
+.scores dt,.hint { font:550 11px/1.2 var(--font-jetbrains),monospace; }
+.scores dt { text-transform:uppercase; letter-spacing:.08em; }
+.scores dd { margin:0; font:600 clamp(19px,2vw,29px)/1 var(--font-archivo),sans-serif; letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.key { position:absolute; top:50%; left:50%; width:min(39svh,58vw,360px); aspect-ratio:1; translate:-50% -50%; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; border-radius:15%; }
+.cap { position:absolute; inset:0; pointer-events:none; }
+.tray { position:absolute; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; translate:-50% 0; text-align:center; }
+.picker { display:flex; align-items:center; border:1px solid #263b2680; border-radius:30px; background:#d3ff68; }
+.picker button { min-width:42px; min-height:42px; cursor:pointer; font:400 25px/1 sans-serif; border-radius:100%; }
+.picker select { width:134px; height:42px; appearance:none; text-align:center; text-align-last:center; background:none; color:#152012; cursor:pointer; font:650 14px/1 var(--font-archivo),sans-serif; }
+.hint { margin:10px 0 0; white-space:nowrap; color:#344c28; }
+@media(max-width:480px){.scores{gap:14px;left:16px;top:17px}.tabs{right:12px;top:12px}.tabs a{min-height:36px;padding:0 10px}}

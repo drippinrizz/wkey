@@ -185,3 +185,10 @@
   30% { opacity: 0.9; }
   100% { transform: translate(34px, -70px) scale(1.2); opacity: 0; }
 }
+.runwayPrint {
+  position: absolute;
+  inset: -5% -16% 4% -18%;
+  pointer-events: none;
+  transform: rotate(-9deg);
+}
+.runwayPrint svg { overflow: visible; }

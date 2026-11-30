@@ -1,13 +1,14 @@
 // Offline miniature photography. Visitors play the finished shots with the browser's video decoder.
 import * as T from 'three';
+import { printWall } from './club-print.mjs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const shots = [
-  { id: 'toast', mood: 'grumpy', wall: '#39483c', desk: '#525346', rim: '#ffad60', h: 1.78, station: .12 },
+  { id: 'toast', mood: 'grumpy', wall: '#39483c', desk: '#3f4341', rim: '#ffad60', h: 1.78, station: .12 },
   { id: 'paperbag', mood: 'wave', wall: '#46615e', desk: '#677063', rim: '#c5ecd9', h: 1.7, station: .39 },
-  { id: 'wireclip', mood: 'hype', wall: '#663b39', desk: '#5a4141', rim: '#f88368', h: 1.85, station: .63 },
+  { id: 'wireclip', mood: 'hype', wall: '#29293b', desk: '#403e50', rim: '#f88368', h: 1.85, station: .63 },
   { id: 'gelatinous-slime', mood: 'happy', wall: '#204942', desk: '#34534e', rim: '#a4ee8c', h: 1.48, station: .88 },
 ];
 const ease = t => { t = T.MathUtils.clamp(t,0,1); return t*t*(3-2*t); };
@@ -33,9 +34,9 @@ function deskGrain(photo) {
   tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(4,5);return tex;
 }
 function props(scene, i) {
-  const brass=mat('#b69b68',.72,.37), dark=mat('#232622',.28,.5), cream=mat('#e1d5af',.08,.68);
+  const brass=mat('#bfcbc5',.86,.25), dark=mat('#232622',.28,.5), cream=mat('#e1d5af',.08,.68);
   if(i===0){
-    const oak=mat('#6b452f',.16,.69);
+    const oak=mat('#4a4d50',.64,.32);
     box(scene,oak,1.06,1.16,-1.22,1.72,2.32,.64,.09);
     const pulse=cylinder(scene,dark,1.06,1.03,-.84,.61,.12);
     for(let j=0;j<5;j++){
@@ -51,7 +52,7 @@ function props(scene, i) {
     return t=>{pulse.position.z=-.84+.018*Math.sin(13*t);dome.scale.z=.38+.04*Math.sin(13*t);};
   }
   if(i===1){
-    const sage=mat('#345752'), kraft=mat('#c1a072',0,.91), folder=mat('#90957c',0,.9);
+    const sage=mat('#264741',.48,.32), kraft=mat('#c1a072',0,.91), folder=mat('#90957c',0,.9);
     box(scene,sage,.87,.88,-1.26,2.45,1.76,.98,.045);
     for(const y of [.46,1.28]){
       box(scene,sage,.87,y,-.727,2.26,.71,.11);
@@ -68,20 +69,20 @@ function props(scene, i) {
     return t=>{const k=Math.exp(-((t-1.5)**2)/.21);slip.rotation.z=.04+.20*k;slip.position.y=.10+.10*k;};
   }
   if(i===2){
-    box(scene,mat('#8b4c3d'),1.05,1.03,-1.15,2.4,1.9,.32,.08);
+    box(scene,mat('#363946',.62,.36),1.05,1.03,-1.15,2.4,1.9,.32,.08);
     for(let j=0;j<6;j++){
       const x=.22+j*.33;
       cylinder(scene,brass,x,1.54,-.94,.096,.08);cylinder(scene,dark,x,1.54,-.86,.051,.09);
       cylinder(scene,dark,x,.66,-.94,.063,.06);
     }
-    for(const [x,y,d,color] of [[.22,.52,.0,'#c44a31'],[.54,.28,.08,'#36372e'],[.87,.83,.14,'#e4b661']]){
+    for(const [x,y,d,color] of [[.22,.52,.0,'#c2ea73'],[.54,.28,.08,'#36372e'],[.87,.83,.14,'#adb2d1']]){
       wire(scene,mat(color),[[x,1.54,-.78],[x,1.18,-.52+d],[x+.17,y,-.52+d],[x+.75,y+.03,-.51+d],[x+.98,1.16,-.60],[x+.98,1.54,-.78]],.033);
     }
     const plug=box(scene,dark,-.62,.07,.48,.29,.12,.16);
     wire(scene,mat('#a64936'),[[-1.9,.025,1.12],[-1.44,.04,.47],[-1.05,.035,.51],[-.69,.06,.48]],.035);
     return t=>{plug.rotation.z=.13*Math.exp(-((t-1.02)**2)/.09)*Math.sin(t*22);};
   }
-  const crt=mat('#637469'), bezel=mat('#132c27'), phosphor=mat('#315946');
+  const crt=mat('#536e66',.58,.33), bezel=mat('#132c27'), phosphor=mat('#315946');
   box(scene,crt,1.08,.98,-1.28,1.98,1.72,.89,.17);
   box(scene,bezel,1.00,1.06,-.78,1.50,1.10,.18,.14);
   box(scene,phosphor,1.0,1.06,-.67,1.33,.94,.09,.11);
@@ -138,12 +139,9 @@ export async function portrait(canvas,index, empty = false) {
   gen.dispose();studio.dispose();scene.environment=env.texture;scene.environmentIntensity=.66;
   scene.background=new T.Color(shot.wall);scene.fog=new T.Fog(shot.wall,5.4,13);
   const [actor,room]=await Promise.all([loadCastMember(shot.id,shot.h,shot.mood),new T.TextureLoader().loadAsync('/home/club/room.webp')]);
-  const plate=document.createElement('canvas');plate.width=900;plate.height=510;
-  const ctx=plate.getContext('2d'),im=room.image,win=im.width*.49,srcX=T.MathUtils.clamp(im.width*shot.station-win/2,0,im.width-win);
-  ctx.filter='blur(4px) saturate(.48)';ctx.drawImage(im,srcX,125,win,545,-5,-5,910,520);ctx.filter='none';ctx.globalAlpha=.37;ctx.fillStyle=shot.wall;ctx.fillRect(0,0,900,510);
-  const bg=new T.CanvasTexture(plate);bg.colorSpace=T.SRGBColorSpace;
-  add(scene,new T.PlaneGeometry(13.7,7.76),new T.MeshBasicMaterial({map:bg}),-.1,2.0,-4.1);
-  const desk=mat(shot.desk,.12,.79);desk.map=deskGrain(im);desk.bumpMap=desk.map;desk.bumpScale=.012;
+  const dir=index%2?-1:1;
+  printWall(scene,shot.id,{width:10.2,height:5.0,x:-.98-dir*.6,y:1.70,z:-3.75});
+  const desk=mat(shot.desk,.43,.49);desk.map=deskGrain(room.image);desk.bumpMap=desk.map;desk.bumpScale=.004;
   box(scene,desk,0,-.10,-.05,15,.20,8,.035);
   scene.add(new T.HemisphereLight('#fff4db','#5e6766',1.15));
   const key=new T.DirectionalLight('#ffe7c1',2.65);key.position.set(-3,5,3);key.castShadow=true;

@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import s from './club-room.module.css';
 import { buildFlight, ease } from './switch-flight';
+import { keyFinishes, type KeyFinish } from './key-finishes';
 
 // Project the two rounded rims of the key into a small vector drawing. The full
 // viewport never becomes a 3D render surface, even on software-rendered browsers.
-const radius = 11.5;
-const rim = Array.from({ length: 20 }, (_, i) => {
+const makeRim = (radius:number) => Array.from({ length: 20 }, (_, i) => {
   const corner = Math.floor(i / 5);
   const angle = (corner + (i % 5) / 4) * Math.PI / 2;
   return {
@@ -13,25 +13,27 @@ const rim = Array.from({ length: 20 }, (_, i) => {
     y: [1, 1, -1, -1][corner] * (50 - radius) + radius * Math.sin(angle),
   };
 });
+const rims=new Map(keyFinishes.map(f=>[f.radius,makeRim(f.radius)]));
 const tilt = 51 * Math.PI / 180;
 const startAngle = -17 * Math.PI / 180;
-function pose(angle: number, pitch = tilt, depth = 16) {
+function pose(angle: number, pitch = tilt, depth = 16, finish=keyFinishes[0]) {
   const sinTilt = Math.sin(pitch), cosTilt = Math.cos(pitch);
   const cos = Math.cos(angle), sin = Math.sin(angle);
-  const points = rim.map(({ x, y }) => {
+  const points = rims.get(finish.radius)!.map(({ x, y }) => {
     const u = x * cos - y * sin, worldY = x * sin + y * cos, v = worldY * cosTilt;
     return {
       x: u, y: worldY,
       bottom: `${u.toFixed(2)} ${(v + depth * sinTilt).toFixed(2)}`,
-      top: `${(.76 * u).toFixed(2)} ${(.76 * v - depth * sinTilt).toFixed(2)}`,
+      top: `${(finish.deck * u).toFixed(2)} ${(finish.deck * v - depth * sinTilt).toFixed(2)}`,
     };
   });
   const faces = points.map((a, i) => {
     const b = points[(i + 1) % points.length];
     const dx = b.x - a.x, dy = b.y - a.y;
     const length = Math.hypot(dx, dy);
-    const light = Math.round(81 - (dy * 9 + dx * 3) / length);
-    return { path: `M${a.bottom}L${b.bottom}L${b.top}L${a.top}Z`, color: `hsl(45 16% ${light}%)`, depth: a.y + b.y };
+    const [h,s,l]=finish.side;
+    const light = Math.round(l - (dy * 9 + dx * 3) / length);
+    return { path: `M${a.bottom}L${b.bottom}L${b.top}L${a.top}Z`, color: `hsl(${h} ${s}% ${light}%)`, depth: a.y + b.y };
   });
   faces.sort((a, b) => a.depth - b.depth);
   const plane = `${cos} ${sin * cosTilt} ${-sin} ${cos * cosTilt}`;
@@ -39,7 +41,7 @@ function pose(angle: number, pitch = tilt, depth = 16) {
 }
 const first = pose(startAngle);
 
-export function EntranceKey({ opening, room, onEntered }: { opening: boolean; room: RefObject<HTMLDivElement | null>; onEntered: () => void }) {
+export function EntranceKey({ opening, room, onEntered, finish=keyFinishes[0] }: { opening: boolean; room: RefObject<HTMLDivElement | null>; onEntered: () => void; finish?:KeyFinish }) {
   const gradient = useId();
   const sides = useRef<SVGGElement>(null);
   const top = useRef<SVGGElement>(null);
@@ -59,7 +61,7 @@ export function EntranceKey({ opening, room, onEntered }: { opening: boolean; ro
         const delta = last ? now - last : 0;
         elapsed += delta;
         last = now;
-        let pitch=tilt, depth=16;
+        let pitch=tilt, depth=finish.depth;
         if (opening) {
           const quiet = motion.matches;
           const t = Math.min(1, elapsed / (quiet ? 240 : 1280));
@@ -76,7 +78,7 @@ export function EntranceKey({ opening, room, onEntered }: { opening: boolean; ro
           if (!quiet) flight?.(t);
           if (t >= 1) { onEntered(); return; }
         } else if (!motion.matches) yaw.current += Math.min(delta,100)*Math.PI/4500;
-        const next = pose(yaw.current,pitch,depth);
+        const next = pose(yaw.current,pitch,depth,finish);
         next.faces.forEach(({ path, color }, i) => {
           paths[i].setAttribute('d', path);
           paths[i].setAttribute('fill', color);
@@ -103,15 +105,20 @@ export function EntranceKey({ opening, room, onEntered }: { opening: boolean; ro
       hardware.replaceChildren();
       if (club) club.style.removeProperty('clip-path');
     };
-  }, [opening, onEntered, room]);
+  }, [opening, onEntered, room,finish]);
+  const extent=50*finish.deck;
   return (
     <svg className={s.keyDrawing} viewBox="-75 -65 150 130" aria-hidden="true" focusable="false">
       <defs><radialGradient id={gradient} cx=".44" cy=".37" r=".76">
-        <stop stopColor="#e8e5da" /><stop offset=".78" stopColor="#f2efe6" /><stop offset="1" stopColor="#fffdf7" />
-      </radialGradient></defs>
+        <stop stopColor={finish.colors[0]} /><stop offset=".78" stopColor={finish.colors[1]} /><stop offset="1" stopColor={finish.colors[2]} />
+      </radialGradient>
+      <clipPath id={gradient+'-cut'}><rect x={-extent} y={-extent} width={2*extent} height={2*extent} rx={finish.radius*finish.deck}/></clipPath>
+      <pattern id={gradient+'-pattern'} width="7" height="7" patternUnits="userSpaceOnUse">
+        {finish.detail==='dots'?<circle cx="2" cy="2" r=".7" fill={finish.ink}/>:<path d="M0 0H7M0 0V7" fill="none" stroke={finish.ink} strokeWidth=".4"/>}
+      </pattern></defs>
       <g ref={mechanism} />
       <g ref={cap}>
-      <g ref={sides} strokeWidth=".12" strokeLinejoin="round" stroke="#d3cfc1">
+      <g ref={sides} strokeWidth=".12" strokeLinejoin="round" stroke={finish===keyFinishes[0]?'#d3cfc1':finish.colors[0]}>
         {first.faces.map((f,i) => <path key={i} d={f.path} fill={f.color} />)}
       </g>
       <g ref={back} visibility="hidden">
@@ -122,8 +129,15 @@ export function EntranceKey({ opening, room, onEntered }: { opening: boolean; ro
         <path d="M-3-8H3V-3H8V3H3V8H-3V3H-8V-3H-3Z" fill="#65665a" />
       </g>
       <g ref={top} transform={first.matrix}>
-        <rect x="-38" y="-38" width="76" height="76" rx="8.74" fill={`url(#${gradient})`} stroke="#fff9ea" strokeWidth=".3" />
-        <path fill="#22221d" transform="translate(-23.52 16.488) scale(.048 -.048)" d="M180 0 7 687H195L279 326 297 229H301L318 326 397 687H592L673 326 692 229H696L715 326 796 687H972L799 0H599L511 380 492 480H488L470 380 383 0Z" />
+        <rect x={-extent} y={-extent} width={2*extent} height={2*extent} rx={finish.radius*finish.deck} fill={`url(#${gradient})`} stroke={finish.colors[2]} strokeWidth=".35" />
+        <g clipPath={`url(#${gradient}-cut)`} fill="none" stroke={finish.ink}>
+          {finish.detail==='rim' && <rect x={4-extent} y={4-extent} width={2*extent-8} height={2*extent-8} rx={finish.radius*.62} strokeWidth="1.1" opacity=".52"/>}
+          {finish.detail==='glass' && <g opacity=".37"><rect x="-28" y="-28" width="56" height="56" rx="9" strokeWidth="1.3"/><path d="M-31-30 31 31M-31 31 31-30" strokeWidth="3"/><circle r="14" strokeWidth="2"/></g>}
+          {(finish.detail==='grid'||finish.detail==='dots') && <rect x="-48" y="-48" width="96" height="96" stroke="none" opacity=".42" fill={`url(#${gradient}-pattern)`}/>}
+          {finish.detail==='contour' && Array.from({length:8},(_,i)=><path key={i} transform={`translate(0 ${i*8-40})`} d="M-49 8Q-31-12 -14 3T15 9T50 1" opacity=".34" strokeWidth=".8"/>)}
+          {finish.detail==='stripe' && <path d="M-44 21 22-45M-38 28 28-38" strokeWidth="2.8" opacity=".42"/>}
+        </g>
+        <path fill={finish.ink} transform="translate(-23.52 16.488) scale(.048 -.048)" d="M180 0 7 687H195L279 326 297 229H301L318 326 397 687H592L673 326 692 229H696L715 326 796 687H972L799 0H599L511 380 492 480H488L470 380 383 0Z" />
       </g>
       </g>
     </svg>

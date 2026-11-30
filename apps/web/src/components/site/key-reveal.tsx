@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { DripLines } from '@/components/brand/drip-lines';
 import { EntranceKey } from './entrance-key';
 import { IdleRoom } from './idle-room';
+import { ModeTabs } from './mode-tabs';
 import type { prepareCast } from './club-cast';
 import { loadClubArt, type Portrait } from './load-club';
 import s from './club-room.module.css';
@@ -174,6 +175,7 @@ export function KeyReveal() {
     <section id="inside-the-w" className={s.track} data-mode={mode} data-live={live} data-buddy={actor.id} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
       <div className={s.stage}>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
+        {mode==='closed' && <ModeTabs active="website"/>}
         <div className={s.field} style={{ '--drawn': `${progress * 1.6}px`, '--gap': `${(100 - progress) * 1.6}px` } as CSSProperties}><DripLines tone="acid" className={s.drip} /></div>
         <div ref={club} className={mode==='complete'?(live?s.idleRoom:s.inactiveRoom):s.club}
           role={mode==='complete' && live?'img':undefined}

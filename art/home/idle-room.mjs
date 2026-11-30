@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { printWall } from './club-print.mjs';
 import { loadCastMember } from './cast-portraits.mjs';
 
 const cast = [
@@ -14,9 +15,8 @@ const finish = (color, metalness = .14, roughness = .65) =>
   new T.MeshStandardMaterial({color, metalness, roughness});
 
 function furnish(scene, portrait) {
-  const pine = finish('#0a211a'), trim = finish('#183b2c'), felt = finish('#102d22', .02, .96);
-  const brass = finish('#9b8155', .72, .37), black = finish('#13241d'), porcelain = finish('#e9dcc0');
-  const bulb = new T.MeshStandardMaterial({color:'#e7eaba', emissive:'#ffdf97', emissiveIntensity:1.6});
+  const pine = finish('#0a211a'), trim = finish('#183b2c');
+  const brass = finish('#c1cdc8', .91, .24), black = finish('#13241d'), porcelain = finish('#e9dcc0');
   function piece(geometry, material, x, y, z) {
     const mesh = new T.Mesh(geometry, material);
     mesh.position.set(x,y,z); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
@@ -25,14 +25,9 @@ function furnish(scene, portrait) {
   function panel(mat,x,y,z,w,h,d,r=.035) {
     return piece(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/3,h/3,d/3)),mat,x,y,z);
   }
-  panel(pine,0,1,-3,20,10,.3);
-  for (let i=-4; i<=4; i++) {
-    panel(trim,i*1.75,2.32,-2.78,1.68,3.42,.12,.14);
-    panel(felt,i*1.75,2.32,-2.69,1.56,3.30,.10,.12);
-    for(let j=0;j<8;j++) panel(pine,i*1.75-.61+j*.175,2.32,-2.627,.031,3.04,.022);
-  }
-  panel(trim,0,.36,-2.51,19,.76,.47);
-  panel(brass,0,.75,-2.48,19,.034,.54);
+  printWall(scene,'room',{width:portrait?6.25:13.4,height:portrait?5.4:4.8,x:0,y:2.2,z:-2.54,portrait});
+  panel(trim,0,.21,-2.48,19,.42,.2);
+  panel(brass,0,.44,-2.46,19,.022,.18);
   // Seeded surface grain stays fixed to the paint and felt between rendered frames.
   const fabric=document.createElement('canvas');fabric.width=256;fabric.height=256;
   const context=fabric.getContext('2d'), grain=context.createImageData(256,256);
@@ -46,11 +41,10 @@ function furnish(scene, portrait) {
   const texture=new T.CanvasTexture(fabric);
   texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(2,2);
   texture.colorSpace=T.SRGBColorSpace;
-  felt.map=texture;felt.bumpMap=texture;felt.bumpScale=.006;
   const floor=finish('#132e24', .18, .72);
   floor.map=texture;
   panel(floor,0,-.16,0,20,.32,12);
-  const deck=finish('#253e31', .12, .76);
+  const deck=finish('#193831', .48, .39);
   deck.map=texture;deck.bumpMap=texture;deck.bumpScale=.006;
   const platform=(x,y,z,w,h,d)=>{
     panel(trim,x,y-h/2,z,w,h,d,.1);
@@ -61,22 +55,6 @@ function furnish(scene, portrait) {
   platform(0,.2,.18,portrait?4.65:8.8,.2,2.1);
   if(portrait) platform(0,1.57,-1.04,4.48,1.37,1.52);
 
-  // A solid brass W on the central acoustic panel, picked out by the side lamps.
-  const badgeY=portrait?3.54:2.75;
-  const badge=piece(new T.CylinderGeometry(.61,.61,.075,72),black,0,badgeY,-2.49);
-  badge.rotation.x=Math.PI/2;
-  piece(new T.TorusGeometry(.58,.015,10,80),brass,0,badgeY,-2.42);
-  const outline=[[-.44,.21],[-.31,.21],[-.21,-.08],[-.06,.21],[.06,.21],[.18,-.08],[.32,.21],[.45,.21],[.23,-.22],[.1,-.22],[-.01,.055],[-.15,-.22],[-.28,-.22]];
-  const glyph=new T.Shape(outline.map(([x,y])=>new T.Vector2(x,y)));
-  piece(new T.ExtrudeGeometry(glyph,{depth:.02,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:1}),brass,0,badgeY,-2.40);
-  const half=portrait?1.83:3.76;
-  for(const x of [-half,half]){
-    panel(brass,x,badgeY-.08,-2.42,.38,.75,.13,.08);
-    panel(black,x,badgeY-.08,-2.30,.28,.83,.19,.045);
-    panel(bulb,x,badgeY-.08,-2.19,.20,.64,.09,.06);
-    for(const y of [-.29,.13])panel(brass,x,badgeY+y,-2.12,.28,.022,.065);
-    const light=new T.PointLight('#e8cf8c',7.5,3);light.position.set(x,badgeY-.08,-1.89);scene.add(light);
-  }
   for(const side of [-1,1]){
     const x=side*(portrait?2.52:4.82);
     panel(pine,x,1.05,-1.74,1.05,2.13,.66,.085);
