@@ -184,6 +184,7 @@
 .portrait, .titles { opacity: 0; }
 .portrait .castCanvas { object-position: 64% 52%; }
 .titles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.track[data-mode='opening'] :is(.portrait,.titles) { opacity: var(--door-reveal, 0); }
 .track[data-mode='tour'] :is(.portrait,.titles) { opacity: var(--cast-opacity); }
 .scrollHint {
   position: absolute; left: 5%; bottom: 5%; z-index: 2;

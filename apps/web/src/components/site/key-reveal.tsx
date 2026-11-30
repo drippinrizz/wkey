@@ -8,6 +8,7 @@ import { ModeTabs } from './mode-tabs';
 import type { prepareCast } from './club-cast';
 import { loadClubArt, type Portrait } from './load-club';
 import { InkBloom, prepareInk } from './ink-bloom';
+import { INTRO_SECONDS } from './intro-motion';
 import { ease } from './switch-flight';
 import s from './club-room.module.css';
 
@@ -46,14 +47,13 @@ const crew = [
   },
 ];
 const IntroLines = memo(DripLines);
-const flightSpan = 0.65;
-const tourSpan = flightSpan + crew.length;
+const tourSpan = crew.length;
 const transitionInk = ['d9d9d9', '111111', 'cdcdcd', 'c6ff3d'];
 const start = { position: 0, exit: 0, complete: false };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function KeyReveal() {
-  const [gate, setGate] = useState<'loading' | 'closed' | 'entered'>('loading');
+  const [gate, setGate] = useState<'loading' | 'closed' | 'opening' | 'entered'>('loading');
   const [scroll, setScroll] = useState(start);
   const [progress, setProgress] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -75,20 +75,17 @@ export function KeyReveal() {
   const skipPending = useRef(false);
   const returnPlace = useRef<{ id: string; top: number; y: number } | null>(null);
   const entered = gate === 'entered';
-  const mode = !entered
-    ? gate
-    : scroll.complete
-      ? 'complete'
-      : scroll.position < flightSpan
-        ? 'opening'
-        : 'tour';
-  const castPosition = Math.max(0, scroll.position - flightSpan);
+  const mode = entered ? (scroll.complete ? 'complete' : 'tour') : gate;
+  const showingPortrait = mode === 'opening' || mode === 'tour';
+  const shot = mode === 'complete' ? 'room' : showingPortrait ? 'tour' : 'waiting';
+  const finishFlight = useCallback(() => setGate(g => g === 'opening' ? 'entered' : g), []);
+  const castPosition = scroll.position;
   const who = Math.min(crew.length - 1, Math.floor(castPosition));
   const beat = Math.min(1, castPosition - who);
-  const shotTime = quiet ? 1.6 : beat * 3.24;
+  const shotTime = quiet ? 1.6 : beat * INTRO_SECONDS;
   const actor = crew[who];
-  const fade = quiet ? 0 : who === crew.length - 1 ? scroll.exit : ease(0.76, 1, beat);
-  const arriving = quiet ? 1 : ease(0, 0.125, beat);
+  const fade = quiet ? 0 : who === crew.length - 1 ? scroll.exit : ease(who === 0 ? .84 : .76, 1, beat);
+  const arriving = quiet || who === 0 ? 1 : ease(0, 0.125, beat);
   const leaving = fade > 0;
   const palette = leaving ? (crew[who + 1]?.id ?? 'product') : actor.id;
 
@@ -207,24 +204,40 @@ export function KeyReveal() {
     if (!entered || !track.current || !stage.current) return;
     const strip = track.current,
       panel = stage.current;
-    let raf = 0;
-    function read() {
+    let raf = 0, last = 0, dirty = false;
+    function measure() {
+      const rect = strip.getBoundingClientRect(), h = panel.clientHeight;
+      const distance = Math.max(0, -rect.top), range = Math.max(1, rect.height - h);
+      return {
+        position: Math.min(tourSpan, distance / range * tourSpan),
+        exit: ease(0, 1, (distance - range) / Math.max(1, h)),
+        complete: rect.bottom <= 64,
+      };
+    }
+    let current = start, target = start;
+    function update(now: number) {
       raf = 0;
-      const rect = strip.getBoundingClientRect(),
-        h = panel.clientHeight;
-      const distance = Math.max(0, -rect.top);
-      const range = Math.max(1, rect.height - h);
-      const position = Math.min(tourSpan, (distance / range) * tourSpan);
-      const exit = ease(0, 1, (distance - range) / Math.max(1, h));
-      const complete = rect.bottom <= 64;
-      setScroll((prev) =>
-        prev.position === position && prev.exit === exit && prev.complete === complete
-          ? prev
-          : { position, exit, complete },
-      );
+      if (dirty) { target = measure(); dirty = false; }
+      if (current.position === target.position && current.exit === target.exit && current.complete === target.complete) return;
+      const snap = quiet || target.complete || current.complete;
+      const weight = snap ? 1 : -Math.expm1(-Math.max(0, now - last) / 95);
+      const approach = (from: number, to: number) =>
+        Math.abs(to - from) < .0005 ? to : from + (to - from) * weight;
+      current = {
+        position: approach(current.position, target.position),
+        exit: approach(current.exit, target.exit),
+        complete: target.complete,
+      };
+      setScroll(current);
+      last = now;
+      if (current.position !== target.position || current.exit !== target.exit) raf = requestAnimationFrame(update);
     }
     function schedule() {
-      if (!raf) raf = requestAnimationFrame(read);
+      dirty = true;
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(update);
+      }
     }
     if (returnPlace.current) {
       const place = returnPlace.current;
@@ -237,7 +250,8 @@ export function KeyReveal() {
       product?.focus({ preventScroll: true });
       product?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    read();
+    current = target = measure();
+    setScroll(current);
     const resize = new ResizeObserver(schedule);
     resize.observe(strip);
     resize.observe(panel);
@@ -247,38 +261,36 @@ export function KeyReveal() {
       resize.disconnect();
       window.removeEventListener('scroll', schedule);
     };
-  }, [entered]);
+  }, [entered, quiet]);
 
   useLayoutEffect(() => {
-    const slot = mode === 'complete' ? roomSlot.current : portraitSlot.current;
+    const slot = shot === 'room' ? roomSlot.current : portraitSlot.current;
     if (!live || !slot || !canvas.current) return;
     if (canvas.current.parentElement !== slot) slot.append(canvas.current);
-    engine.current?.setShot(
-      mode === 'complete' ? 'room' : mode === 'tour' ? 'tour' : 'waiting',
-      who,
-      mode === 'complete' && paused,
-    );
-  }, [mode, who, live, paused]);
+    engine.current?.setShot(shot, who, shot === 'room' && paused);
+  }, [shot, who, live, paused]);
   useLayoutEffect(() => {
-    if (mode === 'tour') engine.current?.seek(shotTime);
-  }, [mode, live, who, shotTime]);
+    if (showingPortrait) engine.current?.seek(shotTime);
+  }, [showingPortrait, live, who, shotTime]);
   useLayoutEffect(() => {
     const el = fallback.current,
       portrait = portraits[who];
-    if (!el || !portrait || live || mode !== 'tour') return;
+    if (!el || !portrait || live || !showingPortrait) return;
     const image = (!quiet && portrait.sheet) || portrait.still;
     const atlas = image === portrait.sheet;
-    const w = image.naturalWidth / (atlas ? 6 : 1),
-      h = image.naturalHeight / (atlas ? 4 : 1);
-    const frame = atlas ? Math.round(Math.min(1, shotTime / 2.88) * 23) : 0;
+    const columns = who === 0 ? 8 : 6, rows = who === 0 ? 6 : 4;
+    const w = image.naturalWidth / (atlas ? columns : 1),
+      h = image.naturalHeight / (atlas ? rows : 1);
+    const duration = who === 0 ? INTRO_SECONDS : 2.88;
+    const frame = atlas ? Math.round(Math.min(1, shotTime / duration) * (columns * rows - 1)) : 0;
     if (el.width !== w || el.height !== h) {
       el.width = w;
       el.height = h;
     }
     const ctx = el.getContext('2d');
     ctx?.clearRect(0, 0, w, h);
-    ctx?.drawImage(image, (frame % 6) * w, Math.floor(frame / 6) * h, w, h, 0, 0, w, h);
-  }, [mode, portraits, quiet, live, who, shotTime]);
+    ctx?.drawImage(image, (frame % columns) * w, Math.floor(frame / columns) * h, w, h, 0, 0, w, h);
+  }, [showingPortrait, portraits, quiet, live, who, shotTime]);
 
   const skip = useCallback(() => {
     if (!entered) {
@@ -303,7 +315,7 @@ export function KeyReveal() {
         return;
       if (mode === 'closed' && e.key.toLowerCase() === 'w') {
         e.preventDefault();
-        setGate('entered');
+        setGate('opening');
       }
       if ((mode === 'opening' || mode === 'tour') && e.key === 'Escape') skip();
     };
@@ -350,7 +362,7 @@ export function KeyReveal() {
             <IntroLines tone="acid" className={s.drip} />
           </div>
           <div ref={club} className={s.club} aria-hidden="true">
-            {entered && (
+            {showingPortrait && (
               <>
                 <div className={s.introBackdrop}>
                   {mode === 'tour' && !quiet && (
@@ -371,17 +383,17 @@ export function KeyReveal() {
               {!live && <canvas ref={fallback} className={s.castCanvas} />}
             </div>
           </div>
-          {(mode === 'closed' || entered) && (
-            <div className={s.entrance} hidden={entered && mode !== 'opening'}>
+          {(mode === 'closed' || mode === 'opening') && (
+            <div className={s.entrance}>
               <button
                 ref={key}
                 className={s.keyButton}
-                onClick={() => setGate('entered')}
+                onClick={() => setGate('opening')}
                 disabled={mode !== 'closed'}
                 aria-label="Enter WKeyClub by pressing the W key"
               >
                 <EntranceKey
-                  travel={entered ? Math.min(1, 0.055 + (0.945 * scroll.position) / flightSpan) : undefined}
+                  onEntered={mode === 'opening' ? finishFlight : undefined}
                   room={club}
                 />
               </button>
@@ -389,13 +401,13 @@ export function KeyReveal() {
           )}
           {(mode === 'opening' || mode === 'tour') && (
             <>
-              {mode === 'opening' && <p className={s.scrollHint}>Scroll to enter ↓</p>}
+              {mode === 'tour' && scroll.position < .06 && <p className={s.scrollHint}>Scroll to meet the club ↓</p>}
               <button className={s.skip} type="button" onClick={skip}>
                 Skip intro
               </button>
             </>
           )}
-          {mode === 'tour' && (
+          {showingPortrait && (
             <div className={s.titles}>
               <div className={s.caption} aria-live="polite">
                 <p>{actor.role}</p>

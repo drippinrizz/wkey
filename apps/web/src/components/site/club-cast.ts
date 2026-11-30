@@ -2,7 +2,7 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { homeModelInstance } from '@/lib/buddy/home-cast';
 import { lineupFraming } from './lineup-framing';
-import { slimeEntrance, toastEntrance } from './intro-motion';
+import { sampleToast, slimeEntrance, toastEntrance } from './intro-motion';
 import { introJelly, slimePortraitCamera } from './intro-studio';
 import { buddyStudioLights } from '@/lib/buddy/studio-lights';
 
@@ -107,12 +107,13 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       const action=group?actor.idle:actor.reaction;
       const duration=action.getClip().duration;
       const t=elapsed;
-      actor.mixer.setTime(group?(t+spec.phase*duration)%duration:Math.min(t*duration/2.42,duration-.001));
+      if(mode==='tour' && i===0)sampleToast(actor.mixer,actor.reaction,actor.idle,t);
+      else actor.mixer.setTime(group?(t+spec.phase*duration)%duration:Math.min(t*duration/2.42,duration-.001));
       actor.pivot.position.set(mark[0],mark[1]+.006,mark[2]);actor.pivot.scale.setScalar(size);
       actor.pivot.rotation.set(0,spec.yaw,0);
       if(!group && !motion.matches){
         const kick=Math.exp(-t*6), wobble=Math.sin(t*17)*kick;
-        if(i===0){ const pose=toastEntrance(t);actor.pivot.position.x+=pose.x;actor.pivot.rotation.z=pose.roll; }
+        if(i===0){ const pose=toastEntrance(t);actor.pivot.position.x+=pose.x;actor.pivot.rotation.z=pose.roll;actor.pivot.rotation.y+=pose.yaw; }
         if(i===1){ actor.pivot.rotation.y+=.68*Math.sin(t*11)*Math.exp(-t*3.4);actor.pivot.rotation.z=-.16*wobble; }
         if(i===2){ actor.pivot.position.x+=1.05*Math.cos(t*13)*kick;actor.pivot.rotation.z=-.55*wobble; }
         if(i===3){
@@ -173,7 +174,8 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     cast[3]?.gel?.usePortrait(next!=='room');
     cast.forEach((c,i)=>{
       c.pivot.visible=mode==='room'||i===who;c.mixer.stopAllAction();
-      (mode==='room'?c.idle:c.reaction).reset().play();
+      (mode==='room'?c.idle:c.reaction).reset().setEffectiveWeight(1).play();
+      if(mode==='tour' && i===0 && who===0)c.idle.reset().setEffectiveWeight(0).play();
     });
     layout();sync();
     if(mode==='waiting' && !document.hidden)frame(performance.now());

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { slimeEntrance, toastEntrance } from '../../apps/web/src/components/site/intro-motion.ts';
+import { sampleToast, slimeEntrance, toastEntrance } from '../../apps/web/src/components/site/intro-motion.ts';
 import { introJelly, slimePortraitCamera } from '../../apps/web/src/components/site/intro-studio.ts';
 import { buddyStudioLights } from '../../apps/web/src/lib/buddy/studio-lights.ts';
 
@@ -39,8 +39,9 @@ export async function loadCastMember(id, height, mood) {
   root.position.y = -bounds.min.y * scale + .006;
   const mixer = new T.AnimationMixer(root);
   const clip = T.AnimationClip.findByName(gltf.animations, mood);
-  mixer.clipAction(clip).play();
-  return {root, mixer, duration: clip.duration, scale};
+  const reaction = mixer.clipAction(clip).play();
+  const idle = id === 'toast' ? mixer.clipAction(T.AnimationClip.findByName(gltf.animations, 'idle')) : null;
+  return {root, mixer, reaction, idle, duration: clip.duration, scale};
 }
 
 const shots = [
@@ -60,7 +61,8 @@ export async function portrait(canvas, index) {
   scene.environment=gen.fromScene(studio,.025).texture;scene.environmentIntensity=index===3?.82:.59;
   gen.dispose();studio.dispose();
   scene.add(buddyStudioLights().lights);
-  const {root,mixer,duration,scale}=await loadCastMember(shot.id,shot.height,shot.mood);
+  const {root,mixer,reaction,idle,duration,scale}=await loadCastMember(shot.id,shot.height,shot.mood);
+  if(index===0)idle.reset().setEffectiveWeight(0).play();
   const floorY=root.position.y;
   scene.add(root);
   const camera=new T.PerspectiveCamera(31,5/3,.03,40);
@@ -69,10 +71,11 @@ export async function portrait(canvas, index) {
   const jelly=index===3?introJelly(root):null, jellyCamera=slimePortraitCamera();
   jelly?.usePortrait(true);
   return time=>{
-    mixer.setTime(Math.min(time*duration/2.42,duration-.001));
+    if(index===0)sampleToast(mixer,reaction,idle,time);
+    else mixer.setTime(Math.min(time*duration/2.42,duration-.001));
     const kick=Math.exp(-time*6),wobble=Math.sin(time*17)*kick;
     root.position.set(.16,floorY,.13);root.rotation.set(0,shot.yaw,0);
-    if(index===0){const pose=toastEntrance(time);root.position.x+=pose.x;root.rotation.z=pose.roll;}
+    if(index===0){const pose=toastEntrance(time);root.position.x+=pose.x;root.rotation.z=pose.roll;root.rotation.y+=pose.yaw;}
     if(index===1){root.rotation.y+=.68*Math.sin(time*11)*Math.exp(-time*3.4);root.rotation.z=-.16*wobble;}
     if(index===2){root.position.x+=1.05*Math.cos(time*13)*kick;root.rotation.z=-.55*wobble;}
     if(index===3){

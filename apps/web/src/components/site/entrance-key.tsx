@@ -41,9 +41,8 @@ function pose(angle: number, pitch = tilt, depth = 16, finish=keyFinishes[0]) {
 }
 const first = pose(startAngle);
 
-export function EntranceKey({ travel, room, finish=keyFinishes[0] }: { travel?: number; room?: RefObject<HTMLDivElement | null>; finish?:KeyFinish }) {
-  const opening = travel !== undefined;
-  const seek = useRef<((t: number) => void) | null>(null);
+export function EntranceKey({ onEntered, room, finish=keyFinishes[0] }: { onEntered?: () => void; room?: RefObject<HTMLDivElement | null>; finish?:KeyFinish }) {
+  const opening = !!onEntered;
   const gradient = useId();
   const sides = useRef<SVGGElement>(null);
   const top = useRef<SVGGElement>(null);
@@ -68,6 +67,7 @@ export function EntranceKey({ travel, room, finish=keyFinishes[0] }: { travel?: 
         depth-=5.1*press;
         shell!.setAttribute('transform',quiet?'':`translate(${-18*lift-208*toss} ${10*press-66*lift-111*toss}) rotate(${-37*toss-8*lift}) scale(${1+.17*lift+.66*toss})`);
         if (!quiet) flight?.(t);
+        club?.parentElement?.style.setProperty('--door-reveal', String(ease(.76, 1, t)));
       }
       const next=pose(angle,pitch,depth,finish);
       next.faces.forEach(({path,color},i)=>{ paths[i].setAttribute('d',path); paths[i].setAttribute('fill',color); });
@@ -83,24 +83,31 @@ export function EntranceKey({ travel, room, finish=keyFinishes[0] }: { travel?: 
       }
       frame=requestAnimationFrame(idle);
     };
+    function play(now: number){
+      if(last) position = Math.min(1, position + (now - last) / (motion.matches ? 200 : 1280));
+      last = now;
+      draw(position);
+      if(position < 1) frame = requestAnimationFrame(play);
+      else onEntered?.();
+    }
     function sync(){
       cancelAnimationFrame(frame); last=0;
       hardware!.replaceChildren(); club?.style.removeProperty('clip-path');
       shell!.removeAttribute('transform');
       flight=opening && club && !motion.matches ? buildFlight(hardware!,club,from,(shell!.ownerSVGElement?.clientWidth||300)/150) : undefined;
       draw(position);
-      if(!opening && !motion.matches && !document.hidden) frame=requestAnimationFrame(idle);
+      if(!document.hidden && (opening || !motion.matches)) frame=requestAnimationFrame(opening ? play : idle);
     }
-    seek.current=draw; sync();
+    sync();
     motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
     if(opening) window.addEventListener('resize',sync);
     return ()=>{
-      seek.current=null; cancelAnimationFrame(frame); hardware.replaceChildren(); club?.style.removeProperty('clip-path');
+      club?.parentElement?.style.removeProperty('--door-reveal');
+      cancelAnimationFrame(frame); hardware.replaceChildren(); club?.style.removeProperty('clip-path');
       motion.removeEventListener('change',sync); document.removeEventListener('visibilitychange',sync);
       window.removeEventListener('resize',sync);
     };
-  }, [opening, room, finish]);
-  useLayoutEffect(()=>{ if(travel!==undefined) seek.current?.(travel); },[travel]);
+  }, [opening, onEntered, room, finish]);
   const extent=50*finish.deck;
   return (
     <svg className={s.keyDrawing} viewBox="-75 -65 150 130" aria-hidden="true" focusable="false">
