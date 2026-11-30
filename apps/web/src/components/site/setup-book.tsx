@@ -148,7 +148,7 @@ export function SetupBook() {
       entryFocus.current = false;
     }
   }, [view]);
-  function tune(index: number, enter = false) {
+  function tune(index: number) {
     if (quiet) {
       setManual(index);
       return;
@@ -159,11 +159,11 @@ export function SetupBook() {
     const bounds = el.getBoundingClientRect();
     window.scrollTo({
       top: window.scrollY + bounds.top + (bounds.height - panel.clientHeight) * stations[index].at,
-      behavior: enter ? 'smooth' : 'instant',
+      behavior: 'smooth',
     });
   }
   const layout = dashboardLayout(size.w, size.h || 1),
-    { dial } = layout;
+    { menu } = layout;
   function target(x: number, y: number, w: number, h: number) {
     return {
       left: layout.x + x * layout.scale,
@@ -196,7 +196,7 @@ export function SetupBook() {
                 className={s.enterTube}
                 onClick={(e) => {
                   entryFocus.current = e.currentTarget.matches(':focus-visible');
-                  tune(0, true);
+                  tune(0);
                 }}
               >
                 <span className="sr-only">Enter the setup dashboard</span>
@@ -215,19 +215,28 @@ export function SetupBook() {
                     aria-label={step.title + ', ' + step.channel}
                     aria-describedby={'station-copy-' + i}
                     className={s.hit}
-                    style={target(dial.x + (i * dial.w) / 3, dial.y - 8, dial.w / 3, dial.h + 8)}
+                    style={target(menu.x, menu.y + i * menu.pitch, menu.w, menu.h)}
                     onClick={() => tune(i)}
+                    onKeyDown={(event) => {
+                      const destinations: Record<string, number> = {
+                        ArrowDown: (i + 1) % stations.length,
+                        ArrowUp: (i + stations.length - 1) % stations.length,
+                        Home: 0,
+                        End: stations.length - 1,
+                      };
+                      const next = destinations[event.key];
+                      if (next === undefined) return;
+                      event.preventDefault();
+                      stationButtons.current[next]?.focus({ preventScroll: true });
+                      tune(next);
+                    }}
                   >
                     <span id={'station-copy-' + i} className="sr-only">
                       {step.copy}
                     </span>
                   </button>
                 ))}
-                <Link
-                  className={s.hit}
-                  style={target(layout.textX - 3, layout.linkY - 6, 165, 48)}
-                  href="/buddy"
-                >
+                <Link className={s.hit} style={target(menu.x - 3, layout.linkY - 6, 165, 48)} href="/buddy">
                   <span className="sr-only">Make your buddy</span>
                 </Link>
               </nav>

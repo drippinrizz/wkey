@@ -36,7 +36,9 @@ export function dashboardLayout(w: number, h: number) {
   const scale = Math.min(w / width, h / height),
     x = (w - width * scale) / 2,
     y = (h - height * scale) / 2;
-  const dial = portrait ? { x: 22, y: 603, w: 356, h: 56 } : { x: 54, y: 478, w: 892, h: 60 };
+  const menu = portrait
+    ? { x: 24, y: 330, w: 352, h: 48, pitch: 54 }
+    : { x: 509, y: 151, w: 440, h: 59, pitch: 67 };
   return {
     portrait,
     scale,
@@ -44,13 +46,10 @@ export function dashboardLayout(w: number, h: number) {
     y,
     width,
     height,
-    dial,
-    display: portrait ? { x: 201, y: 165, r: 152 } : { x: 730, y: 246, r: 225 },
-    textX: portrait ? 25 : 54,
-    titleY: portrait ? 313 : 152,
-    detailY: portrait ? 417 : 282,
-    copyWidth: portrait ? 350 : 373,
-    linkY: portrait ? 536 : 396,
+    menu,
+    performer: portrait ? { x: 202, y: 141, h: 213 } : { x: 226, y: 271, h: 344 },
+    detailY: portrait ? 527 : 392,
+    linkY: portrait ? 640 : 502,
   };
 }
 export type DashboardLayout = ReturnType<typeof dashboardLayout>;

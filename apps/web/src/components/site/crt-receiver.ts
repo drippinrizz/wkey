@@ -4,7 +4,7 @@ import { dashboardLayout, ease, throughGlass } from './crt-layout';
 
 async function picture(src: string) {
   const img = new Image();
-  img.src = '/home/tv/' + src;
+  img.src = src;
   await img.decode();
   return img;
 }
@@ -29,7 +29,12 @@ function aperture() {
   return path;
 }
 export async function openReceiver(canvas: HTMLCanvasElement) {
-  const [shell, cast] = await Promise.all([picture('receiver.webp'), picture('cast.png')]);
+  const [shell, ...cast] = await Promise.all([
+    picture('/home/tv/receiver.webp'),
+    ...['toast', 'gelatinous-slime', 'wireclip', 'paperbag'].map((name) =>
+      picture('/home/club/' + name + '-poses.webp'),
+    ),
+  ]);
   const g = canvas.getContext('2d', { alpha: false });
   if (!g) throw new Error('Canvas unavailable');
   const glass = aperture(),

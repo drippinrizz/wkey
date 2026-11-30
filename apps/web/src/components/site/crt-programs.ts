@@ -1,8 +1,8 @@
 import { ease, stations, type DashboardLayout } from './crt-layout';
-import { drawLegend } from './crt-legend';
+import { LINE, rows, VB_H, VB_W } from '../brand/drip-geometry';
 
 type Pen = CanvasRenderingContext2D;
-export type BroadcastArt = { cast: HTMLImageElement };
+export type BroadcastArt = { cast: HTMLImageElement[] };
 const glyphs: Record<string, string> = {
   A: 'M0 7V2L2 0H6L7 1V7M0 4H7',
   B: 'M0 7V0H6L7 1V2.5L6 3.5H0M6 3.5L7 4.5V6L6 7H0',
@@ -64,185 +64,189 @@ function words(g: Pen, text: string, x: number, y: number, width: number, lineHe
   g.fillText(line, x, y);
 }
 
-// A sync waveform sweeps the glass horizontally. Its vertical deflection is concentrated
-// around the projected legend, like a distorted raster on an analogue receiver.
-function raster(g: Pen, w: number, h: number, cx: number, cy: number, r: number, t: number, p: number) {
-  g.fillStyle = '#090b10';
-  g.fillRect(0, 0, w, h);
-  const tint = g.createRadialGradient(cx, cy, r * 0.04, cx, cy, r * 2.16);
-  tint.addColorStop(0, '#304638');
-  tint.addColorStop(0.3, '#1e312b');
-  tint.addColorStop(0.63, '#201f31');
-  tint.addColorStop(1, 'rgba(24,20,41,0)');
-  g.fillStyle = tint;
-  g.fillRect(0, 0, w, h);
-  const waves = 37,
-    dx = w / 88;
-  g.lineWidth = Math.max(0.7, w / 1500);
-  for (let i = 0; i < waves; i++) {
-    const band = i / (waves - 1),
-      yy = h * (0.06 + band * 0.94);
-    const pass = (yy - cy) / r;
-    g.beginPath();
-    for (let k = 0; k <= 88; k++) {
-      const x = k * dx,
-        u = (x - cx) / r;
-      const decay = Math.exp(-0.76 * u * u - 0.64 * pass * pass);
-      const y =
-        yy +
-        decay *
-          r *
-          (0.18 * Math.sin(4 * u + pass * 2.9 + t * 0.37 + p * 3) +
-            0.065 * Math.sin(6.2 * u - 3.8 * pass - t * 0.42));
-      if (!k) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    }
-    g.strokeStyle = i % 6 === 0 ? 'rgba(145,179,151,.17)' : 'rgba(111,132,151,.095)';
-    g.stroke();
+const ink = '#111110',
+  acid = '#C6FF3D',
+  bone = '#F3F1EA';
+const names = ['Toast', 'Slime', 'Wireclip', 'Paper Bag'];
+let contours: Path2D | undefined, bank: Path2D | undefined;
+
+function field(g: Pen, w: number, h: number, l: DashboardLayout, reveal: number, time: number) {
+  if (!contours) {
+    const line = new Path2D(LINE);
+    contours = new Path2D();
+    for (const y of rows)
+      if (y >= -160 && y <= VB_H + 40) contours.addPath(line, new DOMMatrix().translate(0, y));
+    bank = new Path2D(LINE + ' L' + VB_W + ',4000 L0,4000 Z');
   }
+  // Both sides carry the same phase and 40-unit row spacing as the hero SVG.
+  const drift = ((time * 520) / 30) % 40;
+  function flow(color: string) {
+    g.save();
+    g.scale(w / VB_W, h / VB_H);
+    g.translate(0, drift);
+    g.strokeStyle = color;
+    g.lineWidth = 1.6;
+    g.stroke(contours!);
+    g.restore();
+  }
+  g.fillStyle = ink;
+  g.fillRect(0, 0, w, h);
+  flow('rgba(198,255,61,.125)');
+  // Turn one copy of the same curve into the open edge of the acid field.
+  // It extends off-screen on both axes, so the character always has a ground.
+  const shape = new Path2D();
+  const driftEdge = 1.6 * Math.sin(time * 0.6);
+  const edge = l.portrait
+    ? h * 1.25 * (1 - reveal) + (l.y + 284 * l.scale) * reveal
+    : w * 1.22 * (1 - reveal) + (l.x + 475 * l.scale) * reveal;
+  const matrix = l.portrait
+    ? new DOMMatrix([w / VB_W, 0, 0, (-w / VB_W) * 0.76, 0, edge + driftEdge])
+    : new DOMMatrix([0, h / VB_W, (-h / VB_W) * 0.86, 0, edge + driftEdge, 0]);
+  shape.addPath(bank!, matrix);
+  g.save();
+  g.clip(shape);
+  g.fillStyle = acid;
+  g.fillRect(0, 0, w, h);
+  flow('rgba(17,17,16,.21)');
+  g.restore();
 }
-function transmission(
+function performer(
   g: Pen,
   art: BroadcastArt,
-  cx: number,
-  cy: number,
-  r: number,
+  index: number,
+  x: number,
+  y: number,
+  height: number,
   time: number,
-  reveal: number,
-  station: number,
 ) {
-  for (let i = 0; i < stations.length; i++) {
-    const amount = Math.max(0, 1 - Math.abs(station - i)) * reveal;
-    if (amount <= 0.01) continue;
-    const bob = Math.sin(time * 2 + i) * r * 0.008;
-    const height = r * (i === 0 ? 0.99 : 1.13),
-      width = (height * 86) / 88;
-    const x = cx - width * 0.5 - r * 0.025,
-      y = cy + r * 0.41 + bob;
-    const rows = Math.round(88 * ease(0.02, 0.92, amount));
-    if (!rows) continue;
-    g.save();
-    g.globalAlpha = amount;
-    const shadow = g.createRadialGradient(cx, y + 2, 1, cx, y + 2, r * 0.63);
-    shadow.addColorStop(0, 'rgba(4,9,10,.80)');
-    shadow.addColorStop(1, 'rgba(4,9,10,0)');
-    g.save();
-    g.translate(cx, y + 2);
-    g.scale(1, 0.135);
-    g.translate(-cx, -y - 2);
-    g.fillStyle = shadow;
-    g.fillRect(cx - r * 0.64, y - r * 0.64, r * 1.28, r * 1.28);
-    g.restore();
-    g.imageSmoothingEnabled = false;
-    g.drawImage(
-      art.cast,
-      i * 86,
-      88 - rows,
-      86,
-      rows,
-      x,
-      y - (height * rows) / 88,
-      width,
-      (height * rows) / 88,
-    );
-    if (rows < 88) {
-      g.fillStyle = '#d1ff8e';
-      g.fillRect(x, y - (height * rows) / 88, width, 1.5);
-    }
-    if (i === 2 && rows > 76) {
-      const unit = r / 170;
-      g.save();
-      g.translate(cx + r * 0.13, cy - r * 0.48);
-      g.scale(unit, unit);
-      g.fillStyle = '#efeacf';
-      g.fillRect(0, 0, 50, 21);
-      g.fillRect(4, 20, 6, 5);
-      g.fillStyle = '#241f2b';
-      g.font = 'bold 13px monospace';
-      g.fillText('HEY!', 8, 15);
-      g.restore();
-    }
-    g.restore();
-  }
-}
-const titles = [
-  ['MAKE YOUR', 'BUDDY'],
-  ['PASTE THE', 'OBS LINK'],
-  ['GO', 'LIVE'],
-];
-function tuner(g: Pen, l: DashboardLayout, station: number) {
-  const { dial, portrait } = l;
-  const band = g.createLinearGradient(0, dial.y - 4, 0, dial.y + 26);
-  band.addColorStop(0, 'rgba(106,126,118,.18)');
-  band.addColorStop(0.2, 'rgba(39,44,47,.9)');
-  band.addColorStop(0.9, 'rgba(16,17,22,.94)');
-  band.addColorStop(1, 'rgba(93,83,105,.5)');
-  g.fillStyle = band;
-  g.fillRect(dial.x, dial.y, dial.w, 25);
-  g.fillStyle = '#758279';
-  g.fillRect(dial.x, dial.y, dial.w, 1);
-  const count = portrait ? 60 : 120;
-  for (let i = 0; i <= count; i++) {
-    const mx = dial.x + (dial.w * i) / count,
-      h = i % 10 === 0 ? 17 : i % 5 === 0 ? 11 : 5;
-    g.fillStyle = i % 5 === 0 ? '#8da29a' : '#60766b';
-    g.fillRect(mx, dial.y + 1, 1, h);
-  }
-  const needle = dial.x + (dial.w * (station + 0.5)) / 3;
-  const flare = g.createLinearGradient(needle - 17, 0, needle + 17, 0);
-  flare.addColorStop(0, 'rgba(231,167,104,0)');
-  flare.addColorStop(0.5, 'rgba(242,164,99,.31)');
-  flare.addColorStop(1, 'rgba(231,167,104,0)');
-  g.fillStyle = flare;
-  g.fillRect(needle - 17, dial.y - 5, 34, 32);
-  g.fillStyle = '#ffc789';
-  g.fillRect(needle - 1, dial.y - 7, 2, 35);
-  g.beginPath();
-  g.moveTo(needle - 5, dial.y - 7);
-  g.lineTo(needle + 5, dial.y - 7);
-  g.lineTo(needle, dial.y - 1);
-  g.closePath();
-  g.fill();
-  for (let i = 0; i < 3; i++) {
-    const center = dial.x + (dial.w * (i + 0.5)) / 3;
-    lettering(
-      g,
-      stations[i].channel,
-      center - (portrait ? 22 : 29),
-      dial.y + 37,
-      portrait ? 8.1 : 10.6,
-      Math.round(station) === i ? '#f1ffe1' : '#9ca9a4',
-    );
-  }
-}
-function deck(g: Pen, l: DashboardLayout, station: number, reveal: number) {
-  if (!reveal) return;
+  const image = art.cast[index];
+  const cw = image.naturalWidth / 4,
+    ch = image.naturalHeight / 4;
+  // Each sheet is a framed 4x4 performance from the original rig. Ping-pong the
+  // poses so a hand, wire or plume never jumps from the last pose to the first.
+  const tick = Math.floor(time * [7, 10, 8, 7][index]) % 30,
+    frame = tick <= 15 ? tick : 30 - tick;
+  const width = (height * cw) / ch;
+  const foot = y + height * 0.5;
+  const shadowWidth = width * [0.32, 0.44, 0.22, 0.34][index];
   g.save();
-  g.globalAlpha = reveal;
-  const { portrait, textX, titleY } = l;
-  lettering(g, 'WKEYCLUB', textX, portrait ? 17 : 42, portrait ? 10 : 13, '#c9ef9e');
-  g.fillStyle = '#abbdaf';
-  g.font = (portrait ? '13px' : '15px') + ' Arial, sans-serif';
-  g.textAlign = 'right';
-  g.fillText('Buddy setup', l.width - textX, portrait ? 28 : 54);
-  g.textAlign = 'left';
-  const i = Math.round(station),
-    power = 1 - 0.85 * ease(0.08, 0.5, Math.abs(station - i));
-  g.globalAlpha *= power;
-  const letterH = portrait ? 24 : 29,
-    gap = portrait ? 36 : 44;
-  titles[i].forEach((word, row) =>
-    lettering(g, word, textX, titleY + gap * row, letterH, row ? '#c6ff6c' : '#f2eee2'),
+  g.translate(x, foot - 1);
+  g.scale(1, 0.105);
+  const shadow = g.createRadialGradient(0, 0, 0, 0, 0, shadowWidth);
+  shadow.addColorStop(0, 'rgba(17,17,16,.35)');
+  shadow.addColorStop(1, 'rgba(17,17,16,0)');
+  g.fillStyle = shadow;
+  g.fillRect(-shadowWidth, -shadowWidth, 2 * shadowWidth, 2 * shadowWidth);
+  g.restore();
+  g.imageSmoothingEnabled = true;
+  g.drawImage(
+    image,
+    (frame % 4) * cw,
+    Math.floor(frame / 4) * ch,
+    cw,
+    ch,
+    x - width / 2,
+    y - height / 2,
+    width,
+    height,
   );
-  g.fillStyle = '#d5dcd5';
+}
+function cut(
+  g: Pen,
+  art: BroadcastArt,
+  x: number,
+  y: number,
+  height: number,
+  time: number,
+  position: number,
+) {
+  const from = Math.floor(position),
+    mix = position - from;
+  if (mix < 0.001 || from === 3) {
+    performer(g, art, from, x, y, height, time);
+    return;
+  }
+  // A horizontal wipe keeps both performances opaque while the tuner moves.
+  const pad = height * 0.8,
+    seam = x - pad + 2 * pad * mix;
+  g.save();
+  g.beginPath();
+  g.rect(seam, y - height, x + pad - seam, 2 * height);
+  g.clip();
+  performer(g, art, from, x + height * 0.16 * mix, y, height, time);
+  g.restore();
+  g.save();
+  g.beginPath();
+  g.rect(x - pad, y - height, seam - (x - pad), 2 * height);
+  g.clip();
+  performer(g, art, from + 1, x - height * 0.16 * (1 - mix), y, height, time);
+  g.restore();
+}
+function focusStrip(g: Pen, x: number, y: number, w: number, h: number) {
+  const cut = 9;
+  g.beginPath();
+  g.moveTo(x + cut, y);
+  g.lineTo(x + w, y);
+  g.lineTo(x + w, y + h - cut);
+  g.lineTo(x + w - cut, y + h);
+  g.lineTo(x, y + h);
+  g.lineTo(x, y + cut);
+  g.closePath();
+  g.fillStyle = acid;
+  g.fill();
+  g.fillStyle = 'rgba(243,241,234,.54)';
+  g.fillRect(x + cut, y + 1, w - cut - 2, 1);
+  g.fillStyle = 'rgba(17,17,16,.34)';
+  g.fillRect(x + cut, y + h - 3, w - cut * 2, 2);
+}
+function menu(g: Pen, l: DashboardLayout, station: number, amount: number) {
+  if (!amount) return;
+  const { menu: m, portrait } = l;
+  g.save();
+  g.globalAlpha = amount;
+  const titleHeight = portrait ? 16 : 23;
+  lettering(g, 'BUDDY SETUP', m.x, m.y - (portrait ? 33 : 54), titleHeight, bone);
+  for (let i = 0; i < 3; i++) {
+    g.fillStyle = 'rgba(243,241,234,.22)';
+    g.fillRect(m.x, m.y + i * m.pitch - 2, m.w, 1);
+  }
+  const cursor = m.y + station * m.pitch;
+  focusStrip(g, m.x, cursor, m.w, m.h);
+  function labels(color: string) {
+    for (let i = 0; i < stations.length; i++) {
+      const cy = m.y + i * m.pitch + m.h / 2;
+      lettering(g, stations[i].channel, m.x + 12, cy - 3.9, portrait ? 6.7 : 8, color);
+      const capHeight = portrait ? 12.4 : 15;
+      lettering(g, stations[i].title, m.x + (portrait ? 70 : 83), cy - capHeight / 2, capHeight, color);
+    }
+  }
+  labels(bone);
+  // Composite the dark lettering precisely where the moving selector crosses a row.
+  g.save();
+  g.beginPath();
+  g.rect(m.x, cursor, m.w, m.h);
+  g.clip();
+  labels(ink);
+  g.restore();
+  const notchX = m.x + m.w - 20,
+    notchY = cursor + m.h / 2;
+  g.strokeStyle = ink;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(notchX - 4, notchY - 4);
+  g.lineTo(notchX, notchY);
+  g.lineTo(notchX - 4, notchY + 4);
+  g.stroke();
+  const active = Math.round(station);
+  g.globalAlpha = amount * (1 - 0.85 * ease(0.1, 0.5, Math.abs(station - active)));
+  g.fillStyle = bone;
   g.font = (portrait ? '17px' : '18px') + ' Arial, sans-serif';
-  words(g, stations[i].copy, textX, l.detailY, l.copyWidth, portrait ? 23 : 26);
-  g.globalAlpha = reveal;
-  g.fillStyle = '#cdfb9b';
+  words(g, stations[active].copy, m.x, l.detailY, m.w - 8, portrait ? 23 : 26);
+  g.globalAlpha = amount;
   g.font = 'bold ' + (portrait ? 16 : 17) + 'px Arial, sans-serif';
-  g.fillText('Make your buddy', textX, l.linkY + 22);
-  g.fillRect(textX, l.linkY + 27, g.measureText('Make your buddy').width, 1);
-  tuner(g, l, station);
+  g.fillStyle = acid;
+  g.fillText('Make your buddy', m.x, l.linkY + 20);
+  g.fillRect(m.x, l.linkY + 25, g.measureText('Make your buddy').width, 1);
   g.restore();
 }
 export function broadcast(
@@ -255,19 +259,34 @@ export function broadcast(
   travel: number,
   station: number,
 ) {
-  const reveal = ease(0.17, 0.32, travel);
-  const x = w * 0.5 * (1 - reveal) + (l.x + l.display.x * l.scale) * reveal;
-  const y = h * 0.5 * (1 - reveal) + (l.y + l.display.y * l.scale) * reveal;
-  const r = Math.min(w * 0.32, h * 0.43) * (1 - reveal) + l.display.r * l.scale * reveal;
-  raster(g, w, h, x, y, r, time, travel);
-  drawLegend(g, x, y, r, time, station, travel);
-  transmission(g, art, x, y, r, time, reveal, station);
+  const reveal = ease(0.16, 0.32, travel);
+  field(g, w, h, l, reveal, time);
+  const cx = w * 0.5 * (1 - reveal) + (l.x + l.performer.x * l.scale) * reveal;
+  const cy = h * 0.5 * (1 - reveal) + (l.y + l.performer.y * l.scale) * reveal;
+  const height = Math.min(w * 0.57, h * 0.72) * (1 - reveal) + l.performer.h * l.scale * reveal;
+  const position = reveal + station;
+  cut(g, art, cx, cy, height, time, position);
   g.save();
   g.translate(l.x, l.y);
   g.scale(l.scale, l.scale);
-  deck(g, l, station, ease(0.23, 0.328, travel));
+  lettering(g, 'WKEYCLUB', l.portrait ? 23 : 37, l.portrait ? 16 : 37, l.portrait ? 9 : 11, ink);
+  if (reveal > 0.01) {
+    g.globalAlpha = reveal * (1 - ease(0.1, 0.49, Math.abs(position - Math.round(position))));
+    g.fillStyle = ink;
+    g.font = 'bold ' + (l.portrait ? 15 : 19) + 'px Arial, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(
+      names[Math.round(position)],
+      l.performer.x,
+      l.performer.y + l.performer.h / 2 + (l.portrait ? 16 : 35),
+    );
+    g.textAlign = 'left';
+    g.globalAlpha = 1;
+  }
+  menu(g, l, station, ease(0.23, 0.328, travel));
   g.restore();
-  g.fillStyle = 'rgba(0,8,12,.075)';
-  const gap = Math.max(3, h / 225);
-  for (let yy = 0.5; yy < h; yy += gap) g.fillRect(0, yy, w, Math.min(1.1, gap * 0.29));
+  // Light CRT raster, confined to the glass; the cast keeps its original colors.
+  g.fillStyle = 'rgba(17,17,16,.05)';
+  const gap = Math.max(3, h / 220);
+  for (let y = 0.5; y < h; y += gap) g.fillRect(0, y, w, Math.min(1.1, gap * 0.3));
 }
