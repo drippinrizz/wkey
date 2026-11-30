@@ -1,234 +1,154 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { DripLines } from '@/components/brand/drip-lines';
-import type { ClubStage } from '../../../../../art/home/live-stage.mjs';
+import { EntranceKey } from './entrance-key';
+import { loadClubArt } from './load-club';
 import s from './club-room.module.css';
 
 const crew = [
-  { name: 'Burnt toast', role: 'At the speaker', line: '“I heard the whole thing. Unfortunately.”' },
-  { name: 'Paper bag', role: 'In the archives', line: '“Yeah, I kept the receipt.”' },
-  { name: 'Paperclip', role: 'On patch duty', line: '“I plugged it back in. Try yelling now.”' },
-  { name: 'Gelatinous slime', role: 'Watching chat', line: '“Oh! That one was for me.”' },
+  { id: 'toast', x: .14, ratio: 240/342, size: 1, name: 'Burnt toast', role: 'At the speaker', line: '“I heard the whole thing. Unfortunately.”' },
+  { id: 'paperbag', x: .39, ratio: 330/319, size: 1.01, name: 'Paper bag', role: 'In the archives', line: '“Yeah, I kept the receipt.”' },
+  { id: 'wireclip', x: .63, ratio: 326/342, size: 1.06, name: 'Paperclip', role: 'On patch duty', line: '“I plugged it back in. Try yelling now.”' },
+  { id: 'gelatinous-slime', x: .88, ratio: 301/293, size: .81, name: 'Gelatinous slime', role: 'Watching chat', line: '“Oh! That one was for me.”' },
 ];
-type Mode = 'closed' | 'opening' | 'tour' | 'complete';
-const identityAsset = (path: string) => path;
+const room = '/home/club/room.webp';
+const poses = (id: string) => `/home/club/${id}-poses.webp`;
+const assets = [room, ...crew.map(actor => poses(actor.id))];
+type Mode = 'loading' | 'closed' | 'opening' | 'tour' | 'complete';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const travelMs = 900,
-  holdMs = 2200;
 
 export function KeyReveal() {
-  const [mode, setMode] = useState<Mode>('closed'),
-    [who, setWho] = useState(-1),
-    [live, setLive] = useState(false);
-  const status = useRef<Mode>('closed'),
-    elapsed = useRef(0),
-    phaseTime = useRef(0),
-    position = useRef(0),
-    door = useRef(0);
-  const clock = useRef(0),
-    lastTick = useRef(0),
-    key = useRef<HTMLButtonElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<ClubStage | null>(null),
-    section = useRef<HTMLElement>(null),
-    select = useRef<() => void>(() => {});
-  const sync = useCallback(() => {
-    const phase = status.current;
-    engine.current?.show(
-      phase === 'closed' ? 'closed' : phase === 'opening' ? 'opening' : 'inside',
-      door.current,
-      position.current,
-    );
-  }, []);
-  const setPhase = useCallback(
-    (v: Mode) => {
-      status.current = v;
-      setMode(v);
-      sync();
-    },
-    [sync],
-  );
-  const finish = useCallback(() => {
-    cancelAnimationFrame(clock.current);
-    door.current = 1;
-    position.current = 0;
-    setWho(-1);
-    setPhase('complete');
-  }, [setPhase]);
-  const enter = useCallback(() => {
-    if (status.current !== 'closed') return;
-    elapsed.current = phaseTime.current = door.current = position.current = 0;
-    setPhase('opening');
-    lastTick.current = performance.now();
-    const tick = (now: number) => {
-      if (status.current === 'closed' || status.current === 'complete') return;
-      const delta = document.hidden ? 0 : Math.max(0, now - lastTick.current);
-      lastTick.current = now;
-      elapsed.current += delta;
-      if (status.current === 'opening') {
-        const duration = reduced() ? 0 : 2350;
-        door.current = duration ? Math.min(1, elapsed.current / duration) : 1;
-        sync();
-        const rigs = canvas.current?.dataset.rigs;
-        if (door.current === 1 && (rigs === '4' || elapsed.current >= duration + 4000)) {
-          phaseTime.current = 0;
-          setPhase('tour');
-        }
-      } else {
-        phaseTime.current += delta;
-        const start = Math.max(0, phaseTime.current - 450);
-        const leg = travelMs + holdMs,
-          index = Math.floor(start / leg);
-        if (index >= crew.length) {
-          finish();
-          return;
-        }
-        const k = Math.min(1, (start - index * leg) / travelMs);
-        position.current = index + (reduced() ? (k > 0.5 ? 1 : 0) : k);
-        sync();
-        setWho(k >= 0.55 ? index : index - 1);
-      }
-      clock.current = requestAnimationFrame(tick);
-    };
-    clock.current = requestAnimationFrame(tick);
-  }, [finish, setPhase, sync]);
+  const [mode, setMode] = useState<Mode>('loading');
+  const [who, setWho] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const [stalled, setStalled] = useState(false);
+  const key = useRef<HTMLButtonElement>(null);
+  const decoded = useRef<HTMLImageElement[]>([]);
+  const pending = useRef<ReturnType<typeof loadClubArt> | null>(null);
+  const loading = mode === 'loading';
+
   useEffect(() => {
-    select.current = enter;
-  }, [enter]);
-  useEffect(() => {
-    const el = canvas.current;
-    if (!el) return;
-    let gone = false;
-    const fail = () => {
-      if (!gone) {
-        engine.current?.dispose();
-        engine.current = null;
-        setLive(false);
-      }
+    let active = true;
+    let reveal = 0;
+    setStalled(false);
+    setProgress(0);
+    const watchdog = window.setTimeout(() => setStalled(true), 12000);
+    const job = loadClubArt(assets, setProgress);
+    pending.current = job;
+    job.ready.then(images => {
+      if (!active) return;
+      window.clearTimeout(watchdog);
+      decoded.current = images;
+      pending.current = null;
+      // Let the final stroke reach its endpoint before the palette changes.
+      reveal = window.setTimeout(() => setMode(current => current === 'loading' ? 'closed' : current), reduced() ? 0 : 190);
+    }).catch(() => { if (active && pending.current === job) setStalled(true); });
+    return () => {
+      active = false;
+      window.clearTimeout(watchdog);
+      window.clearTimeout(reveal);
+      job.dispose();
+      pending.current = null;
+      decoded.current = [];
     };
-    void import('../../../../../art/home/live-stage.mjs')
-      .then(async ({ mountClub }) => {
-        if (gone) return;
-        const instance = await mountClub(
-          el,
-          identityAsset,
-          (n) => {
-            if (n === -2) select.current();
-          },
-          fail,
-        );
-        if (gone) {
-          instance.dispose();
-          return;
-        }
-        engine.current = instance;
-        sync();
-        setLive(true);
-      })
-      .catch(fail);
-    const keyboard = (e: KeyboardEvent) => {
-      const t = e.target;
-      if (
-        e.repeat ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.metaKey ||
-        (t instanceof HTMLElement && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)))
-      )
-        return;
-      if (e.key.toLowerCase() === 'w' && status.current === 'closed') {
-        e.preventDefault();
-        enter();
-      }
-      if (e.key === 'Escape' && (status.current === 'opening' || status.current === 'tour')) finish();
+  }, [attempt]);
+
+  // One timer per shot. Switching tabs pauses the tour on the current character.
+  useEffect(() => {
+    if (mode !== 'opening' && mode !== 'tour') return;
+    let remaining = mode === 'opening' ? (reduced() ? 100 : 1500) : 2850;
+    let start = 0;
+    let timer = 0;
+    const next = () => {
+      if (mode === 'opening') setMode('tour');
+      else if (who < crew.length - 1) setWho(who + 1);
+      else setMode('complete');
+    };
+    const resume = () => {
+      if (document.hidden) return;
+      start = performance.now();
+      timer = window.setTimeout(next, Math.max(0, remaining));
     };
     const visibility = () => {
-      lastTick.current = performance.now();
+      if (document.hidden) {
+        if (timer) remaining -= performance.now() - start;
+        window.clearTimeout(timer);
+        timer = 0;
+      } else resume();
     };
+    resume();
     document.addEventListener('visibilitychange', visibility);
-    window.addEventListener('keydown', keyboard);
-    return () => {
-      gone = true;
-      cancelAnimationFrame(clock.current);
-      document.removeEventListener('visibilitychange', visibility);
-      window.removeEventListener('keydown', keyboard);
-      engine.current?.dispose();
-      engine.current = null;
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', visibility); };
+  }, [mode, who]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))) return;
+      if (mode === 'closed' && e.key.toLowerCase() === 'w') {
+        e.preventDefault(); setMode('opening');
+      }
+      if ((mode === 'opening' || mode === 'tour') && e.key === 'Escape') setMode('complete');
     };
-  }, [enter, finish, sync]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode]);
+
   useEffect(() => {
     if (mode !== 'complete') return;
     const product = document.getElementById('product');
-    const id = requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       product?.focus({ preventScroll: true });
-      product?.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
+      product?.scrollIntoView({ block: 'start', behavior: reduced() ? 'instant' : 'smooth' });
     });
-    return () => cancelAnimationFrame(id);
+    return () => cancelAnimationFrame(frame);
   }, [mode]);
+
   function replay() {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    door.current = position.current = 0;
-    setWho(-1);
-    setPhase('closed');
+    setWho(0);
+    if (!decoded.current.length) setAttempt(a => a + 1);
+    setMode(decoded.current.length ? 'closed' : 'loading');
     requestAnimationFrame(() => key.current?.focus({ preventScroll: true }));
   }
+
   const actor = crew[who];
+  const inside = mode === 'tour' || mode === 'complete';
   return (
-    <section
-      id="inside-the-w"
-      ref={section}
-      className={s.track}
-      data-mode={mode}
-      data-live={live}
-      aria-label="WKeyClub entrance"
-    >
+    <section id="inside-the-w" className={s.track} data-mode={mode} data-side={who % 2 ? 'right' : 'left'} aria-label="WKeyClub entrance">
       <div className={s.stage}>
-        <div className={s.field}>
-          <DripLines tone="acid" className={s.drip} />
-        </div>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
-        <canvas className={s.canvas} aria-hidden ref={canvas} />
-        {mode === 'closed' && (
-          <button
-            ref={key}
-            className={live ? s.keyAction : s.cssKey}
-            onClick={enter}
-            onFocus={() => engine.current?.cue(true)}
-            onBlur={() => engine.current?.cue(false)}
-            aria-label="Enter WKeyClub by pressing the W key"
-          >
-            {!live && <span aria-hidden>W</span>}
-          </button>
-        )}
-        {(mode === 'opening' || mode === 'tour') && (
-          <button className={s.skip} onClick={finish}>
-            Skip intro <span aria-hidden>→</span>
-          </button>
-        )}
-        {mode === 'tour' && actor && (
-          <div
-            className={s.caption}
-            data-side={who === 0 || who === 2 ? 'right' : 'left'}
-            key={actor.name}
-            aria-live="polite"
-          >
-            <p>{actor.role}</p>
-            <h2>{actor.name}</h2>
-            <blockquote>{actor.line}</blockquote>
+        <div className={s.field} style={{ '--drawn': `${progress * 1.6}px`, '--gap': `${(100 - progress) * 1.6}px` } as CSSProperties}><DripLines tone="acid" className={s.drip} /></div>
+        {!loading && decoded.current.length > 0 && (
+          <div className={s.club} aria-hidden="true" style={{ '--station': inside ? actor.x : .5 } as CSSProperties}>
+            <div className={s.roomPan}>
+              <div className={s.wall} style={{ backgroundImage: `url(${decoded.current[0].src})` }} />
+              {crew.map((buddy, i) => (
+                <div className={s.puppet} key={buddy.id} data-acting={mode === 'tour' && who === i}
+                  style={{ left: `${buddy.x * 100}%`, '--size': buddy.size, aspectRatio: buddy.ratio } as CSSProperties}>
+                  <span className={s.poses} style={{ backgroundImage: `url(${decoded.current[i + 1].src})` }} />
+                </div>
+              ))}
+            </div>
           </div>
         )}
-        {mode === 'complete' && (
-          <div className={s.after}>
-            <button onClick={replay}>Replay the intro</button>
-            <a href="#product">Meet your co-host ↓</a>
+        {(mode === 'closed' || mode === 'opening') && (
+          <div className={s.entrance}>
+            <span className={s.switch} aria-hidden="true"><i /><b /></span>
+            <button ref={key} className={s.keyButton} onClick={() => setMode('opening')} disabled={mode !== 'closed'}
+              aria-label="Enter WKeyClub by pressing the W key"><EntranceKey spinning={mode === 'closed'} /></button>
           </div>
         )}
-        <noscript>
-          <a href="/buddy" className={s.skip}>
-            Meet your buddy
-          </a>
-        </noscript>
+        {(mode === 'opening' || mode === 'tour') && <button className={s.skip} onClick={() => setMode('complete')}>Skip intro <span aria-hidden>→</span></button>}
+        {mode === 'tour' && <div key={actor.id} className={s.caption} data-side={who % 2 ? 'left' : 'right'} aria-live="polite">
+          <p>{actor.role}</p><h2>{actor.name}</h2><blockquote>{actor.line}</blockquote>
+        </div>}
+        {mode === 'complete' && <div className={s.after}><button onClick={replay}>Replay the intro</button><a href="#product">Meet your co-host ↓</a></div>}
+        {loading && <div className={s.sr} role="progressbar" aria-label="Loading the club" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} />}
+        {loading && stalled && <div className={s.loadActions}><button onClick={() => setAttempt(a => a + 1)}>Retry loading</button><button onClick={() => { pending.current?.dispose(); pending.current = null; setMode('complete'); }}>Skip to product</button></div>}
+        <noscript><a href="/buddy" className={s.noScript}>Meet your buddy</a></noscript>
       </div>
     </section>
   );

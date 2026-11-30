@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-import { LandingDemo } from './landing-demo';
+const LandingDemo = dynamic(() => import('./landing-demo').then(m => m.LandingDemo), { ssr: false });
 
 function sanitizeName(input: string) {
   return input

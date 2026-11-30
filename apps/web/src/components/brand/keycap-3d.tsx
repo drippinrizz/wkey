@@ -34,7 +34,7 @@ export function Keycap3D({
     let disposed = false;
     let cleanup = () => {};
 
-    (async () => {
+    const mount = async () => {
       const THREE = await import('three');
       const { keycapGeometry, keycapMaterial } = await import('./keycap-model');
       if (disposed) return;
@@ -212,7 +212,7 @@ export function Keycap3D({
         if (!document.hidden && visible && !raf) raf = requestAnimationFrame(frame);
       };
       document.addEventListener('visibilitychange', onVis);
-      raf = requestAnimationFrame(frame);
+      if (!document.hidden) raf = requestAnimationFrame(frame);
 
       cleanup = () => {
         cancelAnimationFrame(raf);
@@ -227,10 +227,17 @@ export function Keycap3D({
         renderer.dispose();
         canvas.remove();
       };
-    })();
+    };
+    const firstView = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !entry.intersectionRect.width || !entry.intersectionRect.height) return;
+      firstView.disconnect();
+      void mount().catch(() => cleanup());
+    });
+    firstView.observe(wrap);
 
     return () => {
       disposed = true;
+      firstView.disconnect();
       cleanup();
     };
   }, [shadow, pressOnW, idleSpeed]);

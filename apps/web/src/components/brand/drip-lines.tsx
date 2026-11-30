@@ -16,7 +16,6 @@ const CENTERLINE =
   'M0,180 C110,320 210,470 330,600 C390,650 440,666 500,640 C545,618 582,586 620,600 C676,620 720,668 782,648 C862,620 910,470 975,345 C1035,235 1085,165 1140,150';
 
 function buildLines(): string {
-  const spacing = 40; // vertical gap between contour lines; the flow loop (520px) is a multiple of this
   const cycles = 3; // whole wave cycles across the width → tidy, seamless horizontally
   const wobble = 15;
   // [normalized x, depth px, gaussian width] — the drip lobes that give the lines their bunched topo look
@@ -37,13 +36,11 @@ function buildLines(): string {
   };
   const pts: string[] = [];
   for (let x = 0; x <= VB_W; x += 8) pts.push(`${x} ${shape(x).toFixed(1)}`);
-  const d = 'M' + pts.join(' L');
-  const lines: string[] = [];
-  for (let y = -560; y <= VB_H + 560; y += spacing) lines.push(`<path d="${d}" transform="translate(0 ${y})"/>`);
-  return lines.join('');
+  return 'M' + pts.join(' L');
 }
 
-const LINES = buildLines();
+const LINE = buildLines();
+const rows = Array.from({ length: Math.floor((VB_H + 1120) / 40) + 1 }, (_, i) => i * 40 - 560);
 
 const TONES = {
   acid: { body: '#9ed022', bodyOpacity: 0.3, line: '#5f7d3f', lineOpacity: 0.5 },
@@ -56,6 +53,7 @@ export function DripLines({ tone, className }: { tone: keyof typeof TONES; class
   return (
     <svg aria-hidden className={cn('pointer-events-none h-full w-full', className)} viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
       <defs>
+        <path id={maskId + '-line'} d={LINE} />
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VB_W} height={VB_H}>
           <path d={CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />
         </mask>
@@ -69,8 +67,9 @@ export function DripLines({ tone, className }: { tone: keyof typeof TONES; class
           strokeOpacity={t.lineOpacity}
           strokeWidth={2}
           strokeLinecap="round"
-          dangerouslySetInnerHTML={{ __html: LINES }}
-        />
+        >
+          {rows.map((y, i) => <use key={y} href={'#' + maskId + '-line'} y={y} strokeDashoffset={(i % 13) * 12} />)}
+        </g>
       </g>
     </svg>
   );

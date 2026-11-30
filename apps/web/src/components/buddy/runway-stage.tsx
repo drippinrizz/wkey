@@ -5,12 +5,14 @@
  * top-right corner. Poking the demo chat holds the buddy on its mark so it can react.
  */
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { BUDDY_BODIES, type BuddyConfig } from '@/lib/buddy/schema';
 import { typedJawOpening } from '@/lib/buddy/articulation';
 import { LANDED_MS, EXIT_START_MS, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
-import { ModelRig } from './model-rig';
 import css from './buddy.module.css';
+
+const ModelRig = dynamic(() => import('./model-rig').then(m => m.ModelRig), { ssr: false });
 
 const BURST_GLYPHS: Record<Burst['kind'], string[]> = {
   hearts: ['💛', '💜', '🧡', '💚'],
@@ -66,6 +68,7 @@ export function RunwayStage({
   const [run, setRun] = useState(0);
   const [runwayMood, setRunwayMood] = useState(runwayAt(0).mood);
   const [holding, setHolding] = useState(false);
+  const [picked, setPicked] = useState(false);
   const flyer = useRef<HTMLDivElement>(null);
   const anim = useRef<Animation | null>(null);
   const holdUntil = useRef(0);
@@ -154,7 +157,7 @@ export function RunwayStage({
           <button
             key={m.value}
             type="button"
-            onClick={() => advance(q)}
+            onClick={() => { setPicked(true); advance(q); }}
             aria-label={`Bring out the ${m.label}`}
             title={m.label}
             className="absolute z-10 aspect-square transition-[left,opacity] duration-500 ease-out hover:scale-110"
@@ -170,10 +173,8 @@ export function RunwayStage({
       <div className="absolute" style={{ left: `${MARK.left}%`, bottom: `${MARK.bottom}%`, width: `${MARK.width}%`, aspectRatio: '1 / 1' }}>
         <div ref={flyer} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
           <div className="absolute bottom-[3%] left-[16%] right-[16%] h-[8%] rounded-[50%] bg-[#111110]/30 blur-[10px]" aria-hidden />
-          <ModelRig
+          {picked || pokedAt > 0 ? <ModelRig
             contained
-            // the next buddy in the queue loads hidden, so the swap shows no poster flash
-            next={RUNWAY_LOOKS[(idx + 1) % n]}
             look={look}
             state={{
               ...state,
@@ -185,7 +186,7 @@ export function RunwayStage({
               gameplaySide: 'right',
               speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined,
             }}
-          />
+          /> : <img src={`/buddies/${BUDDY_BODIES[idx].poster}`} alt="" className="pointer-events-none absolute inset-0 size-full object-contain" />}
           <div className="pointer-events-none absolute bottom-0 left-1/2 w-fit -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-bold sm:text-[17px]" style={{ background: look.color, color: look.accent }}>
             {config.buddyName}
           </div>
