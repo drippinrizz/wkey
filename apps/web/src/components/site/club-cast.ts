@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { homeModelInstance } from '@/lib/buddy/home-cast';
+import { lineupFraming } from './lineup-framing';
 
 const actors = [
   {id:'toast', reaction:'grumpy', close:1.78, group:1.84, yaw:.10, phase:.08},
@@ -8,8 +9,6 @@ const actors = [
   {id:'wireclip', reaction:'hype', close:1.85, group:1.91, yaw:.19, phase:.32},
   {id:'gelatinous-slime', reaction:'happy', close:1.48, group:1.39, yaw:-.16, phase:.74},
 ];
-const wideMarks = [[-2.98,.20,.04],[-.98,.20,-.12],[.96,.20,.18],[2.81,.20,-.03]];
-const tallMarks = [[-.91,1.57,-.97],[.89,1.57,-1.05],[-.95,.20,.73],[.87,.20,.69]];
 export type Shot = 'waiting' | 'tour' | 'room';
 
 async function puppet(index: number, progress: (fraction:number)=>void) {
@@ -98,7 +97,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       const group=mode==='room';
       if(!group && i!==who)return;
       const spec=actors[i], size=(group?spec.group:spec.close)/actor.height;
-      const mark=group?(narrow.matches?tallMarks:wideMarks)[i]:[.16,0,.13];
+      const mark=group?(narrow.matches?lineupFraming.tall:lineupFraming.wide).marks[i]:[.16,0,.13];
       const action=group?actor.idle:actor.reaction;
       const duration=action.getClip().duration;
       const t=elapsed;
@@ -128,22 +127,33 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   function layout(){
     if(dead || cast.length!==4 || textures.length!==6)return;
     const group=mode==='room', tall=group && narrow.matches;
-    const ratio=group?(tall?3/4:16/9):5/3;
+    const background=textures[group?(tall?5:4):who];
+    const ratio=background.image.width/background.image.height;
     const rect=canvas.getBoundingClientRect();
-    const desired=group?Math.min(rect.width,rect.height*ratio):Math.max(rect.width,rect.height*ratio);
-    const width=Math.max(4,Math.min(Math.round(desired*Math.min(devicePixelRatio,1.35)),group?1280:1152));
-    const height=Math.round(width/ratio);
+    if(rect.width<1 || rect.height<1)return;
+    const coverWidth=Math.max(rect.width,rect.height*ratio), coverHeight=coverWidth/ratio;
+    const renderWidth=group?rect.width:coverWidth;
+    const scale=Math.min(devicePixelRatio,1.35,(group?1280:1152)/renderWidth);
+    const width=Math.max(4,Math.round(renderWidth*scale));
+    const height=Math.max(4,Math.round((group?rect.height:coverHeight)*scale));
     if(canvas.width!==width || canvas.height!==height)renderer.setSize(width,height,false);
     camera.aspect=ratio;camera.clearViewOffset();
     if(group){
-      camera.fov=tall?34.7:29.8;camera.position.set(0,tall?3.18:1.69,tall?7.95:8.78);
-      camera.lookAt(0,tall?1.93:1.49,-.1);
+      // Frame the live puppets and the photographed set with the same crop as
+      // the fallback film. Only the visible part of the room reaches the GPU.
+      const left=(coverWidth-rect.width)*.5, top=(coverHeight-rect.height)*.65;
+      camera.setViewOffset(coverWidth,coverHeight,left,top,rect.width,rect.height);
+      background.repeat.set(rect.width/coverWidth,rect.height/coverHeight);
+      background.offset.set(left/coverWidth,(coverHeight-rect.height-top)/coverHeight);
+      const shot=tall?lineupFraming.tall:lineupFraming.wide;
+      camera.fov=shot.fov;camera.position.set(0,shot.cameraY,shot.cameraZ);
+      camera.lookAt(0,shot.lookY,-.1);
     }else{
       const dir=who%2?-1:1, fraction=1/3.2, beat=fraction*fraction*(3-2*fraction);
       camera.fov=31;camera.position.set((.65+.42-beat*.56)*dir,1.31+.18*(1-beat),4.95-.43*beat);
       camera.lookAt(-.58,.94,-.02);
     }
-    camera.updateProjectionMatrix();scene.background=textures[group?(tall?5:4):who];
+    camera.updateProjectionMatrix();scene.background=background;
   }
   function setShot(next:Shot,index:number,hold:boolean){
     if(dead)return;

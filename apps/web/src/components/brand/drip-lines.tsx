@@ -13,7 +13,6 @@ import { CENTERLINE, LINE, rows, VB_W, VB_H } from './drip-geometry';
 const TONES = {
   acid: { body: '#9ed022', bodyOpacity: 0.3, line: '#5f7d3f', lineOpacity: 0.5 },
   dark: { body: '#ffffff', bodyOpacity: 0.018, line: '#2c2c30', lineOpacity: 0.9 },
-  foil: { body: '#98b387', bodyOpacity: .94, line: '#25392d', lineOpacity: .64 },
 } as const;
 
 export function DripLines({ tone, className }: { tone: keyof typeof TONES; className?: string }) {
@@ -22,18 +21,13 @@ export function DripLines({ tone, className }: { tone: keyof typeof TONES; class
   return (
     <svg aria-hidden className={cn('pointer-events-none h-full w-full', className)} viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
       <defs>
-        {tone==='foil' && <linearGradient id={maskId+'-foil'} x1="0" y1=".8" x2="1" y2=".15" gradientUnits="objectBoundingBox">
-          <stop stopColor="#66745f"/><stop offset=".15" stopColor="#dfe6c6"/><stop offset=".27" stopColor="#72887d"/>
-          <stop offset=".37" stopColor="#e8e7e4"/><stop offset=".48" stopColor="#b4aeca"/><stop offset=".61" stopColor="#4e6f5b"/>
-          <stop offset=".78" stopColor="#cde78c"/><stop offset=".87" stopColor="#f1f5d9"/><stop offset="1" stopColor="#79997e"/>
-        </linearGradient>}
         <path id={maskId + '-line'} d={LINE} />
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VB_W} height={VB_H}>
           <path d={CENTERLINE} fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round" strokeLinejoin="round" />
         </mask>
       </defs>
       <g mask={`url(#${maskId})`}>
-        <rect x="0" y="0" width={VB_W} height={VB_H} fill={tone==='foil'?`url(#${maskId}-foil)`:t.body} fillOpacity={t.bodyOpacity} />
+        <rect x="0" y="0" width={VB_W} height={VB_H} fill={t.body} fillOpacity={t.bodyOpacity} />
         <g
           className="wkey-hero-flow"
           fill="none"
@@ -47,4 +41,23 @@ export function DripLines({ tone, className }: { tone: keyof typeof TONES; class
       </g>
     </svg>
   );
+}
+
+/** A flat impression of the same W on the product stage. */
+export function DripCutout() {
+  const id=useId();
+  return <svg aria-hidden="true" className="h-full w-full" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
+    <defs>
+      <filter id={id} colorInterpolationFilters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
+        <feOffset in="SourceAlpha" dy="3" />
+        <feGaussianBlur stdDeviation="2" result="soft" />
+        <feComposite in="SourceAlpha" in2="soft" operator="out" result="edge" />
+        <feFlood floodColor="#58770d" floodOpacity=".3" />
+        <feComposite in2="edge" operator="in" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode /></feMerge>
+      </filter>
+    </defs>
+    <path d={CENTERLINE} fill="none" stroke="#baf136" strokeWidth={104}
+      strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id})`} />
+  </svg>;
 }

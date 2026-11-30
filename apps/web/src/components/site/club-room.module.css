@@ -47,48 +47,34 @@
 .track[data-mode='complete'] .stage {
   height: auto;
   min-height: 0;
-  background: #10271e;
+  background: var(--color-acid);
 }
 .idleRoom {
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: min(56.25vw, calc(100svh - 118px));
+  height: clamp(13vw, calc(50svh - 59px), 28.125vw);
   overflow: hidden;
-  background: #11271e;
+  background: #baf136;
 }
 .idleRoom picture, .idleRoom img, .idleRoom video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 65%;
 }
 .inactiveRoom { display:none; }
 .groupFrame, .fallbackFrame { position:absolute; inset:0; }
 .castCanvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:64% 52%; }
 .castCanvas[hidden] { visibility:hidden; display:block; }
-.groupFrame .castCanvas { object-fit:contain; object-position:center; }
+.groupFrame .castCanvas { object-position: center; }
 @media (max-width:679px) and (max-aspect-ratio:1/1) {
   .portrait .castCanvas { object-position:75% 54%; }
 }
-@media (min-aspect-ratio: 18/9) {
-  .idleRoom::before {
-    content: '';
-    position: absolute;
-    inset: -20px;
-    background: center / cover url('/home/club/wide-set.webp');
-    filter: blur(14px) brightness(.52);
-  }
-  .idleRoom img, .idleRoom video {
-    width: auto;
-    max-width: 100%;
-    margin-inline: auto;
-    mask-image: linear-gradient(90deg,transparent,black 3%,black 97%,transparent);
-  }
-}
 @media (max-aspect-ratio: 1/1) {
-  .idleRoom { height: min(133.333vw, calc(100svh - 118px)); }
+  .idleRoom { height: clamp(30vw, calc(50svh - 59px), 66.6667vw); }
 }
 .roomControls {
   position: relative;
@@ -97,9 +83,8 @@
   gap: .3rem;
   align-items: center;
   padding: 3px clamp(12px,4vw,70px);
-  background: #10271e;
-  border-top: 1px solid #b1a37a52;
-  color: #e8e9d5;
+  background: var(--color-acid);
+  color: var(--color-ink);
 }
 .roomControls button, .roomControls a {
   display: inline-flex;
@@ -114,8 +99,8 @@
   cursor: pointer;
 }
 .roomControls a { margin-left: auto; }
-.roomControls :is(button,a):hover { color: var(--acid); }
-.roomControls :is(button,a):focus-visible { outline: 2px solid var(--acid); outline-offset: -3px; }
+.roomControls :is(button,a):hover { text-decoration: underline; }
+.roomControls :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .sr {
   position: absolute;
   width: 1px;

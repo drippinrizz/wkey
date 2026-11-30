@@ -11,7 +11,7 @@ import { typedJawOpening } from '@/lib/buddy/articulation';
 import { LANDED_MS, EXIT_START_MS, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
 import css from './buddy.module.css';
-import { DripLines } from '@/components/brand/drip-lines';
+import { DripCutout } from '@/components/brand/drip-lines';
 
 const ModelRig = dynamic(() => import('./model-rig').then(m => m.ModelRig), { ssr: false });
 
@@ -162,7 +162,7 @@ export function RunwayStage({
       aria-roledescription="carousel"
       aria-label="The buddies"
     >
-      <div aria-hidden="true" className={css.runwayPrint}><DripLines tone="foil" /></div>
+      <div aria-hidden="true" className={css.runwayPrint}><DripCutout /></div>
 
       {/* the line: the next two buddies, waiting small in the corner */}
       {queue.map((q, slot) => {
@@ -187,7 +187,7 @@ export function RunwayStage({
       {/* the mark: where the buddy lands full size */}
       <div className="absolute" style={{ left: `${MARK.left}%`, bottom: `${MARK.bottom}%`, width: `${MARK.width}%`, aspectRatio: '1 / 1' }}>
         <div ref={flyer} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
-          <div className="absolute bottom-[3%] left-[16%] right-[16%] h-[8%] rounded-[50%] bg-[#111110]/30 blur-[10px]" aria-hidden />
+          <div className="absolute bottom-[4%] left-[20%] right-[20%] h-[4%] rounded-[50%] bg-[#455b13]/20 blur-[7px]" aria-hidden />
           {inView && (!quiet || selected || pokedAt>0) ? <ModelRig homepage
             contained
             look={look}
@@ -202,7 +202,7 @@ export function RunwayStage({
               speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined,
             }}
           /> : <img src={`/buddies/${BUDDY_BODIES[idx].poster}`} alt="" className="pointer-events-none absolute inset-0 size-full object-contain" />}
-          <div className="pointer-events-none absolute bottom-0 left-1/2 w-fit -translate-x-1/2 rounded-full px-4 py-1 text-[15px] font-bold sm:text-[17px]" style={{ background: look.color, color: look.accent }}>
+          <div className="pointer-events-none absolute bottom-0 left-1/2 w-fit -translate-x-1/2 rounded-full bg-acid-2 px-4 py-1 text-[15px] font-bold text-ink sm:text-[17px]">
             {config.buddyName}
           </div>
         </div>
