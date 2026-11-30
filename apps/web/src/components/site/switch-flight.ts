@@ -86,7 +86,6 @@ export function buildFlight(group: SVGGElement, room: HTMLElement, initialYaw: n
     face(deepWall,opening,deepest);
     face(deepContact,map(rim(24,3),-65),map(rim(23.6,2.9),-67));
     face(ledge,map(rim(24.3,3.2),-52),map(rim(23.6,3),-54));
-    room.style.setProperty('--entry-push',String(1+.12*dive));
     wall(plateSides,back,top);
     face(plateFace,top,upper);face(brass,map(rim(34.4,4.3),-32.6),upper);
     face(throat,upper,opening);face(lowerLip,map(rim(25.1,3.35),-42.5),opening);

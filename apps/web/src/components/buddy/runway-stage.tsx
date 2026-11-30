@@ -4,11 +4,11 @@
  * 3D render flying on its own layer; the two waiting in line are their product posters, small, in the
  * top-right corner. Poking the demo chat holds the buddy on its mark so it can react.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { BUDDY_BODIES, type BuddyConfig } from '@/lib/buddy/schema';
 import { typedJawOpening } from '@/lib/buddy/articulation';
-import { LANDED_MS, EXIT_START_MS, RUNWAY_MS, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
+import { LANDED_MS, EXIT_START_MS, RUNWAY_MS, firstSlimeKeyframes, runwayAt, runwayKeyframes } from '@/lib/buddy/runway';
 import type { BuddyMindState, Burst } from './use-buddy-mind';
 import css from './buddy.module.css';
 import { DripCutout } from '@/components/brand/drip-lines';
@@ -67,28 +67,41 @@ export function RunwayStage({
 }) {
   const [idx, setIdx] = useState(0);
   const [run, setRun] = useState(0);
-  const [runwayMood, setRunwayMood] = useState(runwayAt(0).mood);
+  const [runwayMood, setRunwayMood] = useState<BuddyMindState['mood']>('idle');
   const [holding, setHolding] = useState(false);
   const [inView, setInView] = useState(false);
   const [quiet, setQuiet] = useState(prefersReducedMotion);
   const [selected, setSelected] = useState(false);
+  const [readyBody, setReadyBody] = useState<string | null>(null);
+  const [posterBody, setPosterBody] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const anim = useRef<Animation | null>(null);
   const holdUntil = useRef(0);
   const n = RUNWAY_LOOKS.length;
   const look = RUNWAY_LOOKS[idx];
+  const presented = readyBody === look.body;
+  const canPlay = quiet || presented || posterBody === look.body;
+  const firstSlime = run === 0 && look.body === 'gelatinous-slime';
   useEffect(() => {
     if (!stage.current) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const updateMotion = () => setQuiet(preference.matches);
     preference.addEventListener('change', updateMotion);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio > 0),
-      { rootMargin: '-64px 0px 0px' });
+    const observer = new IntersectionObserver(([entry]) => {
+      const visible = entry.isIntersecting && entry.intersectionRatio > 0;
+      setInView(visible);
+      if (!visible) { setReadyBody(null); setPosterBody(null); }
+    }, { rootMargin: '-64px 0px 0px' });
     observer.observe(stage.current);
     return () => { observer.disconnect(); preference.removeEventListener('change',updateMotion); };
   }, []);
   const queue = [1, 2].map((step) => (idx + step) % n);
+  useEffect(() => {
+    if (!inView || presented || quiet) return;
+    const timer = window.setTimeout(() => setPosterBody(look.body), 1100);
+    return () => window.clearTimeout(timer);
+  }, [inView, presented, quiet, look.body]);
 
   const idxRef = useRef(0);
   const advance = (to?: number) => {
@@ -100,9 +113,9 @@ export function RunwayStage({
   };
 
   // one run per buddy: animate the flyer, then hand the stage to the next in line
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = flyer.current;
-    if (!el || !inView) return;
+    if (!el || !inView || !canPlay) return;
     if (quiet) {
       const started = performance.now();
       const t = setInterval(() => {
@@ -112,12 +125,13 @@ export function RunwayStage({
       const next = setTimeout(() => advance(), RUNWAY_MS);
       return () => { clearInterval(t); clearTimeout(next); };
     }
-    const a = el.animate(runwayKeyframes(queueOffset()), { duration: RUNWAY_MS, fill: 'both' });
+    const frames = firstSlime ? firstSlimeKeyframes(queueOffset()) : runwayKeyframes(queueOffset());
+    const a = el.animate(frames, { duration: RUNWAY_MS, fill: 'both' });
     anim.current = a;
     a.onfinish = () => advance();
     return () => { a.onfinish = null; a.cancel(); anim.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, inView, quiet]);
+  }, [run, inView, quiet, canPlay, firstSlime]);
 
   // follow the run's clock for the mood; a poke holds the buddy on its mark
   useEffect(() => {
@@ -145,10 +159,10 @@ export function RunwayStage({
         a.playbackRate = 1;
         if (a.playState === 'paused') a.play();
       }
-      setRunwayMood(runwayAt(ms).mood);
+      setRunwayMood(firstSlime && ms < 1450 ? 'idle' : runwayAt(ms).mood);
     }, 100);
     return () => clearInterval(t);
-  }, []);
+  }, [firstSlime]);
 
   const mood = holding ? state.mood : runwayMood;
   const bubble = state.bubble;
@@ -186,9 +200,12 @@ export function RunwayStage({
 
       {/* the mark: where the buddy lands full size */}
       <div className="absolute" style={{ left: `${MARK.left}%`, bottom: `${MARK.bottom}%`, width: `${MARK.width}%`, aspectRatio: '1 / 1' }}>
-        <div ref={flyer} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
+        <div ref={flyer} className="relative h-full w-full will-change-transform" style={{ transformStyle: 'preserve-3d', transformOrigin: '50% 86%', opacity: quiet ? 1 : 0 }}>
           <div className="absolute bottom-[4%] left-[20%] right-[20%] h-[4%] rounded-[50%] bg-[#455b13]/20 blur-[7px]" aria-hidden />
-          {inView && (!quiet || selected || pokedAt>0) ? <ModelRig homepage
+          <img src={`/buddies/${BUDDY_BODIES[idx].poster}`} alt="" aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full object-contain motion-safe:transition-opacity motion-safe:duration-300" style={{opacity: presented ? 0 : 1}} />
+          {inView && (!quiet || selected || pokedAt>0) && <div className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300" style={{opacity: presented ? 1 : 0}}><ModelRig homepage
+            onPresented={setReadyBody}
             contained
             look={look}
             state={{
@@ -201,7 +218,7 @@ export function RunwayStage({
               gameplaySide: 'right',
               speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined,
             }}
-          /> : <img src={`/buddies/${BUDDY_BODIES[idx].poster}`} alt="" className="pointer-events-none absolute inset-0 size-full object-contain" />}
+          /></div>}
           <div className="pointer-events-none absolute bottom-0 left-1/2 w-fit -translate-x-1/2 rounded-full bg-acid-2 px-4 py-1 text-[15px] font-bold text-ink sm:text-[17px]">
             {config.buddyName}
           </div>

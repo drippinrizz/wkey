@@ -135,29 +135,36 @@
   --mark-body: #aedf32;
   --mark-line: #617e27;
 }
-.track:is([data-buddy='paperbag'], [data-buddy='gelatinous-slime']) {
+.track:is([data-palette='toast'], [data-palette='wireclip']) {
   --intro-field: #111110;
-  --intro-ink: #f3f1ea;
-  --intro-accent: var(--acid);
   --mark-body: #202719;
   --mark-line: #556239;
 }
-.track[data-buddy='wireclip'] { --intro-field: #baf136; --mark-body: #a8d731; }
-.club { background: var(--intro-field); overflow: hidden; visibility: hidden; }
+.track:is([data-buddy='toast'], [data-buddy='wireclip']) { --intro-ink: #f3f1ea; --intro-accent: var(--acid); }
+.track[data-palette='gelatinous-slime'] { --intro-field: #baf136; --mark-body: #a8d731; }
+.club { background-color: var(--intro-field); overflow: hidden; visibility: hidden; transition: background-color 1120ms ease-in-out; }
+.track[data-palette='product'] .club { transition-duration: 550ms; }
 .track[data-mode='opening'] .club { visibility: visible; clip-path: circle(0 at 50% 50%); }
 .track[data-mode='tour'] .club { visibility: visible; }
 .introMark {
   position: absolute; inset: -6%; pointer-events: none;
   transform-origin: 58% 57%;
-  animation: markApproach 13s ease-in-out both;
+  opacity: 0; transition: opacity 800ms ease;
+  animation: markApproach 15s ease-in-out both;
 }
+.track[data-mode='tour']:not([data-palette='product']) .introMark { opacity: 1; }
+.track[data-palette='product'] .introMark { transition-duration: 480ms; }
+.introMark g[mask] > rect { transition: fill 1120ms ease-in-out; }
+.introMark :global(.wkey-hero-flow) { transition: stroke 1120ms ease-in-out; }
 @keyframes markApproach { from { transform: scale(1); } to { transform: scale(1.14); } }
 .portrait, .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait { overflow: hidden; }
+.portrait, .titles { opacity: 0; transition: opacity 480ms ease-in; }
+.titles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.track[data-mode='tour']:not([data-leaving]) :is(.portrait,.titles) { opacity: 1; transition: opacity 760ms cubic-bezier(.32,0,.36,1); }
+.productDissolve { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: var(--color-acid); animation: revealProduct 780ms ease-in-out both; }
+@keyframes revealProduct { 0%, 12% { opacity: 1; } to { opacity: 0; } }
 .portrait img { object-fit: cover; object-position: 64% 52%; }
-.track[data-mode='opening'] .portrait { transform: scale(var(--entry-push,1)); transform-origin: 66% 53%; }
-.track[data-mode='tour'] .portrait { animation: land 430ms cubic-bezier(.12,.72,.16,1) both; transform-origin: 66% 53%; }
-@keyframes land { from { transform: scale(1.12) rotate(-.7deg); } to { transform: scale(1); } }
 @media (min-aspect-ratio: 21/10) {
   .portrait { width: min(86vw, 200svh); left: auto; right: 0; }
 }
@@ -168,6 +175,7 @@
   font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
 }
 .skip:hover { text-decoration: none; }
+.track[data-mode='opening'] .skip { color: white; mix-blend-mode: difference; }
 .skip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .caption {
   position: absolute; left: clamp(24px,7vw,138px); top: 50%; translate: 0 -50%; z-index: 1;
@@ -202,5 +210,6 @@
  .skip { bottom:2.5%; right:4%; }
 }
 @media (prefers-reduced-motion: reduce) {
+ .productDissolve { animation-duration: 1ms; }
   .track *, .track *::before { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { slimeEntrance, toastEntrance } from '../../apps/web/src/components/site/intro-motion.ts';
 
 export async function loadCastMember(id, height, mood) {
   const [gltf, meta] = await Promise.all([
@@ -69,13 +70,13 @@ export async function portrait(canvas, index) {
     mixer.setTime(Math.min(time*duration/2.42,duration-.001));
     const kick=Math.exp(-time*6),wobble=Math.sin(time*17)*kick;
     root.position.set(.16,floorY,.13);root.rotation.set(0,shot.yaw,0);
-    if(index===0){root.position.x-=.95*kick;root.rotation.z=.28*wobble;}
+    if(index===0){const pose=toastEntrance(time);root.position.x+=pose.x;root.rotation.z=pose.roll;}
     if(index===1){root.rotation.y+=.68*Math.sin(time*11)*Math.exp(-time*3.4);root.rotation.z=-.16*wobble;}
     if(index===2){root.position.x+=1.05*Math.cos(time*13)*kick;root.rotation.z=-.55*wobble;}
     if(index===3){
-      const squash=time<.25?0:Math.cos(17*(time-.25))*Math.exp(-7*(time-.25));
-      root.position.y+=1.35*Math.max(0,1-time/.25)**2;
-      root.scale.set(scale*(1+.18*squash),scale*(1-.27*squash),scale);
+      const {lift,squash}=slimeEntrance(time);
+      root.position.y+=lift;
+      root.scale.set(scale*(1+squash),scale*(1-squash),scale);
     }
     renderer.render(scene,camera);
   };

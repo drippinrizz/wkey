@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { DripLines } from '@/components/brand/drip-lines';
 import { EntranceKey } from './entrance-key';
 import { IdleRoom } from './idle-room';
@@ -16,11 +17,15 @@ const crew = [
   { id: 'gelatinous-slime', name: 'Gelatinous slime', first: 'Gelatinous', last: 'slime', role: 'Watching chat', line: '“Oh! That one was for me.”' },
 ];
 type Mode = 'loading' | 'closed' | 'opening' | 'tour' | 'complete';
+const SHOT_MS = 3240;
+const DISSOLVE_LEAD_MS = 600;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function KeyReveal() {
   const [mode, setMode] = useState<Mode>('loading');
   const [who, setWho] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [handoff, setHandoff] = useState(false);
   const [progress, setProgress] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [stalled, setStalled] = useState(false);
@@ -89,31 +94,30 @@ export function KeyReveal() {
     engine.current?.setShot(mode==='complete'?'room':mode==='tour'?'tour':'waiting',who,mode==='complete' && paused);
   }, [live,mode,who,paused]);
 
-  // One timer per shot. Switching tabs pauses the tour on the current character.
+  // Begin the color dissolve while the outgoing actor is still on screen.
   useEffect(() => {
     if (mode !== 'tour') return;
-    let remaining = 2880;
-    let start = 0;
-    let timer = 0;
-    const next = () => {
-      if (who < crew.length - 1) setWho(who + 1);
-      else setMode('complete');
+    let elapsed = 0, started = 0, fadeTimer = 0, cutTimer = 0;
+    const pause = () => {
+      if (started) elapsed += performance.now() - started;
+      started = 0;
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(cutTimer);
     };
     const resume = () => {
       if (document.hidden) return;
-      start = performance.now();
-      timer = window.setTimeout(next, Math.max(0, remaining));
+      started = performance.now();
+      if (!reduced()) fadeTimer = window.setTimeout(() => setLeaving(true), Math.max(0, SHOT_MS - DISSOLVE_LEAD_MS - elapsed));
+      cutTimer = window.setTimeout(() => {
+        setLeaving(false);
+        if (who < crew.length - 1) setWho(who + 1);
+        else { setHandoff(!reduced()); setMode('complete'); }
+      }, Math.max(0, SHOT_MS - elapsed));
     };
-    const visibility = () => {
-      if (document.hidden) {
-        if (timer) remaining -= performance.now() - start;
-        window.clearTimeout(timer);
-        timer = 0;
-      } else resume();
-    };
+    const visibility = () => { if (document.hidden) pause(); else resume(); };
     resume();
     document.addEventListener('visibilitychange', visibility);
-    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', visibility); };
+    return () => { pause(); document.removeEventListener('visibilitychange', visibility); };
   }, [mode, who]);
 
   useLayoutEffect(() => {
@@ -123,22 +127,24 @@ export function KeyReveal() {
     let url: string | undefined;
     const show = () => {
       if (url) { URL.revokeObjectURL(url); url = undefined; }
-      holder.replaceChildren(portrait.still);
-      if (mode !== 'tour' || motion.matches || !portrait.animation || document.hidden) return;
+      if (mode !== 'tour' || motion.matches || !portrait.animation) {
+        holder.replaceChildren(portrait.still);
+        return;
+      }
+      holder.replaceChildren();
       const image = new Image();
       image.alt = '';
       const source = URL.createObjectURL(portrait.animation);
       url = source;
       image.onload = () => { if (url === source) holder.replaceChildren(image); };
+      image.onerror = () => { if (url === source) holder.replaceChildren(portrait.still); };
       image.src = source;
     };
     show();
-    document.addEventListener('visibilitychange', show);
     motion.addEventListener('change', show);
     return () => {
       if (url) URL.revokeObjectURL(url);
       url = undefined;
-      document.removeEventListener('visibilitychange', show);
       motion.removeEventListener('change', show);
     };
   }, [mode, who, mediaVersion]);
@@ -156,19 +162,18 @@ export function KeyReveal() {
     return () => window.removeEventListener('keydown', onKey);
   }, [mode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== 'complete') return;
     const product = document.getElementById('product');
-    const frame = requestAnimationFrame(() => {
-      product?.focus({ preventScroll: true });
-      product?.scrollIntoView({ block: 'start', behavior: reduced() ? 'instant' : 'smooth' });
-    });
-    return () => cancelAnimationFrame(frame);
+    product?.focus({ preventScroll: true });
+    product?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [mode]);
 
   function replay() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setWho(0);
+    setLeaving(false);
+    setHandoff(false);
     setPaused(false);
     if (!engine.current && !decoded.current.length) setAttempt(a => a + 1);
     setMode(engine.current || decoded.current.length ? 'closed' : 'loading');
@@ -176,8 +181,10 @@ export function KeyReveal() {
   }
 
   const actor = crew[who];
+  const palette = leaving ? (crew[who + 1]?.id ?? 'product') : actor.id;
   return (
-    <section id="inside-the-w" className={s.track} data-mode={mode} data-live={live} data-buddy={actor.id} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
+    <section id="inside-the-w" className={s.track} data-mode={mode} data-live={live} data-buddy={actor.id}
+      data-palette={palette} data-leaving={leaving || undefined} aria-label={mode === 'complete' ? 'Clubhouse' : 'WKeyClub entrance'}>
       <div className={s.stage}>
         <h1 className={s.sr}>WKeyClub, the AI buddy for your stream</h1>
         {mode==='closed' && <ModeTabs active="website"/>}
@@ -199,9 +206,11 @@ export function KeyReveal() {
           </div>
         )}
         {(mode === 'opening' || mode === 'tour') && <button type="button" className={s.skip} onClick={() => setMode('complete')}>Skip intro</button>}
-        {mode === 'tour' && <div key={actor.id} className={s.caption} aria-live="polite">
+        {mode === 'tour' && <div className={s.titles}><div key={actor.id} className={s.caption} aria-live="polite">
           <p>{actor.role}</p><h2 aria-label={actor.name}><span>{actor.first}</span>{actor.id !== 'wireclip' && ' '}<em>{actor.last}</em></h2><blockquote>{actor.line}</blockquote>
-        </div>}
+        </div></div>}
+        {handoff && createPortal(<div aria-hidden="true" className={s.productDissolve}
+          onAnimationEnd={() => setHandoff(false)} />, document.body)}
         {mode === 'complete' && <IdleRoom onReplay={replay} live={live} paused={paused} setPaused={setPaused} />}
         {loading && <div className={s.sr} role="progressbar" aria-label="Loading the club" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} />}
         {loading && stalled && <div className={s.loadActions}><button onClick={() => setAttempt(a => a + 1)}>Retry loading</button><button onClick={() => { pending.current?.dispose(); pending.current = null; setMode('complete'); }}>Skip to product</button></div>}

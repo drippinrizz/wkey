@@ -42,6 +42,17 @@ export function runwayAt(ms: number): { phase: RunwayPhase; mood: BuddyMood } {
 /** How much of the full fly-in the runway actually plays: 0.1 = a tenth of the travel, scale and turn. */
 export const RUNWAY_MOTION = 0.1;
 
+/** The first slime is already on its mark when the camera reaches the product.
+ * It gains weight, settles and joins the regular performance and exit cues. */
+export function firstSlimeKeyframes(queue: { x: number; y: number }): Keyframe[] {
+  return [
+    { offset: 0, opacity: 0, transform: 'translateY(-3%) scale(.98,1.025)', easing: 'cubic-bezier(.42,0,.65,1)' },
+    { offset: 850 / RUNWAY_MS, opacity: .94, transform: 'translateY(.5%) scale(1.025,.975)', easing: 'ease-in-out' },
+    { offset: 1450 / RUNWAY_MS, opacity: 1, transform: 'translateY(0) scale(1)' },
+    ...runwayKeyframes(queue).slice(2),
+  ];
+}
+
 /**
  * Keyframes for the flyer, positioned on its mark (the landing box). Translations are in percent of
  * the flyer's own box, so `queue` is where the first queue slot sits relative to the mark. Every move

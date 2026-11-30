@@ -74,8 +74,9 @@ function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, on
  * GLB fetch) or the GPU drops its context mid-stream, the animated SVG buddy takes over so the stream never
  * shows a frozen image, and the 3D renderer is retried on a fresh canvas with backoff.
  */
-export function ModelRig({ look, state, onAnchors, contained = false, next, homepage = false }: { look: Look; state: PerformanceState;
+export function ModelRig({ look, state, onAnchors, onPresented, contained = false, next, homepage = false }: { look: Look; state: PerformanceState;
   homepage?: boolean;
+  onPresented?: (body: string) => void;
   onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement)=>void;
   /** keep a free-roaming body (the jelly) framed in its own box, like a product shot */
   contained?: boolean;
@@ -124,6 +125,9 @@ export function ModelRig({ look, state, onAnchors, contained = false, next, home
   }, [failures]);
 
   const fallback = !model || failures > 0;
+  useEffect(() => {
+    if (fallback || (manifest && shown === manifest)) onPresented?.(look.body);
+  }, [fallback, manifest, shown, look.body, onPresented]);
   const roaming = !contained && model?.stageArea === 'source';
   const mounted = fallback ? [] : bodiesToMount(manifest, shown, nextManifest);
   return <div className="relative h-full w-full">
@@ -131,7 +135,7 @@ export function ModelRig({ look, state, onAnchors, contained = false, next, home
       <BuddyRig look={look} mood={state.mood} talking={state.talking} energy={state.energy} className="absolute inset-0 h-full w-full" />
     ) : (
       // only before anything has rendered at all; a roaming body lives small in its corner, so no poster
-      !shown && !roaming && <img alt={model.label} src={'/buddies/' + model.poster} className="absolute inset-0 h-full w-full object-contain" />
+      !onPresented && !shown && !roaming && <img alt={model.label} src={'/buddies/' + model.poster} className="absolute inset-0 h-full w-full object-contain" />
     )}
     {mounted.map((m) => {
       const own = looks.current.get(m);

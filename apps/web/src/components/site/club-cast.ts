@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { homeModelInstance } from '@/lib/buddy/home-cast';
 import { lineupFraming } from './lineup-framing';
+import { slimeEntrance, toastEntrance } from './intro-motion';
 
 const actors = [
   {id:'toast', reaction:'grumpy', close:1.78, group:1.84, yaw:.10, phase:.08},
@@ -105,16 +106,15 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
       actor.mixer.setTime(group?(t+spec.phase*duration)%duration:Math.min(t*duration/2.42,duration-.001));
       actor.pivot.position.set(mark[0],mark[1]+.006,mark[2]);actor.pivot.scale.setScalar(size);
       actor.pivot.rotation.set(0,spec.yaw,0);
-      if(!group && mode==='tour' && !motion.matches){
+      if(!group && !motion.matches){
         const kick=Math.exp(-t*6), wobble=Math.sin(t*17)*kick;
-        if(i===0){ actor.pivot.position.x-=.95*kick;actor.pivot.rotation.z=.28*wobble; }
+        if(i===0){ const pose=toastEntrance(t);actor.pivot.position.x+=pose.x;actor.pivot.rotation.z=pose.roll; }
         if(i===1){ actor.pivot.rotation.y+=.68*Math.sin(t*11)*Math.exp(-t*3.4);actor.pivot.rotation.z=-.16*wobble; }
         if(i===2){ actor.pivot.position.x+=1.05*Math.cos(t*13)*kick;actor.pivot.rotation.z=-.55*wobble; }
         if(i===3){
-          const fall=Math.max(0,1-t/.25), impact=Math.max(0,t-.25);
-          const squash=t<.25?0:Math.cos(17*impact)*Math.exp(-7*impact);
-          actor.pivot.position.y+=1.35*fall*fall;
-          actor.pivot.scale.set(size*(1+.18*squash),size*(1-.27*squash),size);
+          const {lift,squash}=slimeEntrance(t);
+          actor.pivot.position.y+=lift;
+          actor.pivot.scale.set(size*(1+squash),size*(1-squash),size);
         }
       }
     });
