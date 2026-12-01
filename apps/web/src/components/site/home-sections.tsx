@@ -1,29 +1,15 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { CREDIT_PACKS, CREDIT_COSTS } from '@/lib/credits';
 import { formatPrice } from '@/lib/site';
 import { BurnCalculator } from './burn-calculator';
 import { SiteFooter } from './footer';
-import { ReceiptJourney } from './receipt-journey';
-import { ReceiptBand } from './receipt-band';
 import s from './receipt.module.css';
-
-function ReceiptPage({ id, title, bendAfter, children }: { id: string; title: string; bendAfter?: boolean; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={title} className={s.stop} data-stop="">
-      <div className={s.carrier} data-carrier="">
-        <div className={s.paper} data-stock="">{children}</div>
-        {bendAfter && <ReceiptBand />}
-      </div>
-    </section>
-  );
-}
 
 export function ClubReceipt() {
   return (
-    <ReceiptJourney>
-      <ReceiptPage id="pricing" title="pricing-title" bendAfter>
-        <div>
+    <div className={s.roll}>
+      <div id="club-receipt" className={s.paper}>
+        <section id="pricing" className={s.pricing} aria-labelledby="pricing-title">
           <div className={s.imprint}>
             <span>WKeyClub</span>
             <span>Stream credits / USD</span>
@@ -74,15 +60,11 @@ export function ClubReceipt() {
               Estimate my stream <span aria-hidden>↓</span>
             </Link>
           </div>
-        </div>
-      </ReceiptPage>
-      <ReceiptPage id="stream-estimate" title="estimate-title">
-        <div className={s.estimate}>
+        </section>
+        <section id="stream-estimate" className={s.estimate} aria-labelledby="estimate-title">
           <BurnCalculator />
-        </div>
-      </ReceiptPage>
-      <ReceiptPage id="merch" title="merch-title">
-        <div className={s.merch}>
+        </section>
+        <section id="merch" className={s.merch} aria-labelledby="merch-title">
           <div>
             <h2 id="merch-title" className={s.title}>
               Club merch
@@ -99,9 +81,9 @@ export function ClubReceipt() {
             alt="The club’s embroidered W key patch"
             loading="lazy"
           />
-        </div>
+        </section>
         <SiteFooter receipt />
-      </ReceiptPage>
-    </ReceiptJourney>
+      </div>
+    </div>
   );
 }
