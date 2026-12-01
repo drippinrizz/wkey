@@ -103,6 +103,13 @@ describe('capture ownership and lifecycle', () => {
     });
     expect((await publishObservation(observation(id, epoch))).published).toBe(true);
     expect((await publishObservation(observation(id, epoch, Date.now() - 5000))).published).toBe(false);
+    const combat = (age: number) => {
+      const msg = observation(id, epoch, Date.now() - age);
+      return { ...msg, observation: { ...msg.observation, analysis: 'cct-screen' as const,
+        outcome: { result: 'win' as const, scope: 'round' as const } } };
+    };
+    expect((await publishObservation(combat(8000))).published).toBe(true);
+    expect((await publishObservation(combat(22000))).published).toBe(false);
     await control(u.id, {
       op: 'beat',
       sessionId: id,
@@ -112,6 +119,7 @@ describe('capture ownership and lifecycle', () => {
       gameEpoch: null,
     });
     await expect(publishObservation(observation(id, epoch))).rejects.toMatchObject({ status: 409 });
+    await expect(publishObservation(combat(8000))).rejects.toMatchObject({ status: 409 });
     await rotateBuddyToken(u.id);
     await expect(
       control(u.id, {

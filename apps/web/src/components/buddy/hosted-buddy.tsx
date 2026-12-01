@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BuddyQuip, PublicBuddyPayload } from '@/lib/buddy/schema';
 import type { ChatLine } from '@/lib/buddy/reactions';
-import type { Signal } from '@/lib/buddy/signals';
+import { camAnalysis, type Signal } from '@/lib/buddy/signals';
 import { homeForGameplay } from '@/lib/buddy/placement';
 import { BuddyStage } from './stage';
 import { useBuddyMind, type QuipTrigger } from './use-buddy-mind';
@@ -129,7 +129,7 @@ export function HostedBuddy({ token }: { token: string }) {
     stream.addEventListener('capture-state', e=>{activeSession.current=JSON.parse((e as MessageEvent).data).sessionId;});
     stream.onmessage = (e) => {
       const signal=JSON.parse(e.data) as Signal;
-      const age=Date.now()+clockOffset.current-(signal.capturedAt??signal.receivedAt);
+      const age=Date.now()+clockOffset.current-(camAnalysis(signal) ? signal.receivedAt : signal.capturedAt??signal.receivedAt);
       if (age>(signal.source==='owner'||signal.source==='commentary'?6500:1900)) return;
       if(signal.source==='session')activeSession.current=signal.active?(signal.sessionId??null):null;
       else if(signal.sessionId && signal.sessionId!==activeSession.current)return;

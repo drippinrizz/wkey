@@ -17,7 +17,7 @@ web_image = modal.Image.debian_slim(python_version="3.11").pip_install("fastapi[
 gpu_image = (
     modal.Image.debian_slim(python_version="3.11")
     .uv_pip_install("torch==2.9.1", "torchvision==0.24.1", index_url="https://download.pytorch.org/whl/cu126")
-    .uv_pip_install("timm==1.0.22", "numpy", "Pillow", "av==17.1.0", "streamlink==8.6.3")
+    .uv_pip_install("timm==1.0.22", "numpy", "Pillow", "av==17.1.0", "streamlink==8.6.3", "requests")
     .env({"HF_HUB_OFFLINE": "1", "HF_HUB_CACHE": "/cam/hub"})
 )
 if modal.is_local():
@@ -34,7 +34,12 @@ if modal.is_local():
     revision = (cache / "refs/main").read_text().strip()
     for rel in ("refs/main", f"snapshots/{revision}/model.safetensors"):
         gpu_image = gpu_image.add_local_file((cache / rel).resolve(), f"/cam/hub/{model}/{rel}")
-    for name in ("cam_buddy.py", "live_cam_worker.py"):
+    live_src = Path(os.environ["CCT_LIVE_ROOT"]) / "cct_simple"
+    if not (live_src / "live_run.py").is_file():
+        raise RuntimeError("CCT_LIVE_ROOT must contain CCT's live combat engine")
+    for source in sorted(live_src.glob("*.py")):
+        gpu_image = gpu_image.add_local_file(source, "/cam/cct_simple/" + source.name)
+    for name in ("cam_buddy.py", "live_cam_worker.py", "cct_combat.py"):
         gpu_image = gpu_image.add_local_file(scripts / name, "/cam/" + name)
 
 

@@ -12,7 +12,9 @@ Once mic permission is granted, **Microphone input** lets you switch devices. A 
 
 ## Run the worker
 
-Use a CCT checkout containing `kill_labels/classifier/live.py`, `models/v10/{config.json,metrics.json,model_seed7.pt … model_seed11.pt}` under that classifier directory, and the pretrained DINOv2-small timm backbone. On this machine that code is in the `claude/cam-image-fix` worktree at commit `465e6e9a`. Mainline CCT’s live-session API and the separate `cct_simple/live_run.py` clipping engine are different entry points. No CCT files changed.
+The worker uses two existing CCT components on the same decoded broadcast. The v10 classifier reports fast combat cues. CCT’s live combat engine reads sampled game frames, broadcast speech and available Twitch chat. Its screen reader can verify a round or match result as soon as the banner appears. A confirmed win triggers a celebration in both the preview and OBS, including when the buddy’s AI commentary is off. The engine also reviews highlights every two minutes. Buddy refers to those as earlier plays.
+
+Point `CCT_ROOT` at the checkout containing `kill_labels/classifier/live.py`, its `models/v10` weights and the pretrained DINOv2-small timm backbone. Set `CCT_LIVE_ROOT` to the checkout containing `cct_simple/live_run.py`. For a local worker include the latter directory in `PYTHONPATH` and configure Modal access to the private CCT functions. Connecting the broadcast allows its sampled frames to reach Google and its audio to reach AssemblyAI. Local browser mic transcription is independent.
 
 From the WKeyClub **site** directory, PowerShell on the tested NVIDIA configuration:
 
@@ -41,7 +43,7 @@ npm run start
 
 For hosted web instances, set `WKEY_CAM_URL` to the worker’s reachable HTTPS control address and `--app` to the canonical WKeyClub origin for authenticated callbacks. A long-running worker handles Streamlink, decoding and inference. The web deployment handles short control requests and SSE. Use a single worker endpoint for this release. It admits one active session by default. A multi-replica worker tier would need session affinity. Keep the worker and web hosts time-synchronized. AI commentary also uses the web app’s existing Anthropic key, owner credits and budget configuration.
 
-The WKeyClub Modal deployment uses `scripts/live_cam_modal.py`. Its CPU gateway authenticates control requests before starting a private L4 worker. One GPU container handles a live session, then scales down when the lease ends. For a redeploy, set `CCT_ROOT` to the v10 checkout, use the cached DINOv2 weights described above, and run `modal deploy scripts/live_cam_modal.py`. The Modal secret named `wkeyclub-live-cam` and the Vercel production environment must contain the same `WKEY_CAM_SECRET`. Set Vercel’s `WKEY_CAM_URL` to the HTTPS gateway URL printed by Modal.
+Deploy CCT’s private provider functions with `modal deploy scripts/cct_combat_models.py`. The `model_json` function uses the project’s prediction role through Modal workload identity and the `cct-live-combat-gemini` secret for Flash. The `transcribe` function uses `cct-live-combat-transcription` for AssemblyAI. Deploy the WKeyClub gateway and L4 reader with `modal deploy scripts/live_cam_modal.py`. One GPU container handles a live session and scales down when its lease ends. The Modal secret named `wkeyclub-live-cam` and the Vercel production environment must contain the same `WKEY_CAM_SECRET`. Set Vercel’s `WKEY_CAM_URL` to the HTTPS gateway URL printed by Modal.
 
 ## What runs
 

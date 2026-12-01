@@ -1,7 +1,7 @@
 import { LocalSpeech } from './local-speech';
 import { EVIDENCE_MS, games, LINE_TTL, voiceDetector, type Lease, type Moment } from './capture';
 import type { BuddyConfig } from './schema';
-import type { Signal } from './signals';
+import { camAnalysis, type Signal } from './signals';
 import { isMention, isNoise, isSpokenAddress } from './reactions';
 
 type Game = (typeof games)[number];
@@ -13,6 +13,7 @@ type Status = {
   connection: string;
   transcript: string;
   commentary: string;
+  screen: string;
   hasMic: boolean;
   micCue: string;
   microphones: { id: string; label: string }[];
@@ -26,6 +27,7 @@ export const initialStatus: Status = {
   connection: '',
   transcript: '',
   commentary: '',
+  screen: '',
   hasMic: false,
   micCue: '',
   microphones: [],
@@ -122,6 +124,7 @@ export class BrowserCapture {
       const r = await this.call({
         op: 'beat',
         gameEpoch: epoch,
+        combat: !!epoch,
         game: this.gameName,
         platform: this.platform,
         channel: this.channel,
@@ -261,7 +264,7 @@ export class BrowserCapture {
     this.channel = channel.toLowerCase();
     this.epoch = crypto.randomUUID();
     this.prevAction = 0;
-    this.set({ hasGame: true, game: platform + '/' + this.channel, cam: 'Connecting to broadcast HLS' });
+    this.set({ hasGame: true, game: platform + '/' + this.channel, cam: 'Connecting to broadcast HLS', screen: '' });
     void this.beat();
   }
   disconnectGame() {
@@ -269,7 +272,7 @@ export class BrowserCapture {
     this.epoch = null;
     this.prevAction = 0;
     this.revision++;
-    this.set({ hasGame: false, game: 'Off', cam: '' });
+    this.set({ hasGame: false, game: 'Off', cam: '', screen: '' });
     if (watching && !this.dead) void this.beat();
   }
   private remember(source: Moment['evidence'][number]['source'], text: string, at: number) {
@@ -279,7 +282,7 @@ export class BrowserCapture {
   private signal(s: Signal) {
     if (this.dead || (s.sessionId && s.sessionId !== this.id)) return;
     const at = s.capturedAt ?? s.receivedAt;
-    if (this.now() - at > (s.source === 'commentary' ? LINE_TTL : 1900)) return;
+    if (this.now() - (camAnalysis(s) ? s.receivedAt : at) > (s.source === 'commentary' ? LINE_TTL : 1900)) return;
     if (s.source === 'commentary') {
       this.set({ commentary: s.say });
       this.previewLive(s);
@@ -306,17 +309,29 @@ export class BrowserCapture {
       this.previewLive(s);
     } else if (s.source === 'cam') {
       if (s.gameEpoch && s.gameEpoch !== this.epoch) return;
+      if ('analysis' in s.observation && s.observation.analysis) {
+        const highlight = s.observation.analysis === 'cct-highlight';
+        this.set({ screen: (highlight ? 'Earlier highlight · ' : 'CCT saw · ') + s.observation.text });
+        if (highlight) {
+          this.previewLive(s);
+          const secondsAgo = Math.max(0, Math.round((s.receivedAt-at)/1000));
+          this.remember('cam', `Earlier highlight from ${secondsAgo} seconds ago: ${s.observation.text}`, s.receivedAt);
+          void this.interpret('gameplay', this.now());
+          return;
+        }
+      }
       this.previewLive(s);
       this.remember(
         'cam',
-        'text' in s.observation && s.observation.text
-          ? s.observation.text
+        'outcome' in s.observation && s.observation.outcome
+          ? `CCT confirmed a ${s.observation.outcome.scope} ${s.observation.outcome.result} for the streamer's side. ${s.observation.text}`
+          : 'text' in s.observation && s.observation.text ? s.observation.text
           : 'Gameplay action level ' + s.observation.action,
-        at,
+        'outcome' in s.observation && s.observation.outcome ? s.receivedAt : at,
       );
       const rising = s.observation.action >= 2 && this.prevAction < 2;
       this.prevAction = s.observation.action;
-      if (rising) {
+      if (rising || ('outcome' in s.observation && s.observation.outcome)) {
         this.revision++;
         void this.interpret('gameplay', this.now());
       }

@@ -221,16 +221,18 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     [wake, perform, askBrain, go],
   );
 
+  const lastResultAt = useRef(0);
   const onSignal = useCallback((signal: Signal, viewport?: {width:number; height:number}) => {
     const key = signal.source + ':' + signal.id;
     if (recent.current.has(key)) return;
     recent.current.add(key);
     if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt,capturedAt:signal.capturedAt };
-    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; observedBroadcast.current=undefined; return; }
+    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; observedBroadcast.current=undefined; lastResultAt.current=0; return; }
     if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy'}); return; }
     if (signal.source==='commentary') {
-      if (busy.current.priority<7 || Date.now()>=busy.current.until) speak(signal);
+      const coversResult = signal.windowStart <= lastResultAt.current && lastResultAt.current <= (signal.capturedAt ?? 0);
+      if (coversResult || busy.current.priority<7 || Date.now()>=busy.current.until) speak(signal);
       return;
     }
     if (signal.source==='mic') {
@@ -258,15 +260,23 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     }
     let firstBroadcastObservation = false;
     if (signal.source==='cam') {
+      if ('outcome' in signal.observation && signal.observation.outcome) lastResultAt.current = signal.receivedAt;
+      if ('analysis' in signal.observation && signal.observation.analysis === 'cct-highlight') {
+        wake();
+        perform({mood:'think', gaze:'gameplay', priority:1, holdMs:1400, leadMs:0}, receipt);
+        return;
+      }
       if (signal.gameEpoch && signal.gameEpoch !== observedBroadcast.current) {
         firstBroadcastObservation = true;
         observedBroadcast.current = signal.gameEpoch;
       }
       const last=gameAction.current;
       gameAction.current={level:signal.observation.action,at:Date.now()};
-      if (!firstBroadcastObservation && last.level===signal.observation.action && Date.now()-last.at<3000) return;
+      if (!firstBroadcastObservation && !('outcome' in signal.observation && signal.observation.outcome)
+          && last.level===signal.observation.action && Date.now()-last.at<3000) return;
     } else { interruption.current++; clearTimeout(bubbleTimer.current); setBubble(null); }
-    const next = signal.source === 'cam' ? cameraCue(signal.observation.action, firstBroadcastObservation) : noticeCue(signal.event);
+    const next = signal.source === 'cam' ? cameraCue(signal.observation.action, firstBroadcastObservation,
+      'outcome' in signal.observation ? signal.observation.outcome : undefined) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
     // a big play pulls it toward the game; a raid or sub sends it running to chat
     if (signal.source === 'cam' && signal.observation.action >= 2) go('gameplay', signal.observation.action === 3);

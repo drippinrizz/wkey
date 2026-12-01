@@ -101,11 +101,20 @@ class Stream:
         self.last_decode = None
         self.last_picture = 0
         self.with_images = auth.get("frames", False)
+        self.combat = None
+        self.next_combat_frame = 0
+        if auth.get("combat") is True:
+            from cct_combat import CombatProcess
+            connection = {"url": worker.app + "/api/buddy/capture/observation",
+                          "key": mac(worker.secret, "publish:" + self.id + ":" + self.epoch)}
+            self.combat = CombatProcess(self.id, self.epoch, self.platform, self.channel, connection)
         self.thread = threading.Thread(target=self.watch, daemon=True)
 
     def stop(self):
         self.closed = True
         self.shutdown.set()
+        if self.combat:
+            self.combat.stop()
         self.pending.clear()
         self.pictures.clear()
         if self.reader is not None and self.reader.poll() is None:
@@ -172,6 +181,7 @@ class Stream:
             audio = next(iter(media.streams.audio), None)
             resample = av.AudioResampler(format="flt", layout="mono", rate=16000) if audio else None
             samples = live.Audio() if audio else None
+            combat_audio = bytearray()
             first_pts = None
             first_audio = None
             slot = -1
@@ -188,7 +198,12 @@ class Stream:
                         if first_audio is None:
                             first_audio = pts
                         for converted in resample.resample(frame):
-                            samples.feed(converted.to_ndarray().flatten())
+                            mono = converted.to_ndarray().flatten()
+                            samples.feed(mono)
+                            if self.combat:
+                                combat_audio.extend((mono.clip(-1, 1) * 32767).astype("<i2").tobytes())
+                                if len(combat_audio) > 96000:
+                                    del combat_audio[:-96000]
                         # Drain even when a broadcaster sends only audio for a stretch.
                         if len(samples.chunks) >= 32:
                             samples.frame(max(0, round((pts - first_audio) * 10)), timeout=0)
@@ -216,6 +231,13 @@ class Stream:
                     if self.shutdown.wait(max(0, (at - wall) / 1000)):
                         return
                     rgb = frame.reformat(width=1280, height=720, format="rgb24").to_ndarray()
+                    if self.combat and at >= self.next_combat_frame and not self.closed:
+                        from PIL import Image
+                        out = BytesIO()
+                        Image.fromarray(rgb).resize((480, 270)).save(out, format="JPEG", quality=82)
+                        self.combat.sample((at, out.getvalue(), bytes(combat_audio)))
+                        combat_audio.clear()
+                        self.next_combat_frame = at + 1950
                     with self.worker.lock:
                         if self.closed:
                             return
@@ -426,6 +448,8 @@ class Worker:
                 state = "Broadcast frames reaching CAM · first observation received"
             if s.age is not None:
                 state += f" · {s.dropped} dropped · {s.age} ms from ingest"
+            if s.combat and not s.closed:
+                state += " · " + s.combat.read_status()
             return {"status": state}
 
     def close(self):

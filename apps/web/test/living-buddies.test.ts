@@ -136,6 +136,11 @@ describe('live signal contract', () => {
     expect(cameraCue(0)).toBeNull();
     expect(cameraCue(0, true)).toMatchObject({ gaze: 'gameplay', mood: 'idle', holdMs: 2400 });
     expect(cameraCue(3, true)).toEqual(cameraCue(3));
+    const confirmed = CamInput.parse({ id:'cct-win', observation:{...observation,
+      analysis:'cct-screen', outcome:{result:'win',scope:'match'}} }).observation;
+    expect('outcome' in confirmed && confirmed.outcome && cameraCue(0, false, confirmed.outcome))
+      .toMatchObject({mood:'hype', burst:'stars', priority:9});
+    expect(cameraCue(3, false, {result:'loss',scope:'round'})).toMatchObject({mood:'sad'});
   });
   it('keeps a decisive CAM moment through chat bursts, then admits the next cue', () => {
     const strong = cameraCue(3)!;

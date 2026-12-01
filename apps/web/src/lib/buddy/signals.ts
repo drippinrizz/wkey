@@ -5,12 +5,14 @@ import type { ChatLine, Reflex } from './reactions';
 const actionLevel = z.number().int().min(0).max(3);
 const eventId = z.string().regex(/^[A-Za-z0-9:_-]{1,96}$/);
 const unit = z.number().min(0).max(1);
+const Outcome = z.object({result: z.enum(['win','loss']), scope: z.enum(['round','match'])});
 const hud = z.array(z.object({x:unit, y:unit, w:unit.positive(), h:unit.positive(),
   confidence:unit.optional(), label:z.string().max(48).optional()})
   .refine(r => r.x+r.w <= 1.000001 && r.y+r.h <= 1.000001,'HUD box outside frame')).max(12).optional();
 export const CamScreen = z.object({
   kind: z.literal('screen'), start: z.number().nonnegative(), end: z.number().nonnegative(),
   mediaTime:z.number().nonnegative().optional(), action: actionLevel, text: z.string().max(512), game: z.string().max(100).optional(),
+  analysis: z.enum(['cct-screen','cct-highlight']).optional(), outcome: Outcome.optional(),
   hud,
 }).refine(row => row.end >= row.start, 'end precedes start');
 export const CamInput = z.union([
@@ -42,13 +44,20 @@ export interface Cue {
   burst?: Reflex['burst'];
 }
 
-export function cameraCue(action: number, firstBroadcastObservation = false): Cue | null {
+export function cameraCue(action: number, firstBroadcastObservation = false, outcome?: z.infer<typeof Outcome>): Cue | null {
+  if (outcome) return outcome.result === 'win'
+    ? { mood:'hype', gaze:'gameplay', burst:'stars', leadMs:0, priority:9, holdMs:outcome.scope === 'match' ? 4000 : 2800 }
+    : { mood:'sad', gaze:'gameplay', leadMs:0, priority:7, holdMs:2200 };
   if (action === 0) return firstBroadcastObservation
     ? { mood: 'idle', gaze: 'gameplay', leadMs: 0, priority: 1, holdMs: 2400 }
     : null;
   const mood = (['idle','idle','think','surprised'] as const)[action];
   return { mood, gaze: 'gameplay', leadMs: action === 3 ? 75 : 140,
     priority: action === 3 ? 5 : action === 2 ? 3 : 1, holdMs: [0,900,1500,2400][action] };
+}
+
+export function camAnalysis(s: Signal) {
+  return s.source === 'cam' && 'analysis' in s.observation ? s.observation.analysis : undefined;
 }
 
 export function noticeCue(event: ChatNotice): Cue {

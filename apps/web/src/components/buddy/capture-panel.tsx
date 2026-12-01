@@ -100,7 +100,7 @@ export function CapturePanel({
             checked={game}
             onChange={setGame}
             label="Watch my broadcast"
-            hint="CAM reads your live video and audio from Twitch or Kick. Platform delay applies."
+            hint="Buddy watches your Twitch or Kick stream with CCT combat mode. Broadcast delay applies."
           />
         </>
       )}
@@ -158,9 +158,9 @@ export function CapturePanel({
         />
       )}
       <p className="text-xs text-mute">
-        Mic levels stay here. CAM reads the public broadcast into memory. With the brain on, up to three
-        broadcast frames and 15 seconds of quoted context can go to the AI provider. One credit per line
-        generated.
+        Connecting a broadcast lets CCT send sampled game frames to Google and broadcast audio to AssemblyAI.
+        CCT uses temporary files during the session. Your browser mic stays on this device. With AI quips on,
+        Buddy can send three frames and 15 seconds of context to its AI provider. Each generated line costs one credit.
       </p>
       {live && (
         <div className="grid gap-2 text-sm">
@@ -191,6 +191,7 @@ export function CapturePanel({
           {status.transcript && <span>{status.transcript}</span>}
           <span>Broadcast · {status.game}</span>
           <span role="status">{status.cam}</span>
+          {status.screen && <span>{status.screen}</span>}
           <Button
             variant="secondary"
             onClick={() =>

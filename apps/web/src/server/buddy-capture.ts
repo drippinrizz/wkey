@@ -15,6 +15,7 @@ export const Control = z.discriminatedUnion('op', [
     ...base,
     op: z.literal('beat'),
     gameEpoch: z.uuid().nullable(),
+    combat: z.boolean().optional(),
     game: z.enum(games),
     platform: z.enum(['twitch', 'kick']),
     channel: z
@@ -114,6 +115,7 @@ export async function control(owner: string, cmd: z.infer<typeof Control>): Prom
           channel: cmd.channel,
           game: cmd.game,
           frames: row.brain,
+          combat: cmd.combat === true,
         };
       } else if (row.game_epoch) operation = { op: 'stop', sessionId, epoch: row.game_epoch };
     } else if (fresh(cmd.capturedAt, now)) {
@@ -148,6 +150,7 @@ type WorkerCommand = {
   game?: string;
   end?: number;
   frames?: boolean;
+  combat?: boolean;
 };
 export async function workerRequest(
   cmd: WorkerCommand,
@@ -176,7 +179,10 @@ export async function publishObservation(msg: z.infer<typeof Observation>) {
       await tx`select 1 from buddy_capture where session_id=${msg.sessionId} and game_epoch=${msg.gameEpoch}`;
     if (!active) throw expired();
     const receivedAt = Date.now();
-    if (!fresh(msg.capturedAt, receivedAt)) return { published: false, ageMs: receivedAt - msg.capturedAt };
+    const ageMs = receivedAt - msg.capturedAt;
+    const ttl = msg.observation.analysis === 'cct-highlight' ? 300_000 :
+      msg.observation.analysis === 'cct-screen' ? 20_000 : REFLEX_TTL;
+    if (ageMs < -300 || ageMs >= ttl) return { published: false, ageMs };
     await notify(tx, row.token, { ...msg, source: 'cam', receivedAt });
     return { published: true, ageMs: receivedAt - msg.capturedAt };
   });
