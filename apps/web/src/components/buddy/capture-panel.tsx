@@ -11,12 +11,12 @@ export function CapturePanel({
   token,
   enabled,
   config,
-  onMic,
+  onLiveSignal,
 }: {
   token: string;
   enabled: boolean;
   config: BuddyConfig;
-  onMic: (s: Extract<Signal, { source: 'mic' }>) => void;
+  onLiveSignal: (s: Extract<Signal, { source: 'mic' | 'commentary' }>) => void;
 }) {
   const [mic, setMic] = useState(true),
     [game, setGame] = useState(false),
@@ -64,7 +64,7 @@ export function CapturePanel({
         stop();
         setError(reason);
       },
-      onMic,
+      onLiveSignal,
     ));
     if (game) c.connectGame(title, platform, channel);
     if (mic) void c.connectMic(words, device);
@@ -154,7 +154,7 @@ export function CapturePanel({
             current.current?.words(v);
           }}
           label="Transcribe speech"
-          hint="Your browser may send mic audio to its speech service. Final words can inform AI commentary."
+          hint="Recognizes English on this device. The first use downloads a 40 MB model. Recognized words can inform AI replies."
         />
       )}
       <p className="text-xs text-mute">

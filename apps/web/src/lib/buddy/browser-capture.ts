@@ -1,7 +1,8 @@
+import { LocalSpeech } from './local-speech';
 import { EVIDENCE_MS, games, LINE_TTL, voiceDetector, type Lease, type Moment } from './capture';
 import type { BuddyConfig } from './schema';
 import type { Signal } from './signals';
-import { isMention, isNoise } from './reactions';
+import { isMention, isNoise, isSpokenAddress } from './reactions';
 
 type Game = (typeof games)[number];
 type Status = {
@@ -29,21 +30,6 @@ export const initialStatus: Status = {
   micCue: '',
   microphones: [],
   hasGame: false,
-};
-type Speech = {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start(): void;
-  abort(): void;
-  onend: (() => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onresult:
-    | ((e: {
-        resultIndex: number;
-        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-      }) => void)
-    | null;
 };
 async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const r = await fetch('/api/buddy/capture' + path, {
@@ -75,8 +61,8 @@ export class BrowserCapture {
   private mic?: MediaStream;
   private ctx?: AudioContext;
   private audio?: AudioWorkletNode;
-  private speech?: Speech;
-  private restartSpeech?: ReturnType<typeof setTimeout>;
+  private speech?: LocalSpeech;
+  private speechGeneration = 0;
   private evidence: Moment['evidence'] = [];
   private revision = 0;
   private busy = false;
@@ -93,7 +79,7 @@ export class BrowserCapture {
     private config: () => BuddyConfig,
     private update: (s: Status) => void,
     private ended: (s: string) => void,
-    private previewMic: (s: Extract<Signal, { source: 'mic' }>) => void,
+    private previewLive: (s: Extract<Signal, { source: 'mic' | 'commentary' }>) => void,
   ) {}
   private set(v: Partial<Status>) {
     if (!this.dead) this.update((this.view = { ...this.view, ...v }));
@@ -168,7 +154,7 @@ export class BrowserCapture {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Open the setup page directly in Chrome or Edge to enable the microphone.');
       // Resume during the click. Waiting for a permission dialog can consume user activation.
       const ctx = (this.ctx = new AudioContext());
-      const ready = Promise.all([ctx.audioWorklet.addModule('/buddies/mic-meter.js'), ctx.resume()]);
+      const ready = Promise.all([ctx.audioWorklet.addModule('/buddies/mic-meter.js?v=2'), ctx.resume()]);
       void ready.catch(() => {});
       const s = await navigator.mediaDevices.getUserMedia({
         audio: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), echoCancellation: true, autoGainControl: false, noiseSuppression: true },
@@ -192,8 +178,13 @@ export class BrowserCapture {
       ctx.createMediaStreamSource(s).connect(meter).connect(silent).connect(ctx.destination);
       const detect = voiceDetector();
       let lastPaint = 0;
-      meter.port.onmessage = ({ data: db }: { data: number }) => {
+      meter.port.onmessage = ({ data }: MessageEvent<number | { generation: number; pcm: Float32Array }>) => {
         if (!track.enabled || this.dead || gen !== this.micGeneration) return;
+        if (typeof data !== 'number') {
+          if (this.speech?.generation === data.generation) this.speech.accept(data.pcm);
+          return;
+        }
+        const db = data;
         const at = this.now();
         if (at - lastPaint >= 100) {
           this.set({ meter: Math.min(1, Math.max(0, (db + 65) / 55)) });
@@ -227,62 +218,21 @@ export class BrowserCapture {
   }
   words(on: boolean) {
     this.wantWords = on;
-    clearTimeout(this.restartSpeech);
-    if (this.speech) {
-      this.speech.onend = this.speech.onresult = null;
-      this.speech.onerror = null;
-      this.speech.abort();
-      this.speech = undefined;
-    }
+    this.speech?.stop();
+    this.speech = undefined;
     this.set({ transcript: '' });
-    if (!on || !this.mic || !this.audio || this.dead) return;
-    const w = window as unknown as {
-      SpeechRecognition?: new () => Speech;
-      webkitSpeechRecognition?: new () => Speech;
-    };
-    const R = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!R) {
-      this.set({ transcript: 'Transcription unavailable. Mic reflexes are active.' });
-      return;
-    }
-    const r = (this.speech = new R());
-    r.continuous = true;
-    r.interimResults = false;
-    r.lang = 'en-US';
-    r.onresult = (e) => {
-      if (this.speech !== r || this.dead || !this.lease) return;
-      for (let i = e.resultIndex; i < e.results.length; i++)
-        if (e.results[i].isFinal) {
-          const text = e.results[i][0].transcript.trim().slice(0, 200);
-          if (!text) continue;
-          this.remember('streamer', text, this.now());
-          if (text.includes('?') || isMention(text, this.config().buddyName))
-            void this.interpret('streamer', this.now());
+    if (!on || !this.audio || !this.ctx || this.dead) return;
+    this.speech = new LocalSpeech(++this.speechGeneration, this.audio.port, this.ctx.sampleRate,
+      (transcript) => this.set({ transcript }),
+      (text) => {
+        if (!this.lease || this.dead) return;
+        const at = this.now();
+        this.remember('streamer', text, at);
+        if (isSpokenAddress(text, this.config().buddyName)) {
+          void this.interpret('streamer', at);
         }
-    };
-    r.onerror = (e) => {
-      if (e.error !== 'no-speech') {
-        this.words(false);
-        this.set({ transcript: 'Transcription stopped. Mic reflexes are active.' });
-      }
-    };
-    r.onend = () => {
-      this.restartSpeech = setTimeout(() => {
-        if (this.speech === r) {
-          try {
-            r.start();
-          } catch {
-            this.words(false);
-          }
-        }
-      }, 300);
-    };
-    try {
-      r.start();
-      this.set({ transcript: 'Browser transcription on' });
-    } catch {
-      this.set({ transcript: 'Browser transcription unavailable' });
-    }
+      });
+    void this.speech.start();
   }
   disconnectMic() {
     this.micGeneration++;
@@ -329,7 +279,12 @@ export class BrowserCapture {
   private signal(s: Signal) {
     if (this.dead || (s.sessionId && s.sessionId !== this.id)) return;
     const at = s.capturedAt ?? s.receivedAt;
-    if (this.now() - at > 1900) return;
+    if (this.now() - at > (s.source === 'commentary' ? LINE_TTL : 1900)) return;
+    if (s.source === 'commentary') {
+      this.set({ commentary: s.say });
+      this.previewLive(s);
+      return;
+    }
     if (s.source === 'owner') {
       this.revision++;
       return;
@@ -348,7 +303,7 @@ export class BrowserCapture {
     } else if (s.source === 'mic') {
       if (s.kind === 'spike') this.revision++;
       this.set({ micCue: (s.kind === 'spike' ? 'Loud sound received' : 'Speech received') + ' · ' + new Date().toLocaleTimeString() });
-      this.previewMic(s);
+      this.previewLive(s);
     } else if (s.source === 'cam') {
       this.remember(
         'cam',
@@ -366,12 +321,18 @@ export class BrowserCapture {
     }
   }
   private async interpret(trigger: Moment['trigger'], end: number) {
-    if (this.dead || this.busy || !this.config().brain || end < this.nextMoment) return;
+    if (this.dead) return;
+    if (!this.config().brain || this.busy || end < this.nextMoment) {
+      if (trigger === 'streamer') this.set({ commentary: !this.config().brain
+        ? 'Turn on AI quips for a reply.' : this.busy ? 'A reply is in progress.' : 'Buddy is between replies. Try again in a moment.' });
+      return;
+    }
     const evidence = this.evidence
       .filter((e) => e.at >= end - EVIDENCE_MS && e.at <= end)
       .sort((a, b) => a.at - b.at);
     if (!evidence.length) return;
     this.busy = true;
+    this.set({ commentary: 'Thinking…' });
     this.nextMoment = end + 20000;
     const revision = this.revision;
     try {
@@ -390,8 +351,10 @@ export class BrowserCapture {
         this.config().brain &&
         revision === this.revision &&
         this.now() - end < LINE_TTL
-      )
-        await post('/moment', { op: 'show', sessionId: this.id, ticket }, this.abort.signal);
+      ) {
+        const { shown } = await post<{ shown: boolean }>('/moment', { op: 'show', sessionId: this.id, ticket }, this.abort.signal);
+        if (!shown) this.set({ commentary: 'The moment passed before the reply could play.' });
+      } else this.set({ commentary: 'Buddy stayed quiet for this moment.' });
     } catch (e) {
       this.set({ commentary: message(e) });
       if ((e as { status?: number }).status === 402) this.nextMoment = end + 60000;

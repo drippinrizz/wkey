@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
       // everything except hosted OBS sources: no cross-origin framing
       { source: '/((?!s/).*)', headers: [...securityHeaders, ...hsts, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, csp("'self'")] },
       { source: '/buddy', headers: [{ key:'Permissions-Policy', value:'camera=(), microphone=(self), display-capture=(), geolocation=()' }] },
+      { source: '/buddies/speech/en-us-0.15.tar.gz', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       // hosted OBS browser sources: embeddable (OBS, Streamlabs, dashboards) and never cached stale
       { source: '/s/:token*', headers: [...securityHeaders, ...hsts, csp('*'), { key: 'Cache-Control', value: 'no-store' }] },
     ];

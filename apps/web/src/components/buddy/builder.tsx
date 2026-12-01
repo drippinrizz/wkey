@@ -247,7 +247,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           )}
         </Section>
 
-        <CapturePanel key={url} enabled={enabled} config={config} token={url.split('/').pop()!} onMic={(s) => mindRef.current.onSignal(s)} />
+        <CapturePanel key={url} enabled={enabled} config={config} token={url.split('/').pop()!} onLiveSignal={(s) => mindRef.current.onSignal(s)} />
         <Section title="On stream now">
           <div className="flex gap-2">
             <Input value={sayText} maxLength={200} placeholder="Make it say something…" onChange={(e) => setSayText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void sayOnStream()} />
@@ -318,7 +318,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           </form>
         </div>
         <p className="mt-2 text-[13px] text-mute">
-          Reflexes (poses, bursts, waving, falling asleep) are free and run in the preview too. AI quips only run on stream, so the preview never spends credits — mentions here strike the thinking pose instead.
+          Reflexes (poses, bursts, waving, falling asleep) are free and run in the preview too. Live replies appear here and in OBS. Demo chat stays free.
         </p>
       </div>
     </div>

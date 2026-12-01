@@ -1,4 +1,5 @@
 node_modules/
+apps/web/public/buddies/speech/vosk-0.0.8-worker.js
 .next/
 .data/
 .env

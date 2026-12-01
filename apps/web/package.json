@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "predev": "node scripts/prepare-buddy-speech.mjs",
+    "prebuild": "node scripts/prepare-buddy-speech.mjs",
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
@@ -26,6 +28,7 @@
     "server-only": "^0.0.1",
     "stripe": "^23.2.0",
     "three": "^0.170.0",
+    "vosk-browser": "0.0.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 import { afterAll, describe, it, expect, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { voiceDetector } from '@/lib/buddy/capture';
+import { isSpokenAddress } from '@/lib/buddy/reactions';
 import { control, publishObservation } from '@/server/buddy-capture';
 import { ensureBuddy, rotateBuddyToken, updateBuddy } from '@/server/buddy';
 import { getBalance, grantCredits } from '@/server/credits';
@@ -22,6 +23,13 @@ vi.mock('@/server/buddy', async (load) => {
   };
 });
 const ids: string[] = [];
+it('recognizes an unpunctuated spoken question even when the name is misheard', () => {
+  expect(isSpokenAddress('but he can you hear me', 'Buddy')).toBe(true);
+  expect(isSpokenAddress('what did you see', 'Buddy')).toBe(true);
+  expect(isSpokenAddress('pepper what happened', 'Pepper')).toBe(true);
+  expect(isSpokenAddress('hey chat can you hear me', 'Buddy')).toBe(false);
+  expect(isSpokenAddress('we are heading to the next room', 'Buddy')).toBe(false);
+});
 afterAll(async () => {
   if (ids.length) await sql`delete from auth.users where id in ${sql(ids)}`;
   await sql.end();

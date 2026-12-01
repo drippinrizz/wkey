@@ -49,6 +49,13 @@ export function isMention(text: string, buddyName: string): boolean {
   return new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(text);
 }
 
+/** Spoken transcripts may lack punctuation or mishear the name before a direct question. */
+export function isSpokenAddress(text: string, buddyName: string): boolean {
+  if (isMention(text, buddyName)) return true;
+  if (/^(?:hey\s+)?chat\b/i.test(text)) return false;
+  return /^(?:[\w'-]+[\s,]+){0,3}(?:can|could|would|will|do|did|are|have) you\b/i.test(text);
+}
+
 /**
  * The reflex for one chat message, or null (most messages just feed the energy meter).
  * `seenUsers` lets the buddy wave at a chatter's first message of the stream.

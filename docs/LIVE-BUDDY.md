@@ -4,7 +4,7 @@
 
 Open the signed-in **/buddy** page. Set the Twitch chat channel if you want chat. In **Live session**, choose **Hear my mic**, **Watch my broadcast**, or both. For video, select Twitch or Kick, enter the live channel name and choose the game. Click **Start live session**. Keep the tab open. Use the existing buddy URL as an OBS Browser Source.
 
-The platform supplies the broadcast that viewers receive, including stream audio, overlays and any avatar already in the scene. Kick video can be paired with Twitch chat. The browser mic has its own device label, level meter and mute. It may hear audio that OBS has muted. Browser transcription is optional and may use the browser vendor’s speech service. Demo pokes affect the builder preview. **Say on stream** reaches connected overlays.
+The platform supplies the broadcast that viewers receive, including stream audio, overlays and any avatar already in the scene. Kick video can be paired with Twitch chat. The browser mic has its own device label, level meter and mute. It may hear audio that OBS has muted. Optional English transcription runs on the selected microphone in a browser worker. First use downloads a 40 MB model from WKeyClub. Raw microphone audio stays on the device. Wait for **Listening for words**, then speak and pause. **Heard** shows the finalized words. Address the buddy by name or ask it a direct question. An authorized AI line appears in both the creator preview and OBS, with one charge for the line. Demo pokes affect the builder preview. **Say on stream** reaches connected overlays.
 
 Once mic permission is granted, **Microphone input** lets you switch devices. A moving meter shows that the browser hears the selected device. **Speech received** or **Loud sound received** means the event returned over the live signal connection. The creator preview and OBS both animate that event. Browser transcription and AI can stay off for this check.
 
@@ -53,6 +53,20 @@ The WKeyClub Modal deployment uses `scripts/live_cam_modal.py`. Its CPU gateway 
 - One WKeyClub vision-language call interprets a selected moment and writes the line. There is no separate CCT VLM bill. A moment has a session-scoped claim, a 20-second producer cooldown, a provider timeout, freshness checks and one-time display authorization. Slow or superseded answers can be silent. A generated line costs one owner credit even if it becomes stale before display. Silence, refusal and provider failure refund the credit. Provider usage is recorded in the existing usage ledger and is subject to the existing site budget and owner limits.
 
 ## Verification
+
+### Production smoke test, December 1, 2026
+
+The release ran on `https://wkeyclub.com/buddy` with production Supabase, a dedicated test sign-in and a separate portable OBS instance. A recorded spoken phrase went through Chrome’s native microphone capture. The creator preview and OBS both moved. Muting stopped events, reconnecting resumed them and a second capture tab received HTTP 409. OBS also reacted to live Twitch chat. A typed line appeared in OBS and the signal subscriber received it once.
+
+With browser microphone permission denied, the page displayed its recovery instructions. Granting permission and selecting another input restored visible reactions in both the creator preview and OBS with speech recognition unavailable.
+
+The hosted overlay renewed its SSE connection after 225.7 seconds and visibly rendered a replayed CAM event sent through the new connection. Concurrent attempts to interpret one moment on the test account with zero credits yielded one HTTP 402 and one coalesced response, with no displayed line.
+
+After 33 seconds without a heartbeat the old producer received HTTP 409 when sending a mic cue. A replacement producer could then start and stop normally.
+
+The production L4 worker opened both public streams in a single 37-second check. Twitch and Kick each produced an action-0 observation. The Twitch reader dropped eight frames during startup. Kick reported zero drops at its first observation. A separate labeled action-3 replay through the compatible CAM publishing API produced an OBS draw. The production test did not record a live kill. Modal reported zero running containers for this app after the session ended.
+
+### Local timing and failure tests
 
 The [OBS excerpt](studio-proof/live-hls-obs.mp4) shows the hosted buddy during a local HLS replay of recorded Valorant, with real CCT weights, controlled mic input, live Twitch chat and a fixture commentary provider. The longer measurement ran for 245.6 seconds on the same workstation. Separate production-build Next.js processes handled the producer and the OBS subscriber, sharing PostgreSQL. The session delivered mic, chat and CAM motion after the 225-second SSE timeout. A second overlay opened and refreshed during the session. This run did not exercise Vercel or Supabase over the public internet.
 

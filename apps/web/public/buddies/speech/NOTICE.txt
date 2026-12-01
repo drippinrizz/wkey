@@ -1,0 +1,5 @@
+Vosk small US English model 0.15, provided by Alpha Cephei under Apache License 2.0.
+Source: https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+Original ZIP SHA-256: 30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498
+Packaged as a gzipped tar archive for vosk-browser. Model files are unchanged.
+Browser engine: vosk-browser 0.0.8, Apache License 2.0, https://github.com/ccoreilly/vosk-browser
