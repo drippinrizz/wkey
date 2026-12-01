@@ -1,14 +1,25 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { CREDIT_PACKS, CREDIT_COSTS } from '@/lib/credits';
 import { formatPrice } from '@/lib/site';
 import { BurnCalculator } from './burn-calculator';
 import { SiteFooter } from './footer';
+import { ReceiptJourney } from './receipt-journey';
 import s from './receipt.module.css';
+
+function ReceiptPage({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <canvas className={s.bend} aria-hidden="true" />
+      <div className={s.paper} data-stock="">{children}</div>
+    </>
+  );
+}
 
 export function ClubReceipt() {
   return (
-    <div className={s.roll}>
-      <div className={s.paper} id="club-receipt">
+    <ReceiptJourney>
+      <ReceiptPage>
         <section className={s.pricing} id="pricing" aria-labelledby="pricing-title">
           <div className={s.imprint}>
             <span>WKeyClub</span>
@@ -61,9 +72,13 @@ export function ClubReceipt() {
             </a>
           </div>
         </section>
+      </ReceiptPage>
+      <ReceiptPage>
         <section id="stream-estimate" className={s.estimate} aria-labelledby="estimate-title">
           <BurnCalculator />
         </section>
+      </ReceiptPage>
+      <ReceiptPage>
         <section id="merch" className={s.merch} aria-labelledby="merch-title">
           <div>
             <h2 id="merch-title" className={s.title}>
@@ -83,7 +98,7 @@ export function ClubReceipt() {
           />
         </section>
         <SiteFooter receipt />
-      </div>
-    </div>
+      </ReceiptPage>
+    </ReceiptJourney>
   );
 }

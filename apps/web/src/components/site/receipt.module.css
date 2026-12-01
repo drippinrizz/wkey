@@ -14,10 +14,31 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
-  padding: 0 var(--edge) clamp(18px, 4vw, 64px);
+  overflow: clip;
+  padding-bottom: clamp(18px, 4vw, 64px);
   background: #10110f;
   color: var(--ink);
   color-scheme: light;
+}
+.camera { position: relative; }
+.bend { display: none; }
+.roll[data-wind] .bend {
+  display: block;
+  position: relative;
+  width: 194%;
+  max-width: none;
+  margin-left: -47%;
+  height: clamp(370px, 83svh, 850px);
+  pointer-events: none;
+}
+.roll[data-wind] .bend:first-child { height: clamp(275px, 59svh, 590px); }
+.roll[data-wind] .bend:not([data-drawn]) {
+  background: linear-gradient(to right, transparent calc(50% - var(--half-stock)), var(--stock) 0 calc(50% + var(--half-stock)), transparent 0);
+}
+.roll { --half-stock: min(420px, calc(50vw - var(--edge))); }
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (scripting: none), print {
+  .roll[data-wind] .bend { display: none; }
+  .camera { transform: none !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(#setup[data-ready='true']) + .roll {
@@ -32,16 +53,13 @@
 }
 .paper {
   position: relative;
-  max-width: 840px;
+  width: min(840px, calc(100% - 2 * var(--edge)));
   margin-inline: auto;
   padding: clamp(33px, 5vw, 68px) var(--gutter) clamp(34px, 4vw, 60px);
   background-color: var(--stock);
   background-image:
     url('/home/receipt-grain.png'),
     linear-gradient(93deg, #ffffff25, transparent 26%, #8173560c 58%, #ffffff1a 82%, #85765815);
-  box-shadow:
-    0 -7px 28px #0004,
-    1px 12px 32px #0006;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
@@ -50,12 +68,12 @@
 .paper::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 9px;
-  background: linear-gradient(#fcf9eb88, transparent);
+  inset: 0 3.5%;
+  background: repeating-linear-gradient(to bottom, #554f4070 0 2px, transparent 2px 6px) left / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #554f4070 0 2px, transparent 2px 6px) right / 1px 100% no-repeat;
   pointer-events: none;
 }
-.paper::after {
+.paper:last-child::after {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
@@ -65,6 +83,15 @@
     linear-gradient(140deg, #000 48%, transparent 51%) 0 0 / 13px 100% repeat-x,
     linear-gradient(220deg, #000 47%, transparent 50%) 0 0 / 13px 100% repeat-x;
 }
+.paper:not(:last-child) { padding-bottom: 0; }
+.paper ~ .paper { padding-top: 1px; }
+.roll[data-wind] .paper {
+  z-index: 1;
+  margin-top: -1px;
+  margin-bottom: -1px;
+  padding-block: clamp(32px, 4vw, 58px);
+}
+.roll[data-wind] .paper > :is(.merch,.estimate) { margin-top: 0; border-top: 0; padding-top: 0; }
 .paper section {
   scroll-margin-top: 80px;
 }
