@@ -1,13 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import s from './club-room.module.css';
 
 const narrowRoom = '(max-aspect-ratio: 1/1)';
 const base = '/home/club/idle-room-';
 
-export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () => void; live:boolean; paused:boolean; setPaused:(value:boolean)=>void }) {
+type IdleRoomProps = {
+  onReplay: () => void;
+  live: boolean;
+  paused: boolean;
+  setPaused: (value: boolean) => void;
+  children: ReactNode;
+};
+
+export function IdleRoom({ onReplay, live, paused, setPaused, children }: IdleRoomProps) {
   const room = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const [playingAllowed, setPlayingAllowed] = useState(true);
@@ -24,7 +32,7 @@ export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () =
       const allowed = !motion.matches && Boolean(video.canPlayType('video/mp4'));
       setPlayingAllowed(allowed);
       const src = base + (aspect.matches ? 'tall' : 'wide') + '.mp4';
-      const eligible = visible && !document.hidden && allowed && !paused;
+      const eligible = visible && !document.hidden && allowed && !paused && !live;
       if (video.getAttribute('src') && video.getAttribute('src') !== src) {
         video.pause();
         video.hidden = true;
@@ -33,7 +41,7 @@ export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () =
       }
       if (!eligible) {
         video.pause();
-        if (!allowed) video.hidden = true;
+        if (!allowed || live) video.hidden = true;
         return;
       }
       if (!video.hasAttribute('src')) video.src = src;
@@ -59,16 +67,18 @@ export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () =
   }, [paused,live]);
 
   return <>
-    {!live && <div ref={room} className={s.idleRoom} role="img"
+    <div ref={room} className={s.idleRoom} data-live={live} role="img"
       aria-label="Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse.">
+      {/* Keep the filled room under both players while the intro canvas moves here. */}
       <picture aria-hidden="true">
         <source media={narrowRoom} srcSet={base + 'tall.webp'} />
         <img src={base + 'wide.webp'} alt="" />
       </picture>
       <video ref={film} muted playsInline loop preload="none" hidden aria-hidden="true"
-        onPlaying={event => { event.currentTarget.hidden = false; }}
+        onPlaying={event => { event.currentTarget.hidden = live; }}
         onError={event => { event.currentTarget.hidden = true; }} />
-    </div>}
+      {children}
+    </div>
     <div className={s.roomControls}>
       <button onClick={onReplay}>Replay the intro</button>
       {(live || playingAllowed) && <button aria-label={paused ? 'Play character animations' : 'Pause character animations'}

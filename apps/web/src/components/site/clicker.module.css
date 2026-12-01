@@ -16,8 +16,24 @@
 .key { position:absolute; top:50%; left:50%; width:min(39svh,58vw,360px); aspect-ratio:1; translate:-50% -50%; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; border-radius:15%; }
 .cap { position:absolute; inset:0; pointer-events:none; }
 .tray { position:absolute; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; translate:-50% 0; text-align:center; }
-.picker { display:flex; align-items:center; border:1px solid #263b2680; border-radius:30px; background:#d3ff68; }
+.picker { display:flex; align-items:center; border:1px solid #263b2680; border-radius:30px; background:#d3ff68; color-scheme:light; }
 .picker button { min-width:42px; min-height:42px; cursor:pointer; font:400 25px/1 sans-serif; border-radius:100%; }
 .picker select { width:134px; height:42px; appearance:none; text-align:center; text-align-last:center; background:none; color:#152012; cursor:pointer; font:650 14px/1 var(--font-archivo),sans-serif; }
+.picker option { color:var(--color-ink); background:var(--color-bone); }
+@supports (appearance: base-select) {
+  @media (pointer: fine) and (forced-colors: none) {
+    .picker select, .picker select::picker(select) { appearance:base-select; }
+    .picker select { justify-content:center; align-items:center; border:0; padding:0; }
+    .picker select::picker-icon { display:none; }
+    .picker select::picker(select) {
+      max-height:min(16rem, 45svh); overflow-y:auto; overscroll-behavior:contain;
+      padding:4px; border:1px solid var(--color-ink); border-radius:8px;
+      background:var(--color-bone); color:var(--color-ink);
+    }
+    .picker option { min-height:34px; padding:6px 8px; border-radius:4px; font:550 14px/1.25 var(--font-archivo),sans-serif; }
+    .picker option:hover, .picker option:focus-visible { background:#dee1d3; }
+    .picker option:checked { background:var(--color-acid); }
+  }
+}
 .hint { margin:10px 0 0; white-space:nowrap; color:#344c28; }
 @media(max-width:480px){.scores{gap:14px;left:16px;top:17px}.tabs{right:12px;top:12px}.tabs a{min-height:36px;padding:0 10px}}

@@ -59,6 +59,7 @@ export function KeyReveal() {
   const [attempt, setAttempt] = useState(0);
   const [stalled, setStalled] = useState(false);
   const [live, setLive] = useState(false);
+  const [roomReady, setRoomReady] = useState(false);
   const [portraits, setPortraits] = useState<Portrait[]>([]);
   const [quiet, setQuiet] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -121,6 +122,7 @@ export function KeyReveal() {
         event.preventDefault();
         lost.current = true;
         setLive(false);
+        setRoomReady(false);
         setAttempt((a) => a + 1);
       },
       { signal: abort.signal },
@@ -284,9 +286,10 @@ export function KeyReveal() {
 
   useLayoutEffect(() => {
     const slot = shot === 'room' ? roomSlot.current : portraitSlot.current;
+    if (shot !== 'room') setRoomReady(false);
     if (!live || !slot || !canvas.current) return;
     if (canvas.current.parentElement !== slot) slot.append(canvas.current);
-    engine.current?.setShot(shot, who, shot === 'room' && paused);
+    engine.current?.setShot(shot, who, shot === 'room' && paused, shot === 'room' ? () => setRoomReady(true) : undefined);
   }, [shot, who, live, paused]);
   useLayoutEffect(() => {
     if (showingPortrait) engine.current?.seek(shotTime);
@@ -464,20 +467,14 @@ export function KeyReveal() {
       </div>
       {entered && (
         <div className={s.lineup}>
-          <div
-            className={s.idleRoom}
-            hidden={!live || mode !== 'complete'}
-            role="img"
-            aria-label="Burnt toast, Paper bag, Paperclip and Gelatinous slime idling together in the green clubhouse."
-          >
-            <div ref={roomSlot} className={s.groupFrame} />
-          </div>
           <IdleRoom
             onReplay={replay}
-            live={live && mode === 'complete'}
+            live={live && mode === 'complete' && roomReady}
             paused={paused}
             setPaused={setPaused}
-          />
+          >
+            <div ref={roomSlot} className={s.groupFrame} />
+          </IdleRoom>
         </div>
       )}
     </section>

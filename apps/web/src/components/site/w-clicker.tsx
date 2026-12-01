@@ -28,7 +28,7 @@ export function WClicker(){
     try{const saved=localStorage.getItem('wk-keycap');const idx=keyFinishes.findIndex(f=>f.name===saved);if(idx>=0)setStyle(idx);}catch{}
     const keyboard=(e:KeyboardEvent)=>{
       if(e.key.toLowerCase()!=='w'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
-      if(e.target instanceof HTMLElement && (e.target.isContentEditable || /SELECT|INPUT|TEXTAREA/.test(e.target.tagName)))return;
+      if(e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('select, input, textarea')))return;
       e.preventDefault();hit();
     };
     window.addEventListener('keydown',keyboard);

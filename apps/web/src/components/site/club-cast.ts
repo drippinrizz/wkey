@@ -65,6 +65,7 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
   key.position.set(-3,5,4);rim.position.set(2.8,3,-2.1);roomLights.add(key,rim);
   let raf=0,dead=false, onscreen=false, paused=false, elapsed=0, previous=0, nextFrame=0;
   let mode:Shot='waiting', who=0;
+  let firstRoomFrame: (() => void) | undefined;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let roomPlate:T.Texture | undefined;
   const cast:Awaited<ReturnType<typeof puppet>>[]=[];
@@ -126,6 +127,10 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     const jellyShot=mode!=='room' && who===3;
     if(jellyShot)cast[3].gel?.drawDepth(renderer,scene,jellyCamera);
     renderer.render(scene,jellyShot?jellyCamera:camera);
+    if (mode === 'room' && firstRoomFrame) {
+      firstRoomFrame();
+      firstRoomFrame = undefined;
+    }
     if(active)raf=requestAnimationFrame(frame);
   }
   function sync(){
@@ -165,8 +170,9 @@ export async function prepareCast(canvas:HTMLCanvasElement, progress:(value:numb
     }
     camera.updateProjectionMatrix();scene.background=group?background:null;
   }
-  function setShot(next:Shot,index:number,hold:boolean){
+  function setShot(next:Shot,index:number,hold:boolean,onRoomFrame?:()=>void){
     if(dead)return;
+    firstRoomFrame = onRoomFrame;
     if(next!==mode || who!==index)elapsed=0;
     mode=next;who=index;paused=hold;
     roomLights.visible=next==='room';portraitLights.visible=!roomLights.visible;
