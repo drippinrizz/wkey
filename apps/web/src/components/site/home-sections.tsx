@@ -5,22 +5,26 @@ import { formatPrice } from '@/lib/site';
 import { BurnCalculator } from './burn-calculator';
 import { SiteFooter } from './footer';
 import { ReceiptJourney } from './receipt-journey';
+import { ReceiptBand } from './receipt-band';
 import s from './receipt.module.css';
 
-function ReceiptPage({ children }: { children: ReactNode }) {
+function ReceiptPage({ id, title, index, children }: { id: string; title: string; index: number; children: ReactNode }) {
   return (
-    <>
-      <canvas className={s.bend} aria-hidden="true" />
-      <div className={s.paper} data-stock="">{children}</div>
-    </>
+    <section id={id} aria-labelledby={title} className={s.stop} data-stop="">
+      <div className={s.carrier} data-carrier="">
+        {index === 0 && <ReceiptBand index={-1} />}
+        <div className={s.paper} data-stock="">{children}</div>
+        {index < 2 && <ReceiptBand index={index} />}
+      </div>
+    </section>
   );
 }
 
 export function ClubReceipt() {
   return (
     <ReceiptJourney>
-      <ReceiptPage>
-        <section className={s.pricing} id="pricing" aria-labelledby="pricing-title">
+      <ReceiptPage id="pricing" title="pricing-title" index={0}>
+        <div>
           <div className={s.imprint}>
             <span>WKeyClub</span>
             <span>Stream credits / USD</span>
@@ -71,15 +75,15 @@ export function ClubReceipt() {
               Estimate my stream <span aria-hidden>↓</span>
             </a>
           </div>
-        </section>
+        </div>
       </ReceiptPage>
-      <ReceiptPage>
-        <section id="stream-estimate" className={s.estimate} aria-labelledby="estimate-title">
+      <ReceiptPage id="stream-estimate" title="estimate-title" index={1}>
+        <div className={s.estimate}>
           <BurnCalculator />
-        </section>
+        </div>
       </ReceiptPage>
-      <ReceiptPage>
-        <section id="merch" className={s.merch} aria-labelledby="merch-title">
+      <ReceiptPage id="merch" title="merch-title" index={2}>
+        <div className={s.merch}>
           <div>
             <h2 id="merch-title" className={s.title}>
               Club merch
@@ -96,7 +100,7 @@ export function ClubReceipt() {
             alt="The club’s embroidered W key patch"
             loading="lazy"
           />
-        </section>
+        </div>
         <SiteFooter receipt />
       </ReceiptPage>
     </ReceiptJourney>
