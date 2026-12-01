@@ -178,11 +178,30 @@ export function KeyReveal() {
   // Remember the section on this history entry. Coming back from a hoodie
   // should reopen the receipt even if the CRT hasn't sized itself yet.
   useLayoutEffect(() => {
-    const place = history.state?.clubReturn;
+    const place = history.state?.clubReturn ?? returnPlace.current;
     if (place && Number.isFinite(place.y) && Number.isFinite(place.top)) {
       returnPlace.current = place;
       setGate('entered');
       history.replaceState({ ...history.state, clubReturn: null }, '');
+      const anchor = document.getElementById(place.id);
+      const receipt = anchor?.closest('#club-receipt');
+      if (!anchor || !receipt) return;
+
+      // The CRT grows above the receipt when its artwork is ready on Back.
+      // Keep the printed line in place until the reader takes over.
+      const controls = new AbortController();
+      const resize = new ResizeObserver(() => {
+        if (!anchor.getClientRects().length || !document.querySelector('#inside-the-w[data-entered]')) return;
+        const delta = anchor.getBoundingClientRect().top - place.top;
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+      });
+      resize.observe(document.body);
+      resize.observe(receipt);
+      const stop = () => { resize.disconnect(); controls.abort(); };
+      for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+        window.addEventListener(event, stop, { capture: true, passive: true, signal: controls.signal });
+      }
+      return stop;
     }
   }, []);
   useEffect(() => {

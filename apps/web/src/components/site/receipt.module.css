@@ -20,25 +20,25 @@
   color: var(--ink);
   color-scheme: light;
 }
-.stop { position: relative; scroll-margin-top: var(--reading-top, 80px); }
+.stop { position: relative; scroll-margin-top: 80px; }
 .carrier { position: relative; width: min(840px, calc(100% - 2 * var(--edge))); margin-inline: auto; }
 .band { display: none; }
-.roll[data-track] { padding-bottom: 0; }
-.roll[data-track] { overflow-anchor: none; }
-.roll[data-track] .stop { pointer-events: none; }
-.roll[data-track] .paper { pointer-events: auto; }
-.roll[data-pin] .carrier { position: fixed; top: 0; left: 0; right: 0; }
-/* Release the route entrance's temporary transform before the receipt pins. */
-:global(.wk-page-enter):has(.roll) { animation-fill-mode: backwards; }
-.roll[data-track] .carrier { transform-origin: 0 0; }
-.roll[data-track] .band {
-  display: block; position: absolute; left: calc(100% - 1px); max-width: none;
-  pointer-events: none; overflow: hidden;
-}
-.roll[data-track] .band[data-band='-1'] { left: auto; right: calc(100% - 1px); }
 .tapeInk {
-  font: 900 35px/1 var(--display);
+  font: 900 clamp(17px, 3vw, 28px)/1 var(--display);
   letter-spacing: .015em;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .roll[data-track] .carrier { transform: translateX(calc(var(--bend) - var(--follow, 0px))); }
+  .roll[data-track] .stop:first-child .carrier { transform: translateX(calc(0px - var(--follow, 0px))); }
+  .roll[data-track] .band {
+    display: block;
+    width: calc(100% + var(--bend));
+    max-width: none;
+    height: clamp(130px, 24svh, 220px);
+    pointer-events: none;
+  }
+  .roll[data-track] .stop:first-child .paper { padding-bottom: clamp(20px, 3vw, 36px); }
+  .roll[data-track] .estimate { margin-top: 0; border-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(#setup[data-ready='true']) + .roll {
@@ -84,29 +84,6 @@
 }
 .stop:not(:last-child) .paper { padding-bottom: 0; }
 .stop + .stop .paper { padding-top: 1px; }
-.roll[data-track] .paper {
-  padding-block: clamp(32px, 4vw, 58px);
-  background-image: url('/home/receipt-grain.png');
-}
-.roll[data-track] .paper > :is(.merch,.estimate) { margin-top: 0; border-top: 0; padding-top: 0; }
-.roll[data-track] .paper::before {
-  inset: 10px 0;
-  border-block: 1px dashed #827d7080;
-  background: none;
-}
-.roll[data-track] .stop:last-child .paper::after {
-  inset: 0 -7px 0 auto;
-  width: 8px; height: auto;
-  mask: linear-gradient(45deg, #000 48%, transparent 51%) 0 0 / 100% 13px repeat-y,
-    linear-gradient(135deg, #000 47%, transparent 50%) 0 0 / 100% 13px repeat-y;
-}
-@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
-  .roll[data-track] { padding-top: 0 !important; overflow: visible; }
-  .roll[data-track] .stop { height: auto !important; }
-  .roll[data-track] .carrier { transform: none !important; }
-  .roll[data-pin] .carrier { position: relative; }
-  .roll[data-track] .band { display: none; }
-}
 .paper section {
   scroll-margin-top: 80px;
 }

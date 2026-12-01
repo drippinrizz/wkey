@@ -1,13 +1,12 @@
 import { useId } from 'react';
 import s from './receipt.module.css';
 
-// The dotted rails and moving imprint share the centreline of the stock.
-export function ReceiptBand({ index }: { index: number }) {
+export function ReceiptBand() {
   const id = useId().replace(/:/g, '');
   return (
-    <svg aria-hidden="true" focusable="false" className={s.band} data-band={index} preserveAspectRatio="none">
+    <svg aria-hidden="true" focusable="false" className={s.band} data-band="" preserveAspectRatio="none">
       <defs>
-        <linearGradient id={id+'-light'}>
+        <linearGradient id={id+'-light'} x2="0" y2="1">
           <stop stopColor="#eeeade" />
           <stop offset=".24" stopColor="#e6e1d4" />
           <stop offset=".53" stopColor="#f2eee4" />
@@ -32,10 +31,8 @@ export function ReceiptBand({ index }: { index: number }) {
       <path data-rails="" fill="none" stroke="#827d70" strokeDasharray="2 6" strokeWidth=".8" />
       <g clipPath={'url(#'+id+'-cut)'}>
         <text className={s.tapeInk} fill={'url(#'+id+'-ink)'} dy=".33em">
-          <textPath href={'#'+id+'-line'} data-feed="">
-            {Array.from({length: 18}, (_, i) => (
-              <tspan key={i} textLength="224" lengthAdjust="spacingAndGlyphs">WKEYCLUB　 /　 </tspan>
-            ))}
+          <textPath href={'#'+id+'-line'}>
+            {'WKEYCLUB　 /　 '.repeat(20)}
           </textPath>
         </text>
       </g>

@@ -8,13 +8,12 @@ import { ReceiptJourney } from './receipt-journey';
 import { ReceiptBand } from './receipt-band';
 import s from './receipt.module.css';
 
-function ReceiptPage({ id, title, index, children }: { id: string; title: string; index: number; children: ReactNode }) {
+function ReceiptPage({ id, title, bendAfter, children }: { id: string; title: string; bendAfter?: boolean; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={title} className={s.stop} data-stop="">
       <div className={s.carrier} data-carrier="">
-        {index === 0 && <ReceiptBand index={-1} />}
         <div className={s.paper} data-stock="">{children}</div>
-        {index < 2 && <ReceiptBand index={index} />}
+        {bendAfter && <ReceiptBand />}
       </div>
     </section>
   );
@@ -23,7 +22,7 @@ function ReceiptPage({ id, title, index, children }: { id: string; title: string
 export function ClubReceipt() {
   return (
     <ReceiptJourney>
-      <ReceiptPage id="pricing" title="pricing-title" index={0}>
+      <ReceiptPage id="pricing" title="pricing-title" bendAfter>
         <div>
           <div className={s.imprint}>
             <span>WKeyClub</span>
@@ -77,12 +76,12 @@ export function ClubReceipt() {
           </div>
         </div>
       </ReceiptPage>
-      <ReceiptPage id="stream-estimate" title="estimate-title" index={1}>
+      <ReceiptPage id="stream-estimate" title="estimate-title">
         <div className={s.estimate}>
           <BurnCalculator />
         </div>
       </ReceiptPage>
-      <ReceiptPage id="merch" title="merch-title" index={2}>
+      <ReceiptPage id="merch" title="merch-title">
         <div className={s.merch}>
           <div>
             <h2 id="merch-title" className={s.title}>
