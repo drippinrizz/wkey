@@ -28,7 +28,7 @@ export type Signal = Receipt & (
   { source:'owner'; say:string } |
   { source:'session'; active:boolean } |
   { source:'commentary'; say:string; mood:BuddyMood; windowStart:number } |
-  { source: 'cam'; observation: z.infer<typeof CamInput>['observation'] } |
+  { source: 'cam'; gameEpoch?: string; observation: z.infer<typeof CamInput>['observation'] } |
   { source: 'twitch'; line: ChatLine } |
   { source: 'twitch'; event: ChatNotice }
 );
@@ -42,8 +42,10 @@ export interface Cue {
   burst?: Reflex['burst'];
 }
 
-export function cameraCue(action: number): Cue | null {
-  if (action === 0) return null;
+export function cameraCue(action: number, firstBroadcastObservation = false): Cue | null {
+  if (action === 0) return firstBroadcastObservation
+    ? { mood: 'idle', gaze: 'gameplay', leadMs: 0, priority: 1, holdMs: 2400 }
+    : null;
   const mood = (['idle','idle','think','surprised'] as const)[action];
   return { mood, gaze: 'gameplay', leadMs: action === 3 ? 75 : 140,
     priority: action === 3 ? 5 : action === 2 ? 3 : 1, holdMs: [0,900,1500,2400][action] };

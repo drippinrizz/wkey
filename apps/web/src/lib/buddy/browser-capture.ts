@@ -79,7 +79,7 @@ export class BrowserCapture {
     private config: () => BuddyConfig,
     private update: (s: Status) => void,
     private ended: (s: string) => void,
-    private previewLive: (s: Extract<Signal, { source: 'mic' | 'commentary' }>) => void,
+    private previewLive: (s: Extract<Signal, { source: 'mic' | 'cam' | 'commentary' }>) => void,
   ) {}
   private set(v: Partial<Status>) {
     if (!this.dead) this.update((this.view = { ...this.view, ...v }));
@@ -305,6 +305,8 @@ export class BrowserCapture {
       this.set({ micCue: (s.kind === 'spike' ? 'Loud sound received' : 'Speech received') + ' · ' + new Date().toLocaleTimeString() });
       this.previewLive(s);
     } else if (s.source === 'cam') {
+      if (s.gameEpoch && s.gameEpoch !== this.epoch) return;
+      this.previewLive(s);
       this.remember(
         'cam',
         'text' in s.observation && s.observation.text

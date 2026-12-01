@@ -16,7 +16,7 @@ export function CapturePanel({
   token: string;
   enabled: boolean;
   config: BuddyConfig;
-  onLiveSignal: (s: Extract<Signal, { source: 'mic' | 'commentary' }>) => void;
+  onLiveSignal: (s: Extract<Signal, { source: 'mic' | 'cam' | 'commentary' }>) => void;
 }) {
   const [mic, setMic] = useState(true),
     [game, setGame] = useState(false),

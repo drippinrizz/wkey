@@ -134,6 +134,8 @@ describe('live signal contract', () => {
     expect(CamInput.parse({id:'cpu:42',action:2})).toEqual({id:'cpu:42',observation:{kind:'screen',action:2}});
     expect(CamInput.safeParse({id:'session:2',observation:{...observation,action:4}}).success).toBe(false);
     expect(cameraCue(0)).toBeNull();
+    expect(cameraCue(0, true)).toMatchObject({ gaze: 'gameplay', mood: 'idle', holdMs: 2400 });
+    expect(cameraCue(3, true)).toEqual(cameraCue(3));
   });
   it('keeps a decisive CAM moment through chat bursts, then admits the next cue', () => {
     const strong = cameraCue(3)!;

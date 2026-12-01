@@ -163,6 +163,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const interruption = useRef(0);
   const lastLaugh = useRef(0);
   const gameAction = useRef({level:0,at:0});
+  const observedBroadcast = useRef<string | undefined>(undefined);
   const wake = useCallback(() => {
     lastEventAt.current = Date.now();
     setAsleep(false);
@@ -226,7 +227,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     recent.current.add(key);
     if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt,capturedAt:signal.capturedAt };
-    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; return; }
+    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; observedBroadcast.current=undefined; return; }
     if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy'}); return; }
     if (signal.source==='commentary') {
       if (busy.current.priority<7 || Date.now()>=busy.current.until) speak(signal);
@@ -255,12 +256,17 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       // the HUD needs this corner: hurry to the new home
       if (corner !== before) go('home', true);
     }
+    let firstBroadcastObservation = false;
     if (signal.source==='cam') {
+      if (signal.gameEpoch && signal.gameEpoch !== observedBroadcast.current) {
+        firstBroadcastObservation = true;
+        observedBroadcast.current = signal.gameEpoch;
+      }
       const last=gameAction.current;
       gameAction.current={level:signal.observation.action,at:Date.now()};
-      if (last.level===signal.observation.action && Date.now()-last.at<3000) return;
+      if (!firstBroadcastObservation && last.level===signal.observation.action && Date.now()-last.at<3000) return;
     } else { interruption.current++; clearTimeout(bubbleTimer.current); setBubble(null); }
-    const next = signal.source === 'cam' ? cameraCue(signal.observation.action) : noticeCue(signal.event);
+    const next = signal.source === 'cam' ? cameraCue(signal.observation.action, firstBroadcastObservation) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
     // a big play pulls it toward the game; a raid or sub sends it running to chat
     if (signal.source === 'cam' && signal.observation.action >= 2) go('gameplay', signal.observation.action === 3);
