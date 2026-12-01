@@ -14,12 +14,14 @@ Once mic permission is granted, **Microphone input** lets you switch devices. A 
 
 The worker uses two existing CCT components on the same decoded broadcast. The v10 classifier reports fast combat cues. CCT’s live combat engine reads sampled game frames, broadcast speech and available Twitch chat. Its screen reader can verify a round or match result as soon as the banner appears. A confirmed win triggers a celebration in both the preview and OBS, including when the buddy’s AI commentary is off. The engine also reviews highlights every two minutes. Buddy refers to those as earlier plays.
 
-Point `CCT_ROOT` at the checkout containing `kill_labels/classifier/live.py`, its `models/v10` weights and the pretrained DINOv2-small timm backbone. Set `CCT_LIVE_ROOT` to the checkout containing `cct_simple/live_run.py`. For a local worker include the latter directory in `PYTHONPATH` and configure Modal access to the private CCT functions. Connecting the broadcast allows its sampled frames to reach Google and its audio to reach AssemblyAI. Local browser mic transcription is independent.
+Point `CCT_ROOT` at the checkout containing `kill_labels/classifier/live.py` and its `models/v10` weights. CAM also uses the pretrained DINOv2-small timm backbone. To run the combat engine on this machine, pass the live checkout and CCT's provider configuration to the worker. The local worker opens the public broadcast, runs CAM on the selected device, and calls Google's vision models and AssemblyAI directly. Local browser mic transcription is independent.
 
 From the WKeyClub **site** directory, PowerShell on the tested NVIDIA configuration:
 
 ```powershell
 $cct = 'C:\Users\camco\Documents\chatclipthat2\.claude\worktrees\cam-combat'
+$live = 'C:\Users\camco\Documents\cct_live_engine'
+$cctEnv = 'C:\Users\camco\Documents\chatclipthat2\.env'
 py -3.11 -m venv .data\cam-venv
 $python = '.\.data\cam-venv\Scripts\python.exe'
 & $python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu126
@@ -27,8 +29,10 @@ $python = '.\.data\cam-venv\Scripts\python.exe'
 $env:WKEY_CAM_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
 $env:WKEY_CAM_URL = 'http://127.0.0.1:8791'
 $siteOrigin = 'http://localhost:3000'
-& $python scripts/live_cam_worker.py --cct $cct --app $siteOrigin --device cuda --port 8791 --streamlink .\.data\cam-venv\Scripts\streamlink.exe
+& $python scripts/live_cam_worker.py --cct $cct --cct-live-root $live --cct-env $cctEnv --app $siteOrigin --device cuda --port 8791 --streamlink .\.data\cam-venv\Scripts\streamlink.exe
 ```
+
+Use CCT's existing Google credential file on this machine. If its configuration names a path inside a container, set `GOOGLE_APPLICATION_CREDENTIALS` to the local file in the worker shell. Keep the provider configuration in that shell. The site needs the worker URL and shared secret.
 
 Provision the **same** secret securely in the web environment. The worker holds the CCT weights. On first start, timm needs the pretrained backbone available in the Hugging Face cache or network access to fetch it. An existing cache works with `HF_HUB_OFFLINE=1`. For CPU, use the PyTorch CPU wheel index and `--device cpu`. The CPU benchmark below missed realtime at this model size.
 
@@ -52,7 +56,7 @@ Deploy CCT’s private provider functions with `modal deploy scripts/cct_combat_
 - Each owner session has an independent ID, a rotating broadcast connection ID and a 32-second PostgreSQL lease. The first creator tab owns capture. Its heartbeat runs every seven seconds. OBS instances subscribe to the existing PostgreSQL notification channel. They do not own the reader or request a second live interpretation. Stop, disablement, token rotation and expired leases fence callbacks. A restarted worker can reacquire the feed on a subsequent heartbeat.
 - At most 12 pending frames wait for inference. A gap resets the temporal sequence. All frames, audio, model history and optional small commentary images stay in bounded memory. The worker rejects a combat result more than 1.9 seconds behind its local playback clock. Platform distribution delay happens **before** that clock. Independent media PTS travels in `observation.mediaTime`.
 - The mic runs in a Web Audio worklet. It sends a speech onset or a sudden level rise after hysteresis and cooldown. The meter stays local. This capture flow keeps recognized lines in memory. Up to 15 seconds of quoted words, relevant chat and CAM observations can reach the existing WKeyClub brain, along with up to three broadcast images. The separate legacy transcript endpoint retains its existing persistence behavior.
-- One WKeyClub vision-language call interprets a selected moment and writes the line. There is no separate CCT VLM bill. A moment has a session-scoped claim, a 20-second producer cooldown, a provider timeout, freshness checks and one-time display authorization. Slow or superseded answers can be silent. A generated line costs one owner credit even if it becomes stale before display. Silence, refusal and provider failure refund the credit. Provider usage is recorded in the existing usage ledger and is subject to the existing site budget and owner limits.
+- WKeyClub's optional commentary call writes a line from a selected moment. CCT's vision and broadcast transcription incur their own provider charges while combat mode watches a feed. A commentary moment has a session-scoped claim, a 20-second producer cooldown, a provider timeout, freshness checks and one-time display authorization. A generated line costs one owner credit even if it becomes stale before display. Silence, refusal and provider failure refund the credit. Commentary provider usage is recorded in the site's usage ledger.
 
 ## Verification
 

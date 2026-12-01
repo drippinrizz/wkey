@@ -6,3 +6,5 @@ av==17.1.0
 streamlink==8.6.3
 modal
 requests
+google-auth
+python-dotenv

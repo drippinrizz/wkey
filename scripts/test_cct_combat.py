@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import cct_combat
@@ -13,6 +14,28 @@ import cct_combat
 
 @unittest.skipUnless(os.environ.get("CCT_LIVE_ROOT"), "requires CCT's live checkout")
 class CombatBroadcast(unittest.TestCase):
+    def test_local_mode_uses_cct_clients_and_upload_without_modal(self):
+        with patch.object(sys, "path", [os.environ["CCT_LIVE_ROOT"], *sys.path]):
+            from cct_simple import live_run, llm, speech
+        with (tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True),
+              patch.object(llm, "Gemma") as gemma, patch.object(llm, "GeminiFlash") as flash,
+              patch.object(live_run, "upload", return_value="test-audio") as upload,
+              patch.object(speech, "transcribe", return_value={"words":[{"text":"won"}]}) as asr,
+              patch.object(cct_combat, "CctModel", side_effect=AssertionError("unexpected Modal call"))):
+            root = Path(temp)
+            env = root / ".env"
+            env.write_text("GOOGLE_APPLICATION_CREDENTIALS=test.json\nGOOGLE_API_KEY=fixture\n"
+                           "ASSEMBLYAI_KEY=fixture\nUNRELATED_TEST_SETTING=unused\n", encoding="utf8")
+            reader, verifier, transcribe = cct_combat.providers(root, env)
+            self.assertIs(reader, gemma.return_value)
+            self.assertIs(verifier, flash.return_value)
+            self.assertEqual(Path(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]), root/"test.json")
+            self.assertNotIn("UNRELATED_TEST_SETTING", os.environ)
+            wav = root / "broadcast.wav"
+            self.assertEqual(transcribe(wav), [{"text":"won"}])
+            upload.assert_called_once_with(wav)
+            asr.assert_called_once_with("test-audio", wav.with_suffix(".json"), deadline_s=65)
+
     def test_confirmed_result_reaches_buddy_once_and_combat_window_reads_same_feed(self):
         from PIL import Image
         import modal

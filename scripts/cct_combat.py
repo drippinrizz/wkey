@@ -1,4 +1,5 @@
 """Run CCT's live combat engine on the broadcast already opened for this buddy."""
+import os
 import queue
 import tempfile
 import threading
@@ -31,17 +32,48 @@ class CctModel:
             raise RuntimeError("CCT model request failed") from exc
 
 
+def providers(root, local_env):
+    if local_env is None:
+        import modal
+        asr = modal.Function.from_name("cct-live-combat-models", "transcribe")
+        return CctModel("gemma"), CctModel("flash"), lambda wav: asr.remote(wav.read_bytes())
+
+    # Read only the provider settings used by CCT in this worker process.
+    from dotenv import dotenv_values
+    settings = dotenv_values(local_env, interpolate=False)
+    for key in ("GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_API_KEY",
+                "GEMINI_API_KEY", "GOOGLE_GENAI_API_KEY", "GOOGLE_API_KEY", "ASSEMBLYAI_KEY"):
+        if settings.get(key) and not os.environ.get(key):
+            value = settings[key]
+            if key == "GOOGLE_APPLICATION_CREDENTIALS":
+                value = str((Path(local_env).parent / value).resolve())
+            os.environ[key] = value
+
+    from cct_simple import speech
+    from cct_simple.live_run import upload
+    from cct_simple.llm import Gemma, GeminiFlash, api_key
+    api_key()
+    if not os.environ.get("ASSEMBLYAI_KEY"):
+        raise ValueError("CCT's local AssemblyAI key is missing")
+    models = root / "models"
+
+    def transcribe(wav):
+        return speech.transcribe(upload(wav), wav.with_suffix(".json"), deadline_s=65)["words"]
+
+    return Gemma(models), GeminiFlash(models, thinking="low"), transcribe
+
+
 class CombatProcess:
     """Stopping the broadcast stops this session from sampling and publishing."""
 
-    def __init__(self, session, epoch, platform, channel, connection):
+    def __init__(self, session, epoch, platform, channel, connection, local_env=None):
         ctx = get_context("spawn")
         self.samples = ctx.Queue(maxsize=6)
         self.messages = ctx.Queue(maxsize=16)
         self.temp = tempfile.TemporaryDirectory(prefix="buddy-cct-")
         self.status = "CCT combat connecting"
         self.process = ctx.Process(target=run, args=(self.samples, self.messages, self.temp.name,
-                                   session, epoch, platform, channel, connection), daemon=True)
+                                   session, epoch, platform, channel, connection, local_env), daemon=True)
         self.process.start()
         self.stopped = False
 
@@ -92,10 +124,9 @@ def analyze_strip(gemma, flash, frames, cache):
     return line, outcome
 
 
-def run(samples, messages, directory, session, epoch, platform, channel, connection):
+def run(samples, messages, directory, session, epoch, platform, channel, connection, local_env=None):
     # Import the actual engine from the CCT live checkout included in the deployment.
     from cct_simple import live, live_twitch, observe, signals, speech
-    import modal
     from cct_simple.timeline import STEP_S, WINDOW_S
 
     def status(message):
@@ -105,6 +136,7 @@ def run(samples, messages, directory, session, epoch, platform, channel, connect
             pass
 
     root = Path(directory)
+    gemma, flash, transcribe = providers(root, local_env)
     chat = None
     if platform == "twitch":
         chat = live_twitch.Chat(channel, root)
@@ -120,8 +152,6 @@ def run(samples, messages, directory, session, epoch, platform, channel, connect
     last_result_visible = -1000
     recognition_lock = threading.Lock()
     expired = threading.Event()
-    gemma, flash = CctModel("gemma"), CctModel("flash")
-    asr = modal.Function.from_name("cct-live-combat-models", "transcribe")
     engine = live.Engine(timeline, live.real_models(gemma, flash, "combat", workers=2), live.TARGETS["own"])
 
     def deliver(line, captured, kind, result=None):
@@ -163,7 +193,7 @@ def run(samples, messages, directory, session, epoch, platform, channel, connect
                     wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
                     wav.writeframes(pcm)
                 try:
-                    raw = {"words": asr.remote(path.read_bytes()) or []}
+                    raw = {"words": transcribe(path) or []}
                 except Exception:
                     raw = {"words": []}
                     status("CCT combat broadcast transcription unavailable")

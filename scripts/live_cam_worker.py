@@ -107,7 +107,7 @@ class Stream:
             from cct_combat import CombatProcess
             connection = {"url": worker.app + "/api/buddy/capture/observation",
                           "key": mac(worker.secret, "publish:" + self.id + ":" + self.epoch)}
-            self.combat = CombatProcess(self.id, self.epoch, self.platform, self.channel, connection)
+            self.combat = CombatProcess(self.id, self.epoch, self.platform, self.channel, connection, worker.local_env)
         self.thread = threading.Thread(target=self.watch, daemon=True)
 
     def stop(self):
@@ -374,9 +374,10 @@ class Stream:
 
 
 class Worker:
-    def __init__(self, cam, secret, app, capacity, streamlink, fixture=None):
+    def __init__(self, cam, secret, app, capacity, streamlink, fixture=None, *, local_env=None):
         self.cam, self.secret, self.app, self.capacity = cam, secret, app.rstrip("/"), capacity
         self.streamlink, self.fixture = streamlink, fixture
+        self.local_env = local_env
         self.lock = threading.Lock()
         self.streams = {}
         self.stopped = {}
@@ -519,6 +520,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cct", type=Path, required=True)
+    ap.add_argument("--cct-env", type=Path, help="Use CCT's local provider configuration for combat mode")
+    ap.add_argument("--cct-live-root", type=Path, help="Checkout containing cct_simple/live_run.py")
     ap.add_argument("--app", required=True, help="Creator site origin. Use HTTPS outside localhost.")
     ap.add_argument("--listen", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8791)
@@ -528,6 +531,12 @@ def main():
     ap.add_argument("--streamlink", default="streamlink", help="Installed Streamlink executable")
     ap.add_argument("--fixture-playlist", help="Operator-only loopback HLS replay for verification")
     args = ap.parse_args()
+    if args.cct_env is not None or args.cct_live_root is not None:
+        if not (args.cct_env and args.cct_env.is_file() and args.cct_live_root and
+                (args.cct_live_root / "cct_simple/live_run.py").is_file()):
+            ap.error("local combat needs both --cct-env and --cct-live-root")
+        sys.path.insert(0, str(args.cct_live_root.resolve()))
+        args.cct_env = args.cct_env.resolve()
     fixture = args.fixture_playlist
     if fixture and not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/[a-zA-Z0-9_./-]+\.m3u8", fixture):
         ap.error("fixture playlist must be a loopback HLS URL")
@@ -540,11 +549,12 @@ def main():
         raise SystemExit("WKEY_CAM_SECRET needs at least 32 characters")
     cam = Cam(args.cct.resolve(), args.device, args.threads)
     worker = Worker(
-        cam, secret, args.app, args.capacity, [args.streamlink], "hls://" + fixture if fixture else None
+        cam, secret, args.app, args.capacity, [args.streamlink], "hls://" + fixture if fixture else None,
+        local_env=args.cct_env,
     )
     with Server((args.listen, args.port), Handler) as server:
         server.worker = worker
-        print("CAM v10 ready", args.device, flush=True)
+        print("CAM v10 ready", args.device, "· CCT providers", "local" if args.cct_env else "Modal", flush=True)
         try:
             server.serve_forever()
         finally:
