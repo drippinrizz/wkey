@@ -66,6 +66,7 @@ export const BuddyConfig = z.object({
   gameplaySide: z.enum(['left','right']).optional(),
   /** AI quips on/off (off = rig reactions only, zero credits) */
   brain: z.boolean().default(true),
+  memory: z.boolean().optional(),
   /** how chatty the AI side is; also the per-hour credit ceiling */
   quipsPerHour: z.number().int().min(QUIP_PACE.min).max(QUIP_PACE.max).default(QUIP_PACE.default),
 });

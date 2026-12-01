@@ -159,7 +159,7 @@ export function CapturePanel({
       )}
       <p className="text-xs text-mute">
         Connecting a broadcast lets CCT send sampled game frames to Google and broadcast audio to AssemblyAI.
-        CCT uses temporary files during the session. Your browser mic stays on this device. With AI quips on,
+        Your microphone audio stays on this device. With memory on, Buddy saves selected transcript lines, exchanges and game moments across streams. With AI quips on,
         Buddy can send three frames and 15 seconds of context to its AI provider. Each generated line costs one credit.
       </p>
       {live && (

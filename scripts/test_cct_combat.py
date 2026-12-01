@@ -14,6 +14,30 @@ import cct_combat
 
 @unittest.skipUnless(os.environ.get("CCT_LIVE_ROOT"), "requires CCT's live checkout")
 class CombatBroadcast(unittest.TestCase):
+    def test_empty_screen_read_checks_frames_for_a_confirmed_result(self):
+        with patch.object(sys, "path", [os.environ["CCT_LIVE_ROOT"], *sys.path]):
+            from cct_simple import observe, runs
+        frames = [(t, Path(f"{t}.jpg")) for t in (0, 2, 4)]
+        verifier = Mock()
+        with (patch.object(observe, "describe", return_value=[]),
+              patch.object(runs, "verify") as check):
+            for result, scope, shown, expected in (
+                ("win", "match", "YOU ARE THE CHAMPION", True),
+                ("loss", "round", "DEFEAT", True),
+                ("none", "unclear", "", False),
+                ("win", "unclear", "Scoreboard", False),
+                ("win", "match", "", False),
+            ):
+                with self.subTest(result=result, scope=scope, shown=shown):
+                    check.return_value = {"result":result, "scope":scope, "shown":shown}
+                    line, checked = cct_combat.analyze_strip(Mock(), verifier, frames, Path("screen.json"))
+                    check.assert_called_with(verifier, frames, (0, 4.01))
+                    if expected:
+                        self.assertEqual(line["text"], shown)
+                        self.assertEqual(checked, check.return_value)
+                    else:
+                        self.assertEqual((line, checked), (None, None))
+
     def test_local_mode_uses_cct_clients_and_upload_without_modal(self):
         with patch.object(sys, "path", [os.environ["CCT_LIVE_ROOT"], *sys.path]):
             from cct_simple import live_run, llm, speech

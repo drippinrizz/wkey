@@ -8,12 +8,13 @@ import { json, parseJson, withApi, HttpError } from '@/server/http';
 import { rateLimit } from '@/server/rate-limit';
 import { EVIDENCE_MS, LINE_TTL, Moment } from '@/lib/buddy/capture';
 import type { BuddyMood } from '@/lib/buddy/schema';
+import { saveMemory } from '@/server/buddy-memory';
 
 const body = z.discriminatedUnion('op', [
   z.object({ op: z.literal('interpret'), sessionId: z.uuid(), moment: Moment }),
-  z.object({ op: z.literal('show'), sessionId: z.uuid(), ticket: z.string().max(2048) }),
+  z.object({ op: z.literal('show'), sessionId: z.uuid(), ticket: z.string().max(6144) }),
 ]);
-type Line = { sessionId: string; id: string; end: number; say: string; mood: BuddyMood };
+type Line = { sessionId: string; id: string; end: number; say: string; mood: BuddyMood; exchange?: string; chat?: boolean };
 export const maxDuration = 20;
 export const POST = withApi(async (req) => {
   const user = await requireUser();
@@ -29,6 +30,9 @@ export const POST = withApi(async (req) => {
         await tx`update buddy_capture set interpretation_id=null where session_id=${cmd.sessionId} and interpretation_id=${line.id}
         and exists(select 1 from browser_sources where id=${row.id} and (config->'buddy'->>'brain')::boolean) returning source_id`;
       if (!done.length) return false;
+      if (row.memory && line.exchange) {
+        await saveMemory(tx, row.id, 'reply:'+line.id, 'exchange', line.exchange + ' Buddy replied ' + JSON.stringify(line.say), line.end, line.chat === true);
+      }
       await notify(tx, row.token, {
         source: 'commentary',
         sessionId: cmd.sessionId,
@@ -74,11 +78,14 @@ export const POST = withApi(async (req) => {
       { moment: { ...m, images } },
     );
     const ttl = LINE_TTL - (Date.now() - m.end);
+    const quoteSource = m.trigger === 'streamer' ? 'streamer' : m.trigger === 'mention' ? 'twitch' : null;
+    const quote = quoteSource && target.memory && !quip.clarification ? m.evidence.filter(e => e.source === quoteSource).at(-1)?.text : undefined;
+    const exchange = quote ? (quoteSource === 'streamer' ? 'The streamer said ' : 'In Twitch chat, ') + JSON.stringify(quote) : undefined;
     return json({
       ticket:
         ttl > 0
           ? signToken(
-              { sessionId: cmd.sessionId, id: m.id, end: m.end, ...quip },
+              { sessionId: cmd.sessionId, id: m.id, end: m.end, ...quip, exchange, chat:quoteSource === 'twitch' },
               'buddy-line',
               Math.ceil(ttl / 1000),
             )

@@ -1,8 +1,9 @@
 import { LocalSpeech } from './local-speech';
+import { memorableLine, laughterMoment } from './memories';
 import { EVIDENCE_MS, games, LINE_TTL, voiceDetector, type Lease, type Moment } from './capture';
 import type { BuddyConfig } from './schema';
 import { camAnalysis, type Signal } from './signals';
-import { isMention, isNoise, isSpokenAddress } from './reactions';
+import { isLaugh, isMention, isNoise, isSpokenAddress } from './reactions';
 
 type Game = (typeof games)[number];
 type Status = {
@@ -70,6 +71,7 @@ export class BrowserCapture {
   private busy = false;
   private nextMoment = 0;
   private prevAction = 0;
+  private lastLaughAt = -1;
   private micPending = false;
   private wantWords = false;
   private view = { ...initialStatus };
@@ -231,6 +233,7 @@ export class BrowserCapture {
         if (!this.lease || this.dead) return;
         const at = this.now();
         this.remember('streamer', text, at);
+        if (memorableLine(text)) this.saveMoment('streamer', crypto.randomUUID(), text, at);
         if (isSpokenAddress(text, this.config().buddyName)) {
           void this.interpret('streamer', at);
         }
@@ -279,6 +282,11 @@ export class BrowserCapture {
     this.evidence = this.evidence.filter((e) => e.at >= this.now() - EVIDENCE_MS).slice(-31);
     this.evidence.push({ source, text: text.slice(0, 240), at });
   }
+  private saveMoment(source: 'streamer' | 'twitch' | 'raid' | 'streamer-laugh' | 'chat-laugh', id: string, text: string, at: number) {
+    if (this.config().memory === false) return;
+    void this.call({op:'memory', source, id, text:text.slice(0,240), at})
+      .catch(() => this.set({ connection:'Session live · could not save a memory' }));
+  }
   private signal(s: Signal) {
     if (this.dead || (s.sessionId && s.sessionId !== this.id)) return;
     const at = s.capturedAt ?? s.receivedAt;
@@ -294,11 +302,20 @@ export class BrowserCapture {
     }
     if (s.source === 'twitch') {
       if ('event' in s) {
+        if (s.event === 'raid') this.saveMoment('raid', s.id, 'raid', at);
         this.revision++;
         return;
       }
       if (isNoise(s.line)) return;
       this.remember('twitch', s.line.user + ': ' + s.line.text, at);
+      if (this.config().memory !== false && isLaugh(s.line.text)) {
+        const joke = laughterMoment(this.evidence, at);
+        if (joke && joke.at !== this.lastLaughAt) {
+          this.lastLaughAt = joke.at;
+          this.saveMoment(joke.source === 'streamer' ? 'streamer-laugh' : 'chat-laugh', s.id, joke.text, at);
+        }
+      }
+      if (memorableLine(s.line.text)) this.saveMoment('twitch', s.id, s.line.user + ': ' + s.line.text, at);
       if (isMention(s.line.text, this.config().buddyName)) {
         this.revision++;
         void this.interpret('mention', this.now());

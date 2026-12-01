@@ -20,6 +20,7 @@ import {
   type OwnerBuddy,
 } from '@/lib/buddy/schema';
 import { CapturePanel } from './capture-panel';
+import { MemoryPanel } from './memory-panel';
 import { BuddyStage } from './stage';
 import { homeForGameplay } from '@/lib/buddy/placement';
 import { useBuddyMind } from './use-buddy-mind';
@@ -196,6 +197,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           </Field>
         </Section>
 
+        <MemoryPanel enabled={config.memory !== false} setEnabled={memory => set({memory})} />
         <Section title="The look">
           <Segmented label="Body" value={config.look.body} onChange={chooseBody} options={BUDDY_BODIES.map((b) => ({ value: b.value, label: b.label }))} />
           <Segmented label="Game is on the buddy’s" value={config.gameplaySide ?? 'right'} onChange={(gameplaySide) => setConfig(c=>({...c,gameplaySide}))} options={[{value:'left',label:'Left'},{value:'right',label:'Right'}]} />

@@ -2,10 +2,13 @@ import { afterAll, describe, it, expect, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { voiceDetector } from '@/lib/buddy/capture';
 import { isSpokenAddress } from '@/lib/buddy/reactions';
+import { laughterMoment } from '@/lib/buddy/memories';
 import { control, publishObservation } from '@/server/buddy-capture';
 import { ensureBuddy, rotateBuddyToken, updateBuddy } from '@/server/buddy';
 import { getBalance, grantCredits } from '@/server/credits';
 import { sql } from '@/server/db';
+import { recentMemories, recallMemories } from '@/server/buddy-memory';
+import { getPublicBuddy } from '@/server/buddy';
 import { makeUser } from './studio-helpers';
 import { POST } from '@/app/api/buddy/capture/moment/route';
 
@@ -23,6 +26,13 @@ vi.mock('@/server/buddy', async (load) => {
   };
 });
 const ids: string[] = [];
+it('preserves the line before a laugh burst only when distinct chatters react', () => {
+  const line = {at:1000, source:'streamer' as const, text:'My aim is on vacation.'};
+  const laugh = {at:2000,source:'twitch' as const,text:'alice: KEKW'};
+  expect(laughterMoment([line,laugh,{...laugh,at:2100}],2100)).toBeUndefined();
+  expect(laughterMoment([line,laugh,{...laugh,text:'bob: lmao',at:2500}],2500)).toEqual(line);
+  expect(laughterMoment([line,laugh,{...laugh,text:'bob: lmao',at:15500}],15500)).toBeUndefined();
+});
 it('recognizes an unpunctuated spoken question even when the name is misheard', () => {
   expect(isSpokenAddress('but he can you hear me', 'Buddy')).toBe(true);
   expect(isSpokenAddress('what did you see', 'Buddy')).toBe(true);
@@ -93,6 +103,61 @@ const answer = {
 };
 
 describe('capture ownership and lifecycle', () => {
+  it('asks for clarification on a garbled direct question and refunds the empty model reply', async () => {
+    const {u,b,id} = await session();
+    await grantCredits(u.id, 1, 'clarify-'+b.id);
+    state.provider.mockResolvedValueOnce({...answer,parsed_output:{say:'',mood:'think'}});
+    const body=moment(id);
+    body.moment.trigger='streamer';
+    body.moment.evidence=[{at:body.moment.end,source:'streamer',text:'Buddy what did we call the …'}];
+    const {ticket}=await (await route(body)).json();
+    expect(ticket).toBeTruthy();
+    expect(await (await route({op:'show',sessionId:id,ticket})).json()).toEqual({shown:true});
+    expect(await getBalance(u.id)).toBe(1);
+    expect((await recentMemories(b.id)).some(m=>m.kind==='exchange')).toBe(false);
+  });
+  it('recalls shared moments in a later session and sends only this buddy’s history to its personality prompt', async () => {
+    const {u,b,id,epoch} = await session();
+    await updateBuddy(u.id, {config:{...b.config, personality:'deadpan'}});
+    const old = Date.now()-2000;
+    const joke = {op:'memory' as const, source:'streamer' as const, sessionId:id, id:crypto.randomUUID(), at:old,
+      text:'We call it the toaster curse whenever the last squad wipes us.'};
+    await Promise.all([control(u.id,joke),control(u.id,joke)]);
+    const event = observation(id,epoch,old);
+    await publishObservation({...event, observation:{...event.observation, analysis:'cct-screen', game:'Apex Legends',
+      outcome:{result:'win',scope:'match'}, text:'YOU ARE THE CHAMPION'}});
+    await control(u.id,{op:'stop',sessionId:id});
+    const next = crypto.randomUUID();
+    await control(u.id,{op:'start',sessionId:next});
+    expect((await recentMemories(b.id)).filter(m=>m.kind==='joke')).toHaveLength(1);
+    expect((await recallMemories(b.id,'our last win'))[0].story).toContain('Apex Legends');
+    expect((await recallMemories(b.id,'toaster curse',Date.now(),true)).some(m=>m.kind==='joke')).toBe(false);
+    expect(await recallMemories(crypto.randomUUID(),'toaster curse')).toHaveLength(0);
+    const vector = [1, ...Array(383).fill(1e-32)];
+    await sql`update buddy_memories set embedding=${'{'+vector.join(',')+'}'}::real[] where source_id=${b.id} and kind='joke'`;
+    vi.stubEnv('BUDDY_MEMORY_ENCODER_URL','http://127.0.0.1:8796/embed');
+    const encoder = vi.spyOn(globalThis,'fetch').mockResolvedValueOnce(Response.json(vector));
+    try {
+      expect((await recallMemories(b.id,'unrelated query tokens'))[0]?.kind).toBe('joke');
+    } finally { encoder.mockRestore(); vi.unstubAllEnvs(); }
+    expect(JSON.stringify((await getPublicBuddy(b.token))?.payload)).not.toContain('toaster curse');
+    await grantCredits(u.id, 2, 'memory-test-'+b.id);
+    state.provider.mockResolvedValueOnce(answer);
+    const query=moment(next);
+    query.moment.trigger='streamer';
+    query.moment.evidence=[{at:query.moment.end,source:'streamer',text:'Buddy, what was the toaster curse?'}];
+    const response=await (await route(query)).json();
+    expect(response.ticket).toBeTruthy();
+    const prompt=state.provider.mock.calls.at(-1)![0];
+    expect(prompt.system).toContain('bone-dry');
+    expect(JSON.stringify(prompt.messages)).toContain('whenever the last squad wipes us');
+    expect((await recentMemories(b.id)).some(m=>m.kind==='exchange')).toBe(false);
+    await route({op:'show', sessionId:next, ticket:response.ticket});
+    expect((await recentMemories(b.id)).some(m=>m.story.includes(answer.parsed_output.say))).toBe(true);
+    await updateBuddy(u.id,{config:{...b.config,memory:false}});
+    await control(u.id,{...joke,sessionId:next,id:crypto.randomUUID(),text:'I main Wraith in ranked games.'});
+    expect((await recentMemories(b.id)).some(m=>m.story.includes('Wraith'))).toBe(false);
+  });
   it('fences competing tabs, users, stale media and results from a previous share', async () => {
     const { u, b, id, epoch } = await session();
     await expect(control(u.id, { op: 'start', sessionId: crypto.randomUUID() })).rejects.toMatchObject({
@@ -103,13 +168,15 @@ describe('capture ownership and lifecycle', () => {
     });
     expect((await publishObservation(observation(id, epoch))).published).toBe(true);
     expect((await publishObservation(observation(id, epoch, Date.now() - 5000))).published).toBe(false);
-    const combat = (age: number) => {
+    const combat = (age: number, scope: 'round' | 'match' = 'round') => {
       const msg = observation(id, epoch, Date.now() - age);
       return { ...msg, observation: { ...msg.observation, analysis: 'cct-screen' as const,
-        outcome: { result: 'win' as const, scope: 'round' as const } } };
+        outcome: { result: 'win' as const, scope } } };
     };
     expect((await publishObservation(combat(8000))).published).toBe(true);
     expect((await publishObservation(combat(22000))).published).toBe(false);
+    expect((await publishObservation(combat(60_000, 'match'))).published).toBe(true);
+    expect((await publishObservation(combat(91_000, 'match'))).published).toBe(false);
     await control(u.id, {
       op: 'beat',
       sessionId: id,
@@ -120,6 +187,7 @@ describe('capture ownership and lifecycle', () => {
     });
     await expect(publishObservation(observation(id, epoch))).rejects.toMatchObject({ status: 409 });
     await expect(publishObservation(combat(8000))).rejects.toMatchObject({ status: 409 });
+    await expect(publishObservation(combat(60_000, 'match'))).rejects.toMatchObject({ status: 409 });
     await rotateBuddyToken(u.id);
     await expect(
       control(u.id, {

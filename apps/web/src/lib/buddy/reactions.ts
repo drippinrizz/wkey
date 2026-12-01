@@ -24,6 +24,7 @@ export interface Reflex {
 }
 
 const LAUGH_RE = /\b(lul|lol|lmao|lmfao|kekw|omegalul|haha+|jaja+|xd)\b/i;
+export const isLaugh = (text: string) => LAUGH_RE.test(text);
 const HYPE_RE = /\b(pog|poggers|pogchamp|lets\s*go+|letsgo+|ez\s*clap|gg|clutch|insane|cracked|w\b|dub)\b/i;
 const LOVE_RE = /\b(love|cute|adorable|aww+|precious|<3)\b|❤|💜|🥰|😍/i;
 const SAD_RE = /\b(sadge|pepehands|rip|unlucky|oof|pain|noo+)\b|😢|😭/i;

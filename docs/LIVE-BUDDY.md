@@ -10,6 +10,21 @@ Once mic permission is granted, **Microphone input** lets you switch devices. A 
 
 **Opening broadcast playlist**, **Broadcast frames reaching CAM**, and **first observation received** indicate progressively later stages. The last one means the WKeyClub publisher accepted an observation. The OBS recording below verifies the separate rendering step. An offline channel retries independently. **Stop watching broadcast** releases the reader. You can reconnect video and mic separately.
 
+## Shared memories
+
+In the builder, **Memory → Shared memories** lets the streamer search or forget episodes. During a live session Buddy saves confirmed results, highlights, raids, selected remarks, and direct conversations that received a visible reply. Microphone remarks require **Transcribe speech**. The memory switch controls both collecting and using history. Each buddy keeps up to 160 episodes of each kind.
+
+On a new turn Buddy searches its own history using the current words or gameplay. Replies receive up to three dated excerpts along with the current context and the configured personality. The public chat path can recall broadcast events and chat. The signed-in streamer can also ask about their earlier microphone conversations.
+
+Apply the database migration with `npm run db:migrate`. PostgreSQL keyword search works immediately. For local semantic search, set `DATABASE_URL` in the encoder process and `BUDDY_MEMORY_ENCODER_URL=http://127.0.0.1:8796/embed` in the web process. The following commands start the CPU encoder with pinned MiniLM weights. Subsequent starts can omit `--download`.
+
+```powershell
+python -m pip install numpy onnxruntime tokenizers "psycopg[binary]" huggingface_hub
+python scripts/buddy_memory_encoder.py --download --model-dir .data/buddy-memory-model
+```
+
+The encoder indexes new episodes in the background. Recall falls back to text search if the encoder takes over 160 ms. Saving and searching do not call a paid model. A generated AI reply uses the existing quip credit.
+
 ## Run the worker
 
 The worker uses two existing CCT components on the same decoded broadcast. The v10 classifier reports fast combat cues. CCT’s live combat engine reads sampled game frames, broadcast speech and available Twitch chat. Its screen reader can verify a round or match result as soon as the banner appears. A confirmed win triggers a celebration in both the preview and OBS, including when the buddy’s AI commentary is off. The engine also reviews highlights every two minutes. Buddy refers to those as earlier plays.
@@ -55,7 +70,7 @@ Deploy CCT’s private provider functions with `modal deploy scripts/cct_combat_
 - v10 consumes 1280 × 720 video at 10 fps and 16 kHz mono audio. Its full-frame and aim crops are 168 px. Its feed and banner crops are 518 × 238. The five-model ensemble needs five future frames (500 ms). Scores concern kills, knocks and deaths. A detected event briefly raises action to 3. After 1.6 seconds without another event it returns to 0. Holding an angle or firing without a detected event can remain quiet. The buddy makes no victory claim from intensity.
 - Each owner session has an independent ID, a rotating broadcast connection ID and a 32-second PostgreSQL lease. The first creator tab owns capture. Its heartbeat runs every seven seconds. OBS instances subscribe to the existing PostgreSQL notification channel. They do not own the reader or request a second live interpretation. Stop, disablement, token rotation and expired leases fence callbacks. A restarted worker can reacquire the feed on a subsequent heartbeat.
 - At most 12 pending frames wait for inference. A gap resets the temporal sequence. All frames, audio, model history and optional small commentary images stay in bounded memory. The worker rejects a combat result more than 1.9 seconds behind its local playback clock. Platform distribution delay happens **before** that clock. Independent media PTS travels in `observation.mediaTime`.
-- The mic runs in a Web Audio worklet. It sends a speech onset or a sudden level rise after hysteresis and cooldown. The meter stays local. This capture flow keeps recognized lines in memory. Up to 15 seconds of quoted words, relevant chat and CAM observations can reach the existing WKeyClub brain, along with up to three broadcast images. The separate legacy transcript endpoint retains its existing persistence behavior.
+- The mic runs in a Web Audio worklet. It sends a speech onset or a sudden level rise after hysteresis and cooldown. The meter stays local. With shared memory enabled, selected lines and displayed exchanges persist as text. Up to 15 seconds of current evidence, three broadcast images and three retrieved memories can reach the WKeyClub brain.
 - WKeyClub's optional commentary call writes a line from a selected moment. CCT's vision and broadcast transcription incur their own provider charges while combat mode watches a feed. A commentary moment has a session-scoped claim, a 20-second producer cooldown, a provider timeout, freshness checks and one-time display authorization. A generated line costs one owner credit even if it becomes stale before display. Silence, refusal and provider failure refund the credit. Commentary provider usage is recorded in the site's usage ledger.
 
 ## Verification

@@ -116,12 +116,22 @@ def analyze_strip(gemma, flash, frames, cache):
     end = frames[-1][0] + 0.01
     lines = observe.describe(gemma, frames, cache, workers=1, end=end)
     if not lines:
+        # A missing description can hide even a full-screen victory banner.
+        checked = runs.verify(flash, frames, (frames[0][0], end))
+        if confirmed_result(checked):
+            return {"kind": "screen", "start": frames[0][0], "end": end,
+                    "text": checked["shown"], "action": 0}, checked
         return None, None
     line = lines[-1]
     outcome = None
     if runs.RESULT_HINT.search(line["text"]):
         outcome = runs.verify(flash, frames, (line["start"], line["end"]))
     return line, outcome
+
+
+def confirmed_result(checked):
+    return (checked and checked["result"] in ("win", "loss") and checked["shown"]
+            and checked["scope"] in ("round", "match"))
 
 
 def run(samples, messages, directory, session, epoch, platform, channel, connection, local_env=None):
@@ -234,15 +244,17 @@ def run(samples, messages, directory, session, epoch, platform, channel, connect
             recognitions.append(line)
         t = strip[-1][0]
         outcome = None
-        if (checked and checked["result"] in ("win", "loss") and checked["shown"]
-                and checked["scope"] in ("round", "match")):
+        if confirmed_result(checked):
             result = (checked["result"], checked["scope"])
             if result != last_result or (t-last_result_visible > 9 and t-last_result_at >= 15):
                 outcome = {"result":result[0], "scope":result[1]}
                 stamp = min(t, max(strip[0][0], checked["t"]))
                 captured = round(origin + 1000*stamp)
             last_result_visible = t
-        if now_ms()-captured < 20000 and deliver(line, captured, "cct-screen", outcome):
+        # Match confirmation can outlast an ordinary screen read. Keep the original
+        # capture timestamp so the server still rejects old or disconnected sessions.
+        ttl = 90_000 if outcome and outcome["scope"] == "match" else 20_000
+        if now_ms()-captured < ttl and deliver(line, captured, "cct-screen", outcome):
             if outcome:
                 last_result, last_result_at = result, t
             status("CCT combat watching · " + (outcome["scope"]+" "+outcome["result"] if outcome else "screen read"))

@@ -7,6 +7,8 @@ import { topic } from './buddy-signals';
 import { games, LEASE_MS, REFLEX_TTL, type Lease } from '@/lib/buddy/capture';
 import { z } from 'zod';
 import { CamScreen, type Signal } from '@/lib/buddy/signals';
+import { memorableLine } from '@/lib/buddy/memories';
+import { saveMemory } from './buddy-memory';
 
 const base = { sessionId: z.uuid() };
 export const Control = z.discriminatedUnion('op', [
@@ -24,6 +26,8 @@ export const Control = z.discriminatedUnion('op', [
       .regex(/^$|^[a-z0-9_][a-z0-9_-]*$/),
   }),
   z.object({ ...base, op: z.literal('stop') }),
+  z.object({ ...base, op: z.literal('memory'), id: z.string().min(1).max(96), at: z.number().int(),
+    source: z.enum(['streamer','twitch','raid','streamer-laugh','chat-laugh']), text: z.string().min(1).max(240) }),
   z.object({
     ...base,
     op: z.literal('mic'),
@@ -39,7 +43,7 @@ export const Observation = z.object({
   capturedAt: z.number().int(),
   observation: CamScreen,
 });
-type Source = { id: string; token: string; session_id: string; game_epoch: string | null; brain: boolean };
+type Source = { id: string; token: string; session_id: string; game_epoch: string | null; brain: boolean; memory: boolean; selected_game: string | null };
 const expired = () => new HttpError(409, 'session_ended', 'Capture ended or another tab owns this buddy.');
 export async function notify(tx: Tx, token: string, signal: Signal) {
   await tx`select pg_notify(${topic(token)}, ${JSON.stringify(signal)})`;
@@ -47,7 +51,8 @@ export async function notify(tx: Tx, token: string, signal: Signal) {
 export async function lockedSession(tx: Tx, sessionId: string, owner?: string) {
   const [row] = await tx<
     Source[]
-  >`select b.id,b.token,c.session_id,c.game_epoch,coalesce((b.config->'buddy'->>'brain')::boolean,true) as brain from buddy_capture c join browser_sources b on b.id=c.source_id
+  >`select b.id,b.token,c.session_id,c.game_epoch,c.selected_game,coalesce((b.config->'buddy'->>'brain')::boolean,true) as brain,
+    coalesce((b.config->'buddy'->>'memory')::boolean,true) as memory from buddy_capture c join browser_sources b on b.id=c.source_id
     where c.session_id=${sessionId} and b.enabled and c.token_hash=encode(sha256(convert_to(b.token,'UTF8')),'hex')
     and c.expires_at>clock_timestamp() ${owner ? tx`and b.user_id=${owner}` : tx``} for update of b,c`;
   if (!row) throw expired();
@@ -104,7 +109,8 @@ export async function control(owner: string, cmd: z.infer<typeof Control>): Prom
         active: false,
       });
     } else if (cmd.op === 'beat') {
-      await tx`update buddy_capture set expires_at=clock_timestamp()+interval '32 seconds',game_epoch=${cmd.gameEpoch} where session_id=${sessionId}`;
+      await tx`update buddy_capture set expires_at=clock_timestamp()+interval '32 seconds',game_epoch=${cmd.gameEpoch},
+        selected_game=${cmd.gameEpoch ? cmd.game : null} where session_id=${sessionId}`;
       if (cmd.gameEpoch) {
         if (!cmd.channel) throw new HttpError(400, 'channel', 'Choose a broadcast channel.');
         operation = {
@@ -118,6 +124,17 @@ export async function control(owner: string, cmd: z.infer<typeof Control>): Prom
           combat: cmd.combat === true,
         };
       } else if (row.game_epoch) operation = { op: 'stop', sessionId, epoch: row.game_epoch };
+    } else if (cmd.op === 'memory') {
+      if (row.memory && now-cmd.at < 15_000 && cmd.at <= now+300) {
+        const laugh = cmd.source === 'streamer-laugh' || cmd.source === 'chat-laugh';
+        const kind = cmd.source === 'raid' ? 'community' : laugh ? 'joke' : memorableLine(cmd.text);
+        if (kind) {
+          const story = cmd.source === 'raid' ? 'The channel received a Twitch raid.'
+            : (cmd.source.startsWith('streamer') ? 'The streamer said ' : 'In Twitch chat, ') + JSON.stringify(cmd.text)
+              + (laugh ? '. Several chatters laughed just afterward.' : '');
+          await saveMemory(tx, row.id, cmd.source+':'+cmd.id, kind, story, cmd.at, !cmd.source.startsWith('streamer'));
+        }
+      }
     } else if (fresh(cmd.capturedAt, now)) {
       await notify(tx, row.token, {
         source: 'mic',
@@ -180,9 +197,18 @@ export async function publishObservation(msg: z.infer<typeof Observation>) {
     if (!active) throw expired();
     const receivedAt = Date.now();
     const ageMs = receivedAt - msg.capturedAt;
-    const ttl = msg.observation.analysis === 'cct-highlight' ? 300_000 :
-      msg.observation.analysis === 'cct-screen' ? 20_000 : REFLEX_TTL;
+    const { analysis, outcome } = msg.observation;
+    let ttl = REFLEX_TTL;
+    if (analysis === 'cct-highlight') ttl = 300_000;
+    if (analysis === 'cct-screen') ttl = outcome?.scope === 'match' ? 90_000 : 20_000;
     if (ageMs < -300 || ageMs >= ttl) return { published: false, ageMs };
+    if (row.memory && (analysis === 'cct-highlight' || (analysis === 'cct-screen' && outcome))) {
+      const game = msg.observation.game || row.selected_game;
+      const description = outcome
+        ? `The streamer's side ${outcome.result === 'win' ? 'won' : 'lost'} a ${outcome.scope}${game ? ' in '+game : ''}. ${msg.observation.text}`
+        : `Gameplay highlight${game ? ' in '+game : ''}. ${msg.observation.text}`;
+      await saveMemory(tx, row.id, 'cam:'+msg.id, outcome ? 'result' : 'highlight', description, msg.capturedAt, true);
+    }
     await notify(tx, row.token, { ...msg, source: 'cam', receivedAt });
     return { published: true, ageMs: receivedAt - msg.capturedAt };
   });
