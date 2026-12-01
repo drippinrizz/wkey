@@ -79,12 +79,12 @@ export function BuddyProduct() {
               >
                 Make your buddy
               </Link>
-              <a
+              <Link
                 href="#pricing"
                 className="text-[15px] font-semibold underline underline-offset-4 hover:no-underline"
               >
                 See pricing
-              </a>
+              </Link>
               <span className="w-full text-[14px] text-[#111110]/70">
                 Free to set up · reflexes cost nothing · one OBS browser source.
               </span>

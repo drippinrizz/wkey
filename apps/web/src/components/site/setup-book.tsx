@@ -189,9 +189,9 @@ export function SetupBook() {
         <canvas ref={screen} className={s.crtView} aria-hidden data-crt />
         {paint && (
           <>
-            <a className={s.skipJourney} href="#pricing">
+            <Link className={s.skipJourney} href="#pricing">
               Skip to pricing
-            </a>
+            </Link>
             {!view.inside && (
               <button
                 type="button"

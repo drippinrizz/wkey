@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import s from './club-room.module.css';
 
 const narrowRoom = '(max-aspect-ratio: 1/1)';
@@ -77,7 +78,7 @@ export function IdleRoom({ onReplay, live, paused, setPaused }: { onReplay: () =
           {paused ? <path d="M3 1.5 12 7l-9 5.5z" /> : <path d="M3 2h3v10H3zm5 0h3v10H8z" />}
         </svg>
       </button>}
-      <a href="#product">Meet your co-host <span aria-hidden="true">↓</span></a>
+      <Link href="#product">Meet your co-host <span aria-hidden="true">↓</span></Link>
     </div>
   </>;
 }

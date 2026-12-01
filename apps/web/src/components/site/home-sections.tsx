@@ -71,9 +71,9 @@ export function ClubReceipt() {
             <Link className={s.action} href="/credits">
               Get credits <span aria-hidden>↗</span>
             </Link>
-            <a className={s.textLink} href="#stream-estimate">
+            <Link className={s.textLink} href="#stream-estimate">
               Estimate my stream <span aria-hidden>↓</span>
-            </a>
+            </Link>
           </div>
         </div>
       </ReceiptPage>
