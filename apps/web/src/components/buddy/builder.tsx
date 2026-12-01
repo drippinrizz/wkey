@@ -19,6 +19,7 @@ import {
   modelFor,
   type OwnerBuddy,
 } from '@/lib/buddy/schema';
+import { CapturePanel } from './capture-panel';
 import { BuddyStage } from './stage';
 import { homeForGameplay } from '@/lib/buddy/placement';
 import { useBuddyMind } from './use-buddy-mind';
@@ -39,34 +40,6 @@ async function api<T>(url: string, init?: { method?: string; body?: unknown }): 
   } catch {
     return { ok: false, error: 'Network error', status: 0 };
   }
-}
-
-/* ------------------------------------------------------------------ speech recognition shim */
-
-interface SpeechResultEvent {
-  resultIndex: number;
-  results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-}
-interface Recognizer {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  onresult: ((e: SpeechResultEvent) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start(): void;
-  stop(): void;
-}
-
-function makeRecognizer(): Recognizer | null {
-  const w = window as unknown as { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer };
-  const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-  if (!Ctor) return null;
-  const r = new Ctor();
-  r.continuous = true;
-  r.interimResults = false;
-  r.lang = 'en-US';
-  return r;
 }
 
 /* ------------------------------------------------------------------ builder */
@@ -90,8 +63,6 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
   const [poke, setPoke] = useState('');
   const [sayText, setSayText] = useState('');
   const [sayState, setSayState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
-  const [micOn, setMicOn] = useState(false);
-  const [micSupported, setMicSupported] = useState(true);
   const lastSaved = useRef(JSON.stringify({ config: initial.config, enabled: initial.enabled }));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pokeSeq = useRef(0);
@@ -176,58 +147,6 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
       setTimeout(() => setSayState('idle'), 2000);
     } else setSayState('error');
   };
-
-  // mic: speech recognition → POST heard lines (batched per result)
-  const recognizer = useRef<Recognizer | null>(null);
-  useEffect(() => {
-    if (!micOn) {
-      recognizer.current?.stop();
-      recognizer.current = null;
-      return;
-    }
-    const r = makeRecognizer();
-    if (!r) {
-      setMicSupported(false);
-      setMicOn(false);
-      return;
-    }
-    recognizer.current = r;
-    r.onresult = (e) => {
-      const lines: string[] = [];
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i];
-        if (res.isFinal) {
-          const t = res[0].transcript.trim();
-          if (t.length > 2) lines.push(t.slice(0, 200));
-        }
-      }
-      if (lines.length) {
-        void api(`/api/buddy/live`, { method: 'POST', body: { heard: lines } });
-        mindRef.current.onHeard();
-      }
-    };
-    r.onend = () => {
-      // Chrome stops recognition after silence; keep listening while the toggle is on
-      if (recognizer.current === r) {
-        try {
-          r.start();
-        } catch {
-          /* tab lost mic */
-        }
-      }
-    };
-    r.onerror = () => {};
-    try {
-      r.start();
-    } catch {
-      setMicOn(false);
-    }
-    return () => {
-      if (recognizer.current === r) recognizer.current = null;
-      r.onend = null;
-      r.stop();
-    };
-  }, [micOn]);
 
   const rotate = async () => {
     const res = await api<{ url: string }>(`/api/buddy/rotate`, { method: 'POST' });
@@ -328,20 +247,15 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
           )}
         </Section>
 
+        <CapturePanel key={url} enabled={enabled} config={config} token={url.split('/').pop()!} onMic={(s) => mindRef.current.onSignal(s)} />
         <Section title="On stream now">
           <div className="flex gap-2">
             <Input value={sayText} maxLength={200} placeholder="Make it say something…" onChange={(e) => setSayText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void sayOnStream()} />
             <Button size="md" variant="secondary" disabled={sayState === 'busy' || !sayText.trim()} onClick={() => void sayOnStream()}>
-              {sayState === 'sent' ? 'Sent' : 'Say it'}
+              {sayState === 'sent' ? 'Sent' : 'Say on stream'}
             </Button>
           </div>
           {sayState === 'error' && <p className="text-[13px] text-danger">Couldn’t send that. Try again.</p>}
-          <Toggle
-            checked={micOn}
-            onChange={setMicOn}
-            label="Hear my mic"
-            hint={micSupported ? 'Keep this tab open while live; what you say reaches the buddy in a few seconds.' : 'Speech recognition needs Chrome or Edge.'}
-          />
           <Toggle checked={enabled} onChange={setEnabled} label="Buddy enabled" hint="Off, the OBS source renders nothing." />
         </Section>
 
@@ -373,7 +287,7 @@ export function BuddyBuilder({ initial, balance }: { initial: OwnerBuddy; balanc
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[14px] text-bone-2">
             <span className="font-semibold text-bone">Live preview</span>
-            <span className="ml-2 text-mute">Exactly what OBS shows — poke it.</span>
+            <span className="ml-2 text-mute">Demo pokes affect this preview only.</span>
           </p>
             <Link href="/buddy/motion" className="text-sm text-bone-2 underline underline-offset-4">Open motion studio</Link>
         </div>

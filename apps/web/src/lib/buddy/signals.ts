@@ -10,7 +10,7 @@ const hud = z.array(z.object({x:unit, y:unit, w:unit.positive(), h:unit.positive
   .refine(r => r.x+r.w <= 1.000001 && r.y+r.h <= 1.000001,'HUD box outside frame')).max(12).optional();
 export const CamScreen = z.object({
   kind: z.literal('screen'), start: z.number().nonnegative(), end: z.number().nonnegative(),
-  action: actionLevel, text: z.string().max(512), game: z.string().max(100).optional(),
+  mediaTime:z.number().nonnegative().optional(), action: actionLevel, text: z.string().max(512), game: z.string().max(100).optional(),
   hud,
 }).refine(row => row.end >= row.start, 'end precedes start');
 export const CamInput = z.union([
@@ -22,8 +22,12 @@ export const CamInput = z.union([
   })),
 ]);
 export type ChatNotice = 'raid' | 'sub' | 'resub' | 'subgift' | 'submysterygift' | 'bits';
-type Receipt = { id: string; receivedAt: number };
+type Receipt = { id: string; receivedAt: number; capturedAt?:number; sessionId?:string };
 export type Signal = Receipt & (
+  { source:'mic'; kind:'speech'|'spike' } |
+  { source:'owner'; say:string } |
+  { source:'session'; active:boolean } |
+  { source:'commentary'; say:string; mood:BuddyMood; windowStart:number } |
   { source: 'cam'; observation: z.infer<typeof CamInput>['observation'] } |
   { source: 'twitch'; line: ChatLine } |
   { source: 'twitch'; event: ChatNotice }

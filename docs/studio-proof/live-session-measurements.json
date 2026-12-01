@@ -1,0 +1,557 @@
+{
+  "measurement": "single-workstation producer and OBS, live Twitch chat, real CAM over local HLS replay, deterministic model fixture",
+  "summary": {
+    "mic": {
+      "n": 39,
+      "median": 170.0,
+      "p95": 255.9
+    },
+    "chat": {
+      "n": 35,
+      "median": 12.0,
+      "p95": 94.4
+    },
+    "camSourceTimeline": {
+      "n": 28,
+      "median": 1671.3,
+      "p95": 1709.0
+    },
+    "camIngest": {
+      "n": 28,
+      "median": 599.0,
+      "p95": 637.0
+    },
+    "platformLag": {
+      "n": 28,
+      "median": 1072.3,
+      "p95": 1072.7
+    },
+    "emittedCombat": 33,
+    "commentary": {
+      "n": 9,
+      "median": 84.0,
+      "p95": 120.0
+    },
+    "nLines": 9,
+    "origin": 1796107953484.711,
+    "length": 245.64100000000326,
+    "visibleShot": {
+      "n": 16,
+      "median": 4578,
+      "p95": 4661
+    },
+    "visibleDeath": {
+      "n": 16,
+      "median": 1578,
+      "p95": 1661
+    },
+    "loopCuts": 16,
+    "deathEvents": 17
+  },
+  "mic": [
+    {
+      "kind": "speech",
+      "motionMs": 92
+    },
+    {
+      "kind": "speech",
+      "motionMs": 149
+    },
+    {
+      "kind": "speech",
+      "motionMs": 379
+    },
+    {
+      "kind": "spike",
+      "motionMs": 72
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 77
+    },
+    {
+      "kind": "speech",
+      "motionMs": 91
+    },
+    {
+      "kind": "speech",
+      "motionMs": 59
+    },
+    {
+      "kind": "speech",
+      "motionMs": 83
+    },
+    {
+      "kind": "spike",
+      "motionMs": 44
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 153
+    },
+    {
+      "kind": "speech",
+      "motionMs": 149
+    },
+    {
+      "kind": "speech",
+      "motionMs": 160
+    },
+    {
+      "kind": "speech",
+      "motionMs": 176
+    },
+    {
+      "kind": "spike",
+      "motionMs": 152
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 211
+    },
+    {
+      "kind": "speech",
+      "motionMs": 170
+    },
+    {
+      "kind": "speech",
+      "motionMs": 238
+    },
+    {
+      "kind": "speech",
+      "motionMs": 174
+    },
+    {
+      "kind": "spike",
+      "motionMs": 158
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 183
+    },
+    {
+      "kind": "speech",
+      "motionMs": 180
+    },
+    {
+      "kind": "speech",
+      "motionMs": 169
+    },
+    {
+      "kind": "speech",
+      "motionMs": 165
+    },
+    {
+      "kind": "spike",
+      "motionMs": 188
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 201
+    },
+    {
+      "kind": "speech",
+      "motionMs": 203
+    },
+    {
+      "kind": "speech",
+      "motionMs": 166
+    },
+    {
+      "kind": "speech",
+      "motionMs": 208
+    },
+    {
+      "kind": "spike",
+      "motionMs": 140
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 264
+    },
+    {
+      "kind": "speech",
+      "motionMs": 159
+    },
+    {
+      "kind": "speech",
+      "motionMs": 190
+    },
+    {
+      "kind": "speech",
+      "motionMs": 194
+    },
+    {
+      "kind": "spike",
+      "motionMs": 255
+    },
+    {
+      "kind": "tap",
+      "motionMs": null
+    },
+    {
+      "kind": "speech",
+      "motionMs": 220
+    },
+    {
+      "kind": "speech",
+      "motionMs": 165
+    },
+    {
+      "kind": "speech",
+      "motionMs": 185
+    },
+    {
+      "kind": "speech",
+      "motionMs": 178
+    },
+    {
+      "kind": "spike",
+      "motionMs": 203
+    }
+  ],
+  "gameplay": [
+    {
+      "mediaPtsSec": 66.25208888888889,
+      "fromIngestMs": null,
+      "fromHlsProgramTimeMs": null
+    },
+    {
+      "mediaPtsSec": 80.27343333333333,
+      "fromIngestMs": 638,
+      "fromHlsProgramTimeMs": 1710
+    },
+    {
+      "mediaPtsSec": 85.76145555555556,
+      "fromIngestMs": null,
+      "fromHlsProgramTimeMs": null
+    },
+    {
+      "mediaPtsSec": 94.36145555555555,
+      "fromIngestMs": 617,
+      "fromHlsProgramTimeMs": 1689
+    },
+    {
+      "mediaPtsSec": 99.78281111111112,
+      "fromIngestMs": 593,
+      "fromHlsProgramTimeMs": 1665
+    },
+    {
+      "mediaPtsSec": 108.38281111111111,
+      "fromIngestMs": 610,
+      "fromHlsProgramTimeMs": 1682
+    },
+    {
+      "mediaPtsSec": 113.77083333333333,
+      "fromIngestMs": 635,
+      "fromHlsProgramTimeMs": 1707
+    },
+    {
+      "mediaPtsSec": 122.37083333333334,
+      "fromIngestMs": 602,
+      "fromHlsProgramTimeMs": 1674
+    },
+    {
+      "mediaPtsSec": 127.75885555555556,
+      "fromIngestMs": null,
+      "fromHlsProgramTimeMs": null
+    },
+    {
+      "mediaPtsSec": 136.25885555555556,
+      "fromIngestMs": 614,
+      "fromHlsProgramTimeMs": 1686
+    },
+    {
+      "mediaPtsSec": 141.7802111111111,
+      "fromIngestMs": null,
+      "fromHlsProgramTimeMs": null
+    },
+    {
+      "mediaPtsSec": 150.38021111111112,
+      "fromIngestMs": 592,
+      "fromHlsProgramTimeMs": 1664
+    },
+    {
+      "mediaPtsSec": 155.76823333333334,
+      "fromIngestMs": 622,
+      "fromHlsProgramTimeMs": 1694
+    },
+    {
+      "mediaPtsSec": 164.36823333333334,
+      "fromIngestMs": 604,
+      "fromHlsProgramTimeMs": 1676
+    },
+    {
+      "mediaPtsSec": 169.85625555555555,
+      "fromIngestMs": 598,
+      "fromHlsProgramTimeMs": 1670
+    },
+    {
+      "mediaPtsSec": 178.35625555555555,
+      "fromIngestMs": 580,
+      "fromHlsProgramTimeMs": 1652
+    },
+    {
+      "mediaPtsSec": 183.7776,
+      "fromIngestMs": 592,
+      "fromHlsProgramTimeMs": 1665
+    },
+    {
+      "mediaPtsSec": 192.4776,
+      "fromIngestMs": 591,
+      "fromHlsProgramTimeMs": 1664
+    },
+    {
+      "mediaPtsSec": 197.8656222222222,
+      "fromIngestMs": null,
+      "fromHlsProgramTimeMs": null
+    },
+    {
+      "mediaPtsSec": 206.4656222222222,
+      "fromIngestMs": 585,
+      "fromHlsProgramTimeMs": 1658
+    },
+    {
+      "mediaPtsSec": 211.85364444444446,
+      "fromIngestMs": 581,
+      "fromHlsProgramTimeMs": 1654
+    },
+    {
+      "mediaPtsSec": 220.45364444444445,
+      "fromIngestMs": 598,
+      "fromHlsProgramTimeMs": 1671
+    },
+    {
+      "mediaPtsSec": 225.875,
+      "fromIngestMs": 592,
+      "fromHlsProgramTimeMs": 1664
+    },
+    {
+      "mediaPtsSec": 234.475,
+      "fromIngestMs": 590,
+      "fromHlsProgramTimeMs": 1662
+    },
+    {
+      "mediaPtsSec": 239.8630222222222,
+      "fromIngestMs": 603,
+      "fromHlsProgramTimeMs": 1675
+    },
+    {
+      "mediaPtsSec": 248.56302222222223,
+      "fromIngestMs": 586,
+      "fromHlsProgramTimeMs": 1658
+    },
+    {
+      "mediaPtsSec": 253.8843777777778,
+      "fromIngestMs": 616,
+      "fromHlsProgramTimeMs": 1688
+    },
+    {
+      "mediaPtsSec": 262.5843777777778,
+      "fromIngestMs": 600,
+      "fromHlsProgramTimeMs": 1672
+    },
+    {
+      "mediaPtsSec": 267.9724,
+      "fromIngestMs": 611,
+      "fromHlsProgramTimeMs": 1683
+    },
+    {
+      "mediaPtsSec": 276.5724,
+      "fromIngestMs": 592,
+      "fromHlsProgramTimeMs": 1664
+    },
+    {
+      "mediaPtsSec": 281.96042222222223,
+      "fromIngestMs": 604,
+      "fromHlsProgramTimeMs": 1676
+    },
+    {
+      "mediaPtsSec": 290.6604222222222,
+      "fromIngestMs": 638,
+      "fromHlsProgramTimeMs": 1710
+    },
+    {
+      "mediaPtsSec": 295.98176666666666,
+      "fromIngestMs": 596,
+      "fromHlsProgramTimeMs": 1669
+    }
+  ],
+  "chatDrawMs": [
+    15,
+    10,
+    64,
+    17,
+    12,
+    7,
+    43,
+    9,
+    11,
+    19,
+    19,
+    9,
+    14,
+    114,
+    8,
+    10,
+    152,
+    15,
+    17,
+    15,
+    13,
+    0,
+    5,
+    10,
+    86,
+    1,
+    9,
+    3,
+    9,
+    6,
+    9,
+    15,
+    19,
+    13,
+    7
+  ],
+  "commentaryMs": [
+    105,
+    100,
+    130,
+    84,
+    63,
+    82,
+    81,
+    74,
+    85
+  ],
+  "slowWorker": [
+    {
+      "level": 0,
+      "event": null,
+      "age": 701,
+      "retainedLevel": 0,
+      "dropped": 0
+    },
+    {
+      "level": 3,
+      "event": "death",
+      "age": 2664,
+      "retainedLevel": 0,
+      "dropped": 10
+    }
+  ],
+  "commentaryFailures": [
+    {
+      "mode": "slow",
+      "before": 8,
+      "after": 7,
+      "result": {
+        "statuses": [
+          200,
+          200
+        ],
+        "shown": [
+          true,
+          false
+        ]
+      },
+      "reflexes": [
+        "twitch",
+        "mic",
+        "twitch",
+        "twitch"
+      ]
+    },
+    {
+      "mode": "timeout",
+      "before": 7,
+      "after": 7,
+      "result": {
+        "statuses": [
+          200,
+          502
+        ],
+        "shown": []
+      },
+      "reflexes": [
+        "twitch",
+        "mic",
+        "cam",
+        "twitch",
+        "twitch",
+        "twitch",
+        "cam",
+        "mic",
+        "twitch",
+        "twitch"
+      ]
+    },
+    {
+      "mode": "empty",
+      "before": 0,
+      "after": 0,
+      "result": {
+        "statuses": [
+          402,
+          200
+        ],
+        "shown": []
+      },
+      "reflexes": [
+        "twitch",
+        "mic",
+        "cam",
+        "twitch"
+      ]
+    }
+  ],
+  "publicStreams": {
+    "twitch": {
+      "channel": "summit1g",
+      "seconds": 28.10899999999674,
+      "status": [
+        "Connecting to broadcast HLS",
+        "Broadcast frames reaching CAM \u00b7 first observation received \u00b7 0 dropped \u00b7 691 ms from ingest"
+      ],
+      "actions": [
+        0
+      ]
+    },
+    "kick": {
+      "channel": "faka098",
+      "seconds": 28.10899999999674,
+      "status": [
+        "Connecting to broadcast HLS",
+        "Broadcast frames reaching CAM \u00b7 first observation received \u00b7 0 dropped \u00b7 592 ms from ingest"
+      ],
+      "actions": [
+        0
+      ]
+    }
+  }
+}

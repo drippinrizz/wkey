@@ -6,7 +6,7 @@ const repoRoot = path.resolve(__dirname, '../..');
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), display-capture=(), geolocation=()' },
 ];
 
 const nextConfig: NextConfig = {
@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     return [
       // everything except hosted OBS sources: no cross-origin framing
       { source: '/((?!s/).*)', headers: [...securityHeaders, ...hsts, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, csp("'self'")] },
+      { source: '/buddy', headers: [{ key:'Permissions-Policy', value:'camera=(), microphone=(self), display-capture=(), geolocation=()' }] },
       // hosted OBS browser sources: embeddable (OBS, Streamlabs, dashboards) and never cached stale
       { source: '/s/:token*', headers: [...securityHeaders, ...hsts, csp('*'), { key: 'Cache-Control', value: 'no-store' }] },
     ];

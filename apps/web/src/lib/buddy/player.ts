@@ -34,7 +34,7 @@ export interface PerformanceState {
   accent: string;
   accessory: string;
   puppeteerHand?: boolean;
-  cue?: { id: string; source: 'twitch' | 'cam'; receivedAt: number };
+  cue?: { id: string; source: 'twitch' | 'cam' | 'owner' | 'mic' | 'session' | 'commentary'; receivedAt: number; capturedAt?:number };
   /** Live position from the legs (locomotion.ts), mutated every frame by the stage. The gel follows its x. */
   roam?: { x: number };
 }

@@ -160,6 +160,9 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     return () => clearInterval(t);
   }, [bubble]);
 
+  const interruption = useRef(0);
+  const lastLaugh = useRef(0);
+  const gameAction = useRef({level:0,at:0});
   const wake = useCallback(() => {
     lastEventAt.current = Date.now();
     setAsleep(false);
@@ -173,8 +176,9 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       lastQuipAt.current = Date.now();
       freshSinceQuip.current = 0;
       try {
-        const quip = await requestQuip(trigger, lines.current.slice(-14), mention, said.current);
-        if (quip) speak(quip, mention ? mention.user : null);
+        const revision=interruption.current, started=Date.now();
+        const quip = await requestQuip(trigger, lines.current.filter(l=>started-l.at<=15000).slice(-14), mention, said.current);
+        if (quip && revision===interruption.current && Date.now()-started<6500 && o.current.brainEnabled) speak(quip, mention ? mention.user : null);
       } catch {
         /* brain down → the reflexes carry the stream */
       } finally {
@@ -197,15 +201,20 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       if (seenUsers.current.size > 4000) seenUsers.current.delete(seenUsers.current.values().next().value!);
       if (reflex?.mention) {
         if (Date.now() - lastMentionAt.current > MENTION_GAP_MS) {
+          interruption.current++;
           lastMentionAt.current = Date.now();
-          perform({ mood:'think', holdMs:2500, gaze:'chat', priority:3, leadMs:90 }, receipt);
+          perform({ mood:'think', holdMs:2500, gaze:'chat', priority:7, leadMs:60 }, receipt);
           go('chat');
           void askBrain('mention', reflex.mention);
         }
         return;
       }
+      if (reflex?.mood==='laugh') {
+        if (Date.now()-lastLaugh.current<3600) return;
+        lastLaugh.current=Date.now();
+      }
       perform({ mood:reflex?.mood ?? 'idle', holdMs:reflex?.holdMs ?? 1000,
-        gaze:'chat', priority:reflex ? 2 : 1, leadMs:120, burst:reflex?.burst }, receipt);
+        gaze:'chat', priority:reflex?.mood==='laugh' ? 5 : reflex ? 2 : 1, leadMs:120, burst:reflex?.burst }, receipt);
       if (reflex && Math.random() < gaitFor(o.current.personality).runToChat) go('chat');
     },
     [wake, perform, askBrain, go],
@@ -216,7 +225,26 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     if (recent.current.has(key)) return;
     recent.current.add(key);
     if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
-    const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt };
+    const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt,capturedAt:signal.capturedAt };
+    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; return; }
+    if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy'}); return; }
+    if (signal.source==='commentary') {
+      if (busy.current.priority<7 || Date.now()>=busy.current.until) speak(signal);
+      return;
+    }
+    if (signal.source==='mic') {
+      wake();
+      const spike=signal.kind==='spike';
+      if (busy.current.until>Date.now() && busy.current.priority>=(spike?8:6)) {
+        setGaze('viewer'); setCue(receipt); return;
+      }
+      perform({mood:spike?'surprised':'think',gaze:'viewer',priority:spike?8:6,holdMs:spike?650:550,leadMs:0},receipt);
+      if (gameAction.current.level>=2 && Date.now()-gameAction.current.at<2500) {
+        clearTimeout(poseTimer.current);
+        poseTimer.current=setTimeout(()=>perform({mood:'idle',gaze:'gameplay',priority:1,holdMs:800,leadMs:0}),spike?660:560);
+      }
+      return;
+    }
     if (signal.source === 'twitch' && 'line' in signal) { onChat(signal.line, receipt); return; }
     if (signal.source === 'cam' && signal.observation.hud) {
       const before = planner.current.corner;
@@ -227,12 +255,17 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       // the HUD needs this corner: hurry to the new home
       if (corner !== before) go('home', true);
     }
+    if (signal.source==='cam') {
+      const last=gameAction.current;
+      gameAction.current={level:signal.observation.action,at:Date.now()};
+      if (last.level===signal.observation.action && Date.now()-last.at<3000) return;
+    } else { interruption.current++; clearTimeout(bubbleTimer.current); setBubble(null); }
     const next = signal.source === 'cam' ? cameraCue(signal.observation.action) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
     // a big play pulls it toward the game; a raid or sub sends it running to chat
     if (signal.source === 'cam' && signal.observation.action >= 2) go('gameplay', signal.observation.action === 3);
     else if (signal.source === 'twitch' && 'event' in signal) go('chat', true);
-  }, [onChat, perform, wake, go]);
+  }, [onChat, perform, wake, go,speak]);
 
   /** the streamer said something (mic page) */
   const onHeard = useCallback(() => {
@@ -285,6 +318,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   }, [roams, go, opts.personality]);
 
   useEffect(() => () => {
+    interruption.current++;
     clearTimeout(poseTimer.current);
     clearTimeout(leadTimer.current);
     clearTimeout(bubbleTimer.current);

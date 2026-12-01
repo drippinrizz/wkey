@@ -5,7 +5,7 @@ import { HearInput, pushBuddyLive } from '@/server/buddy';
 
 /**
  * POST — owner pushes live context to the buddy: mic transcript lines ("heard") and/or a line to
- * say right now ("say"). The hosted OBS page picks both up on its next poll.
+ * say right now ("say"). Typed lines are also pushed to connected OBS pages.
  */
 export const POST = withApi(async (req) => {
   const user = await requireUser();

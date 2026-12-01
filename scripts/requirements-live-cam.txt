@@ -1,0 +1,6 @@
+# In a dedicated Python 3.11 environment, install CCT's torch/torchvision pair first.
+timm==1.0.22
+numpy
+Pillow
+av==17.1.0
+streamlink==8.6.3

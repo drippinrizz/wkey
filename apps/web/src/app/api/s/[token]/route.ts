@@ -28,6 +28,7 @@ export async function OPTIONS() {
 
 export async function GET(req: NextRequest, ctx: Ctx) {
   try {
+    const requestAt=Date.now();
     const { token } = await ctx.params;
     const ip = clientIp(req);
     // per-IP ceiling (also bounds token guessing) + per-token+IP (a scene polling every ~5 s)
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     if (!result) return error(404, 'not_found', 'Buddy not found');
     void touchLastSeen(result.sourceId, result.lastSeenAt);
 
-    const headers = { ...BASE_HEADERS, ETag: result.etag };
+    const headers = { ...BASE_HEADERS, ETag: result.etag, 'X-Buddy-Time': String(Date.now()), 'X-Buddy-Received':String(requestAt) };
     const inm = req.headers.get('if-none-match');
     if (inm && inm.split(',').map((s) => s.trim()).includes(result.etag)) {
       return new NextResponse(null, { status: 304, headers });

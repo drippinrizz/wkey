@@ -35,26 +35,28 @@ export function HostedBuddy({ token }: { token: string }) {
         said: said.slice(-6).map((s) => s.slice(0, 200)),
       }),
     });
-    if (res.ok) return (await res.json()) as BuddyQuip;
+    if (res.ok) {const quip=await res.json() as BuddyQuip;return activeSession.current ? null : quip;}
     // 402 no credits / 429 pace / 5xx: back off and let the reflexes carry it
     const retry = parseInt(res.headers.get('Retry-After') ?? '', 10);
     brainDownUntil.current = Date.now() + (Number.isFinite(retry) ? retry * 1000 : res.status === 402 ? 600_000 : 60_000);
     return null;
   });
 
+  const activeSession=useRef<string|null>(null);
   const mind = useBuddyMind({
     preferredCorner: homeForGameplay(cfg?.gameplaySide),
     buddyName: cfg?.buddyName ?? 'Buddy',
     brainEnabled: cfg?.brain ?? false,
     quipsPerHour: cfg?.quipsPerHour ?? 20,
     personality: cfg?.personality,
-    requestQuip: (t, l, m, s) => requestQuip.current(t, l, m, s),
+    requestQuip: (t, l, m, s) => activeSession.current ? Promise.resolve(null) : requestQuip.current(t, l, m, s),
   });
   const mindRef = useRef(mind);
   mindRef.current = mind;
 
   // poll config + owner pushes
   const seenSayAt = useRef<string | null>(null);
+  const clockOffset = useRef(0);
   const seenHeardAt = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -63,10 +65,13 @@ export function HostedBuddy({ token }: { token: string }) {
     const poll = async () => {
       let next = POLL_MS;
       try {
+        const before=Date.now();
         const res = await fetch(`/api/s/${encodeURIComponent(token)}`, {
           cache: 'no-store',
           headers: etag.current ? { 'If-None-Match': etag.current } : {},
         });
+        const clock=res.headers.get('X-Buddy-Time');
+        if (clock) clockOffset.current=(Number(res.headers.get('X-Buddy-Received')??clock)-before+Number(clock)-Date.now())/2;
         if (res.status === 200) {
           etag.current = res.headers.get('ETag');
           const body = (await res.json()) as PublicBuddyPayload;
@@ -80,12 +85,13 @@ export function HostedBuddy({ token }: { token: string }) {
               // owner typed a line → say it (once)
               if (body.data.say && body.data.sayAt && body.data.sayAt !== seenSayAt.current) {
                 seenSayAt.current = body.data.sayAt;
-                mindRef.current.speak({ say: body.data.say, mood: 'happy' });
+                const at=Date.parse(body.data.sayAt);
+                if (Date.now()+clockOffset.current-at<6500) mindRef.current.onSignal({source:'owner',id:body.data.sayAt,say:body.data.say,receivedAt:at});
               }
               // streamer spoke (mic page) → react
               if (body.data.heardAt && body.data.heardAt !== seenHeardAt.current) {
                 seenHeardAt.current = body.data.heardAt;
-                mindRef.current.onHeard();
+                if (Date.now()+clockOffset.current-Date.parse(body.data.heardAt)<6000) mindRef.current.onHeard();
               }
             }
           }
@@ -120,7 +126,15 @@ export function HostedBuddy({ token }: { token: string }) {
   useEffect(() => {
     if (channel === undefined) return;
     const stream = new EventSource(`/api/s/${encodeURIComponent(token)}/signals`);
-    stream.onmessage = (e) => mindRef.current.onSignal(JSON.parse(e.data) as Signal);
+    stream.addEventListener('capture-state', e=>{activeSession.current=JSON.parse((e as MessageEvent).data).sessionId;});
+    stream.onmessage = (e) => {
+      const signal=JSON.parse(e.data) as Signal;
+      const age=Date.now()+clockOffset.current-(signal.capturedAt??signal.receivedAt);
+      if (age>(signal.source==='owner'||signal.source==='commentary'?6500:1900)) return;
+      if(signal.source==='session')activeSession.current=signal.active?(signal.sessionId??null):null;
+      else if(signal.sessionId && signal.sessionId!==activeSession.current)return;
+      mindRef.current.onSignal(signal);
+    };
     return () => stream.close();
   }, [channel, token]);
 

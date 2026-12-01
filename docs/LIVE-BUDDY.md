@@ -1,0 +1,88 @@
+# Live buddy
+
+## Try it
+
+Open the signed-in **/buddy** page. Set the Twitch chat channel if you want chat. In **Live session**, choose **Hear my mic**, **Watch my broadcast**, or both. For video, select Twitch or Kick, enter the live channel name and choose the game. Click **Start live session**. Keep the tab open. Use the existing buddy URL as an OBS Browser Source.
+
+The platform supplies the broadcast that viewers receive, including stream audio, overlays and any avatar already in the scene. Kick video can be paired with Twitch chat. The browser mic has its own device label, level meter and mute. It may hear audio that OBS has muted. Browser transcription is optional and may use the browser vendor’s speech service. Demo pokes affect the builder preview. **Say on stream** reaches connected overlays.
+
+Once mic permission is granted, **Microphone input** lets you switch devices. A moving meter shows that the browser hears the selected device. **Speech received** or **Loud sound received** means the event returned over the live signal connection. The creator preview and OBS both animate that event. Browser transcription and AI can stay off for this check.
+
+**Opening broadcast playlist**, **Broadcast frames reaching CAM**, and **first observation received** indicate progressively later stages. The last one means the WKeyClub publisher accepted an observation. The OBS recording below verifies the separate rendering step. An offline channel retries independently. **Stop watching broadcast** releases the reader. You can reconnect video and mic separately.
+
+## Run the worker
+
+Use a CCT checkout containing `kill_labels/classifier/live.py`, `models/v10/{config.json,metrics.json,model_seed7.pt … model_seed11.pt}` under that classifier directory, and the pretrained DINOv2-small timm backbone. On this machine that code is in the `claude/cam-image-fix` worktree at commit `465e6e9a`. Mainline CCT’s live-session API and the separate `cct_simple/live_run.py` clipping engine are different entry points. No CCT files changed.
+
+From the WKeyClub **site** directory, PowerShell on the tested NVIDIA configuration:
+
+```powershell
+$cct = 'C:\Users\camco\Documents\chatclipthat2\.claude\worktrees\cam-combat'
+py -3.11 -m venv .data\cam-venv
+$python = '.\.data\cam-venv\Scripts\python.exe'
+& $python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu126
+& $python -m pip install -r scripts/requirements-live-cam.txt
+$env:WKEY_CAM_SECRET = python -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:WKEY_CAM_URL = 'http://127.0.0.1:8791'
+$siteOrigin = 'http://localhost:3000'
+& $python scripts/live_cam_worker.py --cct $cct --app $siteOrigin --device cuda --port 8791 --streamlink .\.data\cam-venv\Scripts\streamlink.exe
+```
+
+Provision the **same** secret securely in the web environment. The worker holds the CCT weights. On first start, timm needs the pretrained backbone available in the Hugging Face cache or network access to fetch it. An existing cache works with `HF_HUB_OFFLINE=1`. For CPU, use the PyTorch CPU wheel index and `--device cpu`. The CPU benchmark below missed realtime at this model size.
+
+In the web shell, set `NEXT_PUBLIC_SITE_URL` to the address the streamer and OBS will use before building. The copied OBS URL uses that origin. Set the worker URL and shared secret in the same web environment, then apply the migration and start the site.
+
+```powershell
+$env:NEXT_PUBLIC_SITE_URL = 'http://localhost:3000'
+npm run db:migrate
+npm run build
+npm run start
+```
+
+For hosted web instances, set `WKEY_CAM_URL` to the worker’s reachable HTTPS control address and `--app` to the canonical WKeyClub origin for authenticated callbacks. A long-running worker handles Streamlink, decoding and inference. The web deployment handles short control requests and SSE. Use a single worker endpoint for this release. It admits one active session by default. A multi-replica worker tier would need session affinity. Keep the worker and web hosts time-synchronized. AI commentary also uses the web app’s existing Anthropic key, owner credits and budget configuration.
+
+The WKeyClub Modal deployment uses `scripts/live_cam_modal.py`. Its CPU gateway authenticates control requests before starting a private L4 worker. One GPU container handles a live session, then scales down when the lease ends. For a redeploy, set `CCT_ROOT` to the v10 checkout, use the cached DINOv2 weights described above, and run `modal deploy scripts/live_cam_modal.py`. The Modal secret named `wkeyclub-live-cam` and the Vercel production environment must contain the same `WKEY_CAM_SECRET`. Set Vercel’s `WKEY_CAM_URL` to the HTTPS gateway URL printed by Modal.
+
+## What runs
+
+- CCT’s `fin5/ingest.py` uses Streamlink to consume Twitch HLS. Its CAM worktree’s `kill_labels/classifier/live.py` resolves platform video and sends decoded RGB and audio to `Embedder`, `Audio` and `Scorer`. The WKeyClub worker connects Streamlink’s Twitch or Kick low-latency reader to those actual CAM components through PyAV. Platform acquisition runs on the worker. The signed-in page sends channel selection and microphone transitions.
+- v10 consumes 1280 × 720 video at 10 fps and 16 kHz mono audio. Its full-frame and aim crops are 168 px. Its feed and banner crops are 518 × 238. The five-model ensemble needs five future frames (500 ms). Scores concern kills, knocks and deaths. A detected event briefly raises action to 3. After 1.6 seconds without another event it returns to 0. Holding an angle or firing without a detected event can remain quiet. The buddy makes no victory claim from intensity.
+- Each owner session has an independent ID, a rotating broadcast connection ID and a 32-second PostgreSQL lease. The first creator tab owns capture. Its heartbeat runs every seven seconds. OBS instances subscribe to the existing PostgreSQL notification channel. They do not own the reader or request a second live interpretation. Stop, disablement, token rotation and expired leases fence callbacks. A restarted worker can reacquire the feed on a subsequent heartbeat.
+- At most 12 pending frames wait for inference. A gap resets the temporal sequence. All frames, audio, model history and optional small commentary images stay in bounded memory. The worker rejects a combat result more than 1.9 seconds behind its local playback clock. Platform distribution delay happens **before** that clock. Independent media PTS travels in `observation.mediaTime`.
+- The mic runs in a Web Audio worklet. It sends a speech onset or a sudden level rise after hysteresis and cooldown. The meter stays local. This capture flow keeps recognized lines in memory. Up to 15 seconds of quoted words, relevant chat and CAM observations can reach the existing WKeyClub brain, along with up to three broadcast images. The separate legacy transcript endpoint retains its existing persistence behavior.
+- One WKeyClub vision-language call interprets a selected moment and writes the line. There is no separate CCT VLM bill. A moment has a session-scoped claim, a 20-second producer cooldown, a provider timeout, freshness checks and one-time display authorization. Slow or superseded answers can be silent. A generated line costs one owner credit even if it becomes stale before display. Silence, refusal and provider failure refund the credit. Provider usage is recorded in the existing usage ledger and is subject to the existing site budget and owner limits.
+
+## Verification
+
+The [OBS excerpt](studio-proof/live-hls-obs.mp4) shows the hosted buddy during a local HLS replay of recorded Valorant, with real CCT weights, controlled mic input, live Twitch chat and a fixture commentary provider. The longer measurement ran for 245.6 seconds on the same workstation. Separate production-build Next.js processes handled the producer and the OBS subscriber, sharing PostgreSQL. The session delivered mic, chat and CAM motion after the 225-second SSE timeout. A second overlay opened and refreshed during the session. This run did not exercise Vercel or Supabase over the public internet.
+
+Hardware and transport were an AMD Ryzen 5 7600, RTX 3060, Chrome 158, portable OBS 32.2.2 with CEF 127, 640 × 720 source at 60 fps, Streamlink HLS, PostgreSQL LISTEN/NOTIFY and SSE. The fixture used 1-second HLS segments and a two-segment live edge. OBS drew the authored slime. Its frame receipt requires at least one CSS pixel of rig movement. All endpoint clocks in these measurements shared one workstation. [Redacted timing samples](studio-proof/live-session-measurements.json)
+
+| Measurement | Sample | Median | p95 |
+| --- | ---: | ---: | ---: |
+| Scheduled audio onset to first OBS motion | 39 / 39 | 170 ms | 256 ms |
+| Twitch API receipt to first matched OBS motion | 35 draws | 12 ms | 94 ms |
+| CAM-scored broadcast frame on the worker playback clock to first matched OBS motion | 28 / 33 event cues | 599 ms | 637 ms |
+| Same frame on the fixture broadcaster’s HLS program clock to first matched OBS motion | 28 | 1,671 ms | 1,709 ms |
+| First visible shot in the replay to the matched death reaction | 16 / 17 repeated plays | 4,578 ms | 4,661 ms |
+| Visible death in the replay to that reaction | 16 / 17 repeated plays | 1,578 ms | 1,661 ms |
+| Moment selection to first visible commentary character, local model fixture | 9 / 9 | 84 ms | 120 ms |
+
+The audio fixture contained 31 ordinary 2.4-second phrases represented by a sustained signal, eight loud onsets, seven short taps and silence. All 39 onsets produced a draw during the signal. No tap or silence produced a mic event. A separate run fed a locally synthesized spoken sentence through Chrome’s native mic capture API with browser transcription unavailable. No physical microphone timing or real-room false-trigger rate was established.
+
+The creator-side witness received 71 Twitch messages during the long run. The overlay has its own Twitch connection. Noise filtering, priority holds and crowd coalescing mean a message need not produce a pose. The 35-draw statistic covers matched overlay receipts. Five of 33 emitted CAM combat cues had no separately matched draw.
+
+The shot and death reference positions were visually annotated at about 5.8 and 8.8 seconds in one repeated 14-second clip, with about 0.2 seconds of reference resolution. There were 17 detections around the visible death. There were also 16 death detections near the replay cut, which are excluded from the visually annotated figures. This is one scene repeated, not 17 independent matches. About 1.07 seconds of the replay delay was already in the HLS feed. The model’s 500 ms look-ahead and its focus on events near the end of combat account for further delay. **The one-second gameplay-onset target was missed.**
+
+Separately, real public Twitch (`summit1g`) and Kick (`faka098`) each ran through the signed-in platform selector and real classifier for 28 seconds. Both published an action-0 observation. Neither interval produced a matched combat draw. Their original game-PC clocks were unavailable, so the replay’s broadcast delay must not be attributed to either service.
+
+The four-thread CPU microbenchmark processed 100 frames with the real v10 weights and crops, the supported no-audio path, and no network or OBS load. Median compute was 482 ms per frame, p95 742 ms, and throughput 1.92 fps against the required 10 fps. It detected a death in the recorded clip. The long HLS run used CUDA and broadcast audio. Fleet capacity has not been measured.
+
+The slow-worker check held a genuine CAM death result for an extra 2.1 seconds. At 2,664 ms old it was dropped and the last published level stayed quiet. The local provider failure checks sent concurrent retries. A three-second successful call spent one credit and displayed once. A timeout refunded the credit. A zero balance returned HTTP 402. Mic and Twitch motion continued in all three cases. CAM motion was also recorded during the timeout and empty-balance checks. No paid model request was made, so actual provider cost and latency remain unmeasured.
+
+The checks also covered denied microphone permission and reconnection, unsupported transcription, chat-only and channel-free operation, video disconnect with mic still running, expired and rotated session credentials, and an OBS connection renewal. Focused regression commands:
+
+```powershell
+npm test
+python -m unittest discover -s scripts -p test_live_cam_worker.py
+```

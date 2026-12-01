@@ -7,7 +7,7 @@ import { connectTwitchChat } from '@/lib/buddy/twitch';
 import type { Signal } from '@/lib/buddy/signals';
 
 export const camKey = (token: string) => hmac(token, 'buddy-cam-v1');
-const topic = (token: string) => 'buddy_' + sha256(token).slice(0,48);
+export const topic = (token: string) => 'buddy_' + sha256(token).slice(0,48);
 export async function publishCam(token: string, signal: Signal) {
   await sql.notify(topic(token), JSON.stringify(signal));
 }
@@ -39,7 +39,20 @@ export function signalStream(token: string, channel: string, abort: AbortSignal)
       let chat: ReturnType<typeof connectTwitchChat> | undefined;
       const send = (raw: string) => { if (!done) ctrl.enqueue(encoder.encode(raw)); };
       const event = (data: string) => send('data: '+data+'\n\n');
-      const keepalive = setInterval(() => send(': ping\n\n'), 12000);
+      let checking=false, generation=0;
+      const state = async () => {
+        if(checking||done)return;
+        checking=true;
+        const version=generation;
+        try {
+          const [row]=await sql`select c.session_id from browser_sources b left join buddy_capture c on c.source_id=b.id
+            and c.token_hash=${sha256(token)} and c.expires_at>clock_timestamp() where b.token=${token} and b.enabled`;
+          if(!row){finish();return;}
+          if(version===generation)send('event: capture-state\ndata: '+JSON.stringify({sessionId:row.session_id})+'\n\n');
+        } catch { /* a transient database reconnect is retried on the heartbeat */ }
+        finally{checking=false;}
+      };
+      const keepalive = setInterval(() => {send(': ping\n\n');void state();}, 12000);
       const deadline = setTimeout(() => finish(), 225000);
       const abortStream = () => finish();
       finish = (cancelled = false) => {
@@ -61,9 +74,12 @@ export function signalStream(token: string, channel: string, abort: AbortSignal)
           (type, id) => twitch({ source:'twitch', id:id ?? crypto.randomUUID(), receivedAt:Date.now(), event:type }));
       }
       const connectCam = () => {
-        void listen(token,event).then(off => {
+        void listen(token, data=>{
+          if ((JSON.parse(data) as Signal).source==='session') generation++;
+          event(data);
+        }).then(off => {
           if (done) void off().catch(()=>{});
-          else { unsubscribe=off; send('event: cam-ready\ndata: {}\n\n'); }
+          else { unsubscribe=off; void state(); send('event: cam-ready\ndata: {}\n\n'); }
         }).catch(() => {
           if (done) return;
           send('event: cam-unavailable\ndata: {}\n\n');

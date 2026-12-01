@@ -13,8 +13,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-def publish(observation, event_id, connection):
+def publish(observation, event_id, connection, *, capture=None, timeout=3):
     payload = {"id": event_id}
+    if capture:
+        payload.update({field: capture[field] for field in ("sessionId", "gameEpoch", "capturedAt")})
     if isinstance(observation, Integral) and not isinstance(observation, bool):
         payload["action"] = int(observation)
     elif isinstance(observation, dict) and "kind" not in observation:
@@ -26,7 +28,7 @@ def publish(observation, event_id, connection):
         "Authorization": "Bearer " + connection["key"],
         "Content-Type": "application/json",
     })
-    with urlopen(request, timeout=3) as response:
+    with urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
 
