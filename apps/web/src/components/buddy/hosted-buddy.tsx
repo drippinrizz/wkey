@@ -45,11 +45,15 @@ export function HostedBuddy({ token }: { token: string }) {
   const activeSession=useRef<string|null>(null);
   const mind = useBuddyMind({
     preferredCorner: homeForGameplay(cfg?.gameplaySide),
+    pinnedCorner: cfg?.pinnedCorner,
+    keepFacingGame: cfg?.keepFacingGame,
     buddyName: cfg?.buddyName ?? 'Buddy',
     brainEnabled: cfg?.brain ?? false,
     quipsPerHour: cfg?.quipsPerHour ?? 20,
     personality: cfg?.personality,
-    requestQuip: (t, l, m, s) => activeSession.current ? Promise.resolve(null) : requestQuip.current(t, l, m, s),
+    get requestQuip() {
+      return activeSession.current || Date.now() < brainDownUntil.current ? undefined : requestQuip.current;
+    },
   });
   const mindRef = useRef(mind);
   mindRef.current = mind;
@@ -126,7 +130,13 @@ export function HostedBuddy({ token }: { token: string }) {
   useEffect(() => {
     if (channel === undefined) return;
     const stream = new EventSource(`/api/s/${encodeURIComponent(token)}/signals`);
-    stream.addEventListener('capture-state', e=>{activeSession.current=JSON.parse((e as MessageEvent).data).sessionId;});
+    stream.addEventListener('capture-state', e => {
+      const {sessionId} = JSON.parse((e as MessageEvent).data);
+      if (activeSession.current !== sessionId) {
+        activeSession.current = sessionId;
+        mindRef.current.onSignal({source:'session', id:crypto.randomUUID(), receivedAt:Date.now(), active:!!sessionId});
+      }
+    });
     stream.onmessage = (e) => {
       const signal=JSON.parse(e.data) as Signal;
       const age=Date.now()+clockOffset.current-(camAnalysis(signal) ? signal.receivedAt : signal.capturedAt??signal.receivedAt);

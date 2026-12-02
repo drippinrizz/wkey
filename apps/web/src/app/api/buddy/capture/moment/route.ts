@@ -9,6 +9,7 @@ import { rateLimit } from '@/server/rate-limit';
 import { EVIDENCE_MS, LINE_TTL, Moment } from '@/lib/buddy/capture';
 import type { BuddyMood } from '@/lib/buddy/schema';
 import { saveMemory } from '@/server/buddy-memory';
+import { REPLY_GAP_MS } from '@/lib/buddy/plans';
 
 const body = z.discriminatedUnion('op', [
   z.object({ op: z.literal('interpret'), sessionId: z.uuid(), moment: Moment }),
@@ -53,15 +54,19 @@ export const POST = withApi(async (req) => {
     return json({ ticket: null });
   const target = await sql.begin(async (tx) => {
     const row = await lockedSession(tx, cmd.sessionId, user.id);
+    if (!row.brain || (m.trigger==='gameplay' && !row.access.canWatch)) return null;
     const claim =
       await tx`update buddy_capture set last_moment_ms=${m.end}, interpretation_id=${m.id},interpreting_until=now()+interval '15 seconds'
-      where session_id=${cmd.sessionId} and last_moment_ms<${m.end - 15000}
+      where session_id=${cmd.sessionId} and last_moment_ms<${m.end - (row.access.plan ? REPLY_GAP_MS[row.access.plan] : 15000)}
       and (interpreting_until is null or interpreting_until<now()) returning source_id`;
-    return claim.length ? row : null;
+    if (!claim.length) return null;
+    await notify(tx, row.token, {source:'thought', id:m.id + ':start', requestId:m.id, active:true,
+      sessionId:cmd.sessionId, receivedAt:Date.now()});
+    return row;
   });
   if (!target) return json({ ticket: null });
   try {
-    const media = target.game_epoch
+    const media = target.game_epoch && target.access.canWatch
       ? await workerRequest({
           op: 'context',
           sessionId: cmd.sessionId,
@@ -95,6 +100,10 @@ export const POST = withApi(async (req) => {
     if (err instanceof HttpError && err.code === 'silence') return json({ ticket: null });
     throw err;
   } finally {
-    await sql`update buddy_capture set interpreting_until=null where session_id=${cmd.sessionId} and interpretation_id=${m.id}`;
+    await sql.begin(async tx => {
+      await tx`update buddy_capture set interpreting_until=null where session_id=${cmd.sessionId} and interpretation_id=${m.id}`;
+      await notify(tx, target.token, {source:'thought', id:m.id + ':end', requestId:m.id, active:false,
+        sessionId:cmd.sessionId, receivedAt:Date.now()});
+    });
   }
 });

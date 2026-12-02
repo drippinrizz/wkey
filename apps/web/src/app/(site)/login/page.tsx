@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Sign in', robots: { index: false } }
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
-  const next = safeNextPath(sp.next);
+  const next = safeNextPath(sp.next, '/buddy');
   if (await getUser()) redirect(next);
   const mode = serverEnv().authMode;
   const { google } = mode === 'supabase' ? await enabledProviders() : { google: false };
@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="lg:col-span-5 lg:pt-4">
         <h1 className="display text-[32px] sm:text-[40px]">Sign in or create an account</h1>
         <p className="mt-4 max-w-md text-[16px] text-bone-2">
-          Your account is your buddy: its look, its personality, its private OBS link and its AI credits. An account is free — you only pay for the credits its AI quips run on.
+          Create a free account for your buddy room and private OBS link. Choose a monthly plan or use prepaid credits for AI replies.
         </p>
         <p className="mt-4 max-w-md text-[14px] text-mute">You can play with the demo buddy on the homepage without an account. You need one to put a buddy on your stream.</p>
       </div>

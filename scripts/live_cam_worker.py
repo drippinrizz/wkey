@@ -19,6 +19,7 @@ import sys
 import threading
 import time
 from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 from cam_buddy import publish
 import uuid
 
@@ -99,6 +100,10 @@ class Stream:
         self.reader = None
         self.shutdown = threading.Event()
         self.last_decode = None
+        self.meter_grant = auth.get("meterGrant")
+        self.meter_reader = str(uuid.uuid4())
+        self.watched_ms = 0
+        self.meter_at = None
         self.last_picture = 0
         self.with_images = auth.get("frames", False)
         self.combat = None
@@ -110,7 +115,36 @@ class Stream:
             self.combat = CombatProcess(self.id, self.epoch, self.platform, self.channel, connection, worker.local_env)
         self.thread = threading.Thread(target=self.watch, daemon=True)
 
+    def meter_receipt(self):
+        if self.meter_grant and self.meter_at is not None:
+            return dict(grant=self.meter_grant, reader=self.meter_reader, elapsedMs=self.watched_ms, sampledAt=self.meter_at)
+
+    def flush_meter(self):
+        sample = self.meter_receipt()
+        if not sample or not self.watched_ms:
+            return
+        def send():
+            payload = dict(sample, sessionId=self.id, gameEpoch=self.epoch)
+            key = mac(self.worker.secret, "publish:" + self.id + ":" + self.epoch)
+            req = Request(self.worker.app + "/api/buddy/capture/usage", data=json.dumps(payload).encode(),
+                          headers={"Authorization":"Bearer " + key, "Content-Type":"application/json"})
+            for delay in (0, 1, 3):
+                time.sleep(delay)
+                try:
+                    with urlopen(req, timeout=3):
+                        return
+                except OSError:
+                    continue
+        threading.Thread(target=send, daemon=True).start()
+
+    def meter_frame(self, at):
+        if self.meter_at is not None and 0 < at-self.meter_at <= 1000:
+            self.watched_ms += at-self.meter_at
+        self.meter_at = at
+
     def stop(self):
+        if not self.closed:
+            self.flush_meter()
         self.closed = True
         self.shutdown.set()
         if self.combat:
@@ -209,6 +243,9 @@ class Stream:
                             samples.frame(max(0, round((pts - first_audio) * 10)), timeout=0)
                         continue
                     if first_pts is None or pts < first_pts or pts - first_pts - slot / 10 > 2.0:
+                        with self.worker.lock:
+                            # Do not bill a stalled or reconnected HLS timeline.
+                            self.last_decode = None
                         first_pts = pts
                         slot = -1
                         seq_base = self.highest + 2
@@ -241,6 +278,9 @@ class Stream:
                     with self.worker.lock:
                         if self.closed:
                             return
+                        if self.last_decode is None:
+                            self.meter_at = None
+                        self.meter_frame(at)
                         self.last_decode = wall
                         self.status = "Broadcast frames reaching CAM"
                         if self.with_images and wall - self.last_picture >= 1500:
@@ -409,6 +449,7 @@ class Worker:
                 self.stopped[(uid, epoch)] = cmd["exp"]
                 if s and s.epoch == epoch:
                     s.stop()
+                    return {"status": "Broadcast disconnected", "meter": s.meter_receipt()}
                 return {"status": "Broadcast disconnected"}
             if cmd["op"] == "context":
                 images = []
@@ -440,7 +481,13 @@ class Worker:
                     return {"status": "CAM worker at capacity · retrying"}
                 s = self.streams[uid] = Stream(self, cmd)
                 s.thread.start()
-            s.exp = max(s.exp, cmd["exp"])
+            s.exp = min(max(s.exp, cmd["exp"]), cmd.get("validUntil", float("inf")))
+            if s.meter_grant != cmd.get("meterGrant"):
+                s.flush_meter()
+                s.meter_grant = cmd.get("meterGrant")
+                s.meter_reader = str(uuid.uuid4())
+                s.watched_ms = 0
+                s.meter_at = None
             s.with_images = cmd.get("frames", False)
             if not s.with_images:
                 s.pictures.clear()
@@ -451,7 +498,7 @@ class Worker:
                 state += f" · {s.dropped} dropped · {s.age} ms from ingest"
             if s.combat and not s.closed:
                 state += " · " + s.combat.read_status()
-            return {"status": state}
+            return {"status": state, "meterVersion": 1, "meter": s.meter_receipt()}
 
     def close(self):
         self.closed.set()

@@ -10,13 +10,21 @@ import type { Signal } from '@/lib/buddy/signals';
 export function CapturePanel({
   token,
   enabled,
+  canWatch,
+  subscribed,
+  onVisualUsage,
   config,
+  onSessionChange,
   onLiveSignal,
 }: {
   token: string;
   enabled: boolean;
+  canWatch: boolean;
+  subscribed: boolean;
+  onVisualUsage: (remainingMs: number) => void;
   config: BuddyConfig;
-  onLiveSignal: (s: Extract<Signal, { source: 'mic' | 'cam' | 'commentary' }>) => void;
+  onSessionChange: (active: boolean) => void;
+  onLiveSignal: (s: Signal) => void;
 }) {
   const [mic, setMic] = useState(true),
     [game, setGame] = useState(false),
@@ -33,6 +41,10 @@ export function CapturePanel({
   const current = useRef<BrowserCapture | null>(null),
     cfg = useRef(config);
   cfg.current = config;
+  useEffect(() => {
+    onSessionChange(live);
+    return () => onSessionChange(false);
+  }, [live, onSessionChange]);
   const stop = () => {
     current.current?.stop();
     current.current = null;
@@ -59,14 +71,17 @@ export function CapturePanel({
       platform,
       channel,
       () => cfg.current,
-      setStatus,
+      (next) => {
+        setStatus(next);
+        if (next.remainingVisualMs !== undefined) onVisualUsage(next.remainingVisualMs);
+      },
       (reason) => {
         stop();
         setError(reason);
       },
       onLiveSignal,
     ));
-    if (game) c.connectGame(title, platform, channel);
+    if (canWatch && game) c.connectGame(title, platform, channel);
     if (mic) void c.connectMic(words, device);
     void c.start().catch((e) => {
       if (current.current === c) {
@@ -85,7 +100,7 @@ export function CapturePanel({
       <p className="text-sm text-mute">
         {config.channel
           ? 'Chat uses #' + config.channel + '.'
-          : 'Add a Twitch channel above to include chat.'}{' '}
+          : 'Set your Twitch channel here to include chat.'}{' '}
         Keep this capture tab open while live.
       </p>
       {!live && (
@@ -96,15 +111,15 @@ export function CapturePanel({
             label="Hear my mic"
             hint="Uses the browser microphone, with its own mute control."
           />
-          <Toggle
+          {canWatch && <Toggle
             checked={game}
             onChange={setGame}
             label="Watch my broadcast"
             hint="Buddy watches your Twitch or Kick stream with CCT combat mode. Broadcast delay applies."
-          />
+          />}
         </>
       )}
-      {((!live && game) || (live && !status.hasGame)) && (
+      {canWatch && ((!live && game) || (live && !status.hasGame)) && (
         <>
           <label>
             Broadcast platform{' '}
@@ -160,7 +175,7 @@ export function CapturePanel({
       <p className="text-xs text-mute">
         Connecting a broadcast lets CCT send sampled game frames to Google and broadcast audio to AssemblyAI.
         Your microphone audio stays on this device. With memory on, Buddy saves selected transcript lines, exchanges and game moments across streams. With AI quips on,
-        Buddy can send three frames and 15 seconds of context to its AI provider. Each generated line costs one credit.
+        Buddy can send up to three frames and 15 seconds of context to its AI provider. {subscribed ? 'AI replies are included in your plan.' : 'Each generated line uses one prepaid credit.'}
       </p>
       {live && (
         <div className="grid gap-2 text-sm">
@@ -192,7 +207,7 @@ export function CapturePanel({
           <span>Broadcast · {status.game}</span>
           <span role="status">{status.cam}</span>
           {status.screen && <span>{status.screen}</span>}
-          <Button
+          {canWatch && status.remainingVisualMs !== 0 && <Button
             variant="secondary"
             onClick={() =>
               status.hasGame
@@ -201,11 +216,11 @@ export function CapturePanel({
             }
           >
             {status.hasGame ? 'Stop watching broadcast' : 'Connect broadcast'}
-          </Button>
+          </Button>}
           {status.commentary && <span>Commentary · {status.commentary}</span>}
         </div>
       )}
-      <Button disabled={!enabled || (!live && game && !validChannel)} onClick={live ? stop : start}>
+      <Button disabled={!enabled || (!live && canWatch && game && !validChannel)} onClick={live ? stop : start}>
         {live ? 'Stop session' : 'Start live session'}
       </Button>
       {error && (

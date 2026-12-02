@@ -39,6 +39,29 @@ class BroadcastLifecycle(unittest.TestCase):
         self.assertEqual([x["jpeg"] for x in self.worker.accept(read)["images"]],["early","latest"])
         self.assertEqual(self.worker.accept({**read,"epoch":str(uuid4())})["images"],[])
 
+    def test_billing_counts_only_contiguous_frames_and_settles_a_grant_once(self):
+        cmd = {**self.cmd, "meterGrant": str(uuid4())}
+        self.assertIsNone(self.worker.accept(cmd)["meter"])
+        stream = self.worker.streams[cmd["sessionId"]]
+        start = clock() - 11000
+        with patch.object(stream, "flush_meter") as flush:
+            for offset in (0, 100, 200, 10100, 10200):
+                stream.meter_frame(start + offset)
+            receipt = self.worker.accept(cmd)["meter"]
+            self.assertEqual(receipt["elapsedMs"], 300)
+            self.assertEqual(receipt["grant"], cmd["meterGrant"])
+            self.assertEqual(self.worker.accept(cmd)["meter"], receipt)
+            renewed = {**cmd, "meterGrant": str(uuid4())}
+            self.assertIsNone(self.worker.accept(renewed)["meter"])
+            self.assertNotEqual(stream.meter_reader, receipt["reader"])
+            flush.assert_called_once()
+            stream.meter_frame(clock()-100)
+            stream.meter_frame(clock())
+            final = self.worker.accept({**renewed, "op":"stop"})["meter"]
+            self.assertEqual(final["grant"], renewed["meterGrant"])
+            self.assertGreaterEqual(final["elapsedMs"], 100)
+            self.assertLess(final["elapsedMs"], 300)
+
     def test_expired_combat_never_calls_observation_endpoint(self):
         stream = Stream(self.worker,self.cmd)
         with patch("live_cam_worker.publish") as publisher:

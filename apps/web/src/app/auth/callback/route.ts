@@ -6,7 +6,7 @@ import { safeNextPath } from '@/lib/site';
 /** Supabase OAuth / magic-link callback: exchange the code for a session cookie. */
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code');
-  const next = safeNextPath(req.nextUrl.searchParams.get('next'));
+  const next = safeNextPath(req.nextUrl.searchParams.get('next'), '/buddy');
   const base = serverEnv().siteUrl;
   if (code && serverEnv().authMode === 'supabase') {
     const supabase = await supabaseServer();

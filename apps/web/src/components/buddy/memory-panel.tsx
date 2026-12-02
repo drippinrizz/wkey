@@ -8,12 +8,10 @@ import type { BuddyMemory } from '@/lib/buddy/memories';
 export function MemoryPanel({ enabled, setEnabled }: { enabled: boolean; setEnabled: (on:boolean)=>void }) {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<BuddyMemory[]>([]);
-  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [refresh, setRefresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (!open) return;
     const controller = new AbortController();
     request.current = controller;
     const timer = setTimeout(async () => {
@@ -31,7 +29,7 @@ export function MemoryPanel({ enabled, setEnabled }: { enabled: boolean; setEnab
       }
     }, query ? 220 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [open, query, refresh]);
+  }, [query, refresh]);
   async function forget(id: string) {
     request.current?.abort();
     try {
@@ -41,12 +39,10 @@ export function MemoryPanel({ enabled, setEnabled }: { enabled: boolean; setEnab
       setRefresh(n => n+1);
     } catch { setMessage('Could not forget that memory.'); }
   }
-  return <Section title="Memory">
+  return <Section title="Shared moments">
     <Toggle label="Remember shared moments" checked={enabled} onChange={setEnabled}
       hint="Buddy can recall game results, memorable lines and conversations on future streams. Relevant memories can be used in AI replies." />
-    <details onToggle={e => setOpen(e.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm">Shared memories</summary>
-      {open && <div className="mt-3 grid gap-3">
+      <div className="grid gap-3">
         <Input aria-label="Search shared memories" placeholder="Search past streams" value={query} onChange={e=>setQuery(e.target.value)} maxLength={240}/>
         <button className="justify-self-start text-sm underline" onClick={()=>setRefresh(n=>n+1)}>Refresh</button>
         <span role="status" className="text-xs text-mute">{message}</span>
@@ -54,7 +50,6 @@ export function MemoryPanel({ enabled, setEnabled }: { enabled: boolean; setEnab
           <time className="text-xs text-mute" dateTime={m.happenedAt}>{new Date(m.happenedAt).toLocaleString()}</time>
           <p>{m.story}</p><Button size="sm" variant="secondary" onClick={()=>void forget(m.id)}>Forget</Button>
         </li>)}</ul>
-      </div>}
-    </details>
+      </div>
   </Section>;
 }

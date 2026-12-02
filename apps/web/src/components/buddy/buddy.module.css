@@ -7,6 +7,14 @@
   height: 100%;
   display: block;
 }
+.face { transform-origin: center; transition: transform .3s; }
+.root[data-watch-side="left"] .face { transform: translateX(-50px) scaleX(.77); }
+.root[data-watch-side="right"] .face { transform: translateX(50px) scaleX(.77); }
+[data-fallback-corner] > .root { inset: auto; width: min(39%, 42cqh); height: auto; aspect-ratio: 1; }
+[data-fallback-corner^="top"] > .root { top: 3%; }
+[data-fallback-corner^="bottom"] > .root { bottom: 3%; }
+[data-fallback-corner$="left"] > .root { left: 2.3%; }
+[data-fallback-corner$="right"] > .root { right: 2.3%; }
 
 .inner {
   transform-origin: 200px 352px;
@@ -156,6 +164,40 @@
   pointer-events: none;
 }
 .bubble[data-side] { visibility: visible; }
+.activity {
+  --paper: #faf4e5;
+  background: var(--paper);
+  color: #242129;
+  border: 2px solid currentColor;
+  border-radius: 55% / 65%;
+  padding: 7px 10px;
+  filter: drop-shadow(0 2px 2px #18131b4d);
+}
+.activity::after {
+  content: ''; position: absolute; left: calc(var(--tail-x, 50%) - 3px); bottom: -8px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1.5px solid currentColor;
+}
+.activity[data-side="below"]::after { bottom: auto; top: -8px; }
+.thoughtDots, .watchEyes { display: flex; align-items: center; justify-content: center; height: 18px; gap: 4px; }
+.thoughtDots i { width: 6px; height: 6px; background: currentColor; border-radius: 50%; animation: thinkBeat 1.05s ease-in-out infinite; }
+.thoughtDots i:nth-child(2) { animation-delay: .14s; }
+.thoughtDots i:nth-child(3) { animation-delay: .28s; }
+@keyframes thinkBeat { 0%, 55%, 100% { transform: translateY(1px); opacity: .48; } 28% { transform: translateY(-3px); opacity: 1; } }
+.watchEyes { gap: 2px; }
+.watchEyes i { width: 13px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; background: white; position: relative; }
+.watchEyes i::after { content: ''; position: absolute; right: 0; top: 4px; width: 6px; height: 8px; border-radius: 50%; background: currentColor; animation: scan 2.9s ease-in-out infinite; }
+.watchEyes[data-direction="left"] { transform: scaleX(-1); }
+@keyframes scan { 0%, 50%, 100% { transform: translateX(0); } 65%, 83% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .thoughtDots i, .watchEyes i::after { animation: none; }
+}
+/* The room also shows practice replies while the renderer loads or uses its 2D fallback. */
+.bubble[data-portrait]:not([data-side]) {
+  visibility: visible;
+  left: 50%;
+  transform: translateX(-50%);
+  --tail-x: 50%;
+}
 .speechText { display:grid; color:#14140f; font-size:clamp(14px,3.4cqw,20px); font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
 .speechText > span { grid-area: 1 / 1; min-width:0; }
 .speechTail { position:absolute; width:16px; height:16px; left:calc(var(--tail-x) - 2px); background:white;
@@ -192,3 +234,22 @@
   transform: rotate(-9deg);
 }
 .runwayPrint svg { overflow: visible; }
+.deskContact {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 7%;
+  height: 9%;
+  background: radial-gradient(ellipse closest-side, #25150d52, #281b141f 65%, transparent);
+}
+.deskContact[data-body="wireclip"] { left: 40%; right: 40%; }
+.deskContact[data-body="gelatinous-slime"] { left: 22%; right: 22%; }
+.worldFrame { position: absolute; inset: 0; z-index: -1; }
+.worldFrame > div > :is(img, svg) {
+  inset: auto;
+  left: 50%;
+  bottom: 19%;
+  width: min(78%, 29rem, 54svh);
+  height: 48%;
+  transform: translateX(-50%);
+}

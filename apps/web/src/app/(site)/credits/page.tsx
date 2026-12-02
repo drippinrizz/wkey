@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUserPage } from '@/server/auth';
 import { creditHistory, getBalance, getPurchase } from '@/server/credits';
-import { CREDIT_COSTS, CREDIT_PACKS, FEATURE_LABEL } from '@/lib/credits';
+import { CREDIT_COSTS, CREDIT_PACKS, FEATURE_LABEL, QUIP_PACE } from '@/lib/credits';
 import { Container } from '@/components/ui/primitives';
 import { BuyCreditsButton } from '@/components/account/buy-credits';
 import { formatDate, money } from '@/components/account/format';
@@ -41,7 +41,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="display text-[32px] sm:text-[40px]">AI credits</h1>
           <p className="mt-3 max-w-[560px] text-[16px] text-bone-2">
-            Credits are your buddy’s voice: every AI quip it says on stream costs one. They don’t expire, and a failed AI run is refunded automatically.
+            Prepaid AI replies use one credit each. Monthly buddy plans include AI replies. <Link className="underline" href="/plans">View plans and visual hours</Link>
           </p>
         </div>
         <div className="rounded-[10px] bg-ink-2 px-6 py-4 text-right">
@@ -75,7 +75,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 <div className="mt-1 text-[14px] text-mute">credits</div>
               </div>
               <div className="text-[13px] text-bone-2">
-                {p.credits.toLocaleString('en-US')} quips — about {Math.round(p.credits / CREDIT_COSTS.buddy_quip / 20)} hours of a buddy talking at the default pace.
+                About {Math.round(p.credits / CREDIT_COSTS.buddy_quip / QUIP_PACE.default)} stream hours if you use the full default budget of {QUIP_PACE.default} AI lines every hour.
               </div>
               <div className="mt-auto">
                 <BuyCreditsButton pack={p.id} label={`Buy for ${money(p.priceCents)}`} primary={i === 1} />
@@ -83,7 +83,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[13px] text-mute">Secure checkout by Stripe. One-time payment, no subscription.</p>
+        <p className="mt-4 text-[13px] text-mute">Credit packs are one-time purchases through Stripe.</p>
       </section>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
@@ -94,14 +94,14 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           <ul className="mt-5 divide-y divide-line rounded-[8px] bg-ink-2 px-4">
             <li className="flex items-baseline justify-between gap-4 py-3 text-[14px]">
               <span>
-                <span className="text-bone">One buddy quip on stream</span>
-                <span className="block text-[13px] text-mute">One line it says on stream: answering a chatter, joining the conversation or talking back to you</span>
+                <span className="text-bone">One generated AI line</span>
+                <span className="block text-[13px] text-mute">A line uses a credit when generated, even if the conversation moves on before it appears.</span>
               </span>
               <span className="shrink-0 tabular-nums text-bone-2">{CREDIT_COSTS.buddy_quip} credit</span>
             </li>
           </ul>
           <p className="mt-4 text-[13px] text-mute">
-            You set a max pace per hour in the buddy settings. Reflexes — poses, waves, particles, sleep — are always free, so out of credits the buddy keeps reacting, it just stops talking.{' '}
+            Choose the hourly AI line budget in your buddy’s Personality settings. Mic and chat reactions use no visual time. Watching a broadcast draws from your plan’s visual hours.{' '}
             <Link href="/buddy" className="text-bone-2 underline underline-offset-4 hover:text-bone">
               Open your buddy
             </Link>

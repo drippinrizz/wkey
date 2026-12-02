@@ -9,6 +9,8 @@ import { z } from 'zod';
 import { CamScreen, type Signal } from '@/lib/buddy/signals';
 import { memorableLine } from '@/lib/buddy/memories';
 import { saveMemory } from './buddy-memory';
+import { buddyAccess, recordWatch, watchGrant, type WatchSample } from './buddy-plans';
+import { REPLY_GAP_MS } from '@/lib/buddy/plans';
 
 const base = { sessionId: z.uuid() };
 export const Control = z.discriminatedUnion('op', [
@@ -43,7 +45,7 @@ export const Observation = z.object({
   capturedAt: z.number().int(),
   observation: CamScreen,
 });
-type Source = { id: string; token: string; session_id: string; game_epoch: string | null; brain: boolean; memory: boolean; selected_game: string | null };
+type Source = { id: string; user_id:string; token: string; session_id: string; game_epoch: string | null; brain: boolean; memory: boolean; selected_game: string | null };
 const expired = () => new HttpError(409, 'session_ended', 'Capture ended or another tab owns this buddy.');
 export async function notify(tx: Tx, token: string, signal: Signal) {
   await tx`select pg_notify(${topic(token)}, ${JSON.stringify(signal)})`;
@@ -51,12 +53,13 @@ export async function notify(tx: Tx, token: string, signal: Signal) {
 export async function lockedSession(tx: Tx, sessionId: string, owner?: string) {
   const [row] = await tx<
     Source[]
-  >`select b.id,b.token,c.session_id,c.game_epoch,c.selected_game,coalesce((b.config->'buddy'->>'brain')::boolean,true) as brain,
+  >`select b.id,b.user_id,b.token,c.session_id,c.game_epoch,c.selected_game,coalesce((b.config->'buddy'->>'brain')::boolean,true) as brain,
     coalesce((b.config->'buddy'->>'memory')::boolean,true) as memory from buddy_capture c join browser_sources b on b.id=c.source_id
     where c.session_id=${sessionId} and b.enabled and c.token_hash=encode(sha256(convert_to(b.token,'UTF8')),'hex')
     and c.expires_at>clock_timestamp() ${owner ? tx`and b.user_id=${owner}` : tx``} for update of b,c`;
   if (!row) throw expired();
-  return row;
+  const access=await buddyAccess(row.user_id,tx);
+  return {...row,memory:row.memory && access.memories,access};
 }
 function signature(value: string) {
   const key = process.env.WKEY_CAM_SECRET;
@@ -109,14 +112,28 @@ export async function control(owner: string, cmd: z.infer<typeof Control>): Prom
         active: false,
       });
     } else if (cmd.op === 'beat') {
-      await tx`update buddy_capture set expires_at=clock_timestamp()+interval '32 seconds',game_epoch=${cmd.gameEpoch},
-        selected_game=${cmd.gameEpoch ? cmd.game : null} where session_id=${sessionId}`;
-      if (cmd.gameEpoch) {
+      if (row.access.plan) {
+        result.replyGapMs = REPLY_GAP_MS[row.access.plan];
+        result.remainingVisualMs = row.access.remainingMs;
+      }
+      const epoch = row.access.canWatch ? cmd.gameEpoch : null;
+      if (cmd.gameEpoch && !epoch) {
+        result.watchEnded = true;
+        result.cam = row.access.plan && row.access.memories ? 'Visual hours used for this billing cycle.' : 'Gameplay watching requires Cohost.';
+      }
+      if (row.game_epoch && row.game_epoch !== epoch) {
+        await notify(tx, row.token, {source:'game-ended', id:crypto.randomUUID(), sessionId, receivedAt:now});
+      }
+      await tx`update buddy_capture set expires_at=clock_timestamp()+interval '32 seconds',game_epoch=${epoch},
+        selected_game=${epoch ? cmd.game : null} where session_id=${sessionId}`;
+      if (epoch) {
         if (!cmd.channel) throw new HttpError(400, 'channel', 'Choose a broadcast channel.');
         operation = {
           op: 'watch',
           sessionId,
-          epoch: cmd.gameEpoch,
+          epoch,
+          ...(row.access.plan && {meterGrant:await watchGrant(tx,row.access,sessionId,epoch),
+            validUntil:Math.min(Date.parse(row.access.periodEnd!),now+row.access.remainingMs)}),
           platform: cmd.platform,
           channel: cmd.channel,
           game: cmd.game,
@@ -150,7 +167,23 @@ export async function control(owner: string, cmd: z.infer<typeof Control>): Prom
   if (operation) {
     try {
       const status = await workerRequest(operation);
-      result.cam = status.status || 'CAM worker returned an invalid response';
+      if (status.meter) {
+        await recordWatch(operation.sessionId,operation.epoch,status.meter);
+        if (operation.op==='watch') {
+          const access = await buddyAccess(owner);
+          result.remainingVisualMs = access.remainingMs;
+          if (!access.canWatch) {
+            await workerRequest({op:'stop',sessionId:operation.sessionId,epoch:operation.epoch});
+            result.watchEnded=true;
+            result.cam='Gameplay paused. Your visual allowance has ended.';
+          }
+        }
+      }
+      if (operation.meterGrant && status.meterVersion!==1 && status.status.includes('Broadcast frames')) {
+        await workerRequest({op:'stop',sessionId:operation.sessionId,epoch:operation.epoch});
+        result.watchEnded=true;
+        result.cam='Gameplay paused. The broadcast worker needs a metering update.';
+      } else if (!result.watchEnded) result.cam = status.status || 'CAM worker returned an invalid response';
     } catch {
       result.cam = 'CAM worker unavailable · reconnecting';
     }
@@ -168,13 +201,15 @@ type WorkerCommand = {
   end?: number;
   frames?: boolean;
   combat?: boolean;
+  meterGrant?: string;
+  validUntil?: number;
 };
 export async function workerRequest(
   cmd: WorkerCommand,
-): Promise<{ status: string; images?: { at: number; jpeg: string }[] }> {
+): Promise<{ status: string; images?: { at: number; jpeg: string }[]; meterVersion?:number; meter?:WatchSample }> {
   const url = process.env.WKEY_CAM_URL;
   if (!url) throw new Error('Missing CAM worker');
-  const body = JSON.stringify({ ...cmd, exp: Date.now() + LEASE_MS });
+  const body = JSON.stringify({ ...cmd, exp: Math.min(Date.now()+LEASE_MS,cmd.validUntil ?? Infinity) });
   const response = await fetch(url.replace(/\/$/, '') + '/control', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + signature('control:' + body) },
@@ -194,7 +229,7 @@ export async function publishObservation(msg: z.infer<typeof Observation>) {
     const row = await lockedSession(tx, msg.sessionId);
     const [active] =
       await tx`select 1 from buddy_capture where session_id=${msg.sessionId} and game_epoch=${msg.gameEpoch}`;
-    if (!active) throw expired();
+    if (!active || !row.access.canWatch) throw expired();
     const receivedAt = Date.now();
     const ageMs = receivedAt - msg.capturedAt;
     const { analysis, outcome } = msg.observation;

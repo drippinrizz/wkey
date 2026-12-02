@@ -5,6 +5,7 @@ import { serverEnv } from '@/lib/env';
 import { HttpError } from '@/server/http';
 import { merchSessionPaid, merchSessionClosed, merchRefunded } from '@/server/merch-orders';
 import { creditsSessionPaid, creditsSessionClosed, creditsRefunded } from '@/server/credits';
+import { syncBuddySubscription } from './buddy-subscriptions';
 
 /**
  * Stripe webhook processing. The route verifies the signature (verifyStripeEvent) and hands the verified
@@ -16,6 +17,11 @@ import { creditsSessionPaid, creditsSessionClosed, creditsRefunded } from '@/ser
  */
 
 export const HANDLED_EVENTS = [
+  'customer.subscription.created',
+  'customer.subscription.updated',
+  'customer.subscription.deleted',
+  'invoice.paid',
+  'invoice.payment_failed',
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
   'checkout.session.async_payment_failed',
@@ -47,12 +53,32 @@ function idOf(x: string | { id: string } | null | undefined): string | null {
   return typeof x === 'string' ? x : x.id;
 }
 
-/** Since the pivot, payments are merch and credits only; old shop-order events are flagged, not lost. */
+/** Route verified Stripe events to their local order or membership. */
 async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
   switch (event.type) {
+    case 'customer.subscription.created':
+    case 'customer.subscription.updated':
+    case 'customer.subscription.deleted': {
+      const sub = event.data.object;
+      if (sub.metadata.kind==='buddy_plan' && sub.metadata.buddy_subscription_id &&
+          await syncBuddySubscription(sub.id,sub.metadata.buddy_subscription_id)) return {status:'processed',action:'buddy_plan_synced'};
+      return {status:'ignored',reason:'Unrelated subscription'};
+    }
+    case 'invoice.paid':
+    case 'invoice.payment_failed': {
+      const details = event.data.object.parent?.subscription_details;
+      const id = idOf(details?.subscription);
+      if (id && details?.metadata?.kind==='buddy_plan' && await syncBuddySubscription(id,details.metadata.buddy_subscription_id))
+        return {status:'processed',action:'buddy_billing_cycle_synced'};
+      return {status:'ignored',reason:'Unrelated invoice'};
+    }
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded': {
       const session = event.data.object;
+      if (session.metadata?.kind==='buddy_plan' && idOf(session.subscription)) {
+        const synced=await syncBuddySubscription(idOf(session.subscription)!,session.metadata.buddy_subscription_id);
+        return synced ? {status:'processed',action:'buddy_plan_synced'} : {status:'flagged',reason:'Unknown buddy subscription'};
+      }
       if (session.metadata?.kind === 'merch') return merchSessionPaid(session);
       if (session.metadata?.kind === 'credits') return creditsSessionPaid(session);
       return { status: 'flagged', reason: `session ${session.id} is not a merch or credits checkout (pre-pivot order?)` };
@@ -61,6 +87,11 @@ async function processEvent(event: Stripe.Event): Promise<WebhookOutcome> {
     case 'checkout.session.expired': {
       const session = event.data.object;
       const closed = event.type === 'checkout.session.expired' ? 'expired' : 'failed';
+      if (session.metadata?.kind==='buddy_plan') {
+        await sql`update buddy_subscriptions set status='expired' where id=${session.metadata.buddy_subscription_id}
+          and status='checkout' and (checkout_id is null or checkout_id=${session.id})`;
+        return {status:'processed',action:'buddy_checkout_closed'};
+      }
       if (session.metadata?.kind === 'merch') return merchSessionClosed(session, closed);
       if (session.metadata?.kind === 'credits') return creditsSessionClosed(session, closed);
       return { status: 'ignored', reason: `session ${session.id} is not a merch or credits checkout` };
@@ -85,7 +116,9 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
   if (!inserted.length) {
     // Duplicate delivery. Retry only if the earlier attempt failed (Stripe retries on our 5xx).
     const [prev] = await sql<{ processed_at: Date | null; error: string | null }[]>`select processed_at, error from payment_events where id = ${event.id}`;
-    if (!prev || prev.processed_at || !prev.error) return { status: 'duplicate' };
+    const membershipEvent = event.type.startsWith('customer.subscription.') || event.type.startsWith('invoice.') ||
+      (event.type.startsWith('checkout.session.') && (event.data.object as Stripe.Checkout.Session).metadata?.kind==='buddy_plan');
+    if (!prev || prev.processed_at || (!prev.error && !membershipEvent)) return { status: 'duplicate' };
   }
   try {
     const outcome = await processEvent(event);

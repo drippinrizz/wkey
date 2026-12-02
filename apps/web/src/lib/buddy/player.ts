@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gelSurface } from './gel';
 import { buddyStudioLights } from './studio-lights';
+import { frameAfterHours, loadAfterHours } from './after-hours';
 import { gelPoseSoftener } from './gel-pose';
 import { gelBodyPixels, homeForGameplay, type HomeCorner } from './placement';
 import type { SpeakerAnchors } from './speech-placement';
@@ -18,6 +19,10 @@ const GEL_ROAM_ZOOM = .94;
 export type Gaze = 'viewer' | 'chat' | 'gameplay';
 export interface PerformanceState {
   mood: BuddyMood;
+  /** The owner's room frames the model from above the desk. */
+  roomPortrait?: boolean;
+  /** Defined when the rig stands inside the Blender set. Degrees from the default view. */
+  roomOrbit?: number;
   /** A studio replay request can restart the same clip. */
   take?: number;
   talking: boolean;
@@ -27,6 +32,7 @@ export interface PerformanceState {
   gaze: Gaze;
   gameplaySide?: 'left' | 'right';
   homeCorner?: HomeCorner;
+  pinnedCorner?: HomeCorner;
   pointer?: SourcePointer;
   /** Optional fractional eyelid closure. Unset lets the rig blink naturally. */
   blink?: number;
@@ -102,10 +108,28 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
   pivot.add(root);
   scene.add(pivot);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 25);
-  camera.position.set(m.studio?.cameraX ?? .58, m.centerY + (m.studio?.cameraLift ?? .73), 8);
-  camera.lookAt(0, m.centerY, 0);
+  const roomPortrait = read().roomPortrait === true;
+  let roomOrbit = read().roomOrbit;
+  const roomScale = m.height / 1.72;
+  let roomSet: THREE.Group | undefined;
+  const cameraX = roomPortrait ? 3.2 : (m.studio?.cameraX ?? .58);
+  const cameraLift = roomPortrait ? 2.9 : (m.studio?.cameraLift ?? .73);
   const { lights, key } = buddyStudioLights(!!m.studio);
   scene.add(lights);
+  if (roomPortrait) {
+    key.position.set(2.8, 7.2, 3.4);
+    key.color.set(0xffe2ba);
+  }
+  // Receive the moving rig's shadow on the photographed tabletop. The liquid body
+  // uses its own transmission pass and gets a soft contact shadow in the stage.
+  const desk = roomPortrait && roomOrbit === undefined && m.studio && !m.gel
+    ? new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: .23, depthWrite: false }))
+    : undefined;
+  if (desk) {
+    desk.rotation.x = -Math.PI / 2;
+    desk.receiveShadow = true;
+    scene.add(desk);
+  }
   const mixer = new THREE.AnimationMixer(root);
   let renderer: THREE.WebGLRenderer | undefined;
   let reflections: THREE.WebGLRenderTarget | undefined;
@@ -118,6 +142,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     mixer.stopAllAction();
     mixer.uncacheRoot(root);
     disposeScene(root);
+    if (roomSet) disposeScene(roomSet);
+    desk?.geometry.dispose();
+    desk?.material.dispose();
     reflections?.dispose();
     gel?.dispose();
     key.shadow.dispose();
@@ -125,6 +152,24 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
     renderer?.forceContextLoss();
   }
   try {
+    if (roomOrbit !== undefined) {
+      roomSet = await loadAfterHours(roomScale, !!m.gel, signal);
+      if (signal.aborted) { dispose(); return; }
+      scene.add(roomSet);
+      key.position.set(4.2, 7.2, 3.8).multiplyScalar(roomScale);
+      key.intensity = 1.12;
+      for (const light of lights.children) {
+        if (light instanceof THREE.HemisphereLight) {
+          light.color.set(0xb8bada);
+          light.groundColor.set(0x635142);
+          light.intensity = .27;
+        }
+        if (light instanceof THREE.DirectionalLight && light !== key) {
+          light.color.set(0x93a6ff);
+          light.intensity = .8;
+        }
+      }
+    }
     const byName = (name: string) => {
       const obj = root.getObjectByName(name);
       if (!obj) throw new Error('Missing buddy control ' + name);
@@ -206,15 +251,19 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         pmrem.dispose();
       }
       draw.toneMapping = THREE.ACESFilmicToneMapping;
-      if (!m.gel) {
+      if (!m.gel || roomSet) {
         draw.shadowMap.enabled = true;
         key.castShadow = true;
         key.shadow.mapSize.set(1024,1024);
         Object.assign(key.shadow.camera, { left:-2, right:2, top:2, bottom:-2, near:.2, far:12 });
+        if (roomSet) {
+          const span = 4.6 * roomScale;
+          Object.assign(key.shadow.camera, { left:-span, right:span, top:span, bottom:-span, far:20 * roomScale });
+        }
         key.shadow.camera.updateProjectionMatrix();
         key.shadow.normalBias = .007;
         key.shadow.bias = -.00025;
-        scene.environmentIntensity = .59;
+        scene.environmentIntensity = roomSet ? .26 : .59;
       }
     }
     draw.setClearColor(0x000000, 0);
@@ -225,13 +274,16 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       const anchored = gel && playback==='live' && canvas.dataset.gelRoam==='true';
       const bodyPixels = gelBodyPixels(width,height);
       const framing = hand?.visible && m.puppeteer ? m.puppeteer : m;
-      camera.position.y = framing.centerY + (m.studio?.cameraLift ?? .73);
+      camera.position.set(cameraX, framing.centerY + cameraLift, 8);
+      camera.lookAt(0, framing.centerY, 0);
+      if (desk) desk.position.y = hand?.visible ? framing.centerY - framing.height / 2 : -.025;
       // The gel's on-stream zoom: the dome (1.5 wide) spans ~0.8 of its body footprint, ~1/3 bigger than
       // the old slug's tuning (1.255) gave it. Framed views use the manifest's height instead.
       const half = anchored ? GEL_ROAM_ZOOM*height/bodyPixels : framing.height / 2;
       camera.top = half; camera.bottom = -half;
       camera.left = -half * width / height; camera.right = -camera.left;
       camera.updateProjectionMatrix();
+      if (roomSet) frameAfterHours(camera, roomScale, width / height, roomOrbit ?? 0);
       draw.setSize(width, height, false);
     }
     resize = new ResizeObserver(fit);
@@ -283,6 +335,10 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
         return;
       }
       const s = read();
+      if (roomSet && s.roomOrbit !== undefined && s.roomOrbit !== roomOrbit) {
+        roomOrbit = s.roomOrbit;
+        frameAfterHours(camera, roomScale, canvas.clientWidth / Math.max(1,canvas.clientHeight), roomOrbit);
+      }
       if (s.pointer) rect = canvas.getBoundingClientRect();
       const dt = Math.min(.08, Math.max(0, (now-last)/1000));
       last = now; t += dt;
@@ -309,8 +365,9 @@ export async function mountPlayer(canvas: HTMLCanvasElement, manifestUrl: string
       action.timeScale = quiet ? .75 + .72*energy + .09*Math.sin(t*.43) : 1;
       mixer.update(dt);
       softenGel?.(dt);
+      if (roomSet && hand) pivot.position.y = hand.visible ? .70 : 0;
       root.position.y = quiet ? ((.012 + .045*energy)*Math.sin(t*(1.55+energy)) + .009*Math.sin(t*.69))*(m.studio?.idleLift ?? 1) : 0;
-      const inward = gel && s.homeCorner ? (s.homeCorner.endsWith('left') ? 1 : -1) : s.gameplaySide === 'left' ? -1 : 1;
+      const inward = gel && s.homeCorner && !s.pinnedCorner ? (s.homeCorner.endsWith('left') ? 1 : -1) : s.gameplaySide === 'left' ? -1 : 1;
       const cursor = !gel && s.gaze === 'viewer' && s.mood !== 'sleep' ? s.pointer : undefined;
       const eyeX = rect.left+rect.width*.5+(hasPreviousFrame ? previousEye.x : 0);
       const eyeY = rect.top+rect.height*.5-(hasPreviousFrame ? previousEye.y : 0);

@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { QUIP_PACE } from '@/lib/credits';
+import { HOME_CORNERS } from './placement';
 import catalog from '../../../public/buddies/catalog.json';
 import accessoryCatalog from '../../../public/buddies/accessories.json';
 
@@ -64,6 +65,8 @@ export const BuddyConfig = z.object({
   channel: TwitchChannel,
   /** Which side of the buddy faces the game after the creator places the OBS source. */
   gameplaySide: z.enum(['left','right']).optional(),
+  pinnedCorner: z.enum(HOME_CORNERS).optional(),
+  keepFacingGame: z.boolean().optional(),
   /** AI quips on/off (off = rig reactions only, zero credits) */
   brain: z.boolean().default(true),
   memory: z.boolean().optional(),

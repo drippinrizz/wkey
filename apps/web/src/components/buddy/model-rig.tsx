@@ -77,7 +77,7 @@ function PlayerCanvas({ manifest, label, roaming, visible, attempt, getState, on
 export function ModelRig({ look, state, onAnchors, onPresented, contained = false, next, homepage = false }: { look: Look; state: PerformanceState;
   homepage?: boolean;
   onPresented?: (body: string) => void;
-  onAnchors?: (points:SpeakerAnchors, canvas:HTMLCanvasElement)=>void;
+  onAnchors?: (points:SpeakerAnchors, canvas:Element)=>void;
   /** keep a free-roaming body (the jelly) framed in its own box, like a product shot */
   contained?: boolean;
   /** the body that comes on after this one: it loads hidden so the swap is instant */
@@ -129,10 +129,27 @@ export function ModelRig({ look, state, onAnchors, onPresented, contained = fals
     if (fallback || (manifest && shown === manifest)) onPresented?.(look.body);
   }, [fallback, manifest, shown, look.body, onPresented]);
   const roaming = !contained && model?.stageArea === 'source';
+  const fallbackRef = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (!fallback || !onAnchors) return;
+    let frame: number;
+    function follow() {
+      const svg = fallbackRef.current;
+      if (svg) {
+        const {width, height} = svg.getBoundingClientRect();
+        const side = Math.min(width, height), x = width / 2, y = height / 2;
+        onAnchors?.({crown:{x,y:y-side*.37}, mouth:{x,y:y+side*.09}, base:{x,y:y+side*.40}}, svg);
+      }
+      frame = requestAnimationFrame(follow);
+    }
+    frame = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(frame);
+  }, [fallback, onAnchors]);
   const mounted = fallback ? [] : bodiesToMount(manifest, shown, nextManifest);
-  return <div className="relative h-full w-full">
+  return <div className="relative h-full w-full" data-fallback-corner={fallback && roaming ? state.homeCorner : undefined}>
     {fallback ? (
-      <BuddyRig look={look} mood={state.mood} talking={state.talking} energy={state.energy} className="absolute inset-0 h-full w-full" />
+      <BuddyRig svgRef={fallbackRef} watchSide={state.gaze === 'gameplay' ? state.gameplaySide ?? 'right' : undefined}
+        look={look} mood={state.mood} talking={state.talking} energy={state.energy} className="absolute inset-0 h-full w-full" />
     ) : (
       // only before anything has rendered at all; a roaming body lives small in its corner, so no poster
       !onPresented && !shown && !roaming && <img alt={model.label} src={'/buddies/' + model.poster} className="absolute inset-0 h-full w-full object-contain" />

@@ -27,6 +27,7 @@ export default async function AccountPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/plans" variant="secondary">Buddy plans</ButtonLink>
           <ButtonLink href="/buddy" variant="secondary">
             Your buddy
           </ButtonLink>

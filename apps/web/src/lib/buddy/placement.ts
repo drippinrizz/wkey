@@ -1,6 +1,6 @@
-export type HomeCorner = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
+export const HOME_CORNERS = ['bottom-left','bottom-right','top-left','top-right'] as const;
+export type HomeCorner = typeof HOME_CORNERS[number];
 export interface HudRegion { x:number; y:number; w:number; h:number; confidence?:number; label?:string }
-const corners: HomeCorner[] = ['bottom-left','bottom-right','top-left','top-right'];
 export const homeForGameplay = (side?:'left'|'right'): HomeCorner => side === 'left' ? 'bottom-right' : 'bottom-left';
 export const gelBodyPixels = (width:number, height:number) => Math.min(.39*width,.57*height,152+.105*width);
 
@@ -32,7 +32,7 @@ export function createCornerPlanner(initial:HomeCorner = 'bottom-left') {
       latest = atMs;
       const current = obstruction(corner, regions, width, height);
       if (current < .4 || atMs-lastMove < 3000) { pending=undefined; return corner; }
-      const scores = corners.map(to => ({to, score:obstruction(to,regions,width,height),
+      const scores = HOME_CORNERS.map(to => ({to, score:obstruction(to,regions,width,height),
         distance:Number(to.startsWith('top') !== corner.startsWith('top')) +
           Number(to.endsWith('left') !== corner.endsWith('left'))}));
       scores.sort((a,b) => a.score-b.score || a.distance-b.distance);

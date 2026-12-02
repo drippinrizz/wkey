@@ -4,6 +4,8 @@ import { voiceDetector } from '@/lib/buddy/capture';
 import { isSpokenAddress } from '@/lib/buddy/reactions';
 import { laughterMoment } from '@/lib/buddy/memories';
 import { control, publishObservation } from '@/server/buddy-capture';
+import { topic } from '@/server/buddy-signals';
+import type { Signal } from '@/lib/buddy/signals';
 import { ensureBuddy, rotateBuddyToken, updateBuddy } from '@/server/buddy';
 import { getBalance, grantCredits } from '@/server/credits';
 import { sql } from '@/server/db';
@@ -48,6 +50,8 @@ async function session() {
   const u = await makeUser('capture');
   ids.push(u.id);
   state.uid = u.id;
+  // These capture and prepaid-refund cases exercise an account from before monthly plans.
+  await sql`insert into buddy_legacy_access(user_id) values(${u.id})`;
   const b = await ensureBuddy(u.id),
     id = crypto.randomUUID(),
     epoch = crypto.randomUUID();
@@ -226,9 +230,15 @@ describe('capture ownership and lifecycle', () => {
           resolve = r;
         }),
     );
-    const req = moment(id),
-      pending = route(req);
+    const req = moment(id);
+    const thoughts: boolean[] = [];
+    const subscription = await sql.listen(topic(b.token), raw => {
+      const signal = JSON.parse(raw) as Signal;
+      if (signal.source === 'thought' && signal.requestId === req.moment.id) thoughts.push(signal.active);
+    });
+    const pending = route(req);
     await vi.waitFor(() => expect(resolve).toBeDefined());
+    await vi.waitFor(() => expect(thoughts).toEqual([true]));
     expect(await (await route(req)).json()).toEqual({ ticket: null });
     await control(u.id, {
       op: 'mic',
@@ -240,6 +250,8 @@ describe('capture ownership and lifecycle', () => {
     expect((await publishObservation(observation(id, epoch))).published).toBe(true);
     resolve(answer);
     const { ticket } = await (await pending).json();
+    await vi.waitFor(() => expect(thoughts).toEqual([true, false]));
+    await subscription.unlisten();
     expect(ticket).toBeTruthy();
     const show = { op: 'show', sessionId: id, ticket };
     expect(await (await route(show)).json()).toEqual({ shown: true });

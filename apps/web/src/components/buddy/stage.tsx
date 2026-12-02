@@ -27,14 +27,17 @@ const BURST_GLYPHS: Record<Burst['kind'], string[]> = {
   zzz: ['💤'],
 };
 
-export function BuddyStage({ config, state, bursts, className }: { config: BuddyConfig; state: BuddyMindState; bursts: Burst[]; className?: string }) {
+export function BuddyStage({ config, state, bursts, className, portrait = false, roomOrbit }: { config: BuddyConfig; state: BuddyMindState; bursts: Burst[]; className?: string; portrait?: boolean; roomOrbit?: number }) {
   const { look } = config;
   const bubble = state.bubble;
-  const freeMoving = modelFor(look.body)?.stageArea === 'source';
+  const freeMoving = !portrait && modelFor(look.body)?.stageArea === 'source';
+  const gameplaySide = config.gameplaySide ?? (config.pinnedCorner?.endsWith('right') ? 'left' : 'right');
+  const watchSide = freeMoving && !config.pinnedCorner && state.homeCorner
+    ? (state.homeCorner.endsWith('left') ? 'right' : 'left') : gameplaySide;
   const stage = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const nameplate = useRef<HTMLDivElement>(null);
-  const roaming = !!state.move;
+  const roaming = !portrait && !!state.move;
   const walker = useRef<HTMLDivElement>(null);
   const legs = useRef<HTMLDivElement>(null);
   const follow = useRef<HTMLDivElement>(null);
@@ -84,7 +87,7 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
   }, [roaming]);
   const walks = roaming && !freeMoving;
   const side = roamFrame(size.w, size.h);
-  const onAnchors = useCallback((points:SpeakerAnchors, canvas:HTMLCanvasElement) => {
+  const onAnchors = useCallback((points:SpeakerAnchors, canvas:Element) => {
     const box=stage.current, label=nameplate.current, el=panel.current;
     if (!box || (!el && !freeMoving)) return;
     const rect=box.getBoundingClientRect(), model=canvas.getBoundingClientRect();
@@ -106,7 +109,12 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
   return (
     <div ref={stage} className={`relative isolate flex h-full w-full flex-col justify-end ${className ?? ''}`} style={{ containerType: 'size' }}>
       {/* speech bubble */}
-      {bubble && <div ref={panel} data-buddy-speech="" className={css.bubble} aria-live="polite">
+      {state.activity && !bubble && <div ref={panel} className={`${css.bubble} ${css.activity}`} data-buddy-activity={state.activity} data-portrait={portrait || undefined}
+        role="img" aria-label={state.activity === 'thinking' ? 'Thinking' : 'Watching the game'}>
+        {state.activity === 'thinking' ? <span className={css.thoughtDots} aria-hidden="true"><i /><i /><i /></span> :
+          <span className={css.watchEyes} data-direction={watchSide} aria-hidden="true"><i /><i /></span>}
+      </div>}
+      {bubble && <div ref={panel} data-buddy-speech="" className={css.bubble} data-portrait={portrait || undefined} aria-live="polite">
           <div className="relative rounded-[18px] border-2 bg-white px-4 py-2 shadow-[0_4px_14px_rgba(0,0,0,0.25)]" style={{ borderColor: look.color }}>
             {bubble.to && (
               <span className="mb-1 block text-[13px] font-bold uppercase tracking-wide" style={{ color: '#6b6b60' }}>
@@ -162,7 +170,7 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
         <div ref={walker} data-buddy-walker="" className="pointer-events-none absolute left-0 top-0 -z-10"
           style={{ width: side, height: side * FRAME_FOOT + NAMEPLATE_PX, visibility: 'hidden', willChange: 'transform' }}>
           <div ref={legs} className="absolute left-0 top-0" style={{ width: side, height: side, transformOrigin: `50% ${FRAME_FOOT * 100}%`, willChange: 'transform' }}>
-            <ModelRig look={look} onAnchors={onAnchors} state={{ ...state, ...look, gameplaySide:config.gameplaySide ?? 'right',
+            <ModelRig contained={portrait} look={look} onAnchors={onAnchors} state={{ ...state, ...look, gameplaySide,
               speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined }} />
           </div>
           <div className="absolute bottom-0.5 left-1/2 w-fit -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1 text-[17px] font-bold" style={{ background: look.color, color: look.accent }}>
@@ -170,16 +178,18 @@ export function BuddyStage({ config, state, bursts, className }: { config: Buddy
           </div>
         </div>
       ) : <>
-        <div className={freeMoving ? 'pointer-events-none absolute inset-0 -z-10' : 'mx-auto aspect-square shrink-0'}
-          style={freeMoving ? undefined : {width:'min(100%, 560px, max(1px, 100cqh - 34px))'}}>
-          <ModelRig look={look} onAnchors={onAnchors} state={{ ...state, ...look, gameplaySide:config.gameplaySide ?? 'right',
+        <div className={roomOrbit !== undefined ? css.worldFrame : freeMoving ? 'pointer-events-none absolute inset-0 -z-10' : 'relative mx-auto aspect-square shrink-0'}
+          style={freeMoving || roomOrbit !== undefined ? undefined : {width:'min(100%, 560px, max(1px, 100cqh - 34px))'}}>
+          {portrait && roomOrbit === undefined && <div aria-hidden="true" className={css.deskContact} data-body={modelFor(look.body)?.value} />}
+          <ModelRig contained={portrait} look={look} onAnchors={onAnchors} state={{ ...state, ...look, roomPortrait:portrait, roomOrbit, gameplaySide,
+            pinnedCorner:config.pinnedCorner,
             speechOpen: bubble ? typedJawOpening(bubble.text, bubble.shown) : undefined, roam: roaming ? roam.current : undefined }} />
         </div>
 
         {/* name tag */}
-        <div ref={nameplate} className={`pointer-events-none w-fit rounded-full px-4 py-1 text-[17px] font-bold ${freeMoving ? 'invisible absolute -translate-x-1/2' : 'mx-auto -mt-2 mb-1'}`} style={{ background: look.color, color: look.accent }}>
+        {!portrait && <div ref={nameplate} className={`pointer-events-none w-fit rounded-full px-4 py-1 text-[17px] font-bold ${freeMoving ? 'invisible absolute -translate-x-1/2' : 'mx-auto -mt-2 mb-1'}`} style={{ background: look.color, color: look.accent }}>
           {config.buddyName}
-        </div>
+        </div>}
       </>}
     </div>
   );

@@ -119,10 +119,12 @@ export interface BuddyRigProps {
   talking?: boolean;
   /** 0..1 chat velocity → idle liveliness */
   energy?: number;
+  watchSide?: 'left' | 'right';
+  svgRef?: React.Ref<SVGSVGElement>;
   className?: string;
 }
 
-export function BuddyRig({ look, mood, talking = false, energy = 0.3, className }: BuddyRigProps) {
+export function BuddyRig({ look, mood, talking = false, energy = 0.3, className, watchSide, svgRef }: BuddyRigProps) {
   const [blink, setBlink] = useState(false);
   const [gaze, setGaze] = useState({ x: 0, y: 0 });
   const alive = mood !== 'sleep';
@@ -164,6 +166,8 @@ export function BuddyRig({ look, mood, talking = false, energy = 0.3, className 
   const grad = `buddy-grad-${look.color.slice(1)}`;
   return (
     <svg
+      ref={svgRef}
+      data-watch-side={watchSide}
       viewBox="0 0 400 400"
       className={`${css.root} ${className ?? ''}`}
       data-mood={mood}
@@ -197,7 +201,7 @@ export function BuddyRig({ look, mood, talking = false, energy = 0.3, className 
         <path d={BODY_PATHS[look.body] ?? BODY_PATHS.blob} fill={`url(#${grad})`} />
 
         {/* face */}
-        <g>
+        <g className={css.face}>
           <circle cx={150} cy={172} r={34} fill="#FFFFFF" />
           <circle cx={250} cy={172} r={34} fill="#FFFFFF" />
           <g className={css.pupils} style={{ transform: `translate(${gaze.x}px, ${gaze.y}px)` }}>

@@ -10,6 +10,8 @@ import { serverEnv } from '@/lib/env';
 import { HttpError, notFound } from '@/server/http';
 import { randomToken, sha256 } from '@/server/crypto';
 import { refundCredits, trySpendCredits } from '@/server/credits';
+import { buddyAccess, releaseEnhancedReply, reserveEnhancedReply } from '@/server/buddy-plans';
+import { BUDDY_PLANS, REPLY_GAP_MS } from '@/lib/buddy/plans';
 import { CREDIT_COSTS, OWNER_DAILY_QUIP_LIMIT } from '@/lib/credits';
 import { track } from '@/server/analytics';
 import {
@@ -177,6 +179,7 @@ export async function pushBuddyLive(userId: string, input: z.infer<typeof HearIn
 /* ------------------------------------------------------------------ public payload (OBS page) */
 
 export interface PublicBuddyResult {
+  ownerId: string;
   payload: PublicBuddyPayload;
   etag: string;
   sourceId: string;
@@ -197,7 +200,7 @@ export async function getPublicBuddy(token: string): Promise<PublicBuddyResult |
     updatedAt: env.editedAt ?? row.created_at.toISOString(),
   };
   const etag = `W/"${sha256(JSON.stringify(payload)).slice(0, 32)}"`;
-  return { payload, etag, sourceId: row.id, lastSeenAt: row.last_seen_at };
+  return { payload, etag, ownerId:row.user_id, sourceId: row.id, lastSeenAt: row.last_seen_at };
 }
 
 /** Throttled "OBS is showing this buddy" heartbeat. */
@@ -305,6 +308,9 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
   }
   const envr = serverEnv();
   if (!deps.client && !envr.anthropicApiKey) throw new HttpError(501, 'not_configured', 'AI is not available on this server');
+  const access=await buddyAccess(row.user_id);
+  const maxQuips=access.plan ? Math.min(env.buddy.quipsPerHour,BUDDY_PLANS[access.plan].maxQuips) : env.buddy.quipsPerHour;
+  if (deps.moment?.trigger==='gameplay' && !access.canWatch) throw new HttpError(403,'visual_plan','Gameplay is unavailable on this plan.');
 
   // per-owner hourly pace from config + hard daily cap
   const [{ hour, day }] = await sql<{ hour: number; day: number }[]>`
@@ -312,23 +318,23 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
       count(*) filter (where created_at > now() - interval '1 hour')::int as hour,
       count(*)::int as day
     from ai_usage where user_id = ${row.user_id} and feature = ${BRAIN_FEATURE} and created_at > now() - interval '1 day'`;
-  if (hour >= env.buddy.quipsPerHour || day >= OWNER_DAILY_LIMIT) {
+  if (hour >= maxQuips || day >= OWNER_DAILY_LIMIT) {
     throw new HttpError(429, 'pace', 'The buddy has said a lot this hour; reflexes only for a bit.', { retryAfterSeconds: 300 });
   }
   await assertSiteBudget();
 
-  // atomic claim: one quip per BRAIN_MIN_GAP_MS per source, whoever asks first wins
+  const gapMs = access.plan ? REPLY_GAP_MS[access.plan] : BRAIN_MIN_GAP_MS;
   const claimed = await sql<{ id: string }[]>`
     update browser_sources set config = jsonb_set(config, '{live,brainAt}', to_jsonb(${new Date().toISOString()}::text))
     where id = ${row.id} and (
       config->'live'->>'brainAt' is null
-      or (config->'live'->>'brainAt')::timestamptz < now() - make_interval(secs => ${BRAIN_MIN_GAP_MS / 1000})
+      or (config->'live'->>'brainAt')::timestamptz < now() - make_interval(secs => ${gapMs / 1000})
     )
     returning id`;
-  if (!claimed.length) throw new HttpError(429, 'pace', 'Too soon', { retryAfterSeconds: Math.ceil(BRAIN_MIN_GAP_MS / 1000) });
+  if (!claimed.length) throw new HttpError(429, 'pace', 'Too soon', { retryAfterSeconds: Math.ceil(gapMs / 1000) });
 
-  const spend = await trySpendCredits(row.user_id, CREDIT_COSTS.buddy_quip, BRAIN_FEATURE);
-  if (!spend) {
+  const spend = access.plan ? null : await trySpendCredits(row.user_id, CREDIT_COSTS.buddy_quip, BRAIN_FEATURE);
+  if (!access.plan && !spend) {
     // release the pace claim so a credit top-up takes effect on the next ask, not after the gap
     await sql`update browser_sources set config = config #- '{live,brainAt}' where id = ${row.id}`;
     throw new HttpError(402, 'insufficient_credits', 'Out of AI credits — the buddy keeps vibing on reflexes.', { retryAfterSeconds: 600 });
@@ -354,11 +360,12 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
         : 'React when something is worth saying. Otherwise return an empty say string.',
       JSON.stringify(moment.evidence.map(e=>({...e,at:(e.at-moment.end)/1000}))));
   }
-  const model = brainModel();
+  const enhanced = (input.trigger==='mention' || input.trigger==='streamer' || moment?.trigger==='gameplay') && await reserveEnhancedReply(access);
+  const model = enhanced ? 'claude-sonnet-5-5' : brainModel();
   const client = deps.client ?? (sharedClient ??= new Anthropic({ apiKey: envr.anthropicApiKey, maxRetries: 1, timeout: 20_000 }));
   let response;
   try {
-    if (env.buddy.memory !== false) {
+    if (access.memories && env.buddy.memory !== false) {
       const source = moment?.trigger === 'streamer' ? 'streamer' : moment?.trigger === 'gameplay' ? 'cam' : 'twitch';
       const latest = moment?.evidence.filter(e => e.source === source).at(-1)?.text;
       const query = latest || input.mention?.text || input.lines.at(-1)?.text || heard.at(-1);
@@ -385,7 +392,8 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
       ] : parts.join('\n\n') }],
     }, moment ? {timeout:5400,maxRetries:0} : undefined);
   } catch (err) {
-    await refundCredits(spend);
+    if (spend) await refundCredits(spend);
+    if (enhanced) await releaseEnhancedReply(access);
     if (err instanceof Anthropic.RateLimitError) throw new HttpError(503, 'ai_busy', 'The AI service is busy.', { retryAfterSeconds: 60 });
     if (err instanceof Anthropic.APIError) {
       console.error('[buddy] api error', err.status);
@@ -401,7 +409,8 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
 
   const quip = response.stop_reason === 'refusal' || !response.parsed_output ? null : normalizeQuip(response.parsed_output);
   if (!quip) {
-    await refundCredits(spend);
+    if (spend) await refundCredits(spend);
+    if (enhanced) await releaseEnhancedReply(access);
     if (moment?.trigger === 'streamer') {
       return {say:"I missed part of that. Could you say it again?", mood:'think', clarification:true};
     }

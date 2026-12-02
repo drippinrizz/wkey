@@ -19,6 +19,7 @@ type Status = {
   micCue: string;
   microphones: { id: string; label: string }[];
   hasGame: boolean;
+  remainingVisualMs?: number;
 };
 export const initialStatus: Status = {
   mic: 'Off',
@@ -83,7 +84,7 @@ export class BrowserCapture {
     private config: () => BuddyConfig,
     private update: (s: Status) => void,
     private ended: (s: string) => void,
-    private previewLive: (s: Extract<Signal, { source: 'mic' | 'cam' | 'commentary' }>) => void,
+    private previewLive: (s: Signal) => void,
   ) {}
   private set(v: Partial<Status>) {
     if (!this.dead) this.update((this.view = { ...this.view, ...v }));
@@ -135,8 +136,11 @@ export class BrowserCapture {
       this.offset = ((r.serverReceivedAt ?? r.serverNow) - before + r.serverNow - Date.now()) / 2;
       this.lastLease = Date.now();
       this.lease = r;
-      this.set({ connection: 'Session live' });
-      if (epoch && epoch === this.epoch) this.set({ cam: r.cam ?? 'Connecting to the broadcast' });
+      this.set({ connection: 'Session live', remainingVisualMs: r.remainingVisualMs });
+      if (epoch && epoch === this.epoch) {
+        if (r.watchEnded) this.disconnectGame();
+        this.set({ cam: r.cam ?? 'Connecting to the broadcast' });
+      }
     } catch (e) {
       if (this.dead) return;
       if ((e as { status?: number }).status === 409 || Date.now() - this.lastLease >= 32000) {
@@ -276,6 +280,7 @@ export class BrowserCapture {
     this.prevAction = 0;
     this.revision++;
     this.set({ hasGame: false, game: 'Off', cam: '', screen: '' });
+    if (watching) this.previewLive({source:'game-ended', id:crypto.randomUUID(), receivedAt:this.now()});
     if (watching && !this.dead) void this.beat();
   }
   private remember(source: Moment['evidence'][number]['source'], text: string, at: number) {
@@ -291,6 +296,10 @@ export class BrowserCapture {
     if (this.dead || (s.sessionId && s.sessionId !== this.id)) return;
     const at = s.capturedAt ?? s.receivedAt;
     if (this.now() - (camAnalysis(s) ? s.receivedAt : at) > (s.source === 'commentary' ? LINE_TTL : 1900)) return;
+    if (s.source === 'thought' || s.source === 'game-ended') {
+      this.previewLive(s);
+      return;
+    }
     if (s.source === 'commentary') {
       this.set({ commentary: s.say });
       this.previewLive(s);
@@ -367,7 +376,7 @@ export class BrowserCapture {
     if (!evidence.length) return;
     this.busy = true;
     this.set({ commentary: 'Thinking…' });
-    this.nextMoment = end + 20000;
+    this.nextMoment = end + (this.lease?.replyGapMs ?? 20000);
     const revision = this.revision;
     try {
       const { ticket } = await post<{ ticket: string | null }>(
@@ -399,6 +408,7 @@ export class BrowserCapture {
   stop() {
     if (this.dead) return;
     this.dead = true;
+    this.previewLive({source:'session', active:false, sessionId:this.id, id:crypto.randomUUID(), receivedAt:this.now()});
     this.abort.abort();
     clearInterval(this.beatTimer);
     this.sse?.close();

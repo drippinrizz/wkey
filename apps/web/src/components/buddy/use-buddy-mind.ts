@@ -10,6 +10,7 @@ import { type ChatLine, type Reflex, cleanForBubble, energyOf, isNoise, mayQuip,
 import { acceptsCue, cameraCue, noticeCue, type Cue, type Signal } from '@/lib/buddy/signals';
 import type { PerformanceState } from '@/lib/buddy/player';
 import { createCornerPlanner, type HomeCorner, type HudRegion } from '@/lib/buddy/placement';
+import { LEASE_MS, LINE_TTL } from '@/lib/buddy/capture';
 import { gaitFor, nextWander, type MoveIntent, type MoveOrder } from '@/lib/buddy/locomotion';
 
 export interface Burst {
@@ -32,6 +33,7 @@ export interface BuddyMindState {
   energy: number;
   asleep: boolean;
   gaze: PerformanceState['gaze'];
+  activity?: 'thinking' | 'watching';
   homeCorner?: HomeCorner;
   cue?: PerformanceState['cue'];
   /** where the legs should take it next (absent = stand in place, e.g. the motion studio) */
@@ -44,6 +46,8 @@ export type QuipTrigger = 'chat' | 'mention' | 'streamer';
 
 export interface BuddyMindOptions {
   preferredCorner?: HomeCorner;
+  pinnedCorner?: HomeCorner;
+  keepFacingGame?: boolean;
   buddyName: string;
   brainEnabled: boolean;
   quipsPerHour: number;
@@ -59,6 +63,7 @@ const TYPE_MS = 34;
 const MENTION_GAP_MS = 12_000;
 /** chat can't yank it back and forth faster than this */
 const CHAT_RUN_GAP_MS = 2_500;
+const STAY_HOME: MoveOrder = {intent:'home', seq:-1, pick:.5};
 
 export function useBuddyMind(opts: BuddyMindOptions) {
   const preferred = opts.preferredCorner ?? 'bottom-left';
@@ -74,6 +79,22 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const [asleep, setAsleep] = useState(false);
   const [gaze, setGaze] = useState<PerformanceState['gaze']>('viewer');
+  const [watchingFeed, setWatchingFeed] = useState(false);
+  const [thought, setThought] = useState<string | null>(null);
+  const watchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const thoughtTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const rehearsalTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const startThought = useCallback((id: string) => {
+    clearTimeout(thoughtTimer.current);
+    setThought(id);
+    thoughtTimer.current = setTimeout(() => setThought(null), LINE_TTL);
+  }, []);
+  const endThought = useCallback((id: string) => setThought(current => current === id ? null : current), []);
+  const stopWatching = useCallback(() => {
+    clearTimeout(watchTimer.current);
+    watchTimer.current = undefined;
+    setWatchingFeed(false);
+  }, []);
   const [cue, setCue] = useState<PerformanceState['cue']>();
   const busy = useRef({ priority: 0, until: 0, mood: 'idle' as BuddyMood });
   const roams = opts.roam !== false;
@@ -103,7 +124,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
 
   /** send the legs somewhere; the planner in lib/buddy/locomotion decides the exact spot */
   const go = useCallback((intent: MoveIntent, hurry = false) => {
-    if (o.current.roam === false) return;
+    if (o.current.roam === false || o.current.pinnedCorner) return;
     const now = Date.now();
     if (!hurry && intent === lastRun.current.intent && intent !== 'wander' && now - lastRun.current.at < CHAT_RUN_GAP_MS) return;
     lastRun.current = { intent, at: now };
@@ -138,6 +159,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     (quip: BuddyQuip, to: string | null = null) => {
       const text = cleanForBubble(quip.say);
       if (!text) return;
+      clearTimeout(rehearsalTimer.current);
+      setThought(current => current?.startsWith('rehearsal:') ? null : current);
       said.current = [...said.current.slice(-5), text];
       setAsleep(false);
       lastEventAt.current = Date.now();
@@ -150,6 +173,18 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     },
     [perform, go],
   );
+
+  // The room rehearses a canned answer locally using the same thought and speech bubbles as OBS.
+  const rehearseReply = useCallback((quip: BuddyQuip, to: string | null = null) => {
+    clearTimeout(rehearsalTimer.current);
+    clearTimeout(bubbleTimer.current);
+    setBubble(null);
+    setAsleep(false);
+    lastEventAt.current = Date.now();
+    const id = 'rehearsal:' + crypto.randomUUID();
+    startThought(id);
+    rehearsalTimer.current = setTimeout(() => { endThought(id); speak(quip, to); }, 1600);
+  }, [startThought, endThought, speak]);
 
   // typewriter
   useEffect(() => {
@@ -174,6 +209,8 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       const { requestQuip, brainEnabled } = o.current;
       if (!requestQuip || !brainEnabled || inFlight.current) return;
       inFlight.current = true;
+      const id = crypto.randomUUID();
+      startThought(id);
       lastQuipAt.current = Date.now();
       freshSinceQuip.current = 0;
       try {
@@ -183,10 +220,11 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       } catch {
         /* brain down → the reflexes carry the stream */
       } finally {
+        endThought(id);
         inFlight.current = false;
       }
     },
-    [speak],
+    [speak, startThought, endThought],
   );
 
   /** one chat message in */
@@ -227,8 +265,19 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     if (recent.current.has(key)) return;
     recent.current.add(key);
     if (recent.current.size > 512) recent.current.delete(recent.current.values().next().value!);
+    if (signal.source === 'thought') {
+      if (signal.active) { wake(); startThought(signal.requestId); } else endThought(signal.requestId);
+      return;
+    }
+    if (signal.source === 'game-ended' || signal.source === 'session') {
+      stopWatching();
+      gameAction.current={level:0,at:0};
+      observedBroadcast.current=undefined;
+      lastResultAt.current=0;
+      if (signal.source === 'session') { interruption.current++; setThought(null); }
+      return;
+    }
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt,capturedAt:signal.capturedAt };
-    if (signal.source==='session') { interruption.current++; gameAction.current={level:0,at:0}; observedBroadcast.current=undefined; lastResultAt.current=0; return; }
     if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy'}); return; }
     if (signal.source==='commentary') {
       const coversResult = signal.windowStart <= lastResultAt.current && lastResultAt.current <= (signal.capturedAt ?? 0);
@@ -260,6 +309,11 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     }
     let firstBroadcastObservation = false;
     if (signal.source==='cam') {
+      firstBroadcastObservation = watchTimer.current === undefined;
+      wake();
+      setWatchingFeed(true);
+      clearTimeout(watchTimer.current);
+      watchTimer.current = setTimeout(stopWatching, LEASE_MS);
       if ('outcome' in signal.observation && signal.observation.outcome) lastResultAt.current = signal.receivedAt;
       if ('analysis' in signal.observation && signal.observation.analysis === 'cct-highlight') {
         wake();
@@ -281,7 +335,17 @@ export function useBuddyMind(opts: BuddyMindOptions) {
     // a big play pulls it toward the game; a raid or sub sends it running to chat
     if (signal.source === 'cam' && signal.observation.action >= 2) go('gameplay', signal.observation.action === 3);
     else if (signal.source === 'twitch' && 'event' in signal) go('chat', true);
-  }, [onChat, perform, wake, go,speak]);
+  }, [onChat, perform, wake, go, speak, startThought, endThought, stopWatching]);
+
+  const rehearseWatch = useCallback(() => {
+    clearTimeout(bubbleTimer.current);
+    clearTimeout(rehearsalTimer.current);
+    setBubble(null);
+    setThought(null);
+    busy.current.until = 0;
+    const id = crypto.randomUUID();
+    onSignal({source:'cam', id, receivedAt:Date.now(), gameEpoch:id, observation:{kind:'screen', action:0}});
+  }, [onSignal]);
 
   /** the streamer said something (mic page) */
   const onHeard = useCallback(() => {
@@ -335,22 +399,28 @@ export function useBuddyMind(opts: BuddyMindOptions) {
 
   useEffect(() => () => {
     interruption.current++;
+    clearTimeout(watchTimer.current);
+    clearTimeout(thoughtTimer.current);
+    clearTimeout(rehearsalTimer.current);
     clearTimeout(poseTimer.current);
     clearTimeout(leadTimer.current);
     clearTimeout(bubbleTimer.current);
   }, []);
 
+  const facing = opts.keepFacingGame && watchingFeed ? 'gameplay' : gaze;
+  const thinking = !!thought && (opts.brainEnabled || thought.startsWith('rehearsal:'));
   const state: BuddyMindState = {
-    mood: asleep ? 'sleep' : mood,
+    mood: asleep ? 'sleep' : thinking && !bubble && mood === 'idle' ? 'think' : mood,
     bubble,
     talking: !!bubble && bubble.shown < bubble.text.length,
     energy,
     asleep,
-    gaze,
-    homeCorner,
+    gaze: facing,
+    activity: asleep || bubble ? undefined : thinking ? 'thinking' : watchingFeed && facing === 'gameplay' ? 'watching' : undefined,
+    homeCorner: opts.pinnedCorner ?? homeCorner,
     cue,
-    move,
-    hud,
+    move: roams && opts.pinnedCorner ? STAY_HOME : move,
+    hud: opts.pinnedCorner ? undefined : hud,
   };
-  return { state, bursts, onChat, onSignal, onHeard, speak, fireBurst };
+  return { state, bursts, onChat, onSignal, onHeard, speak, rehearseReply, rehearseWatch, fireBurst };
 }

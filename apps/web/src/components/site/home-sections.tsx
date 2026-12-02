@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CREDIT_PACKS, CREDIT_COSTS } from '@/lib/credits';
+import { BUDDY_PLANS, PLAN_IDS } from '@/lib/buddy/plans';
 import { formatPrice } from '@/lib/site';
 import { BurnCalculator } from './burn-calculator';
 import { SiteFooter } from './footer';
@@ -12,7 +12,7 @@ export function ClubReceipt() {
         <section id="pricing" className={s.pricing} aria-labelledby="pricing-title">
           <div className={s.imprint}>
             <span>WKeyClub</span>
-            <span>Stream credits / USD</span>
+            <span>Monthly plans / USD</span>
           </div>
           <div className={s.mast}>
             <h2 id="pricing-title">
@@ -26,38 +26,34 @@ export function ClubReceipt() {
             </figure>
           </div>
           <p className={s.lead}>
-            Your buddy hangs out on stream for free. Each AI line costs {CREDIT_COSTS.buddy_quip} credit. You
-            set the pace.
+            React to your mic and chat with Chat React. Add gameplay watching and shared memories with Cohost, or choose Intelligence for enhanced replies.
           </p>
           <table className={s.rates}>
-            <caption className="sr-only">Credit packs</caption>
+            <caption className="sr-only">Monthly buddy plans</caption>
             <thead>
               <tr>
-                <th scope="col">Credit pack</th>
-                <th scope="col">AI lines</th>
-                <th scope="col">Price</th>
+                <th scope="col">Plan</th>
+                <th scope="col">Visual hours</th>
+                <th scope="col">Per month</th>
               </tr>
             </thead>
             <tbody>
-              {CREDIT_PACKS.map((pack) => (
-                <tr key={pack.id}>
-                  <th scope="row">
-                    {pack.label}
-                    {'note' in pack && <small>{pack.note}</small>}
-                  </th>
-                  <td>{Math.floor(pack.credits / CREDIT_COSTS.buddy_quip).toLocaleString('en-US')}</td>
-                  <td>{formatPrice(pack.priceCents)}</td>
+              {PLAN_IDS.map(id => (
+                <tr key={id}>
+                  <th scope="row">{BUDDY_PLANS[id].name}</th>
+                  <td>{BUDDY_PLANS[id].visualHours || '—'}</td>
+                  <td>{formatPrice(BUDDY_PLANS[id].monthlyCents)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className={s.terms}>Quiet time is free. Credits never expire.</p>
+          <p className={s.terms}>Visual hours count while your buddy receives gameplay. Mic and chat use no visual time.</p>
           <div className={s.links}>
-            <Link className={s.action} href="/credits">
-              Get credits <span aria-hidden>↗</span>
+            <Link className={s.action} href="/plans">
+              Choose a plan <span aria-hidden>↗</span>
             </Link>
             <Link className={s.textLink} href="#stream-estimate">
-              Estimate my stream <span aria-hidden>↓</span>
+              Estimate prepaid credits <span aria-hidden>↓</span>
             </Link>
           </div>
         </section>

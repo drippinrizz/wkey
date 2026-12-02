@@ -36,6 +36,9 @@ export interface Lease {
   serverNow: number;
   serverReceivedAt?: number;
   cam?: string;
+  watchEnded?: boolean;
+  replyGapMs?: number;
+  remainingVisualMs?: number;
 }
 export type Transition = 'speech' | 'spike';
 
