@@ -2,6 +2,8 @@ import { afterAll, afterEach, expect, it, vi } from 'vitest';
 import { sql } from '@/server/db';
 import { ensureBuddy, getPublicBuddy, pushBuddyLive, rotateBuddyToken, updateBuddy } from '@/server/buddy';
 import { playVoiceLine } from '@/server/buddy-voice';
+import { inworldAudio } from '@/server/inworld';
+import { BuddyConfig } from '@/lib/buddy/schema';
 import { startBuddyCheckout } from '@/server/commerce/buddy-subscriptions';
 import { makeUser } from './studio-helpers';
 
@@ -22,6 +24,22 @@ async function setup(paid=true) {
   return {user,buddy};
 }
 const play=(token:string,id:string)=>playVoiceLine(token,id,new AbortController().signal);
+
+it('keeps the sergeant voice when a legacy Burnt Toast changes personality', async () => {
+  vi.stubEnv('INWORLD_API_KEY', 'local-test-only');
+  const fetcher = vi.fn().mockImplementation(async () => Response.json({result:{audioContent:'SUQz'}}));
+  vi.stubGlobal('fetch', fetcher);
+  for (const personality of ['hype', 'deadpan']) {
+    const buddy = BuddyConfig.parse({look:{body:'burnt-toast'}, personality});
+    await Array.fromAsync(inworldAudio('Eyes up, rookie.', buddy, new AbortController().signal));
+  }
+  const requests = fetcher.mock.calls.map(([, init]) => JSON.parse(init.body));
+  for (const request of requests) {
+    expect(request.voiceId).toBe('Calvin');
+    expect(request.text).toMatch(/^\[Gravelly veteran sergeant\..*\] Eyes up, rookie\.$/);
+  }
+  expect(requests[0].text).not.toBe(requests[1].text);
+});
 
 it('streams an issued owner line, reuses one synthesis across scenes, and respects mute and token rotation',async()=>{
   const {user,buddy}=await setup();
