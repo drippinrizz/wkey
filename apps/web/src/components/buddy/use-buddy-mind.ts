@@ -45,6 +45,7 @@ export interface BuddyMindState {
 export type QuipTrigger = 'chat' | 'mention' | 'streamer';
 
 export interface BuddyMindOptions {
+  onSpokenLine?: (lineId?: string) => Promise<void> | void;
   preferredCorner?: HomeCorner;
   pinnedCorner?: HomeCorner;
   keepFacingGame?: boolean;
@@ -116,6 +117,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
   const lastScreenLook = useRef(Date.now());
   const leadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const speechRevision = useRef(0);
   const recent = useRef(new Set<string>());
   const burstSeq = useRef(0);
   const inFlight = useRef(false);
@@ -166,10 +168,15 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       lastEventAt.current = Date.now();
       clearTimeout(bubbleTimer.current);
       setBubble({ to, text, shown: 0 });
+      const revision = ++speechRevision.current;
+      const playback = o.current.onSpokenLine?.(quip.voiceLine);
       const holdMs = Math.max(2600, text.length * TYPE_MS + 2200);
       perform({ mood:quip.mood, holdMs, priority:2, gaze:to ? 'chat' : 'viewer', leadMs:0 });
       if (to) go('chat');
-      bubbleTimer.current = setTimeout(() => setBubble(null), holdMs);
+      bubbleTimer.current = setTimeout(async () => {
+        await playback;
+        if (speechRevision.current === revision) setBubble(null);
+      }, holdMs);
     },
     [perform, go],
   );
@@ -278,7 +285,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       return;
     }
     const receipt = { id:key, source:signal.source, receivedAt:signal.receivedAt,capturedAt:signal.capturedAt };
-    if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy'}); return; }
+    if (signal.source==='owner') { interruption.current++; speak({say:signal.say,mood:'happy',voiceLine:signal.voiceLine}); return; }
     if (signal.source==='commentary') {
       const coversResult = signal.windowStart <= lastResultAt.current && lastResultAt.current <= (signal.capturedAt ?? 0);
       if (coversResult || busy.current.priority<7 || Date.now()>=busy.current.until) speak(signal);
@@ -328,7 +335,12 @@ export function useBuddyMind(opts: BuddyMindOptions) {
       gameAction.current={level:signal.observation.action,at:Date.now()};
       if (!firstBroadcastObservation && !('outcome' in signal.observation && signal.observation.outcome)
           && last.level===signal.observation.action && Date.now()-last.at<3000) return;
-    } else { interruption.current++; clearTimeout(bubbleTimer.current); setBubble(null); }
+    } else {
+      interruption.current++;
+      o.current.onSpokenLine?.();
+      clearTimeout(bubbleTimer.current);
+      setBubble(null);
+    }
     const next = signal.source === 'cam' ? cameraCue(signal.observation.action, firstBroadcastObservation,
       'outcome' in signal.observation ? signal.observation.outcome : undefined) : noticeCue(signal.event);
     if (next) { wake(); perform(next, receipt); }
@@ -399,6 +411,7 @@ export function useBuddyMind(opts: BuddyMindOptions) {
 
   useEffect(() => () => {
     interruption.current++;
+    speechRevision.current++;
     clearTimeout(watchTimer.current);
     clearTimeout(thoughtTimer.current);
     clearTimeout(rehearsalTimer.current);

@@ -22,6 +22,15 @@ export function HostedBuddy({ token }: { token: string }) {
   const brainDownUntil = useRef(0);
 
   const cfg = payload?.buddy ?? null;
+  const finishVoice = useRef<(() => void) | null>(null);
+  const voiceEnabled = !!cfg && cfg.voiceEnabled !== false;
+  function stopVoice() {
+    finishVoice.current?.();
+  }
+  useEffect(() => {
+    if (!voiceEnabled) stopVoice();
+    return stopVoice;
+  }, [token, voiceEnabled]);
 
   const requestQuip = useRef(async (trigger: QuipTrigger, lines: ChatLine[], mention?: ChatLine, said: string[] = []): Promise<BuddyQuip | null> => {
     if (Date.now() < brainDownUntil.current) return null;
@@ -44,6 +53,27 @@ export function HostedBuddy({ token }: { token: string }) {
 
   const activeSession=useRef<string|null>(null);
   const mind = useBuddyMind({
+    onSpokenLine(lineId) {
+      stopVoice();
+      if (!voiceEnabled || !lineId) return;
+      const player = new Audio('/api/s/'+encodeURIComponent(token)+'/voice/'+encodeURIComponent(lineId));
+      return new Promise<void>(resolve => {
+        const finish = () => {
+          if (finishVoice.current !== finish) return;
+          finishVoice.current = null;
+          clearTimeout(timeout);
+          player.onended = player.onerror = null;
+          player.pause();
+          player.removeAttribute('src');
+          player.load();
+          resolve();
+        };
+        const timeout = setTimeout(finish, 30_000);
+        finishVoice.current = finish;
+        player.onended = player.onerror = finish;
+        void player.play().catch(finish);
+      });
+    },
     preferredCorner: homeForGameplay(cfg?.gameplaySide),
     pinnedCorner: cfg?.pinnedCorner,
     keepFacingGame: cfg?.keepFacingGame,
@@ -90,7 +120,7 @@ export function HostedBuddy({ token }: { token: string }) {
               if (body.data.say && body.data.sayAt && body.data.sayAt !== seenSayAt.current) {
                 seenSayAt.current = body.data.sayAt;
                 const at=Date.parse(body.data.sayAt);
-                if (Date.now()+clockOffset.current-at<6500) mindRef.current.onSignal({source:'owner',id:body.data.sayAt,say:body.data.say,receivedAt:at});
+                if (Date.now()+clockOffset.current-at<6500) mindRef.current.onSignal({source:'owner',id:body.data.sayAt,say:body.data.say,receivedAt:at,voiceLine:body.data.voiceLine ?? undefined});
               }
               // streamer spoke (mic page) → react
               if (body.data.heardAt && body.data.heardAt !== seenHeardAt.current) {

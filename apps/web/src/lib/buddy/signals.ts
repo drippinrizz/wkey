@@ -27,11 +27,11 @@ export type ChatNotice = 'raid' | 'sub' | 'resub' | 'subgift' | 'submysterygift'
 type Receipt = { id: string; receivedAt: number; capturedAt?:number; sessionId?:string };
 export type Signal = Receipt & (
   { source:'mic'; kind:'speech'|'spike' } |
-  { source:'owner'; say:string } |
+  { source:'owner'; say:string; voiceLine?:string } |
   { source:'session'; active:boolean } |
   { source:'game-ended' } |
   { source:'thought'; requestId:string; active:boolean } |
-  { source:'commentary'; say:string; mood:BuddyMood; windowStart:number } |
+  { source:'commentary'; say:string; mood:BuddyMood; windowStart:number; voiceLine?:string } |
   { source: 'cam'; gameEpoch?: string; observation: z.infer<typeof CamInput>['observation'] } |
   { source: 'twitch'; line: ChatLine } |
   { source: 'twitch'; event: ChatNotice }

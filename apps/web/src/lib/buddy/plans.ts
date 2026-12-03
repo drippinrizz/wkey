@@ -2,7 +2,7 @@ export const PLAN_IDS = ['chat-react', 'cohost', 'cohost-intelligence'] as const
 export type BuddyPlanId = (typeof PLAN_IDS)[number];
 
 export const BUDDY_PLANS = {
-  'chat-react': { name:'Chat React', monthlyCents:1500, visualHours:0, maxQuips:30, summary:'Mic and chat reactions, AI replies, and your buddy dashboard.' },
+  'chat-react': { name:'Chat React', monthlyCents:1500, visualHours:0, maxQuips:30, summary:'Mic and chat reactions, spoken AI replies in OBS, and your buddy dashboard.' },
   cohost: { name:'Cohost', monthlyCents:3900, visualHours:16, maxQuips:60, summary:'Chat React plus gameplay reactions and memories across streams.' },
   'cohost-intelligence': { name:'Cohost Intelligence', monthlyCents:8900, visualHours:30, maxQuips:60, summary:'Cohost plus Sonnet replies for direct questions and gameplay moments.' },
 } as const satisfies Record<BuddyPlanId, {name:string; monthlyCents:number; visualHours:number; maxQuips:number; summary:string}>;

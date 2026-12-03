@@ -11,6 +11,7 @@ import { Field, Input, Textarea } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
 import { QUIP_PACE, estimateBurn } from '@/lib/credits';
 import { BUDDY_PLANS, MS_PER_HOUR, type PlanAccess } from '@/lib/buddy/plans';
+import { CHARACTER_VOICES } from '@/lib/buddy/voices';
 import {
   BUDDY_ACCESSORIES,
   BUDDY_BODIES,
@@ -225,6 +226,11 @@ export function BuddyBuilder({ initial, balance, access }: { initial: OwnerBuddy
             </Field>
           </Section>
           <Section title="The brain">
+            <Field label="Character voice" hint={plan ? 'Your buddy speaks through the OBS browser source. You can adjust its volume in the OBS audio mixer.' : 'Spoken replies in OBS are included with monthly buddy plans.'}>
+              <audio key={config.look.body} aria-label={'Preview '+(CHARACTER_VOICES[config.look.body] ?? 'buddy')+' voice'} controls preload="none" className="w-full" src={'/buddies/voices/'+encodeURIComponent(config.look.body)+'.mp3'} />
+            </Field>
+            {plan && <Toggle checked={config.voiceEnabled !== false} onChange={voiceEnabled => set({ voiceEnabled })}
+              label="Speak replies in OBS" hint="Turn off to keep replies in speech bubbles only." />}
             <Toggle
               checked={config.brain}
               onChange={(brain) => set({ brain })}

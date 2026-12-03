@@ -15,7 +15,7 @@ const body = z.discriminatedUnion('op', [
   z.object({ op: z.literal('interpret'), sessionId: z.uuid(), moment: Moment }),
   z.object({ op: z.literal('show'), sessionId: z.uuid(), ticket: z.string().max(6144) }),
 ]);
-type Line = { sessionId: string; id: string; end: number; say: string; mood: BuddyMood; exchange?: string; chat?: boolean };
+type Line = { sessionId: string; id: string; end: number; say: string; mood: BuddyMood; voiceLine?:string; exchange?: string; chat?: boolean };
 export const maxDuration = 20;
 export const POST = withApi(async (req) => {
   const user = await requireUser();
@@ -43,6 +43,7 @@ export const POST = withApi(async (req) => {
         windowStart: line.end - EVIDENCE_MS,
         say: line.say,
         mood: line.mood,
+        voiceLine: line.voiceLine,
       });
       return true;
     });

@@ -1,4 +1,5 @@
 import 'server-only';
+import { issueVoiceLine } from './buddy-voice';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
@@ -165,13 +166,18 @@ export async function pushBuddyLive(userId: string, input: z.infer<typeof HearIn
   if (input.say) {
     patch.say = input.say;
     patch.sayAt = now;
+    patch.voiceLine = null;
+    if (process.env.INWORLD_API_KEY && row.enabled && envelopeOf(row).buddy.voiceEnabled !== false && (await buddyAccess(userId)).plan) {
+      patch.voiceLine = await issueVoiceLine(row.id, input.say) ?? null;
+    }
   }
   const [updated] = await sql<{ live: unknown; token:string }[]>`
     update browser_sources set config = jsonb_set(config, '{live}', coalesce(config->'live', '{}'::jsonb) || ${sql.json(patch as never)}::jsonb)
     where id = ${row.id} and user_id = ${userId} and enabled
     returning config->'live' as live,token`;
   if (!updated) throw notFound('Buddy');
-  if (input.say) await publishCam(updated.token,{source:'owner',id:now,say:input.say,receivedAt:Date.parse(now)});
+  if (input.say) await publishCam(updated.token,{source:'owner',id:now,say:input.say,receivedAt:Date.parse(now),
+    ...(typeof patch.voiceLine==='string' && {voiceLine:patch.voiceLine})});
   const live = BuddyLive.safeParse(updated.live ?? {});
   return live.success ? live.data : {};
 }
@@ -196,7 +202,7 @@ export async function getPublicBuddy(token: string): Promise<PublicBuddyResult |
   const payload: PublicBuddyPayload = {
     kind: 'avatar',
     buddy: env.buddy,
-    data: { heardAt: env.live.heardAt, say: env.live.say, sayAt: env.live.sayAt },
+    data: { heardAt: env.live.heardAt, say: env.live.say, sayAt: env.live.sayAt, voiceLine:env.live.voiceLine },
     updatedAt: env.editedAt ?? row.created_at.toISOString(),
   };
   const etag = `W/"${sha256(JSON.stringify(payload)).slice(0, 32)}"`;
@@ -407,16 +413,23 @@ export async function buddyQuip(token: string, input: BrainInput, deps: { client
   await sql`insert into ai_usage (user_id, feature, model, input_tokens, output_tokens, cost_micros)
     values (${row.user_id}, ${BRAIN_FEATURE}, ${servedBy}, ${usage?.input_tokens ?? 0}, ${usage?.output_tokens ?? 0}, ${estimateCostMicros(servedBy, usage?.input_tokens ?? 0, usage?.output_tokens ?? 0)})`;
 
-  const quip = response.stop_reason === 'refusal' || !response.parsed_output ? null : normalizeQuip(response.parsed_output);
+  let quip: (BuddyQuip & {clarification?: true}) | null = response.stop_reason === 'refusal' || !response.parsed_output ? null : normalizeQuip(response.parsed_output);
   if (!quip) {
     if (spend) await refundCredits(spend);
     if (enhanced) await releaseEnhancedReply(access);
     if (moment?.trigger === 'streamer') {
-      return {say:"I missed part of that. Could you say it again?", mood:'think', clarification:true};
+      quip = {say:"I missed part of that. Could you say it again?", mood:'think', clarification:true};
+    } else if (moment) {
+      throw new HttpError(422,'silence','The buddy stayed quiet.');
+    } else {
+      throw new HttpError(502, 'bad_output', 'The buddy got tongue-tied. It will try again soon.');
     }
-    if (moment) throw new HttpError(422,'silence','The buddy stayed quiet.');
-    throw new HttpError(502, 'bad_output', 'The buddy got tongue-tied. It will try again soon.');
+  } else {
+    await track('buddy_quip', { model: servedBy, trigger: input.trigger }, { userId: row.user_id });
   }
-  await track('buddy_quip', { model: servedBy, trigger: input.trigger }, { userId: row.user_id });
+  if (access.plan && env.buddy.voiceEnabled !== false) {
+    const voiceLine=await issueVoiceLine(row.id,quip.say);
+    if (voiceLine) return {...quip,voiceLine};
+  }
   return quip;
 }

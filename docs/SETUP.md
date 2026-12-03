@@ -1,5 +1,7 @@
 # WKeyClub — Setup & launch checklist
 
+Buddy voices use the server-side `INWORLD_API_KEY` Base64 credential from Inworld. Apply the buddy voice migration and set the key in the production web environment before deploying. Each OBS browser source plays the selected character’s voice. Enable “Control audio via OBS” in the browser source properties to give it its own mixer fader.
+
 Everything runs locally with **zero credentials** (dev adapters for auth, payments and storage).
 Production needs the services below. Each step says exactly what to paste where.
 

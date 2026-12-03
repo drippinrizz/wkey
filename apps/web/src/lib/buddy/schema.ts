@@ -69,6 +69,7 @@ export const BuddyConfig = z.object({
   keepFacingGame: z.boolean().optional(),
   /** AI quips on/off (off = rig reactions only, zero credits) */
   brain: z.boolean().default(true),
+  voiceEnabled: z.boolean().optional(),
   memory: z.boolean().optional(),
   /** how chatty the AI side is; also the per-hour credit ceiling */
   quipsPerHour: z.number().int().min(QUIP_PACE.min).max(QUIP_PACE.max).default(QUIP_PACE.default),
@@ -84,6 +85,7 @@ export const BuddyLive = z.object({
   /** a line the streamer typed for the buddy to say right now */
   say: z.string().max(200).optional(),
   sayAt: z.string().optional(),
+  voiceLine: z.string().uuid().nullable().optional(),
   /** server-side claim + ledger for brain quips (set by the brain endpoint) */
   brainAt: z.string().optional(),
 });
@@ -128,4 +130,5 @@ export interface OwnerBuddy {
 export interface BuddyQuip {
   say: string;
   mood: BuddyMood;
+  voiceLine?: string;
 }
